@@ -1,0 +1,39 @@
+{
+  "name": "video-studio",
+  "version": "0.8.2",
+  "spends": false,
+  "displayName": "视频导演台",
+  "description": "AI 写分镜、插件按规范排版出动效：动态文字与动效单元（标题卡、大数字、下三分之一、片尾卡…），情绪参数化、闸门确认、本地渲染导出 MP4；也能粗剪已有视频（切开、裁剪、排顺序、变速、调音量）；字卡、图片、透明视频可以叠在任何画面上，台词自动出字幕，合成导出成片或透明叠加层；还能登记并在画布上预览任何手段做的成片（片库）。不联网。",
+  "category": "自媒体",
+  "brandColor": "#F2C46B",
+  "composerIcon": "./ui/icon.svg",
+  "defaultPrompt": "用视频导演台做一条关于「」的短视频，大约 15 秒。",
+  "useWhen": "用户要粗剪已有视频、做标题卡这类动效短视频或登记预览视频时，用视频导演台",
+  "cannotDo": "不做画面生成、配音配乐和调色精修",
+  "route": { "when": "用户要剪辑已有视频（切开、裁头尾、排顺序），做动态文字、标题卡、大数字这类带动效的短视频，或登记预览项目里的视频", "notFor": "角色动画、口型、实拍或 AI 生成画面、配音配乐" },
+  "guide": "看或登记视频用 video_asset；剪素材用 video_patch；做新片先问清信息与受众再建项目，草稿后才请闸门；每进新阶段先 video_progress",
+  "teamRoles": [
+    { "id": "director", "name": "导演", "when": "脚本或文案已定、要用导演台做成动效短视频或粗剪成片时", "desc": "带着视频导演台起的成员：建项目、排版动效、过闸门、本地导出", "cli": "claude" }
+  ],
+  "i18n": {
+    "en": {
+      "displayName": "Video Director",
+      "defaultPrompt": "Use the Video Director to make a short video about “”, about 15 seconds long.",
+      "description": "AI writes the storyboard; the plugin lays out and animates it by spec (kinetic text, motion units, emotion-driven motion, approval gates, local MP4 export). Also rough-cuts footage (split, trim, reorder, speed, volume), layers title cards, images and transparent video over any shot, turns dialogue into captions, and exports a composite video or a transparent overlay. Works offline.",
+      "panels": { "main": { "title": "Video Director" } },
+      "teamRoles": { "director": { "name": "Director", "when": "When the script or copy is settled and needs to become a motion short or a rough cut in the Video Director", "desc": "A member started with the Video Director: sets up the project, lays out motion, passes gates, exports locally" } }
+    }
+  },
+  "mcp": { "command": "node", "args": ["./server.mjs"] },
+  "panels": [
+    { "id": "main", "title": "视频导演台", "tool": "video_open", "entry": "ui://video-studio/panel", "defaultSize": { "w": 980, "h": 760 }, "autoOpen": true, "customTheme": true }
+  ],
+  "permissions": { "canvas": ["canvas_open_file"], "project": true, "media": true },
+  "drop": [
+    { "ext": ["mp4", "mov", "m4v", "webm"], "dest": "video/assets", "maxBytes": 4294967296 },
+    { "ext": ["png", "jpg", "jpeg", "webp"], "dest": "video/assets", "maxBytes": 67108864 },
+    { "ext": ["json"], "dest": "video/refs", "maxBytes": 262144 }
+  ],
+  "focus": { "servers": ["bizone-canvas"], "tools": ["eas-term:notify", "eas-term:set_turn_goal", "eas-term:request_secret", "eas-term:secret_check", "eas-term:canvas_open_file"], "keep": ["execution-plan"] },
+  "requirements": { "minHostVersion": "0.4.129", "capabilities": ["mcp.stdio", "context.project"] }
+}

@@ -1,0 +1,649 @@
+.pbot-cover {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: var(--dialog-scrim);
+  z-index: var(--z-dialog);
+}
+.pbot-dialog {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: min(85vh, 680px);
+  width: min(420px, 100%);
+  background: var(--popover-solid);
+  color: var(--t-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.pbot-dialog :is(button, input, textarea, select, summary):focus-visible,
+.pbot-pane button:focus-visible,
+.pbot-upload-label:focus-within {
+  background-image: var(--focus-fill);
+}
+.pbot-top,
+.pbot-heading,
+.pbot-upload,
+.pbot-actions,
+.pbot-overline,
+.pbot-meta,
+.pbot-project {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.pbot-top {
+  justify-content: space-between;
+  padding: var(--sp-7) var(--sp-8);
+  border-bottom: 1px solid var(--glass-border);
+}
+.pbot-top > div {
+  min-width: 0;
+}
+.pbot-project,
+.pbot-meta {
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.pbot-top h2,
+.pbot-order h2 {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.pbot-top h2:focus {
+  outline: none;
+}
+.pbot-scroll {
+  padding: var(--sp-7) var(--sp-8);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-6);
+}
+.pbot-stack,
+.pbot-field,
+.pbot-names,
+.pbot-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.pbot-field {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--t-1);
+  gap: var(--sp-1);
+}
+.pbot-field :is(input, select, textarea) {
+  font: inherit;
+  font-weight: var(--fw-regular);
+  background: var(--s-1);
+  color: var(--t-1);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-4);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pbot-field textarea {
+  resize: vertical;
+  min-height: 44px;
+}
+.pbot-hint,
+.pbot-field > span,
+.pbot-names small,
+.pbot-details,
+.pbot-pane small {
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+.pbot-details summary {
+  cursor: pointer;
+  padding: var(--sp-2) 0;
+}
+.pbot-details .pbot-field {
+  margin-top: var(--sp-1);
+}
+.pbot-actions {
+  justify-content: flex-end;
+}
+.pbot-row {
+  --slide-bg: var(--s-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  text-align: start;
+  padding: var(--sp-4) var(--sp-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--s-1);
+  color: var(--t-1);
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+}
+.pbot-row[data-hl]:not(:disabled) {
+  background: transparent;
+}
+.pbot-row:active:not(:disabled) {
+  background: var(--s-3);
+}
+.pbot-row:disabled {
+  cursor: var(--cursor-default);
+}
+.pbot-row svg,
+.pbot-heading button,
+.pbot-face {
+  flex: none;
+}
+.pbot-row .pbot-names,
+.pbot-heading .pbot-names {
+  flex: 1;
+  gap: 0;
+}
+.pbot-names :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.pbot-face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--lift-2);
+  border-radius: var(--radius-md);
+  color: var(--t-1);
+  overflow: hidden;
+}
+.pbot-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pbot-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  color: var(--t-2);
+}
+.pbot-empty p {
+  margin: 0;
+}
+.pbot-error {
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+}
+.ui-btn.pbot-upload-label {
+  position: relative;
+  overflow: hidden;
+}
+.pbot-upload-label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.pbot-history h3,
+.pbot-order h2 {
+  margin: 0;
+}
+.pbot-history h3 {
+  font-size: var(--fs-sm);
+  color: var(--t-2);
+}
+.pbot-history {
+  max-height: 30vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pbot-newrun {
+  border-top: 1px solid var(--glass-border);
+  padding-top: var(--sp-3);
+}
+.pbot-scroll > .ui-btn,
+.pbot-newrun > .ui-btn {
+  align-self: flex-start;
+}
+.pbot-pane {
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-8);
+  gap: var(--sp-7);
+  color: var(--t-1);
+  text-align: start;
+  font-size: var(--fs-md);
+}
+.pbot-heading .pbot-names strong {
+  font-size: var(--fs-lg);
+}
+.pbot-order {
+  display: grid;
+  gap: var(--sp-6);
+  align-content: start;
+}
+.pbot-overline {
+  font-size: var(--fs-xs);
+  color: var(--t-2);
+  flex-wrap: wrap;
+}
+.pbot-pill {
+  margin-inline-start: auto;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-md);
+  background: var(--lift-2);
+  color: var(--t-1);
+}
+.pbot-profile {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) minmax(0, 1fr);
+  gap: var(--sp-4) var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.pbot-profile dt {
+  color: var(--t-2);
+}
+.pbot-profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* Collaboration conversations share the ordinary chat transcript and composer. The
+   profile header and availability status are separate from the model's own words. */
+.pbot-choice-group { display:flex; align-items:center; gap:var(--sp-2); min-width:0; }
+.pbot-choice-group > .pbot-row { flex:1; }
+.pbot-chat { min-width:0; overflow:hidden; color:var(--t-1); text-align:start; }
+.pbot-chat .pbot-chat-head {
+  flex:none; padding:var(--sp-4) var(--sp-6); border-bottom:1px solid var(--glass-border);
+}
+/* On the canvas the node's own title bar carries the name and the details button; this row only anchors the details sheet. */
+.pbot-chat .pbot-chat-tools { height:0; min-height:0; padding:0; border:0; }
+.pane-head-act { display:inline-flex; flex:none; }
+.pbot-chat-head .pbot-face { flex:none; }
+.pbot-chat-head .pbot-names { flex:1; gap:var(--sp-1); }
+.pbot-chat-head strong { font-size:var(--ac-fs-lg); line-height:var(--lh-tight); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pbot-chat-head small, .pbot-chat-actions small { color:var(--t-2); font-size:var(--ac-fs-xs); }
+.pbot-chat-head > button { flex:none; }
+.pbot-chat-top { flex:none; min-width:0; }
+.pbot-chat-empty { flex:1; min-height:0; overflow:auto; display:grid; place-items:center; padding:var(--sp-6); }
+.pbot-chat-empty strong { color:var(--t-2); font-size:var(--ac-fs-lg); font-weight:var(--fw-medium); text-align:center; }
+.pbot-chat-bottom { flex:none; display:grid; gap:var(--sp-2); padding:var(--sp-2) var(--sp-6) var(--sp-5); min-width:0; }
+.pbot-chat .pbot-chat-composer { width:100%; margin:0; min-width:0; max-width:none; box-sizing:border-box; }
+.pbot-chat-composer .cm-scroller { max-height:min(180px,28cqh); overflow:auto; }
+.pbot-chat-note, .pbot-chat-issues { color:var(--t-2); font-size:var(--ac-fs-sm); line-height:var(--lh-body); overflow-wrap:anywhere; }
+.pbot-chat-note:not(:empty) { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); padding-inline:var(--sp-1); }
+.pbot-chat-note:empty { display:none; }
+/* 合并回执里「能写成测试、还没写的规矩」：单独占一行，别挤在「看记忆」按钮旁边（BotMergePanel.tsx） */
+.pbot-chat-note [data-bot-merge-tests] { flex-basis:100%; }
+.pbot-chat-issues { margin-inline:var(--sp-6); max-height:22cqh; flex:none; overflow:auto; }
+.pbot-chat-issues summary { cursor:pointer; }
+.pbot-chat-issues ul { padding-inline-start:var(--sp-7); }
+.pbot-chat :is(button,summary):focus-visible { background-image:var(--focus-fill); }
+
+/* A local region anchored to this workbench pane, not a composer control or a global modal. */
+.pbot-chat .pbot-chat-head { position:relative; }
+.pbot-relay-toggle[aria-expanded="true"] { color:var(--t-1); background:var(--s-2); }
+.pbot-relay-sheet { --pbot-relay-end:var(--sp-4);
+  position:absolute; z-index:4; inset-block-start:calc(100% + var(--sp-1)); inset-inline-end:var(--pbot-relay-end);
+  box-sizing:border-box; width:min(26rem,calc(100% - var(--pbot-relay-end) - var(--sp-4))); max-height:calc(100cqh - 4.5rem); overflow:auto;
+  display:grid; gap:var(--sp-4); align-content:start; padding:var(--sp-5);
+  color:var(--t-1); background:var(--popover-solid); border:1px solid var(--glass-border-strong); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-pop); overscroll-behavior:contain; }
+/* The split workbar's collapsed rail is 46px; reserve its lane and a small gap.
+   Subtract that same inset from the sheet width, including on narrow panes. */
+.app.split-mode .pbot-relay-sheet { --pbot-relay-end:calc(var(--sp-10) + var(--sp-9)); }
+.pbot-relay-sheet :is(h3,h4,p,dl,dd) { margin:0; }
+.pbot-relay-title { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); }
+.pbot-relay-title h3 { font-size:var(--fs-md); font-weight:var(--fw-semibold); }
+.pbot-relay-terms { display:grid; grid-template-columns:minmax(0,5.5rem) minmax(0,1fr); gap:var(--sp-3) var(--sp-4);
+  align-items:start; font-size:var(--fs-sm); line-height:var(--lh-body); }
+.pbot-relay-terms dt,.pbot-relay-hint,.pbot-relay-empty p,.pbot-relay-terms small { color:var(--t-2); }
+.pbot-relay-terms dd { min-width:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pbot-relay-terms .pbot-relay-version { color:var(--t-2); font-size:var(--fs-xs); }
+.pbot-relay-terms code { font-size:inherit; overflow-wrap:anywhere; white-space:normal; }
+.pbot-relay-flow,.pbot-relay-state { font-weight:var(--fw-semibold); }
+.pbot-relay-flow { display:inline-grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); align-items:center; gap:var(--sp-3); max-width:100%; }
+.pbot-relay-person { display:inline-flex; align-items:center; gap:var(--sp-3); min-width:0; }
+.pbot-relay-person > span { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.pbot-relay-terms small { display:block; }
+.pbot-relay-state { justify-self:start; font-size:var(--fs-xs); }
+.pbot-relay-actions,.pbot-relay-note,.pbot-relay-form,.pbot-relay-empty { display:flex; gap:var(--sp-3); }
+.pbot-relay-actions { align-items:center; flex-wrap:wrap; }
+.pbot-relay-note,.pbot-relay-form,.pbot-relay-empty { flex-direction:column; }
+.pbot-relay-empty { align-items:flex-start; }
+.pbot-relay-note { padding:var(--sp-3); background:var(--s-1); border:1px solid var(--glass-border-strong); border-radius:var(--radius-sm); }
+.pbot-relay-note > button { align-self:flex-start; }
+.pbot-relay-hint { font-size:var(--fs-xs); line-height:var(--lh-body); }
+.pbot-relay-intent { padding-block-start:var(--sp-3); border-top:1px solid var(--glass-border); }
+@container (max-width: 390px) {
+  .pbot-relay-toggle > span { display:none; }
+  .pbot-relay-terms { grid-template-columns:minmax(0,1fr); gap:var(--sp-1); }
+  .pbot-relay-terms dd + dt { margin-block-start:var(--sp-2); }
+}
+
+/* Separate the live host state / explicit start gesture from reviewing saved terms. */
+.pbot-relay-execution { display:grid; justify-items:start; gap:var(--sp-3); padding-block-start:var(--sp-4); border-top:1px solid var(--glass-border); min-width:0; }
+.pbot-relay-execution h4,.pbot-relay-progress { font-size:var(--fs-sm); }
+.pbot-relay-progress { width:100%; min-width:0; }
+.pbot-relay-progress dl { margin-block-start:var(--sp-2); }
+.pbot-relay-progress dl > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--sp-3); }
+.pbot-relay-progress dd { color:var(--t-2); overflow-wrap:anywhere; }
+.pbot-relay-text { margin-block-start:var(--sp-3); }
+.pbot-relay-text p { margin-block-start:var(--sp-2); color:var(--t-2); white-space:pre-wrap; overflow-wrap:anywhere; }
+.pbot-relay-text .pbot-reading { margin-block-start:var(--sp-2); }
+
+/* Code receipts are read-only evidence, not paths or versions the renderer can open. */
+.pbot-code-block,.pbot-code-log { min-width:0; width:100%; font-size:var(--fs-sm); line-height:var(--lh-body); }
+.pbot-code-log { display:grid; gap:var(--sp-2); margin-block-start:var(--sp-3); }
+.pbot-code-detail summary { cursor:pointer; overflow-wrap:anywhere; }
+.pbot-code-detail summary > code,.pbot-code-detail summary > span { color:var(--t-2); }
+.pbot-code-files { list-style:none; padding:0; margin:var(--sp-2) 0; }
+.pbot-code-files li { padding-inline-start:var(--sp-3); margin-block:var(--sp-1); border-inline-start:1px solid var(--glass-border); }
+.pbot-code-block code,.pbot-code-log code { white-space:normal; overflow-wrap:anywhere; font:var(--fs-xs)/var(--lh-body) var(--font-mono); }
+.pbot-code-full { display:block; user-select:text; color:var(--t-2); margin-block-start:var(--sp-1); }
+
+/* Explicit, no-spend diagnostic. Keep the failed conditions alongside the start action. */
+.pbot-check { display:grid; justify-items:start; gap:var(--sp-2); width:100%; min-width:0; }
+.pbot-check-result { box-sizing:border-box; width:100%; padding:var(--sp-3); border-inline-start:2px solid var(--glass-border-strong);
+  font-size:var(--fs-xs); line-height:var(--lh-body); }
+.pbot-check-result dl { display:grid; gap:var(--sp-2); margin-block-start:var(--sp-2); }
+.pbot-check-result dl > div { display:grid; grid-template-columns:minmax(0,4.5rem) minmax(0,1fr); gap:var(--sp-3); }
+.pbot-check-result :is(dt,dd) { min-width:0; overflow-wrap:anywhere; }
+.pbot-check-result dt { color:var(--t-2); }
+
+/* Local contract for this revision. No activation colour: an account match is not permission. */
+.pbot-binding { width:100%; min-width:0; }
+.pbot-binding [data-bot-binding-toggle] { gap:var(--sp-2); }
+.pbot-binding-fields { display:grid; gap:var(--sp-3); margin-block:var(--sp-2); padding:var(--sp-3);
+  border:1px solid var(--glass-border); border-radius:var(--radius-sm); min-width:0; }
+.pbot-binding-fields > button { justify-self:start; }
+.pbot-binding-fields .pbot-field { min-width:0; }
+.pbot-binding-fields select:focus-visible { background-image:var(--focus-fill); }
+.pbot-binding-fields p { overflow-wrap:anywhere; }
+.pbot-binding-contract { color:var(--t-1); font-size:var(--fs-xs); line-height:var(--lh-body); }
+
+.pbot-check[data-subscription-panel] { grid-template-columns:minmax(0,1fr); }
+.pbot-check-result[data-subscription-body] { min-width:0; overflow-wrap:anywhere; }
+.pbot-handoff-opt { display:flex; width:fit-content; max-width:100%; margin-block:var(--sp-2); gap:var(--sp-2); align-items:center; cursor:pointer; }
+.pbot-handoff-opt input { margin:0; }
+.pbot-check-result [data-subscription-check] { overflow-wrap:anywhere; }
+.pbot-check-result [data-subscription-check] ul { margin-block:var(--sp-1); padding-inline-start:var(--sp-5); }
+
+.pbot-native-command { display:block; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+.pbot-check-result small { overflow-wrap:anywhere; }
+
+
+/* The version is the approval target: never truncate it or make the proposal scroll sideways. */
+[data-claude-file] { grid-template-columns:minmax(0,1fr); }
+[data-claude-file] .pbot-check-result { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--sp-2); min-width:0; }
+[data-claude-file] .ui-btn { justify-self:start; }
+.pbot-file-options { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+[data-claude-file] :is(pre,.pbot-code-full),[data-claude-file-archive] .pbot-code-full {
+  white-space:pre-wrap; overflow-wrap:anywhere; min-width:0; font:var(--fs-xs)/var(--lh-body) var(--font-mono);
+}
+
+.pbot-work-facts { min-width:0; overflow-wrap:anywhere; margin-block:var(--sp-2); }
+.pbot-work-facts p { margin-block:var(--sp-1); }
+.pbot-work-source { padding:var(--sp-2); border-inline-start:2px solid var(--t-3); font-size:var(--fs-sm); white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* Role receipts sit in the ordinary transcript gutter; no second chat pane or overlay. */
+.pbot-tl-intro,.pbot-tl-batch { width:100%; min-width:0; box-sizing:border-box; }
+.pbot-tl-batch { display:grid; gap:var(--sp-3); margin-block:var(--sp-4); padding:var(--sp-5); border:1px solid var(--glass-border); border-radius:var(--radius-card); background:var(--s-1); color:var(--t-1); font-size:var(--ac-fs-sm); }
+.pbot-tl-batch>header,.pbot-tl-gate,.pbot-tl-gate>div { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-3); }
+.pbot-tl-batch>header { justify-content:space-between; gap:var(--sp-3); }
+.pbot-tl-batch>header strong { font-weight:var(--fw-semibold); overflow-wrap:anywhere; }
+.pbot-tl-batch>header>span,.pbot-tl-state,.pbot-tl-gate small,.pbot-tl-original small,.pbot-tl-batch>small,.pbot-tl-legacy>summary { color:var(--t-2); font-size:var(--ac-fs-xs); }
+.pbot-tl-role { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--sp-2) var(--sp-4); align-items:center; }
+.pbot-tl-chip { display:inline-flex; align-items:center; justify-self:start; gap:var(--sp-3); padding:var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-1); border:1px solid var(--glass-border-strong); border-radius:999px; background:var(--s-2); color:var(--t-1); font:inherit; }
+.pbot-tl-chip b { font-weight:var(--fw-medium); }
+.pbot-tl-face { display:inline-flex; pointer-events:none; }
+button.pbot-tl-chip { cursor:pointer; transition:background var(--dur-fast) var(--ease-out); }
+button.pbot-tl-chip:hover,button.pbot-tl-chip[aria-expanded=true] { background:var(--s-3); }
+.pbot-tl-summary,.pbot-tl-original { grid-column:1/-1; margin:0; min-width:0; color:var(--t-2); overflow-wrap:anywhere; }
+.pbot-tl-summary:not([hidden]) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.pbot-tl-original .pbot-reading > :is(pre,.md-view) { max-height:16em; overflow:auto; }
+.pbot-tl-gate { border-block-start:1px solid var(--glass-border-strong); padding-block-start:var(--sp-3); justify-content:space-between; }
+.pbot-tl-legacy summary { cursor:pointer; padding-block:var(--sp-3); }
+.pbot-chat-empty:has(.pbot-tl-intro) { display:flex; flex-direction:column; align-items:stretch; }
+.pbot-tl-chip small { color:var(--t-2); font-size:var(--ac-fs-2xs); }
+button.pbot-tl-chip:active { background:var(--s-2); border-color:var(--t-3); }
+button.pbot-tl-chip:focus-visible { background-image:var(--focus-fill); }
+
+.pbot-tl-batch > .ui-btn { justify-self:start; }
+.pbot-activity-tag { flex:0 1 auto; min-width:0; max-width:46%; }
+.pbot-activity-tag .ui-tag-t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pbot-work-offer{max-height:48vh;overflow:auto;margin-block:var(--sp-2);flex-shrink:0}
+.pbot-work-offer p,.pbot-work-offer blockquote{margin:0}
+.pbot-work-offer blockquote{white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}
+.pbot-work-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2)}
+/* Chat exposes participants and live state, not a second copy of the task. */
+.pbot-plan-strip { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--sp-2) var(--sp-3); margin-block:var(--sp-2); padding:var(--sp-2) var(--sp-3); min-width:0; max-width:100%; box-sizing:border-box; border:1px solid var(--glass-border); border-radius:var(--radius-md); background:var(--s-1); }
+.pbot-plan-members,.pbot-plan-flow { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); list-style:none; padding:0; margin:0; min-width:0; }
+.pbot-plan-members li { min-width:0; max-width:100%; }
+.pbot-role-pill { display:inline-flex; align-items:center; gap:var(--sp-2); min-width:0; max-width:100%; min-height:30px; padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1); box-sizing:border-box; border:1px solid var(--glass-border); border-radius:var(--radius-lg); background:var(--s-2); color:var(--t-1); font:inherit; font-size:var(--ac-fs-xs); line-height:var(--lh-body); vertical-align:middle; }
+.pbot-role-pill b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:var(--fw-semibold); }
+.pbot-plan-face { display:inline-flex; flex:none; pointer-events:none; }
+button.pbot-role-pill { cursor:pointer; transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out); }
+button.pbot-role-pill:hover { background:var(--s-3); border-color:var(--glass-border-strong); }
+button.pbot-role-pill:active { background:var(--s-2); }
+.pbot-role-pill:focus-visible,.pbot-plan-page summary:focus-visible,.pbot-plan-link:focus-visible { background-image:var(--focus-fill); }
+.pbot-chip-state { display:inline-flex; align-items:center; gap:var(--sp-1); flex:none; color:var(--t-2); font-size:var(--ac-fs-2xs); }
+.pbot-role-pill[data-state=running] .pbot-chip-state { color:var(--sem-run); }
+.pbot-role-pill:is([data-state=returned],[data-state=failed]) .pbot-chip-state { color:var(--sem-warn); }
+.pbot-role-pill:is([data-state=delivered],[data-state=passed]) .pbot-chip-state { color:var(--sem-ok); }
+.pbot-role-pulse { display:inline-block; width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:currentColor; animation:pbot-role-breathe 1.65s ease-in-out infinite alternate; }
+@keyframes pbot-role-breathe { from { opacity:.5; transform:scale(.78); } to { opacity:1; transform:scale(1); } }
+@media (prefers-reduced-motion:reduce) { .pbot-role-pulse { animation:none; } }
+.ui-btn.pbot-plan-link { margin-inline-start:auto; flex-shrink:0; color:var(--t-2); }
+.pbot-plan-page { display:grid; gap:var(--sp-4); min-width:0; justify-items:start; overflow-wrap:anywhere; font-size:var(--fs-sm); line-height:var(--lh-body); }
+.pbot-member-pane { box-sizing:border-box; height:100%; min-width:0; overflow:auto; padding:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-4); overflow-wrap:anywhere; color:var(--t-1); font-size:var(--fs-sm); line-height:var(--lh-body); user-select:text; }
+.pbot-member-pane > header,.pbot-member-nav { width:100%; display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; }
+.pbot-member-pane > header > .ui-btn,.pbot-member-nav > .ui-btn { margin-inline-start:auto; }
+.pbot-member-pane > header > span { color:var(--t-2); }
+.pbot-member-thread { display:grid; gap:var(--sp-3); width:100%; min-width:0; }
+.pbot-member-message { padding:var(--sp-3); background:var(--s-2); border-radius:var(--radius-sm); }
+.pbot-member-message strong,.pbot-member-meta,.pbot-member-note { font-size:var(--fs-xs); color:var(--t-2); }
+.pbot-member-message p,.pbot-plan-fold blockquote { margin:var(--sp-1) 0 0; white-space:pre-wrap; }
+.pbot-member-message .ui-btn { margin-top:var(--sp-2); }
+.pbot-plan-fold blockquote { border-inline-start:2px solid var(--glass-border-strong); padding-inline-start:var(--sp-3); }
+.pbot-plan-caption,.pbot-plan-flow,.pbot-plan-fold,.pbot-plan-reason,.pbot-plan-settings { width:100%; min-width:0; box-sizing:border-box; }
+.pbot-plan-caption { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:var(--sp-2); }
+.pbot-plan-caption h4,.pbot-plan-reason h4 { font-size:var(--fs-sm); font-weight:var(--fw-semibold); }
+.pbot-plan-caption > span,.pbot-plan-independent,.pbot-plan-assignment small,.pbot-plan-settings p { color:var(--t-2); font-size:var(--fs-xs); }
+.pbot-plan-flow { display:grid; align-items:start; gap:var(--sp-2); }
+.pbot-plan-flow li { display:grid; justify-items:start; gap:var(--sp-2); min-width:0; }
+.pbot-plan-edge { display:flex; align-items:center; gap:var(--sp-2); margin-inline-start:var(--sp-4); color:var(--t-2); font-size:var(--fs-xs); }
+.pbot-plan-edge::before { content:"↓"; color:var(--t-3); }
+.pbot-plan-assignment,.pbot-plan-settings,.pbot-plan-reason { display:grid; gap:var(--sp-2); }
+.pbot-plan-copy,.pbot-plan-reason p,.pbot-plan-fold p,.pbot-plan-assignment p { white-space:pre-wrap; }
+.pbot-plan-settings,.pbot-plan-reason { padding:var(--sp-3); background:var(--s-2); border-radius:var(--radius-sm); }
+.pbot-plan-reason { border-inline-start:2px solid var(--sem-warn); }
+.pbot-plan-fold { border-top:1px solid var(--glass-border); }
+.pbot-plan-fold summary { cursor:pointer; padding-block:var(--sp-2); color:var(--t-2); }
+.pbot-plan-fold > div { display:grid; gap:var(--sp-2); }
+/* Leave the completed strip compact until the user asks for the accepted text. */
+.pbot-plan-strip > .pbot-plan-fold { flex-basis:100%; }
+.pbot-plan-strip > .pbot-plan-fold > summary { width:fit-content; max-width:100%; color:var(--t-1); font-size:var(--ac-fs-sm); font-weight:var(--fw-semibold); }
+.pbot-plan-strip > .pbot-plan-fold > summary:hover { color:var(--accent); }
+.pbot-plan-strip > .pbot-plan-fold > summary:focus-visible { background-image:var(--focus-fill); }
+.pbot-final-item { min-width:0; overflow-wrap:anywhere; user-select:text; font-size:var(--ac-fs-sm); line-height:var(--lh-body); }
+.pbot-final-item h4,.pbot-final-item p { margin:0; }
+.pbot-final-item h4,.pbot-final-item small { color:var(--t-2); font-size:var(--ac-fs-xs); }
+.pbot-final-item > .pbot-reading { margin-block:var(--sp-1) var(--sp-2); }
+.pbot-final-review { border-top:1px solid var(--glass-border); padding-block-start:var(--sp-2); }
+/* BotReading（2026-12-13）：Bot 交付 / 成员回复按 Markdown 排版（回执策略），可切「看原文」。
+   排版沿用对话的 .ac-md 收紧，字号跟所在面板走（交付卡、成员页原来是 12–13 的纯文本，按对话正文 15 排会大一号）。
+   后面几条压过所在容器给纯文本写的 pre-wrap 与字色（.pbot-plan-fold p / .pbot-member-message p / .pbot-relay-text p / 外层引用块）：
+   渲染器在块与块之间留了换行，pre-wrap 会把它们显示成空行；代码块保持 pre、各自横向滚动，不跟着折行。 */
+.pbot-reading { display:grid; gap:var(--sp-2); width:100%; min-width:0; max-width:100%; color:var(--t-1); }
+.pbot-reading-head { display:flex; align-items:center; gap:var(--sp-2); min-width:0; }
+/* margin-block:0 压过 .pbot-member-message .ui-btn 的 margin-top（同权重、写在后面）：不压的话成员页里「看原文」比旁边标签低 2px（12-13 验收量的） */
+.pbot-reading-head .ui-btn { margin-block:0; margin-inline-start:auto; }
+.pbot-reading-label { min-width:0; color:var(--t-2); font-size:var(--fs-xs); }
+.pbot-reading > .pbot-md.ac-md.md-view { min-width:0; max-width:100%; padding:0; font-size:inherit; overflow-wrap:anywhere; }
+.pbot-reading > .pbot-md.ac-md.md-view :is(.md-p,.md-quote,li,td) { white-space:normal; }
+/* 表格：格子跟着外层 anywhere 折行时，自动表格会把列压到一两个字宽（英文词被拦腰折断）。表头不折、格子只在词间折，放不下就在 .md-tw 里横向滚 */
+.pbot-reading > .pbot-md.ac-md.md-view :is(th,td) { overflow-wrap:normal; }
+.pbot-reading > .pbot-md.ac-md.md-view th { white-space:nowrap; }
+/* 回执策略下围栏信息串整条进语言角标，可能很长：折成几行会盖住第一行代码。改成单行、超出省略（短的仍贴右），整串在「看原文」里 */
+.pbot-reading > .pbot-md.ac-md.md-view .md-codewrap[data-lang]::before { left:var(--sp-6); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:end; }
+.pbot-reading > .pbot-md.ac-md.md-view .md-p { color:inherit; }
+/* 回执里的链接点不动（只出 span、网址作为文字跟在后面）：文字跟周围正文同色，别用强调色装成能点的样子（总审 I2 / 台账 T2-m3）。
+   网址可能很长（带参数、data:）：任意处可折，表格格子里也折，不撑破面板 */
+.pbot-reading > .pbot-md.ac-md.md-view .md-link { color:inherit; opacity:1; }
+.pbot-reading > .pbot-md.ac-md.md-view .md-url { overflow-wrap:anywhere; }
+.pbot-reading > .pbot-md.ac-md.md-view .md-pre { white-space:pre; overflow-wrap:normal; }
+.pbot-reading > .pbot-reading-raw { margin:0; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; font-family:var(--font-mono); font-size:inherit; user-select:text; }
+
+/* The transcript is a scrolling flex column. A clipped card must keep its intrinsic height,
+   otherwise the flex shrink algorithm can collapse the entire approval to its two borders. */
+.pbot-inquiry { flex:none; min-width:0; width:100%; box-sizing:border-box; margin-block:var(--sp-4); color:var(--t-1); background:var(--s-1);
+ border:1px solid var(--glass-border-strong); border-radius:var(--radius-card); overflow:hidden; overflow-wrap:anywhere; text-align:start; }
+.pbot-inquiry-body { display:grid; gap:var(--sp-4); padding:var(--sp-7) var(--sp-8); }
+.pbot-inquiry :is(h3,p,dl,dd),.pbot-scope-form :is(h3,p) { margin:0; }
+.pbot-inquiry-body > header,.pbot-inquiry-body > header > span,.pbot-inquiry-meta > span,.pbot-scope-form > header,.pbot-authored > header { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); }
+.pbot-inquiry-body > header { justify-content:space-between; color:var(--t-2); font-size:var(--ac-fs-sm); font-weight:var(--fw-semibold); }
+.pbot-inquiry-body > header small { display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) var(--sp-3); border-radius:var(--radius-lg);
+ color:var(--sem-path); background:color-mix(in srgb,var(--sem-path) 12%,transparent); font-size:var(--ac-fs-xs); }
+.pbot-inquiry-body > header small::before { content:''; width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:currentColor; }
+.pbot-inquiry-body > h3 { font-size:var(--ac-fs-xl); font-weight:var(--fw-semibold); line-height:var(--lh-tight); }
+.pbot-inquiry-fields { display:grid; grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr)); gap:var(--sp-4); align-items:start; }
+.pbot-inquiry-fields dt,.pbot-inquiry-detail dt { color:var(--t-2); font-size:var(--ac-fs-xs); }
+.pbot-inquiry-fields dd { min-width:0; min-height:var(--ctl-h-md); display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2);
+ font-size:var(--ac-fs-md); font-weight:var(--fw-semibold); line-height:var(--lh-body); }
+.pbot-inquiry-roles dd { row-gap:var(--sp-1); }
+.pbot-inquiry .pbot-role-pill { min-height:var(--ctl-h-md); }
+.pbot-inquiry .pbot-role-pill b,.pbot-address-chip b { white-space:normal; overflow-wrap:anywhere; }
+.pbot-inquiry-edge { display:inline-flex; color:var(--t-2); }
+.pbot-inquiry-note,.pbot-inquiry-ack,.pbot-inquiry-meta { font-size:var(--ac-fs-sm); line-height:var(--lh-body); color:var(--t-2); }
+.pbot-inquiry-meta { justify-self:end; }
+.pbot-inquiry-meta > span { color:var(--t-2); }
+.pbot-inquiry-fold { min-width:0; }
+.pbot-inquiry-fold summary { width:fit-content; max-width:100%; cursor:pointer; font-size:var(--ac-fs-sm); color:var(--t-2); padding-block:var(--sp-1); }
+.pbot-inquiry-detail { margin-block-start:var(--sp-3); padding:var(--sp-4); display:grid; gap:var(--sp-4); background:var(--s-2); border-radius:var(--radius-md); }
+.pbot-inquiry-detail dl { display:grid; grid-template-columns:fit-content(40%) minmax(0,1fr); gap:var(--sp-2) var(--sp-4); }
+.pbot-inquiry-detail dd { white-space:pre-wrap; font-size:var(--ac-fs-sm); line-height:var(--lh-body); }
+.pbot-inquiry-ack { display:flex; align-items:baseline; gap:var(--sp-3); cursor:pointer; }
+.pbot-inquiry-ack input,.pbot-scope-role input { flex:none; margin:0; accent-color:var(--accent); }
+.pbot-inquiry > footer,.pbot-scope-form > footer { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--sp-2);
+ padding:var(--sp-4) var(--sp-7); border-top:1px solid var(--glass-border); background:var(--s-2); }
+.pbot-inquiry > footer button,.pbot-scope-form > footer button { white-space:normal; height:auto; min-height:var(--ctl-h-md); }
+.pbot-inquiry > footer [data-plan-revise] { margin-inline-end:auto; }
+.pbot-inquiry :is(input,summary):focus-visible,.pbot-scope-form :is(input,select):focus-visible { background-image:var(--focus-fill); }
+.pbot-authored { margin-block:var(--sp-4); min-width:0; }
+.pbot-authored header { font-size:var(--ac-fs-sm); color:var(--t-2); }
+.pbot-authored header small { font-size:var(--ac-fs-xs); }
+.pbot-authored > .pbot-reading { margin:var(--sp-2) 0 0 var(--sp-8); width:auto; font-size:var(--ac-fs-md); line-height:var(--lh-body); }
+
+.pbot-address { min-width:0; display:grid; gap:var(--sp-2); }
+.pbot-address-bar,.pbot-people,.pbot-address-chip,.pbot-scope-choices,.pbot-scope-role { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); min-width:0; }
+.pbot-address-bar > small,.pbot-people > small { font-size:var(--ac-fs-xs); color:var(--t-2); }
+.pbot-address-chip { display:inline-flex; flex-wrap:nowrap; max-width:100%; min-height:var(--ctl-h-md); padding:var(--sp-1) var(--sp-3); cursor:pointer;
+ border:1px solid var(--glass-border); border-radius:var(--radius-lg); background:var(--s-2); color:var(--t-1); font:inherit; font-size:var(--ac-fs-sm); }
+.pbot-address-chip:not(:disabled):hover,.pbot-scope-role:has(input:not(:disabled)):hover { background:var(--s-3); }
+.pbot-address-chip:not(:disabled):active,.pbot-scope-role:has(input:not(:disabled)):active { background:var(--s-1); }
+.pbot-address-chip[aria-pressed=true],.pbot-scope-role:has(input:checked) {
+  background-color: var(--sel-bg); }
+.pbot-address-chip:disabled { opacity:var(--disabled-opacity,.55); cursor:var(--cursor-default); }
+.pbot-people { padding-block:var(--sp-1); }
+.pbot-address .pbot-face { width:var(--ctl-h-sm); height:var(--ctl-h-sm); flex:none; }
+.pbot-address-state { display:inline-flex; align-items:center; min-width:0; }
+.ui-btn.pbot-scope-open { margin-inline-start:auto; color:var(--t-2); }
+.pbot-scope-form { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--sp-4); max-height:min(40cqh,24rem); overflow:auto; overscroll-behavior:contain;
+ padding:var(--sp-5); color:var(--t-1); background:var(--s-1); border:1px solid var(--glass-border-strong); border-radius:var(--radius-md); font-size:var(--ac-fs-sm); line-height:var(--lh-body); overflow-wrap:anywhere; }
+.pbot-scope-form > header { justify-content:space-between; flex-wrap:nowrap; }
+.pbot-scope-form h3 { font-size:var(--ac-fs-md); }
+.pbot-scope-form p { color:var(--t-2); }
+.pbot-scope-form .pbot-scope-balance { color:var(--t-1); font-weight:var(--fw-semibold); }
+.pbot-scope-binding b { display:block; color:var(--t-1); }
+.pbot-scope-form fieldset { min-width:0; padding:0; margin:0; border:0; }
+.pbot-scope-form legend { padding:0 0 var(--sp-2); }
+.pbot-scope-role { font-size:var(--ac-fs-sm); cursor:pointer; padding:var(--sp-1) var(--sp-3); min-height:var(--ctl-h-md); max-width:100%;
+ border:1px solid var(--glass-border); border-radius:var(--radius-md); background:var(--s-2); }
+.pbot-scope-role b { font-weight:var(--fw-medium); }
+.pbot-scope-limits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-4); }
+.pbot-scope-limits label { display:grid; gap:var(--sp-1); font-size:var(--ac-fs-xs); color:var(--t-2); }
+.pbot-scope-limits :is(input,select) { box-sizing:border-box; min-width:0; width:100%; min-height:var(--ctl-h-md); padding-inline:var(--sp-3);
+ color:var(--t-1); border:1px solid var(--glass-border-strong); border-radius:var(--radius-sm); background:var(--s-2); font:inherit; font-size:var(--ac-fs-sm); }
+.pbot-scope-form > footer { padding:var(--sp-3) 0 0; background:transparent; }
+@container (max-width:640px) {
+ .pbot-inquiry-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .pbot-inquiry-roles { grid-column:1/-1; }
+}
+@container (max-width:390px) {
+ .pbot-inquiry-body { padding:var(--sp-5); gap:var(--sp-3); }
+ .pbot-inquiry-detail dl { grid-template-columns:minmax(0,1fr); gap:var(--sp-1); }
+ .pbot-inquiry-detail dd { margin-block-end:var(--sp-2); }
+ .pbot-inquiry > footer { padding:var(--sp-3); }
+ .pbot-inquiry-meta { justify-self:start; }
+ .pbot-scope-form { max-height:36cqh; }
+}
+
+/* Workbar content only. Chrome and transitions are ConversationShelf's in both layouts. */
+.pbot-shelf-members,.pbot-shelf-plan {display:grid;justify-items:start;gap:var(--sp-3);padding:var(--sp-4);min-width:0}
+.pbot-shelf-members {justify-items:stretch}
+.pbot-shelf-members > div {min-width:0;max-width:100%}
+.pbot-shelf-plan {padding:var(--sp-5);overflow:auto}
+.pbot-shelf-plan small,.pbot-shelf-plan > span {color:var(--t-2)}
+/* The strip's「待做 / 做完」 (agentChat/conversationShelf.css does the same to a personal chat's steps) */
+.cs-window[data-plan-show='todo'] .pbot-shelf-plan > .pbot-role-pill:is([data-state='delivered'],[data-state='passed']),
+.cs-window[data-plan-show='done'] .pbot-shelf-plan > .pbot-role-pill:not([data-state='delivered'],[data-state='passed']) {display:none}
+.pbot-shelf-digest {display:grid;gap:var(--sp-1);padding:0 var(--sp-4) var(--sp-4);color:var(--t-2)}
+.pbot-shelf-digest code {overflow-wrap:anywhere}
+.pbot-shelf-crew .pbot-plan-page {margin-block:var(--sp-3);padding-inline:var(--sp-2)}
+/* Real members on top, the text-only rounds under them: one page that scrolls, not two lists each scrolling by itself */
+.pbot-crew-page {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pbot-crew-page > .cs-library {overflow:visible}
+.pbot-crew-page > .cs-log-head {margin-inline:var(--sp-6)}
+
+/* Shared composer chrome owns the box/actions. Only the compact Bot target is different. */
+.pbot-composer-foot.ac-toolbar-foot { padding:var(--sp-2) var(--sp-1); }
+.pbot-composer-foot .ac-toolbar-context { flex-wrap:wrap; min-width:0; }
+.pbot-composer-foot .pbot-address--compact { max-width:100%; }
+/* The project name gives way first: it ellipsizes (full name on hover) instead of wrapping alone onto another row. */
+.pbot-composer-foot .ac-toolbar-location { flex:1 1 4rem; }
+.pbot-composer-identity { display:inline-flex; align-items:center; min-width:0; gap:var(--sp-3); }
+.pbot-composer-identity .pbot-face,.pbot-people .pbot-face { width:var(--ctl-h-sm); height:var(--ctl-h-sm); flex:none; }
+.pbot-composer-merge { flex:none; margin-inline-start:auto; }
+.pbot-composer-preview-note { color:var(--t-2); font-size:var(--ac-fs-sm); overflow-wrap:anywhere; }
+.pbot-composer-preview-note p { margin:0 0 var(--sp-4); }
+.pbot-workflow-budget { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); color:var(--t-2); font-size:var(--ac-fs-sm); }
+.pbot-workflow-budget > div { display:grid; gap:var(--sp-1); flex:1 1 auto; }
+.pbot-workflow-budget small { color:var(--t-3); }
+.pbot-workflow-budget label { display:inline-flex; align-items:center; gap:var(--sp-1); }
+.pbot-workflow-budget input { width:5.5em; }
+
+/* 合回主线的确认面板（BotMergePanel.tsx）：贴在输入框上方，不是全局弹窗 */
+.pbot-merge { display:grid; gap:var(--sp-2); margin-inline:var(--sp-1); font-size:var(--ac-fs-sm); line-height:var(--lh-body); }
+.pbot-merge > strong { color:var(--t-1); }
+.pbot-merge p { margin:0; overflow-wrap:anywhere; }
+.pbot-merge-chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.pbot-merge-chips svg:last-child:not(:first-child) { transition:transform var(--dur-med) var(--ease-out); }
+.pbot-merge-chips [aria-expanded=true] svg:last-child { transform:rotate(90deg); }
+.pbot-merge-files { margin:0; padding:var(--sp-2) var(--sp-4); list-style:none; max-height:9rem; overflow:auto; font-family:var(--font-mono); }
+.pbot-merge-output { margin:0; max-height:10rem; overflow:auto; padding:var(--sp-2) var(--sp-3); border-radius:var(--radius-sm); background:var(--s-2); font-family:var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.pbot-merge-actions { display:flex; flex-wrap:wrap; gap:var(--sp-2); justify-content:flex-end; }
+/* 右上角「历史」「新建」：胶囊本身的样子在 historyPanel.css，和普通对话同一条 */
+.pbot-head-pills{display:inline-flex;align-items:center;gap:var(--sp-2);flex:none}

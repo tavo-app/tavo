@@ -1,0 +1,300 @@
+/* 两个鼠标交互效果。
+ *
+ * 效果原理取自 React Bits 的 BorderGlow / GlareHover（MIT）：
+ *   https://github.com/DavidHDev/react-bits
+ *   上游 commit b9158acb37e7bdfd6c5bc5894da1826fe1d05a6b · 取用于 2026-08-06
+ *   BorderGlow.tsx sha256 149a88f0ea7c4a7b · GlareHover.tsx sha256 07819e64dc38ddc2
+ *
+ * 但**没有直接用它们的组件**（副本已删，要对账拿上面的 sha 去上游取），原因有三：
+ *
+ *   1. 那两个组件的 className 全是 Tailwind（含 `rounded-[inherit]`、`-z-[1]`
+ *      这类任意值语法），而本项目手写 CSS、没装 Tailwind —— 直接用会「挂载成功、
+ *      控制台零报错、完全没有样式」，是最难查的那种坏法
+ *   2. BorderGlow 自带 backgroundColor / borderRadius，包在现有卡片外面会和
+ *      玻璃质感打架，等于把卡片重画一遍
+ *   3. 它每次 mousemove 要跑四个 setState。画布上同屏十几个节点时，
+ *      那是十几棵子树跟着鼠标重渲染 —— 这里改成写 CSS 变量，零 React 重渲染
+ *
+ * 用法：给元素加 class 即可，不用改 JSX 结构。
+ *   .glow-edge   卡片：鼠标靠近哪条边，那条边渗出光晕（需配合 useEdgeGlow）
+ *   .glare       按钮：鼠标移入时一道斜高光扫过，像光划过玻璃（纯 CSS）
+ *
+ * 文件末尾另有一节 CTA 按钮的立体质感（受光渐变 + 按下去的位移），
+ * 作用在同一批选择器上 —— 放一个文件里是为了改的时候不会只改一半。
+ */
+
+/* ── 边缘光晕：只亮边框，不动卡片本身的底色 ────────────────────
+   实现要点是那两行 mask：用 padding-box 和 border-box 两张遮罩做 xor，
+   把中间掏空，radial-gradient 就只剩下边框那一圈可见。
+   直接给 border-color 上渐变是做不到「跟着鼠标走」的。 */
+/* 只给「本来没有定位」的元素补 relative。
+   **画布节点绝不能进这条** —— .cfile-node 是 position:absolute，
+   被覆盖成 relative 的话整个画布布局当场崩掉。它已经是定位上下文，
+   ::before 直接就以它为基准，不需要这一行。 */
+.glow-edge {
+  position: relative;
+}
+
+/* 效果本体。左边是通用类，右边是项目里实际用上的地方 ——
+   集中在这里列，想撤掉哪处删个选择器就行，不用翻 JSX。 */
+.glow-edge::before,
+.cfile-node::before {
+  content: '';
+  position: absolute;
+  /* inset:0 而不是 -1px：.cfile-node 带 overflow:hidden，
+     外扩一像素会被整圈裁掉，光晕直接看不见 */
+  inset: 0;
+  border-radius: inherit;
+  /* 1.5px 而不是 1px：画布常年挂着 scale()，缩到 0.8 倍时 1px 只剩不到两个物理像素，
+     实测截图里几乎看不出来。这里粗一点，缩放后仍是一条看得清的光边 */
+  padding: 1.5px;
+  /* --gx/--gy 由 useEdgeGlow 写进来，默认放在中心，避免首帧闪到左上角 */
+  background: radial-gradient(
+    var(--glow-size, 200px) circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(var(--accent-rgb), 0.85),
+    rgba(var(--accent-rgb), 0.2) 42%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-med) ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.glow-edge:hover::before,
+.cfile-node:hover::before {
+  opacity: 1;
+}
+
+/* ── 斜向高光扫过：纯 CSS，一个 class 给任意按钮 ────────────────
+   原组件用 JS 改 backgroundPosition，其实 :hover + transition 就够，
+   少一层 React 组件、少一次 re-render。 */
+/* 项目里的主操作按钮，和通用的 .glare 一起吃这套规则。
+   **挑的是天天点的那几个**：.term-input-send（对话框的发送）才是高频入口
+   （原先还有终端命令条的「启动」.ab-launch，命令条 2026-12-15 已删）；.primary-btn 只在空状态露一次面，
+   光挂它等于没挂 —— 实测画布上一个都数不到。 */
+.glare,
+.primary-btn,
+.sec-primary,
+.upd-go,
+.term-input-send,
+.wk-primary {
+  position: relative;
+  /* 高光扫到边界要被裁掉，否则会溢出到相邻元素上 */
+  overflow: hidden;
+}
+
+.glare::after,
+.primary-btn::after,
+.sec-primary::after,
+.upd-go::after,
+.term-input-send::after,
+.wk-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    -45deg,
+    transparent 60%,
+    rgba(255, 255, 255, var(--glare-strength, 0.18)) 70%,
+    transparent 100%
+  );
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+  background-position: -100% -100%;
+  transition: background-position var(--dur-xslow) ease;
+  pointer-events: none;
+}
+
+.glare:hover::after,
+.primary-btn:hover::after,
+.sec-primary:hover::after,
+.upd-go:hover::after,
+.term-input-send:hover::after,
+.wk-primary:hover::after {
+  background-position: 100% 100%;
+}
+
+/* 实心主色按钮：底色本来就亮，白高光要更足才看得见 */
+.primary-btn::after,
+.upd-go::after,
+.wk-primary::after {
+  --glare-strength: 0.4;
+}
+
+/* 禁用态不该有任何「可以点」的暗示 */
+.glare:disabled::after,
+.primary-btn:disabled::after,
+.sec-primary:disabled::after,
+.upd-go:disabled::after,
+.term-input-send:disabled::after,
+.wk-primary:disabled::after {
+  display: none;
+}
+
+/* 通用类想要更亮的高光时加 .strong */
+.glare.strong::after {
+  --glare-strength: 0.3;
+}
+
+/* 一动不动地看久了会腻，但这两个效果都只在 hover 时发生 ——
+   系统开了「减弱动态效果」就整个关掉，别跟无障碍设置对着干 */
+@media (prefers-reduced-motion: reduce) {
+  .glow-edge::before,
+  .glare::after {
+    transition: none;
+  }
+  .glare:hover::after,
+  .primary-btn:hover::after,
+  .sec-primary:hover::after,
+  .upd-go:hover::after,
+  .term-input-send:hover::after,
+  .wk-primary:hover::after {
+    background-position: -100% -100%;
+  }
+}
+
+/* ── CTA 按钮的立体质感 ──────────────────────────────────────────
+   光从上方来：顶沿受光提亮、底沿背光压暗，再垫一层投影把按钮从背景里托起来。
+   全部用半透明黑白叠加，不写死颜色 —— 主题色从 #a2b9e0 换成别的（暗色主题是
+   #f78bb0）时按钮自动跟着变，不用维护第二套色值。
+
+   两类 CTA 材质不同，不能一套参数糊上去：
+     实心主色（.wk-primary / .upd-go）              → 做成物理按键，渐变敢给
+     玻璃淡底（.primary-btn / .sec-primary）        → 本来就是通透材质，
+                                                      做成实心塑料就毁了，只给极轻的受光 */
+
+.wk-primary:not(:disabled),
+.upd-go:not(:disabled),
+.primary-btn:not(:disabled),
+.sec-primary:not(:disabled) {
+  /* 各按钮原本的 transition 五花八门（filter/opacity/background），这里统一列全 ——
+     只写 box-shadow/transform 会把人家原来的过渡覆盖没。
+
+     **`:not(:disabled)` 在这里和下面那组是同一个用途：抢权重。** 单类选择器时
+     「后加载的赢」，而 `base.css` 恰恰是最后注入的（main.tsx 里 `import { App }`
+     排在 `import './styles/base.css'` 之前，App 那棵依赖树含本文件，先求值）——
+     它的 `.primary-btn { transition: background 0.15s }` 会把这整份列表顶掉，
+     于是 hover 的 translateY 与 box-shadow 变成瞬跳。五个按钮里只有 `.primary-btn`
+     坏，因为只有它在 base.css 里另写了一份 transition。2026-08-19 交叉验证确认。 */
+  transition:
+    background var(--dur-fast),
+    filter var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast),
+    transform 0.09s;
+}
+
+/* ── 实心主色：做成能按下去的物理按键 ── */
+/* `:not(:disabled)` 不只是为了排除禁用态，更是**为了抢过原规则的 background 简写**：
+   .primary-btn 那边写的是 `background: var(--accent-soft)`，简写会把 background-image
+   一并重置成 none。同为单类选择器时后加载的赢，实测玻璃这组就这么被清空了 ——
+   加个伪类把权重提上去，谁先加载都不影响。 */
+.wk-primary:not(:disabled),
+.upd-go:not(:disabled) {
+  /* background-image 叠在各自的 background-color 之上，不动底色本身 */
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(0, 0, 0, 0.12)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 var(--ink-1),
+    0 1px 2px var(--ink-2),
+    0 3px 8px var(--ink-1);
+}
+
+.wk-primary:not(:disabled):hover,
+.upd-go:not(:disabled):hover {
+  /* 抬高一点点。位移只有 0.5px，够形成「浮起来了」的错觉又不会让排版跳 */
+  transform: translateY(-0.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 var(--ink-1),
+    0 2px 4px var(--ink-2),
+    var(--shadow-sm);
+}
+
+/* ── 玻璃淡底：保持通透，只描出受光的边 ── */
+.primary-btn:not(:disabled),
+.sec-primary:not(:disabled) {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0) 55%,
+    rgba(0, 0, 0, 0.06)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px var(--ink-1);
+}
+
+.primary-btn:not(:disabled):hover,
+.sec-primary:not(:disabled):hover {
+  transform: translateY(-0.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 6px var(--ink-1);
+}
+
+/* ── 按下去：渐变翻过来 + 沉下去 ──
+   受光面从顶部换到底部，等于光源不变、按钮面朝下倾斜了 —— 这是「凹陷」的视觉依据。
+   光靠 translateY 而不翻渐变，会像整个按钮在往下滑而不是被按进去。 */
+.wk-primary:not(:disabled):active,
+.upd-go:not(:disabled):active,
+.primary-btn:not(:disabled):active,
+.sec-primary:not(:disabled):active {
+  transform: translateY(1px);
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.16),
+    rgba(255, 255, 255, 0.02) 54%,
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow:
+    inset 0 2px 4px var(--ink-1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 var(--ink-1);
+}
+
+/* 按不动的按钮不该看起来能按 */
+.wk-primary:disabled,
+.upd-go:disabled,
+.primary-btn:disabled,
+.sec-primary:disabled {
+  background-image: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 「减弱动态效果」下：立体感（渐变/阴影）留着，位移去掉 —— 前者是静态质感，
+   后者才是会让人不适的运动 */
+@media (prefers-reduced-motion: reduce) {
+  .wk-primary,
+  .upd-go,
+  .primary-btn,
+  .sec-primary {
+    transition: background var(--dur-fast), filter var(--dur-fast), opacity var(--dur-fast);
+  }
+  .wk-primary:not(:disabled):hover,
+  .upd-go:not(:disabled):hover,
+  .primary-btn:not(:disabled):hover,
+  .sec-primary:not(:disabled):hover,
+  .wk-primary:not(:disabled):active,
+  .upd-go:not(:disabled):active,
+  .primary-btn:not(:disabled):active,
+  .sec-primary:not(:disabled):active {
+    transform: none;
+  }
+}

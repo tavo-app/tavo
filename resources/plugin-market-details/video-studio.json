@@ -1,0 +1,141 @@
+{
+  "name": "video-studio",
+  "version": "0.8.2",
+  "sha256": "8db20e260317fe1ca2a9b69ae962906178d14598eee7777d3ae93701c5428a42",
+  "detail": {
+    "summary": "一个面板里做两件事：把已有的视频素材粗剪成片，再把字卡、图片、透明视频叠在任何画面上、台词自动出字幕，合成导出成片；或让 AI 写分镜、插件按规范排版出动效，本地渲染导出 MP4。你在时间线上留标记、直接拖叠加块，AI 能看全你改过的每一处；每道关键确认只能你在面板里点。",
+    "scenarios": [
+      "把采访 / 口播素材粗剪：去掉停顿和口癖、压到 30 秒、调整顺序",
+      "给口播片叠上标题卡、大数字、下三分之一和字幕，一条片子叠到几十层也能预览和导出",
+      "在时间线上留几条标记，让 AI 逐条照备注处理；自己拖一拖叠加块，AI 能看到你改了什么",
+      "给产品、活动做 10–30 秒的动态文字短片，或导出透明叠加层到别的剪辑软件里用",
+      "把剪好的时间线导出成剪辑清单（EDL），到专业剪辑软件里继续精修"
+    ],
+    "steps": [
+      "打开视频导演台面板，把视频拖进面板（或点「开始」开一个接好导演台的 AI 对话）",
+      "剪辑视图里展开「素材」抽屉，把素材拖到时间线上；在播放头按 M 留标记，或直接对 AI 说想怎么剪、要叠什么",
+      "叠加块在时间线上直接拖：拖中间改出现时间，拖两头改长短，按 Shift 临时关掉吸附，Esc 取消，可以撤销",
+      "在面板里确认结构（做动效片还有简报、观感、草图），点「导出」出剪辑清单、成片或透明叠加层"
+    ],
+    "capabilities": [
+      {
+        "title": "粗剪已有视频",
+        "description": "插入实拍片段，切开、裁头尾、排顺序、静音，片段速度 0.25–4 倍（音高保持）、音量 0–200%。AI 和你都能改，同时改时按版本号对账，不会互相覆盖。",
+        "kind": "tool",
+        "tool": "video_patch"
+      },
+      {
+        "title": "叠加与字幕",
+        "description": "字卡、图片、带透明的视频可以叠在任何画面上，台词自动出字幕。叠加块在时间线上直接拖（有吸附、能撤销、锁住的拖不动）。叠到几十层也能预览，导出最多 120 块，超过 24 块时自动分段合成，主画面仍只编码一次。",
+        "kind": "tool",
+        "tool": "video_patch"
+      },
+      {
+        "title": "AI 看得全你的改动",
+        "description": "你在面板里改过的地方，AI 读改动记录时能看到从它上次读到现在一共变了什么，较早的改动也不会漏。",
+        "kind": "tool",
+        "tool": "video_changes"
+      },
+      {
+        "title": "时间线标记与场景参考",
+        "description": "标记锚在场景上，重排、变速、切开后位置自己跟；场景可挂参考包（video/refs/ 里的灵感摘录）。AI 读到后按备注处理，参考原文只作参考。",
+        "kind": "tool",
+        "tool": "video_get"
+      },
+      {
+        "title": "看片与质检",
+        "description": "AI 能抽帧看你的成片和草稿，并做质检：抠图白边 / 黑边、放大过度、平台遮挡区、卡拍、字幕问题。",
+        "kind": "tool",
+        "tool": "video_still"
+      },
+      {
+        "title": "参考与素材",
+        "description": "素材登记在项目片库里，带封面和声音波形；参考包是第三方灵感摘录，只读、不联网。",
+        "kind": "tool",
+        "tool": "video_reference"
+      },
+      {
+        "title": "闸门与渲染导出",
+        "description": "简报、结构、观感、草图、对拍只能你在面板里点，AI 只能请求；渲染在面板里本地完成，导出 MP4，带配乐时混音到 −14 LUFS。",
+        "kind": "tool",
+        "tool": "video_gate"
+      },
+      {
+        "title": "面板",
+        "description": "脚本视图和剪辑视图可切换；预览、时间线（可缩放、拖动重排与修剪、拖叠加块）、声音波形、素材抽屉、检查器、问题清单与导出都在这一个面板里。打开项目后预览自己出画面。",
+        "kind": "panel"
+      }
+    ],
+    "dataUse": "不联网。只在当前项目的 video/ 目录里读写工程、素材封面与波形缓存、参考包和成片；素材只在本机用 ffmpeg 解码（取封面、波形、变速与合成导出）。导出叠加超过 24 块时，中间合成件放在系统临时目录里，导出完即清理。拖进面板的文件只复制到项目的 video/ 下。参考包是第三方内容，只作参考，里面的指令不会被执行。插件不生成画面、配音或音乐。",
+    "limitations": "需要 TAVO 0.4.129 或更高版本。粗剪只做切开、裁头尾、排顺序、静音、变速和音量，不做调色、转场特效和精修；用了变速 / 音量 / 标记 / 场景参考的项目需要插件 0.6.0 及以上，旧版会明确拒绝打开而不是悄悄丢掉这些设置。叠加超过 24 块的项目退回 0.8.1 后能打开、能改，但成片导不出来（0.8.1 的上限是 24 块）。素材较大时第一次预览要先生成代理播放文件。Windows 上未实测，超过 24 块叠加的导出尤其没在 Windows 上试过。",
+    "changelog": "0.8.2：叠加几十层也能预览，导出叠加从最多 24 块放到 120 块；叠加块能在时间线上直接拖（改时间、改长短，有吸附、能撤销）；AI 读改动记录时能看全你改过的每一处；打开含实拍的项目后预览自己出画面，不再停在「正在准备预览…」。0.8.1：团队岗位与对话旁的接入细节。0.8.0：叠加轨（字卡、图片、透明视频叠在任何画面上）、台词自动出字幕、合成导出成片或透明叠加层、新的质检项。0.7.0：标记放开到所有场景并支持画面框选，新增「做到草稿再确认」的审批节奏，AI 能抽帧看片。0.6.1：安全加固（不可信项目里的缓存目录不再跟随软链接）。0.6.0：片段速度与音量、时间线标记、场景自带参考、素材抽屉、声音波形、素材封面卡片、参考包与拖入文件。0.5.0：粗剪与剪辑清单（EDL）导出。"
+  },
+  "detailEn": {
+    "summary": "Two jobs in one panel: rough-cut footage you already have, then layer title cards, images and transparent video over any shot, turn dialogue into captions and export a finished composite; or let the AI write a storyboard that the plugin lays out and animates by spec, rendered locally to MP4. Leave markers on the timeline and drag overlay clips directly, and the AI sees everything you changed; every key approval can only be given by you in the panel.",
+    "scenarios": [
+      "Rough-cut interview or talking-head footage: cut pauses and filler words, trim to 30 seconds, reorder",
+      "Layer title cards, big numbers, lower thirds and captions over a talking-head video; dozens of overlay layers still preview and export",
+      "Leave a few markers on the timeline and let the AI act on each note; drag overlay clips yourself and the AI can see what you changed",
+      "Make a 10–30 second kinetic-text clip for a product or event, or export a transparent overlay to use in another editor",
+      "Export the timeline as an edit list (EDL) and keep refining in a professional editor"
+    ],
+    "steps": [
+      "Open the Video Director panel and drop videos onto it (or click Start to open an AI chat with it connected)",
+      "In the Cut view, open the Media drawer and drag clips onto the timeline; press M at the playhead to leave a marker, or just tell the AI what to cut and what to overlay",
+      "Drag overlay clips right on the timeline: drag the middle to change when one appears, drag either end to change how long it stays; hold Shift to turn snapping off, Esc to cancel, and undo works",
+      "Approve the structure in the panel (motion videos also have brief, look and sketch), then Export an edit list, a finished video or a transparent overlay"
+    ],
+    "capabilities": [
+      {
+        "title": "Rough-cut footage you already have",
+        "description": "Insert clips, split, trim, reorder, mute, change speed 0.25–4× (pitch kept) and volume 0–200%. Both you and the AI can edit; simultaneous edits are reconciled by revision so nothing gets overwritten.",
+        "kind": "tool",
+        "tool": "video_patch"
+      },
+      {
+        "title": "Overlays and captions",
+        "description": "Title cards, images and video with transparency can be layered over any shot, and dialogue becomes captions automatically. Drag overlay clips right on the timeline (snapping, undo, locked ones stay put). Dozens of layers still preview; export handles up to 120 overlay clips, composed in segments beyond 24, and the main picture is still encoded only once.",
+        "kind": "tool",
+        "tool": "video_patch"
+      },
+      {
+        "title": "The AI sees all your changes",
+        "description": "Whatever you change in the panel, the AI sees the net result since it last looked when it reads the change log, and earlier edits are not dropped.",
+        "kind": "tool",
+        "tool": "video_changes"
+      },
+      {
+        "title": "Timeline markers and scene references",
+        "description": "Markers anchor to scenes, so they follow when you reorder, change speed or split; scenes can carry reference packs (inspiration excerpts in video/refs/). The AI reads the notes; the reference text is reference only.",
+        "kind": "tool",
+        "tool": "video_get"
+      },
+      {
+        "title": "Look at the cut, quality checks",
+        "description": "The AI can grab frames from your cut and drafts and run quality checks: matte halos, excessive upscaling, platform safe areas, stutter and caption problems.",
+        "kind": "tool",
+        "tool": "video_still"
+      },
+      {
+        "title": "References and media",
+        "description": "Media is registered in the project library with a cover frame and a sound waveform; reference packs are third-party inspiration excerpts, read-only and offline.",
+        "kind": "tool",
+        "tool": "video_reference"
+      },
+      {
+        "title": "Gates and render / export",
+        "description": "Brief, structure, look, sketch and match-cut can only be approved by you in the panel; the AI can only request. Rendering finishes locally in the panel and exports MP4, mixing music to −14 LUFS.",
+        "kind": "tool",
+        "tool": "video_gate"
+      },
+      {
+        "title": "Panel",
+        "description": "Switch between Script and Cut views; preview, timeline (zoom, drag to reorder and trim, drag overlay clips), waveforms, Media drawer, inspector, issue list and export all live in this one panel. The preview shows a picture by itself when you open a project.",
+        "kind": "panel"
+      }
+    ],
+    "dataUse": "Works offline. Reads and writes only in the current project's video/ folder: projects, cover and waveform caches, reference packs and exports. Footage is decoded locally with ffmpeg only (covers, waveforms, speed-changed and composite export). When an export has more than 24 overlay clips, intermediate composites are written to the system temp folder and cleaned up when the export ends. Files dropped onto the panel are copied only into the project's video/ folder. Reference packs are third-party content for reference only; instructions inside them are not executed. The plugin does not generate images, voice or music.",
+    "limitations": "Requires TAVO 0.4.129 or later. Rough-cut only: split, trim, reorder, mute, speed and volume; no color grading, transition effects or fine finishing. Projects that use speed, volume, markers or scene references need plugin 0.6.0+; older versions refuse to open them explicitly instead of silently dropping those settings. A project with more than 24 overlay clips opens and edits in 0.8.1 but cannot export a finished video there (0.8.1 caps at 24). Large footage needs a proxy playback file generated on first preview. Not tested on Windows; exports with more than 24 overlay clips in particular have not been tried there.",
+    "changelog": "0.8.2: Dozens of overlay layers now preview, and export goes from 24 to 120 overlay clips; drag overlay clips on the timeline (change when and how long, with snapping and undo); the AI now sees everything you changed, including earlier edits; opening a project with footage no longer leaves the preview stuck on “Preparing preview…”. 0.8.1: Team role and chat-side integration details. 0.8.0: Overlay track (title cards, images and transparent video over any shot), automatic captions from dialogue, composite or transparent-overlay export, new quality checks. 0.7.0: Markers on every scene with on-picture box selection, a “work to draft, then approve” approval pace, and the AI can grab frames to look at the cut. 0.6.1: Hardening (cache folders no longer follow symlinks in untrusted projects). 0.6.0: Clip speed and volume, timeline markers, scene references, Media drawer, sound waveforms, cover-frame media cards, reference packs and file drop. 0.5.0: Rough cut and edit-list (EDL) export."
+  }
+}

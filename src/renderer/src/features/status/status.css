@@ -1,0 +1,126 @@
+/* ---------- 三个状态 icon ---------- */
+.st-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+/* running：三个点轮番上跳。
+   曲线用 --ease-spring（.34,1.56,.64,1）—— 小控件的那条轻弹（抽屉 2026-10-08 起已改不过冲），
+   超过 1 的那一段就是「轻微回弹」。相位差 120ms 让它读起来是「一个波」而不是三个点各跳各的。 */
+.st-running { gap: 2px; }
+.st-running i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: st-bounce 0.9s var(--ease-spring) infinite;
+}
+.st-running i:nth-child(2) { animation-delay: 0.12s; }
+.st-running i:nth-child(3) { animation-delay: 0.24s; }
+@keyframes st-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+
+/* approval：整体缓慢呼吸。三者中唯一「持续动但不前进」的，对应「卡住」这个语义。 */
+.st-approval { animation: st-breathe 1.8s ease-in-out infinite; }
+@keyframes st-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* done：入场时对勾描一次，之后静止。
+   58 是这条路径的大致长度，取整即可——只要 ≥ 真实长度，描边动画就完整。 */
+.st-check {
+  stroke-dasharray: 58;
+  stroke-dashoffset: 0;
+  animation: st-draw 0.42s ease-out 1;
+}
+@keyframes st-draw {
+  from { stroke-dashoffset: 58; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-running i, .st-approval, .st-check { animation: none; }
+}
+
+/* 抽屉项目行右侧的状态徽章：只有 icon 和计数，没有文字 */
+.cd-proj-badge.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  padding: 0;
+}
+.cd-proj-badge.st b {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  opacity: 0.75;
+}
+
+/* ---------- 状态团子（StatusDango）：状态栏的行用它，之后待办小条 / 灵动岛也用 ----------
+   一只裸团子（无底框）+ 右下角标。脸 / 颜色 / 角标的对应关系在 statusDangoModel.ts；这里只管摆。
+   --dg-s（方块边长）与 --dg-b（角标直径）由组件按尺寸内联写入。 */
+.st-dg {
+  --c: var(--sem-run);
+  --dg-ring: 2px; /* 角标外圈的留白 */
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--dg-s);
+  height: var(--dg-s);
+  color: var(--c);
+}
+.st-dg[data-tone='ok'] { --c: var(--sem-ok); }
+.st-dg[data-tone='orange'] { --c: var(--sem-orange); }
+.st-dg[data-tone='idle'] { --c: var(--t-3); }
+.st-dg-box { position: relative; display: block; line-height: 0; }
+.st-dg-art { display: block; }
+/* 角标的外圈：在团子本体上挖一个比角标大一圈的洞，洞里露出行的底色。
+   不用实色描边：行底是半透明玻璃，实色圈在亮 / 暗两套主题里总会错一种。 */
+.st-dg[data-badged] .st-dg-art {
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent calc(var(--dg-b) / 2 + var(--dg-ring)), #000 calc(var(--dg-b) / 2 + var(--dg-ring) + 0.5px));
+  mask-image: radial-gradient(circle at 100% 100%, transparent calc(var(--dg-b) / 2 + var(--dg-ring)), #000 calc(var(--dg-b) / 2 + var(--dg-ring) + 0.5px));
+}
+/* 角标圆心落在团子外框的右下角；实心底 + --on-accent 字形（暗色主题里语义色偏亮、字形深；亮色主题反过来，--on-accent 本来就跟主题走） */
+.st-dg-b {
+  --bc: var(--c);
+  position: absolute;
+  right: calc(var(--dg-b) / -2);
+  bottom: calc(var(--dg-b) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--dg-b);
+  height: var(--dg-b);
+  border-radius: 50%;
+  background: var(--bc);
+  color: var(--on-accent);
+  --ink-boost: 0px; /* 反色面（实心底上的 --on-accent 前景）不要字重补偿，见 15a「字重补偿」 */
+}
+.st-dg-b[data-tone='ok'] { --bc: var(--sem-ok); }
+.st-dg-b[data-tone='orange'] { --bc: var(--sem-orange); }
+.st-dg-b svg { display: block; width: 70%; height: 70%; }
+/* 在跑的角标：三个点轮番上跳（和 StatusIcon 的 running 同一个节奏：0.9s、相位差 120ms、--ease-spring）。
+   只动 transform（check-animations 的规矩：infinite 动画只许动合成属性）；上跳幅度取点径的一倍，永远留在圆里。
+   这些点只在状态面板开着的时候存在，面板一关随行卸载，没有常驻开销。 */
+.st-dg-dots { display: inline-flex; align-items: center; gap: calc(var(--dg-dot) / 2); }
+.st-dg-dots > i { display: block; width: var(--dg-dot); height: var(--dg-dot); border-radius: 50%; background: currentColor; animation: st-dg-hop 0.9s var(--ease-spring) infinite; }
+.st-dg-dots > i:nth-child(2) { animation-delay: 0.12s; }
+.st-dg-dots > i:nth-child(3) { animation-delay: 0.24s; }
+@keyframes st-dg-hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(calc(var(--dg-dot) * -1)); }
+}
+/* 减弱动态效果：点停在原位，省略号仍然是省略号（要写在上面那条 animation 之后，同优先级后写的赢） */
+@media (prefers-reduced-motion: reduce) {
+  .st-dg-dots > i { animation: none; }
+}
+
+/* 待办书签：右上角一枚中性色小书签（描边用 --s-3 近似面板底色）。「你挂起的」这一层不抢状态色 */
+.st-dg-pin { position: absolute; top: calc(var(--sp-1) * -1); right: calc(var(--sp-1) * -1); width: 10px; height: 12px; fill: var(--t-1); stroke: var(--s-3); stroke-width: 1.4; stroke-linejoin: round; }

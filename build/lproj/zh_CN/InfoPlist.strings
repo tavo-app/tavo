@@ -1,0 +1,2 @@
+/* 系统弹窗里的用途说明；英文写在 package.json 的 build.mac.extendInfo */
+"NSLocalNetworkUsageDescription" = "TAVO 用它连接你自己添加的、同一个局域网里的机器。";

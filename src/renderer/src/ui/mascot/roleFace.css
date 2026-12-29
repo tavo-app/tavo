@@ -1,0 +1,33 @@
+/* 角色头像（ui/mascot/RoleFace.tsx）。
+   脸的三段色（亮面 / 本色 / 暗面）由组件按角色色算好，暗（-d）亮（-l）两套都写在元素自己身上；这里只按主题挑用哪一套。
+   耳灯绿取自团子立绘里耳朵上那块发光的方块 —— 它是这个形象的一部分，不是状态色（表示「完成」的绿是 --sem-ok，别混用）。 */
+.role-face {
+  flex: none;
+  display: block;
+  overflow: visible; /* 灯的微光别被画框裁掉 */
+  --rf-hl: var(--rf-hl-d);
+  --rf-base: var(--rf-base-d);
+  --rf-sh: var(--rf-sh-d);
+  --rf-light-hl: #e2ffdc;
+  --rf-light: #86f97c;
+  --rf-light-sh: #34cc52;
+}
+/* 亮色主题：灯压到对浅底 3 比 1，不带微光（浅底上一圈绿晕是脏的） */
+:root[data-theme='light'] .role-face {
+  --rf-hl: var(--rf-hl-l);
+  --rf-base: var(--rf-base-l);
+  --rf-sh: var(--rf-sh-l);
+  --rf-light-hl: #63d957;
+  --rf-light: #29a321;
+  --rf-light-sh: #157a1c;
+}
+.rf-stop-hl { stop-color: var(--rf-hl); }
+.rf-stop-base { stop-color: var(--rf-base); }
+.rf-stop-sh { stop-color: var(--rf-sh); }
+.rf-stop-light-hl { stop-color: var(--rf-light-hl); }
+.rf-stop-light { stop-color: var(--rf-light); }
+.rf-stop-light-sh { stop-color: var(--rf-light-sh); }
+.rf-light { filter: drop-shadow(0 0 1.1px rgba(134, 249, 124, 0.75)); }
+:root[data-theme='light'] .rf-light { filter: none; }
+/* 在跑时灯按光标的节奏亮灭：灭的那一帧整块不画，灯位的缝还在（和像素团子的光标耳一样，是「没了」不是「变暗」） */
+.role-face[data-light='off'] .rf-light { opacity: 0; }

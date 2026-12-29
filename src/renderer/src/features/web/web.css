@@ -1,0 +1,268 @@
+/* ========== 画布迷你浏览器（<webview>） ========== */
+.web-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.web-bar {
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: var(--lift-1);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 视觉由共享 .ui-btn--icon --sm 提供（24×24，悬停 / 按下 / 禁用 / 焦点环都是标准）；这里只留不在 ui-btn 里的布局 */
+.web-nav {
+  flex: none;
+}
+.ui-btn.web-more {
+  --_fs: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+.web-addr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--wash-1);
+  border: 1px solid var(--glass-border);
+  color: var(--fg-mute);
+}
+.web-addr:focus-within {
+  background-color: var(--input-bg-focus);
+}
+.web-addr svg {
+  flex: none;
+  color: var(--fg-mute);
+}
+.web-fav {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: var(--radius-xs);
+  object-fit: contain;
+}
+.web-addr input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+}
+.web-addr input::placeholder {
+  color: var(--fg-mute);
+}
+
+/* 加载态：地址栏右侧转圈 */
+.web-spin {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--accent-rgb), 0.25);
+  border-top-color: var(--accent);
+  animation: web-spin var(--dur-spin) linear infinite;
+}
+@keyframes web-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* 转圈传达「正在加载」不关，减弱动效下放慢到 3 倍（与 .ui-btn 的 loading 转圈一致） */
+@media (prefers-reduced-motion: reduce) {
+  .web-spin { animation-duration: calc(var(--dur-spin) * 3); }
+}
+
+.web-body {
+  overflow: clip; /* 收藏栏折叠 / 展开时网页框会整体下移一小段（favNavFold.ts），底边多出来的裁在这里 */
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.web-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  /* guest 的底是透明的，页面没设背景的地方透出的就是这里。浏览器默认是白底，不能跟 app 主题走深色
+     （否则网页里没设背景的区域全变黑）；页面声明了深色时 WebView.tsx 在 dom-ready 后改成深色（guestCanvas.ts） */
+  background: #fff;
+}
+/* 新建之后、页面画出第一帧之前：guest 还是透明的，露出来的就是上面那块白底 —— 暗色画布上整块纯白，
+   缩放时一次露出一批节点就是「白屏闪烁」（2026-10-12 实测：每个 376~790ms，白帧占 43~81%）。
+   这段时间让元素底透明，露出 .web-view 的主题底色；WebView.tsx 在首帧画出来后摘掉 data-pending，页面底随之恢复。
+   !important 是为了压过 dom-ready 后写进 style 的页面底色 —— 那个值要等摘掉 data-pending 才露出来。
+   **别用 visibility:hidden / display:none 代替**：它们会让 guest 被当成不可见、停止出帧，永远等不到首帧。 */
+.web-frame[data-pending] {
+  background: transparent !important;
+}
+
+/* 休眠 / 重建中的封面（2026-10-19，档位 P2，WebView.tsx）：盖在网页之上、遮罩（z-index 5）之下，不收点击。
+   位置与网页框一致（顶部让出收藏夹导航条）。首帧画出来（data-state=shown 前一刻）后整块淡出；减弱动效下 --dur-* 已被压到 0.01s。 */
+.web-sleep-cover {
+  position: absolute;
+  inset: var(--favorites-nav-h) 0 0 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--s-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+.web-sleep-cover[data-state='shown'] { opacity: 0; }
+.web-sleep-cover > img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.web-sleep-site { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); color: var(--t-3); font-size: var(--fs-sm); }
+.web-sleep-label { position: absolute; right: var(--sp-5); bottom: var(--sp-5); }
+
+/* 未选中态透明遮罩：盖在 webview 之上（z-index 高于 .web-frame），拦住网页，
+   让双指滚动冒泡到画布 viewport 触发 pan；点击经画布节点捕获阶段完成选中。 */
+.web-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: transparent;
+}
+
+/* 空态 */
+.web-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--fg-mute);
+  font-size: var(--fs-md);
+  pointer-events: none;
+}
+
+/* 错误页浮层（因是 DOM，可直接盖在 webview 上） */
+.web-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg);
+  color: var(--fg-dim);
+  padding: 24px;
+  text-align: center;
+}
+.web-error-t {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+.web-error-d {
+  font-size: var(--fs-md);
+  color: var(--fg-mute);
+  max-width: 360px;
+  word-break: break-word;
+}
+/* 视觉由共享 .ui-btn--primary 提供，这里只留上边距 */
+.web-error button {
+  margin-top: 6px;
+}
+
+.web-body.favorites-showing>.web-frame{visibility:hidden;pointer-events:none}
+
+/* Keep the category strip available without covering or remounting guest content. */
+:root { --favorites-nav-open: 46px; --favorites-nav-closed: 20px; }
+:root[data-fav-nav='folded'] .web-body { --favorites-nav-h: var(--favorites-nav-closed); }
+.web-body { --favorites-nav-h: var(--favorites-nav-open); } /* 收藏夹导航条的高度：导航条、收藏夹内容区、网页框三处共用（原来各写 43px，令牌迁移把导航 padding 偶数化后导航变成 46px，底部被裁 3px） */
+.web-body > .web-frame { margin-top:var(--favorites-nav-h); height:calc(100% - var(--favorites-nav-h)); }
+
+/* 本机网页提示条（任务 7，LocalPageBar.tsx）：地址栏与网页之间；中性底、正文色；单行，超长网址省略号（不撑高、不把页面越推越远）。
+   出现 / 换内容后 800ms 内按钮不响应，靠 .ui-btn[aria-disabled='true'] 的 --op-disabled 淡显 */
+.web-local-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--lift-2);
+  border-bottom: 1px solid var(--glass-border);
+  font-size: var(--fs-xs);
+  color: var(--fg);
+}
+.web-local-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.web-local-line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.web-local-note {
+  color: var(--fg-dim);
+}
+.web-local-act,
+.web-local-close {
+  flex: none;
+}
+
+/* Maximized page controls belong to browser chrome, not the hidden canvas bar. */
+.web-zoom { display: flex; align-items: center; gap: 2px; flex: none; padding-left: 6px; border-left: 1px solid var(--glass-border); }
+.web-zoom .web-zoom-pct { width: 46px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--fg); }
+
+/* 地址栏钥匙按钮与弹层（阶段 D · PasswordKey.tsx）。弹层外壳与动效用 ui-controls.css 的 .ui-pop，这里只排版 */
+.web-addr .web-pw-key { flex: none; }
+.web-pw-pop { width: calc(var(--sp-10) * 7); }
+.web-pw-title { font-weight: var(--fw-semibold); color: var(--t-1); }
+.web-pw-list { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ui-btn.web-pw-item { justify-content: space-between; gap: var(--sp-4); width: 100%; }
+.web-pw-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.web-pw-source { flex: none; }
+.web-pw-text { margin: 0; color: var(--t-2); line-height: var(--lh-body); }
+.web-pw-msg { color: var(--t-1); }
+.web-pw-actions { display: flex; gap: var(--sp-3); justify-content: flex-end; }
+.web-pw-foot { margin: 0; color: var(--t-3); font-size: var(--fs-xs); }
+
+/* ========== 对话工作栏里的浏览器（WebView 的 shelf，2026-12-28）：和资产页同一套外壳 ==========
+   工具条不单独垫底、不画线；网页是嵌进去的一块圆角内容，四周留边；收藏分类在窄轨下面的凸起里，页面上方不留那一排的高度 */
+.web-view.is-shelf {
+  background: transparent;
+}
+.web-view.is-shelf .web-bar {
+  height: auto;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: transparent;
+  border: 0;
+}
+.web-view.is-shelf .web-addr {
+  height: var(--ctl-h-md);
+  padding-right: var(--sp-1);
+  background: var(--lift-1);
+  border-color: transparent;
+}
+.web-view.is-shelf .web-body {
+  --favorites-nav-h: 0px;
+  margin: 0 var(--sp-4) var(--sp-4);
+  border-radius: calc(var(--radius-lg) - var(--sp-4));
+}

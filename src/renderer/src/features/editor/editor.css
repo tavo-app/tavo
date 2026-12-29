@@ -1,0 +1,422 @@
+/* ========== 代码预览 / Diff ========== */
+/* ---------- 代码预览 ---------- */
+.code-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-view-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.code-view-host .cm-editor {
+  height: 100%;
+  font-size: var(--fs-md);
+}
+
+.code-view-host .cm-editor .cm-scroller {
+  font-family: var(--font-mono);
+}
+
+.pane-status {
+  flex: none;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  background: rgba(var(--sem-orange-dim-rgb), 0.08);
+}
+
+.pane-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+  user-select: none;
+}
+
+.pane-placeholder-hint {
+  font-size: var(--fs-sm);
+  opacity: 0.65;
+}
+
+/* Readable content only: action labels must not inherit a descendant-wide
+   text override. Frontmatter and actual status/error data remain copyable. */
+.code-view .cm-content,
+.code-view .md-view,
+.code-view .md-fm,
+.code-view .pane-status,
+.code-view .pv-msg {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ========== Markdown 排版视图（.md 默认显示，右下角可切源码） ========== */
+.md-view {
+  height: 100%;
+  overflow: auto;
+  /* 节点面板本身是半透明玻璃，长文档直接透出下面的画布没法读——叠一层黑压住。
+     用黑色而不是固定色值，是为了跟随各主题自己的玻璃色调。 */
+  background: var(--wash-3);
+  padding: 20px 24px 60px;
+  font-size: var(--fs-md);
+  line-height: var(--lh-loose);
+  color: var(--fg);
+  /* 正文用无衬线，代码另算——技术文档读起来比等宽舒服得多 */
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 标题：层级靠字号 + 字重 + 上下留白拉开，一眼能扫出结构 */
+.md-view .md-h {
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+  margin: 1.6em 0 0.6em;
+  color: var(--fg);
+}
+.md-view .md-h:first-child {
+  margin-top: 0;
+}
+.md-view .md-h1 {
+  font-size: var(--fs-2xl);
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--glass-border);
+}
+.md-view .md-h2 {
+  font-size: var(--fs-xl);
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--glass-border);
+}
+.md-view .md-h3 {
+  /* 迁移前 16px / 14.5px；令牌迁移时 h3、h4 都并成了 --fs-lg（15px）分不出层级，按比例还原 */
+  font-size: calc(var(--fs-lg) * 1.0667);
+}
+.md-view .md-h4 {
+  font-size: calc(var(--fs-lg) * 0.9667);
+}
+.md-view .md-h5,
+.md-view .md-h6 {
+  font-size: var(--fs-md);
+  color: var(--fg-dim);
+}
+
+.md-view .md-p {
+  margin: 0 0 1em;
+}
+.md-view strong {
+  font-weight: var(--fw-semibold);
+  color: var(--md-emphasis);
+}
+.md-view em {
+  font-style: italic;
+  opacity: 0.92;
+}
+.md-view del {
+  opacity: 0.5;
+}
+.md-view a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+}
+.md-view a:hover {
+  border-bottom-color: var(--accent);
+}
+.md-view .md-link {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.md-view code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  color: var(--sem-path);
+}
+/* 代码块的定位外壳：复制按钮和语言角标都挂在这里，而不是挂在 <pre> 上 ——
+   <pre> 是 overflow-x:auto 的滚动容器，绝对定位的子元素会跟着横向滚动跑掉 */
+.md-view .md-codewrap {
+  position: relative;
+  margin: 0 0 1.2em;
+}
+.md-view .md-copy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  /* 「淡」只能做在颜色上，**不能用 opacity** —— 这个按钮悬在可横向滚动的代码上方，
+     一旦代码滚过来就得靠自己的底把它挡住；而 opacity 会把自己的底一起削透
+     （实测：opacity .35 × 底 .94 ≈ .33，代码直接从按钮里穿出来，图标和字糊成一团）。 */
+  color: rgba(150, 154, 168, 0.55);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+.md-view .md-codewrap:hover .md-copy,
+.md-view .md-copy:focus-visible {
+  color: var(--fg-dim);
+}
+.md-view .md-copy:hover {
+  color: var(--fg);
+  background: var(--lift-2);
+  border-color: var(--glass-border-strong);
+}
+.md-view .md-copy.done {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+/* 两个图标叠在同一个按钮里，靠 .done 切换显示——换 innerHTML 会丢掉过渡，
+   而且要在字符串模板和 DOM 操作两处各写一遍图标 */
+.md-view .md-copy .md-copy-ok,
+.md-view .md-copy.done .md-copy-i {
+  display: none;
+}
+.md-view .md-copy.done .md-copy-ok {
+  display: block;
+}
+
+.md-view .md-pre {
+  position: relative;
+  margin: 0;
+  /* 顶部留出角标行的高度（按钮 top:6 + 22 高 = 28，再给 4px 呼吸）。
+     **不能靠 padding-right 躲**：这是个 overflow-x:auto 的滚动容器，
+     右内边距挡不住横向滚过来的长代码——只有把首行整体压到角标行下面，
+     才是「不管怎么滚都不会重叠」。代价是每个代码块高 18px，值。 */
+  padding: 32px 16px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--wash-1);
+  overflow-x: auto;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-loose);
+}
+.md-view .md-pre code {
+  background: none;
+  padding: 0;
+  color: var(--fg);
+  font-size: inherit;
+}
+/* 语言角标：右移到复制按钮左边（按钮占 right:8px 起的 22px），否则两个叠在一起。
+   和按钮同一行、同一条基线：按钮 top:6 高 22 → 中线 17；角标行高 14 → top:10 */
+.md-view .md-codewrap[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 36px;
+  line-height: 14px;
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+  /* 同样不用 opacity，理由见 .md-copy 那段注释 */
+  color: rgba(150, 154, 168, 0.7);
+}
+
+.md-view .md-ul,
+.md-view .md-ol {
+  margin: 0 0 1em;
+  padding-left: 1.5em;
+}
+.md-view li {
+  margin-bottom: 0.35em;
+}
+.md-view li::marker {
+  color: var(--fg-dim);
+}
+.md-view .md-ul .md-ul,
+.md-view .md-ol .md-ol,
+.md-view .md-ul .md-ol,
+.md-view .md-ol .md-ul {
+  margin: 0.35em 0 0;
+}
+.md-view .md-task {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--glass-border-strong);
+  font-size: var(--fs-2xs);
+  line-height: 1;
+}
+.md-view .md-task.on {
+  background: rgba(var(--accent-rgb), 0.25);
+  color: var(--accent);
+}
+
+.md-view .md-quote {
+  margin: 0 0 1em;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid rgba(var(--accent-rgb), 0.4);
+  color: var(--fg-dim);
+}
+.md-view .md-quote > *:last-child {
+  margin-bottom: 0;
+}
+
+.md-view .md-hr {
+  border: none;
+  border-top: 1px solid var(--glass-border);
+  margin: 1.8em 0;
+}
+
+.md-view .md-tw {
+  overflow-x: auto;
+  margin: 0 0 1.2em;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+.md-view .md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+.md-view .md-table th {
+  padding: 8px 12px;
+  background: var(--lift-2);
+  color: var(--fg-dim);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--glass-border);
+}
+.md-view .md-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  vertical-align: top;
+}
+.md-view .md-table tr:last-child td {
+  border-bottom: none;
+}
+
+.md-view img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  margin: 0.4em 0;
+}
+.md-view .md-img-miss {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
+/* 右下角操作条：Markdown 的 排版/源代码 切换 + 编辑/保存 */
+.pv-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.4;
+  transition: opacity var(--dur-fast);
+}
+.code-view:hover .pv-actions,
+.pv-actions:focus-within {
+  opacity: 1;
+}
+.pv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.pv-btn:hover {
+  color: var(--fg);
+}
+.pv-btn.dirty {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.pv-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hl-bg);
+}
+.pv-msg {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+/* 编辑态给个边框提示：正在改真文件，不是只读预览（有未存改动时）。
+   2026-12-15 方向 D：光标进编辑区不再描边（整块代码区换底也太重），只留「有未存改动」这一档提示 */
+.code-view:has(.pv-btn.dirty) .code-view-host {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.18);
+}
+
+/* ── frontmatter 卡片（排版视图顶部）──
+   原来它整段被当正文渲染，一堆 `name:` `description: >` 糊在文章开头。
+   摘出来单独摆，但**必须看得见** —— 对 SKILL.md 来说 description 是要反复改的东西。 */
+.md-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.md-fm {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border);
+  border-left: 2px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+.md-fm-row {
+  display: flex;
+  gap: 8px;
+}
+.md-fm-row + .md-fm-row {
+  margin-top: 4px;
+}
+.md-fm-key {
+  flex: none;
+  min-width: 76px;
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+}
+.md-fm-val {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg);
+  word-break: break-word;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,46 @@
+/* 右键 / 弹出菜单（CanvasContextMenu）菜单项的两样补充（ACP 通用化 P2c-1 任务 8，样子照 demo 第 2 屏）。
+   菜单的老样式在 base.css「右键菜单」那段；新的只进这份文件（base.css 是 7 节的登记文件，见计划 Global Constraints），零字面值。
+
+   · `.cctx-meta`（CanvasMenuItem.meta）：标签与右侧 kbd / icon / hint 之间的等宽灰字，如项目菜单对话子菜单里的模型名。
+     标签是 flex: 1，它自然靠右；不收缩，但**宽度封顶 18 个等宽字**（ch 跟着它自己的等宽字体与字号走，不是像素字面值）：
+     常见模型名（Opus 5.5 / gpt-6-astra / claude-sonnet-5-5 这一档，≤ 17 字）完整显示，超长 id 由里面的 <SmoothWidth truncate> 出省略号、
+     悬停提示是全名（projectChatLead.tsx 的 chatMeta）。2026-12-09 真机：不封顶时一个 48 字的模型 id 把子菜单从 168 撑到 433。
+   · `.cctx-lead`：leadingIcon 里放「状态格 + 头像」这种组合件时的外壳。`.cctx-leading` 默认是 16 方格（base.css），装组合件时随内容放宽。
+     状态格的边长由使用处写成内联尺寸（同 StatusIcon 自己的写法），这里不出现尺寸。
+   · 不写行的悬停底色：悬停 / 键盘选中的底是 slideHighlight 滑过来的那块（list-slide 守卫管）。
+   · 头像不垫色环：AgentAvatar 的角标是在头像层用遮罩挖的真镂空，菜单高亮（反相底）下洞里透出的就是高亮底色。
+   · `.cctx-hint` 贴右沿对齐（2026-12-09，P2c-1 真机矩阵）：agent 下拉会变的几行把状态字画在 .cctx-hint > SmoothWidth > SwapText 里（cliMenuItems.tsx）。
+     .cctx-hint 靠 base.css 的 margin-left: auto 排在行尾，却继承 .cctx-item 的 text-align: left：「正在检测」换成空串 / 更短的字时外层右沿不动、左沿往右收，
+     SwapText 的离场层按继承来的对齐贴外层起点，旧字就跟着左沿往右漂（过渡中途最多 55px，越出这一行）。贴 end 之后离场层贴右沿不动。
+     纯文字 hint 是 flex: none 的单行，宽度就是字宽，对齐方式对它没有可见差别，别的菜单不受影响。swapOutInPlace.browser.test.mjs 的 cctxHint* 两格钉着 */
+.cctx-hint { text-align: end; }
+.cctx-meta {
+  flex: none;
+  max-width: 18ch;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--t-3);
+  transition: margin-inline-start var(--dur-med) var(--ease-out);
+}
+/* 模型字不知道时也常驻（2026-12-09，P2c-1 终审 A-I1：从空串开始换，chatMeta 给空格子挂 data-empty）：0 宽的空格子把它前面那道菜单项间距抵掉，
+   排版和原来不画一样；模型来了间距和里面 SmoothWidth 的宽度同一个时长与曲线滑出来。
+   抵掉的量 = base.css `.cctx-item` 的 gap 9px（那里是字面值、不在令牌阶梯上，这里只能按 --sp-4 × 1.125 写；canvasMenuMeta.test.mjs 拿两边真值比着） */
+.cctx-meta:has(> [data-empty]) {
+  margin-inline-start: calc(var(--sp-4) * -1.125);
+}
+/* 高亮行是 --sel-bg / --sel-fg（2026-12-15 前是反相底），灰字压在上面看不清：跟着行的字色走（同 .cctx-desc、.is-dim 的做法） */
+.cctx-item[data-hl] .cctx-meta { color: inherit; }
+
+.cctx-leading:has(> .cctx-lead) { width: auto; }
+.cctx-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.cctx-lead-st,
+.cctx-lead-face {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}

@@ -1,0 +1,4126 @@
+/* ========== Agent 对话节点（空态 + 对话态：消息流/执行区/审批卡片） ========== */
+.agent-chat-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: size; /* 要 100cqh：征询卡高度不得超过对话窗口（见 chatCardV2.css .cc2 的 max-height）；视图是 absolute inset:0，尺寸本来就不靠内容撑 */
+  container-name: agent-chat;
+  --ac-reading-width: 100%;
+}
+
+/* ---------- 基准字号：没单独写字号的字，也跟着档位走 ----------
+   整个应用的 body 是 13px（base.css）。对话里每一处**写了字号**的元素都已经是 calc(Npx * var(--ac-fs))，
+   但没写字号的（弹层标题、按钮、下拉、输入框里的字……）会继承 body 的 13px，
+   按钮 / 下拉 / 输入框更是用浏览器自带的 13.333px —— 三档都不变，同一张卡里别的字变了它们没变（2026-10-08 评审抓到）。
+   所以对话自己的根节点各带一份基准：13px × 倍率，控件一律继承它。
+   · 用 :where() 把优先级压成 0：任何元素自己写了字号就以自己为准，这里只管「没写」的。
+   · 名单是**对话相关的根节点**：视图本身，加上 createPortal 到 body 的弹层 / 面板（挂在 body 上，继承不到视图的字号）。
+     新增挂在 body 上的对话弹层，记得把根类名补进来（scripts/verify-chat-size.mjs 的 ROOT_PROBES 同步加一条，真机量）。
+   · 不在名单里、有意不跟档位的：.app-tooltip（全应用共用的悬浮提示，沙箱气泡也是它）、右键菜单、插件 iframe。 */
+:where(
+  .agent-chat-view,
+  .ac-composer-popover,
+  .ac-setup-mask,
+  .ac-install-mini,
+  .ac-mentions,
+  .ac-reference-preview,
+  .ac-question-nav,
+  .ac-plan-card-shell
+) {
+  font-size: var(--ac-fs-md);
+}
+:where(
+  .agent-chat-view,
+  .ac-composer-popover,
+  .ac-setup-mask,
+  .ac-install-mini,
+  .ac-mentions,
+  .ac-reference-preview,
+  .ac-question-nav,
+  .ac-plan-card-shell
+) :where(button, select, input, textarea) {
+  font-size: inherit;
+}
+
+/* 顶部提醒（ChatSetupBanner.tsx）：对话顶部一条通栏——图标 · 名字 · 状态胶囊（Tag 的样子，颜色只在 glyph）·「?」，至多一颗按钮单独在最右，
+   底色中性、不放说明段落。P2c-1 任务 14 起原来黄色设置卡（StartupSetupCard，连同 .ac-setup-card 一段样式已删）管的未安装 / 运行文件缺失 /
+   只能在终端用 / 列表出错也由它说。
+   · 高度锁在按钮那档：按钮 24（--ctl-h-sm）、状态胶囊 22，有按钮 ↔ 没按钮原地切换不跳 2px。min-height 只算内容盒（content-box），
+     上下内边距与底边照旧加在外面，所以不用写边框宽度。
+   · 名字 / 状态字 / 按钮字换了走 SmoothWidth + SwapText，图标与状态 glyph 换了走 SwapIcon；里面那些 span 都不许再被这里统一压色、裁切
+     （原来那条 `.ac-setup-banner-text span:not(.ui-chip)` 是给旧的次要文字写的，会把它们压成 --t-3、把 SmoothWidth 的外层裁掉，任务 14 删了）。
+   · 按钮从无到有时淡入（同 SwapText 的 ui-swap-in）；只填 backwards——填 both 会在播完后一直压住 :disabled 的淡化。撤掉时直接撤（它在最右，不挤动别的）。 */
+.ac-setup-banner { box-sizing: content-box; min-height: var(--ctl-h-sm); display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--card-rim-b); background: var(--lift-1); color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-setup-banner svg, .ac-setup-banner img, .ac-setup-banner > .ui-swap-icon { flex: none; }
+.ac-setup-banner-text { display: inline-flex; align-items: baseline; gap: var(--sp-3); min-width: 0; flex: 1 1 auto; }
+.ac-setup-banner-text strong { color: var(--t-1); font-weight: var(--fw-semibold); white-space: nowrap; }
+/* 状态胶囊单独限制宽度，不然会把 CLI 名字挤出视野（2026-11-08）；放不下时只收它的字（.ui-tag-t 里 SmoothWidth 截断档出省略号）。
+   状态字原地换的那一段不画省略号由截断档自己管（任务 14 先在这里局部挡过，最终修正波收进 SmoothWidth：rollText.css 的 [data-swapping]） */
+.ac-setup-banner-text .ui-chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 没有按钮时横幅自身接焦点（tabIndex=-1，发送时 nudge 送到这里）：焦点环用全局令牌、往里收，免得被出现 / 消失那层的裁切切掉 */
+.ac-setup-banner:focus-visible { background-image: var(--focus-fill); }
+.ac-setup-banner > .ui-btn { animation: ui-swap-in var(--dur-med) var(--ease-out) backwards; --anim-when-paused: running; }
+/* 出现 / 消失：AgentChatView 外包 MotionDisclosure + 这个类。外盒自己裁切、里层按内容高贴顶不裁——同画布抽屉的 .cd-reveal（drawerChats.css 有根因）：
+   共享件的里层撑满轨道又自己裁切，过渡中途只露出 外盒²/内容 那么高，下面紧跟着的对话区先让开、横幅后露，中间空一条带（无头 Chrome 量到约 8px）。
+   flex: none：视图是竖排 flex，别让下面的对话区把正在长的这一格压扁。chatSetupBanner.browser.test.mjs 把过渡定在中途量这两层 */
+.motion-disclosure.ac-setup-reveal { flex: none; overflow: clip; }
+.motion-disclosure.ac-setup-reveal > .motion-disclosure-inner { align-self: start; overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .ac-setup-banner > .ui-btn { animation: none; }
+}
+.ac-model-unavailable { margin-right: auto; font-size: var(--ac-fs-md); color: var(--t-3); }
+.ac-login-browser-actions { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.ac-login-copy-wrap { display: inline-flex; align-items: center; gap: var(--sp-2); }
+/* 用户已经打开 / 复制之后：只剩等待（猫 + 一句） */
+.ac-login-wait { display: grid; gap: var(--sp-3); }
+.ac-login-wait h4 { display: flex; align-items: center; gap: var(--sp-5); margin: 0; font-size: var(--ac-fs-lg); font-weight: var(--fw-semibold); }
+.ac-login-wait p { margin: 0; color: var(--fg-dim); font-size: var(--ac-fs-sm); line-height: var(--lh-body); }
+/* 浏览器是替他开的（autoOpen）时留的「复制链接」：靠左、字和上面的说明对齐（ghost 没有底，左内边距只是点击区） */
+.ac-login-wait > [data-copy-link] { justify-self: start; margin-left: calc(-1 * var(--sp-4)); }
+.ac-toolbar-location { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-toolbar-location > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-exec-status { font-size: var(--ac-fs-xs); margin-left: 6px; }
+.ac-compact-txt > .semantic-icon { vertical-align: -3px; margin-right: 6px; }
+
+/* ---------- 空态：居中 logo + 多行输入框 + CLI 选择器 ---------- */
+.ac-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 20px;
+  padding: 32px 24px;
+  overflow: auto;
+}
+/* 恢复出上次聊天时，这一屏就不是「空态」了 —— 内容从上往下排，
+   居中会让长对话上半截被顶出可视区。`:has()` 在 Electron 的 Chromium 上没问题。 */
+.ac-empty:has(.ac-restored) {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+}
+.ac-restored {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+/* 分界线：让人一眼看出「上面是上次的、下面开始是这次的」。
+   不写这句的话，恢复出来的对话和新回复混在一起，分不清哪条是刚才说的 */
+/* 接不回上下文时用警示色。**不做成红色**：这不是错误，是一个需要知道的事实，
+   红色会让人以为出了故障、想去修它 */
+.ac-restored-hint.lost {
+  color: var(--sem-warn);
+  opacity: 0.95;
+  border-top-style: solid;
+}
+.ac-restored-hint {
+  flex: none;
+  text-align: center;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.7;
+  padding: 6px 0 4px;
+  border-top: 1px dashed var(--glass-border);
+  margin: 4px 12px 0;
+}
+
+/* 空态的一句话。它是氛围，不是操作指引 —— 所以比正文淡、比正文大一点，
+   不跟下面输入框里的 placeholder 抢注意力。 */
+.ac-slogan-mascot { width: min(720px, 100%); color: var(--t-1); margin-bottom: 10px; line-height: 0; }
+.ac-slogan {
+  font-size: calc(28px * var(--ac-fs));
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-body);
+  color: var(--t-1);
+  letter-spacing: var(--ls-wide);
+  text-align: left;
+  width: min(720px, 100%);
+  user-select: none;
+}
+/* 起步项目空对话的起手句（StarterChips，样式本体在 starterChips.css）：和开场白同宽、左对齐 */
+.ac-empty > .starter-chips { width: min(720px, 100%); }
+
+/* 输入框现在是「一个框，里面上半是文本域、下半是工具条」——照 DeepSeek 那套布局。
+   边框画在**外层容器**上，文本域自己不再有边框，否则会看到框中框。 */
+.ac-input-wrap {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  /* 斜杠候选浮在它上方（.ac-slash 用 bottom:100%），这里是那个定位上下文。
+     空态和对话态两个输入框各自是自己那份候选的锚点。 */
+  position: relative;
+  background: var(--lift-2);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-composer);
+  transition: background-color var(--dur-fast) ease;
+}
+/* 聚焦只换底一档（2026-12-15 方向 D）：细边不随状态变、不加晕 */
+.ac-input-wrap:focus-within {
+  background: var(--composer-bg-focus);
+}
+
+/* 有历史记录时：**通栏 ＋ 紧凑**，跟对话态那个框（.ac-composer-box）一致。
+   视觉本来就同一套，这里只对齐尺寸 —— 居中的大框传达的是「从零开始」，
+   而这一屏上面明明摆着满屏对话，那个信号是错的。 */
+.ac-input-wrap.resumed {
+  width: min(var(--ac-reading-width), calc(100% - 32px));
+  margin: 12px 16px 0;
+  flex-shrink: 0;
+}
+.ac-input-wrap.resumed .ac-input {
+  padding: 10px 12px 4px;
+  min-height: 38px;
+}
+
+.ac-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-md);
+  line-height: var(--lh-body);
+  padding: 12px 16px 6px;
+  resize: none;
+  outline: none;
+}
+
+/* 框内底边那条。左边留白（以后放附件按钮），右边是麦克风 + 发送 */
+.ac-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 8px 12px;
+}
+.ac-input-bar-spacer {
+  flex: 1;
+}
+.ac-input::placeholder {
+  color: var(--fg-dim);
+}
+.ac-input:disabled {
+  opacity: var(--op-disabled);
+}
+
+.ac-clis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(480px, 100%);
+}
+
+.ac-clis-hint {
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+  text-align: center;
+}
+
+/* 没装 / 仅终端可用的 CLI：仍然显示，但一眼看得出不能直接选。
+   **不用 disabled** —— disabled 的按钮点不动，而这里点一下正是要给安装入口。 */
+.ac-cli-chip.off {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.ac-cli-chip.off:hover {
+  opacity: 0.8;
+}
+/* 「未安装」「仅终端」那个小尾巴 */
+.ac-cli-tag {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  font-size: var(--ac-fs-2xs);
+  letter-spacing: var(--ls-wide);
+}
+/* 点了不能直接用的 CLI 之后的说明条 */
+.ac-cli-note {
+  position: relative;
+  margin-top: 10px;
+  padding: 10px 24px 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--sem-orange-dim-rgb), 0.32);
+  background: rgba(var(--sem-orange-dim-rgb), 0.08);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-loose);
+  max-width: min(520px, 100%);
+  text-align: left;
+}
+.ac-cli-note code {
+  font-size: var(--ac-fs-xs);
+  color: var(--fg);
+}
+/* 安装命令做成按钮：点它 = 填进终端（不代跑） */
+.ac-cli-cmd {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--lift-2);
+  color: var(--fg);
+  font-family: inherit;
+  cursor: pointer;
+}
+.ac-cli-cmd:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.ac-cli-note-x {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: none;
+  background: transparent;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-md);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.ac-cli-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-md);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+.ac-cli-chip:hover:not(:disabled) {
+  border-color: var(--glass-border-strong);
+  color: var(--fg);
+}
+.ac-cli-chip.selected {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+}
+.ac-cli-chip:disabled {
+  cursor: var(--cursor-default);
+  opacity: var(--op-disabled);
+}
+
+/* 输入框 + 右下角发送图标。按钮压在 textarea 上，所以 textarea 右侧留出空间，
+   否则长文本会跑到按钮底下。 */
+/* 【2026-08-19 删】这里原来把发送键 `position:absolute` 钉在输入框右下角，
+   textarea 还为它留了 44px 的 padding-right。改成框内工具条之后那颗按钮进了
+   文档流，旧规则却还在，于是它和麦克风**叠在同一个位置**（实测两者相差 2px），
+   加上 opacity .4，看起来就是「发送按钮不见了」。整块删掉，只留下面文档流那版。
+   —— 又一次「补丁摞补丁」：新样式写在文件末尾，旧的没删，后者反而生效。 */
+.ac-input-send .ac-dot {
+  background: var(--hl-bg);
+  opacity: 1;
+  animation: ac-pulse 1.1s ease-in-out infinite;
+}
+
+/* 之前聊过：说清楚接得上什么、接不上什么 */
+.ac-resume-hint {
+  width: min(480px, 100%);
+  text-align: center;
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+  opacity: 0.8;
+}
+
+.ac-send {
+  padding: 8px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: var(--ac-fs-md);
+  cursor: pointer;
+}
+.ac-send:hover:not(:disabled) {
+  border-color: rgba(var(--accent-rgb), 0.8);
+}
+.ac-send:disabled {
+  cursor: var(--cursor-default);
+  opacity: var(--op-disabled);
+}
+
+/* 启动失败：紧凑卡（chatCard.css，红色调）。级别只落在发丝线和图标上，底色不染。 */
+.ac-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(480px, 100%);
+  padding: 8px 12px;
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-body);
+  text-align: left;
+  color: var(--t-1);
+  overflow-wrap: anywhere;
+}
+.ac-error > span { min-width: 0; padding-top: 2px; }
+.ac-status-icon { flex: none; margin-top: 2px; color: var(--ac-status-accent, currentColor); }
+.chat-card[data-tone] > .ac-status-icon { color: rgb(var(--card-tone-rgb)); }
+
+/* ---------- 对话态：消息列表（Task 4） ---------- */
+/* 长对话窗口的「显示更早的对话」行（MessageList，CHAT_WINDOW_TURNS）：消息区顶上居中的轻按钮；滚到它附近会自动再加载一段。
+   它是 .ac-messages 的第一个子元素，不带 data-question-index，不进提问导航与吸顶的几何。 */
+.ac-messages > .ac-load-earlier {
+  flex: none;
+  align-self: center;
+  margin-block: var(--sp-3);
+}
+.ac-messages {
+  /* 跟随 Frame 实际宽度，而非屏幕分辨率；吸顶占位共用同一值。
+     2026-10-08 排版 D 整体下移一档（默认 768 宽节点：消息间 10.7→8.9px、回复内容块间 8.8→6.1px），
+     仍是 cqi 响应式：宽度递减时间距严格递减（verify-agent-chat-ui --spacing 断言这一点）。
+     没跟 --ac-fs 走：间距是版面不是文字，放大字号不该把消息区再挤小。 */
+  --ac-turn-gap: clamp(7px, calc(.9cqi + 2px), 12px);
+  --ac-content-gap: clamp(5px, calc(.4cqi + 3px), 8px);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-turn-gap);
+  /* **padding-top 必须是 0**：Chrome 把 sticky 的 top:0 停在 content box 顶部，
+     容器只要有 padding-top，吸顶的提问就会被顶下来那么多，跟标题栏之间露出一条缝。
+     顶部留白改由第一个子元素承担，视觉一样，但吸顶时能真正贴住。 */
+  padding: 0 max(16px, calc((100% - var(--ac-reading-width)) / 2)) 24px;
+}
+.ac-messages > *:first-child {
+  margin-top: 16px;
+}
+
+.ac-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-content-gap);
+}
+
+.ac-turn-text {
+  color: var(--fg);
+  font-size: var(--ac-fs-lg);
+  line-height: var(--lh-loose);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 用户消息：右靠、气泡底——跟模型文字（左靠、无气泡）拉开区分，两者都是「正常字号/
+   对比度」的主体内容（规则①），气泡只是用来分角色，不是弱化谁 */
+/* 用户的提问**吸在顶上**（照 Claude Code CLI 那个做法）。
+   长回答滚起来之后，顶上始终留着「这是在回答哪个问题」——
+   否则滚到一半就忘了上文在答什么。
+
+   视觉刻意做弱：它是**路标不是内容**。抢眼的话，一屏里每隔几段
+   就横着一条高对比色块，真正要读的回答反而被切碎了。 */
+/* 吸顶探针：靠它判断这条提问是不是已经粘在顶上了（见 MessageList.tsx）。
+   **必须待在 .ac-turn-user 外面** —— 放进去会跟着一起粘住、永远可见，探测就废了。
+   负 margin 跟随 .ac-messages 的 flex gap，所以它在视觉上完全不存在。 */
+.ac-stick-sentinel {
+  /* **必须有 1px 高，不能是 0**：容器去掉 padding-top 之后，提问停在原位时
+     哨兵正好落在滚动容器的上边界上，而零高度元素在边界上会被判成「不相交」——
+     于是在原位也会误判成吸顶、把话收成一行。1px + 多减 1px 的负 margin，
+     视觉上依旧不存在。 */
+  height: 1px;
+  /* .ac-messages 是 flex column，flex item 默认 shrink:1 会把这 1px 直接压成 0，
+     于是又退回「零高度落在边界上」那种误判。flex:none 才留得住。 */
+  flex: none;
+  margin-bottom: calc(-1 * var(--ac-turn-gap) - 1px);
+  pointer-events: none;
+}
+
+/* 提问本身**不再 sticky** —— 它保持原位、高度恒定。吸顶那件事交给
+   下面的 .ac-signpost-wrap（零高度覆盖层）。理由见 MessageList.tsx 里
+   那段自激振荡的实测记录：sticky 元素只要会变形，就会自己把自己翻回去。 */
+.ac-turn-user .ac-turn-text {
+  /* 2026-11-01：右靠的单个气泡，与页面反色（墨与纸互换：--t-1 做底、--bg 做字，亮暗两套各自成立，不新增字面色），
+     与手机网页 / iOS 一致。原来是通栏条 + 左侧强调线；吸顶路标（.ac-signpost）仍是自己的实心底，换形不影响吸顶判定 */
+  align-self: flex-end;
+  max-width: 82%;
+  width: fit-content;
+  background: var(--t-1);
+  --text-sel-bg: var(--bg);
+  --text-sel-fg: var(--t-1);
+  border: none;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  padding: var(--sp-4) var(--sp-6);
+  color: var(--bg);
+  /* 2026-10-08 排版 D：跟回复一起 +1px（13→14），仍比回复（15）弱一档 */
+  font-size: var(--ac-fs-md);
+  line-height: var(--lh-snug);
+  /* **永远完整摊开，不截断**。这里原来恒定 max-height:3em，于是滚动位置正好、
+     那条提问就在眼前时，照样被切成两行——还常常把第二行从中间劈开露出半截字。
+     收成一行是路标（.ac-signpost）的事，这个盒子**不许随状态变形**：
+     它一变形，滚动容器高度就变，自激振荡就回来了。 */
+  overflow-wrap: anywhere;
+}
+
+/* 吸顶路标：从「一段话」收成「一条路标」。
+   路标只需要够认出是哪个问题，所以**一行**就够；两行截断反而会把第二行
+   劈成半截字。点它滚回原位看全文。
+
+   **零高度的壳 + 绝对定位的条**：壳不占任何流内空间，所以它出现/消失
+   都不会改变滚动容器的高度 —— 这是不闪的唯一前提。 */
+.ac-signpost-wrap {
+  position: sticky;
+  top: 0;
+  height: 0;
+  /* 压住下面滚过去的正文，但别压住审批卡片那类要交互的浮层 */
+  z-index: 3;
+  /* 抵消 .ac-messages 的 flex gap —— 零高度元素照样吃 gap，
+     不抵消的话每条提问上方都会多出 14px 空隙 */
+  margin-bottom: calc(-1 * var(--ac-turn-gap));
+}
+.ac-signpost {
+  position: absolute;
+  top: 0;
+  /* 通栏铺开：抵消 .ac-messages 的左右内边距，让路标像标题栏的一部分，
+     而不是浮在内容里的一块板子 */
+  left: -18px;
+  right: -18px;
+  padding: 4px 16px;
+  /* **实心底**。半透明 + blur 挡不住从背后滚过去的正文——两层字叠在一起
+     谁都读不了。--popover-solid 是主题里唯一完全不透明的那档，
+     菜单和下拉也用它。多条路标同时粘在 top:0 时，也靠它让后来的完整盖住先前的。 */
+  background: var(--popover-solid);
+  box-shadow: 0 1px 0 var(--glass-border);
+  /* 吸顶那条是**路标不是标题** —— 用户要它「再小一点、淡一点」。
+     它的作用是「你现在在哪一段」，读完就该被忽略；跟正文抢注意力就是干扰。 */
+  color: var(--t-3);
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  /* 默认不显示：只有哨兵滚出容器顶部（= 这条真的吸顶了）才亮出来。
+     用 display 而不是 visibility —— 藏着的时候不能挡住底下的点击。 */
+  display: none;
+}
+.ac-signpost-wrap.on .ac-signpost {
+  display: block;
+}
+.ac-signpost:hover {
+  color: var(--fg);
+}
+
+.ac-turn-assistant .ac-turn-text {
+  max-width: 92%;
+}
+
+.ac-execs {
+  --ac-exec-row-h: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0;
+  min-width: 0;
+}
+.ac-tsum-line { display: flex; align-items: center; gap: var(--sp-4); max-width: 100%; min-width: 0; }
+.ac-tsum {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--card-t-weak);
+  text-align: left;
+  cursor: pointer;
+}
+.ac-tsum-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--ctl-h-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--ac-fs-sm);
+  transition: color var(--dur-fast), transform var(--dur-fast);
+}
+button.ac-tsum:hover .ac-tsum-pill { color: var(--t-2); }
+/* 按下（2026-11-26，P2）：这一行能撑到整行宽，缩到 --press-lg；不可展开的状态行（div）不是按钮，不给 */
+button.ac-tsum:active .ac-tsum-pill { transform: scale(var(--press-lg)); }
+.ac-tsum:focus-visible { outline: none; }
+.ac-tsum:focus-visible .ac-tsum-pill { background-image: var(--focus-fill); }
+.ac-tsum-cat { flex: none; color: var(--card-t-weak); }
+.ac-tsum[data-running] .ac-tsum-cat { color: var(--t-2); }
+div.ac-tsum { cursor: var(--cursor-default); }
+/* 刚发出消息、还没有助手轮次时的占位：对话列表的直接子元素 */
+.ac-execs-solo { align-self: flex-start; }
+.ac-tsum-text { position: relative; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-tsum-time { color: var(--t-2); font-variant-numeric: tabular-nums; }
+.ac-tsum-wait { font-variant-numeric: tabular-nums; }
+.ac-tsum-time + *::before, .ac-tsum-wait + *::before { content: ' · '; white-space: pre; }
+.ac-tsum-fail { flex: none; color: var(--card-t-weak); }
+.ac-tsum-fail::before { content: '· '; color: var(--card-t-weak); }
+.ac-tsum-chev { flex: none; transition: transform var(--dur-med) var(--ease-out); }
+.ac-tsum[aria-expanded='true'] .ac-tsum-chev { transform: rotate(90deg); }
+/* 正在进行：那句字和正在跑的那一步轻轻明暗（只动 opacity，check-animations 放行） */
+.ac-tsum[data-running] .ac-tsum-say, .ac-exec-row.ac-exec-running .ac-exec-label, .ac-exec-think .ac-exec-label {
+  color: var(--t-2);
+  animation: ac-exec-breathe 1.8s ease-in-out infinite;
+}
+@keyframes ac-exec-breathe { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .ac-tsum[data-running] .ac-tsum-say, .ac-exec-row.ac-exec-running .ac-exec-label, .ac-exec-think .ac-exec-label { animation: none; }
+  .ac-tsum-chev, .ac-tsum-pill { transition: none; }
+  button.ac-tsum:active .ac-tsum-pill { transform: none; }
+}
+.ac-execs-panel { align-self: stretch; margin-left: calc(22px + var(--sp-3)); }
+/* 最多五行，多的在里面滚；点开某一步时放高，改动要直接看得见，不能只露个文件名 */
+.ac-execs-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(var(--ac-exec-row-h) * 5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.ac-execs-list:has([aria-expanded='true']) { max-height: max(calc(var(--ac-exec-row-h) * 12), var(--ac-tool-region-height, 240px)); scrollbar-width: thin; }
+.ac-execs-list[data-cut] { mask-image: linear-gradient(transparent, #000 var(--sp-9)); }
+.ac-execs-list:focus-visible { outline: none; background-image: var(--focus-fill); }
+.ac-exec-earlier { flex: none; align-self: flex-start; }
+
+/* 工具调用行。**它是伴奏不是主旋律**：用卡内最弱一档 `--card-t-weak`，让眼睛滑过去，而不是停下来读。 */
+.ac-exec-row {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ac-fs-xs);
+  color: var(--card-t-weak);
+}
+/* 竖线：从这一行的图标下沿接到下一行的图标上沿 */
+.ac-exec-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--ac-exec-row-h) - var(--sp-2));
+  bottom: calc(var(--sp-2) * -1);
+  left: 11px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.ac-exec-row[data-inner] { margin-left: var(--sp-8); }
+.ac-exec-row-head, .ac-exec-think {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ac-exec-row-h);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-2) 0 0;
+  line-height: var(--lh-snug);
+}
+.ac-exec-think { flex-direction: row; font-size: var(--ac-fs-xs); cursor: var(--cursor-default); padding-left: calc(24px + var(--sp-3)); }
+.ac-exec-row-head:hover:not(:disabled) { background: var(--lift-1); color: var(--t-2); }
+.ac-exec-row-head:active:not(:disabled) { background: var(--lift-2); }
+.ac-exec-row-head:disabled { cursor: var(--cursor-default); }
+.ac-exec-row-head[aria-expanded="true"],
+.ac-exec-row-head[aria-expanded="true"]:hover {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* 吸顶行要盖住从下面滚过去的输出：卡面的不透明等效色 */
+  background: var(--card-solid);
+}
+.ac-exec-row-head:focus-visible { background-image: var(--focus-fill); }
+.ac-act { flex: none; display: grid; place-items: center; width: 24px; }
+/* 图标跟着这行字的颜色走，不用文件类型那套彩色 */
+.ac-act .semantic-icon { color: inherit; }
+.ac-act .semantic-icon * { stroke: currentColor; }
+.ac-act :is(.semantic-icon-accent, .semantic-icon-neutral) { display: none; }
+.ac-exec-time { flex: none; margin-left: auto; padding-left: var(--sp-4); font-size: var(--ac-fs-xs); font-variant-numeric: tabular-nums; }
+.ac-exec-chevron { flex: none; opacity: 0; transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-fast); }
+.ac-exec-row-head:is(:hover, :focus-visible, [aria-expanded='true']) .ac-exec-chevron { opacity: 1; }
+.ac-exec-chevron.expanded { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .ac-exec-chevron { transition: none; } }
+
+.ac-exec-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-exec-label b { font-weight: var(--fw-regular); color: var(--t-2); }
+
+/* 用到的技能 / 插件 / 角色 / agent（SubjectChips.tsx）。放不下时先省略旁边的字，再窄就只留图标，名字留给读屏和悬停 */
+.ac-subjects { display: inline-flex; align-items: center; gap: var(--sp-2); vertical-align: middle; }
+.ac-exec-label > .ac-subjects, .xl-what > .ac-subjects { margin-right: var(--sp-3); }
+.ui-chip.ac-subject { position: relative; flex: none; max-width: calc(var(--ctl-h-md) * 6); --_fs: var(--ac-fs-2xs); color: var(--t-2); }
+.ui-chip.ac-subject > :first-child { flex: none; }
+.ui-chip.ac-subject > .ac-subject-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ac-tsum-pill > .ac-subjects { flex: none; }
+.ac-messages[data-slim] .ac-subject:not(:only-child) > .ac-subject-t,
+.xl-what .ac-subject:not(:only-child) > .ac-subject-t { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+@container agent-chat (max-width: 620px) {
+  .ac-subject:not(:only-child) > .ac-subject-t { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
+
+.ac-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+/* +N −M 紧跟在文件名后面，用时靠右；字太长时先省略文件名，不省改动数 */
+.ac-exec-row-head > .ac-exec-label { flex: 0 1 auto; }
+.ac-exec-row-head > .ac-diff-stat { flex: none; margin-left: var(--sp-1); }
+
+/* 失败行：红色「失败」+ 字色升一档，必须一眼看出来；不给整行铺底、不加边 */
+.ac-exec-row.ac-exec-failed { color: var(--t-2); }
+.ac-exec-failed .ac-exec-status { flex: none; color: var(--sem-danger); }
+
+/* 协作：按角色排（CrewRun.tsx） */
+.ac-line-open { flex: none; }
+.ac-crew-bit::before { content: ' · '; white-space: pre; }
+.ac-crew-undone { color: var(--sem-danger); }
+.ac-crew .ac-tsum-text b { font-weight: var(--fw-medium); color: var(--t-1); }
+/* 几张脸叠着放：后一张压住前一张的边 */
+.ac-crew-faces { display: flex; flex: none; }
+.ac-crew > .ac-execs-panel { margin-left: 0; }
+.ac-crew-list { max-height: calc(var(--ac-exec-row-h) * 16); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ac-crew { --crew-rail: color-mix(in srgb, var(--t-3) 34%, var(--card-base)); --crew-x: 9px; --crew-in: calc(var(--sp-9) + var(--sp-2)); }
+.ac-crew-member { position: relative; padding-left: var(--crew-in); }
+.ac-crew-member::before, .ac-crew-recent > .ac-exec-row::before, .ac-crew-steps .ac-execs-list > .ac-exec-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--crew-x);
+  width: calc(var(--crew-in) - var(--crew-x) - var(--sp-2));
+  height: calc(var(--ac-exec-row-h) / 2);
+  border: solid var(--crew-rail);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: var(--radius-sm);
+}
+.ac-crew-member:is([data-trunk]:not([data-under]), [data-under][data-next='under'])::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--crew-x);
+  width: 1px;
+  background: var(--crew-rail);
+}
+/* 他派的下级再缩进一格，线从他的状态图标落下来；后面还有 Bot 直接派的人时，主干从旁边穿过去 */
+.ac-crew { --crew-x2: calc(var(--sp-9) + var(--sp-2) + var(--sp-3) + 7px); }
+.ac-crew-member[data-under] { --crew-x: var(--crew-x2); --crew-in: calc((var(--sp-9) + var(--sp-2)) * 2 + var(--sp-3) - 2px); }
+.ac-crew-member:not([data-under])[data-next='under'] { background: linear-gradient(var(--crew-rail), var(--crew-rail)) var(--crew-x2) var(--ac-exec-row-h) / 1px 100% no-repeat; }
+.ac-crew-member[data-under][data-trunk] { background: linear-gradient(var(--crew-rail), var(--crew-rail)) 9px 0 / 1px 100% no-repeat; }
+.ac-crew-row, .ac-team-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: var(--ac-exec-row-h);
+  padding: var(--sp-1) var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--card-t-weak);
+  font: inherit;
+  font-size: var(--ac-fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.ac-crew-row:disabled { cursor: var(--cursor-default); }
+.ac-crew-row:hover:not(:disabled), .ac-team-line:hover { background: var(--lift-1); }
+.ac-crew-row:active:not(:disabled), .ac-team-line:active { background: var(--lift-2); }
+.ac-crew-row:focus-visible, .ac-team-line:focus-visible { outline: none; background-image: var(--focus-fill); }
+.ac-crew-row b, .ac-team-role { flex: none; max-width: 50%; font-weight: var(--fw-medium); color: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-crew-row > .ac-crew-now { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-crew-now[data-tone='ask'] { color: var(--sem-warn); }
+.ac-crew-now[data-tone='run'] { color: var(--t-2); animation: ac-exec-breathe 1.8s ease-in-out infinite; }
+.ac-crew-now[data-tone='bad'] { color: var(--sem-danger); }
+.ac-crew-time { flex: none; font-size: var(--ac-fs-xs); font-variant-numeric: tabular-nums; }
+/* 步骤的竖线对着状态图标的正中：行内边距 + 图标宽的一半 */
+.ac-crew-row .cs-status { justify-content: center; width: 14px; }
+.ac-crew-row .tm-spin { display: block; flex: none; }
+.ac-crew-row .ac-tsum-chev { opacity: 0; transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-fast); }
+.ac-crew-row:is(:hover, :focus-visible, [aria-expanded='true']) .ac-tsum-chev { opacity: 1; }
+.ac-crew-row[aria-expanded='true'] .ac-tsum-chev { transform: rotate(90deg); }
+.ac-crew-steps { --crew-x: calc(var(--sp-3) + 7px); --crew-in: calc(var(--sp-3) + 14px + var(--sp-4)); }
+.ac-crew-steps .ac-exec-row { margin-left: 0; padding-left: var(--crew-in); }
+.ac-crew-steps .ac-exec-row[data-inner] { padding-left: calc(var(--crew-in) + var(--sp-8)); }
+.ac-crew-steps .ac-exec-row:not(:last-child)::after { top: 0; bottom: 0; left: var(--crew-x); background: var(--crew-rail); opacity: 1; }
+/* 最近几步：多一步时高度跟着长，满了就只换内容 */
+.ac-crew-recent { height: calc(var(--ac-exec-row-h) * var(--crew-rows)); overflow: hidden; transition: height var(--dur-med) var(--ease-out); }
+.ac-crew-steps .ac-exec-running .ac-exec-status { flex: none; color: var(--sem-warn); }
+.ac-crew-say { margin: 0; padding: 0 var(--sp-3) var(--sp-3) calc(var(--sp-3) + 14px + var(--sp-4)); color: var(--t-1); font-size: var(--ac-fs-sm); line-height: var(--lh-body); }
+/* 右边给成员那行的箭头留一样的位：用时上下对齐 */
+.ac-crew-steps .ac-exec-row-head { padding-right: calc(var(--sp-3) + 12px + var(--sp-4)); cursor: var(--cursor-default); }
+.ac-crew-task, .ac-crew-none { margin: 0; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--crew-in); color: var(--card-t-weak); font-size: var(--ac-fs-xs); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.ac-crew-task { color: var(--t-2); white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { .ac-crew-now[data-tone='run'] { animation: none; } .ac-crew-recent, .ac-crew-row .ac-tsum-chev { transition: none; } }
+
+@keyframes ac-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.ac-exec-body.motion-disclosure {
+  margin: 1px 8px 6px 24px;
+  display: grid;
+}
+.ac-exec-body .motion-disclosure-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 卡内子表面（同 chatCard.css .chat-card-pre）：比卡面沉一档 + 极淡内描边兜底 */
+.ac-exec-pre {
+  margin: 0;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  background: var(--card-sub);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-body);
+  color: var(--t-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 编辑类工具的红绿 diff（2026-10-12）：新增 = --sem-ok 底、删除 = --sem-danger 底，暗亮两套都走语义令牌；
+   卡内子表面沿用 .ac-exec-pre 的材质（--card-sub）。文字与符号都带，不只靠颜色（色弱友好）。 */
+.ac-diff-stat { display: inline-flex; gap: 6px; margin-left: 4px; font-size: var(--ac-fs-xs); font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.ac-diff-add { color: var(--sem-ok); }
+.ac-diff-del { color: var(--sem-danger); }
+.ac-diff { background: var(--card-sub); box-shadow: inset 0 0 0 1px var(--glass-border); border-radius: var(--radius-md); overflow: hidden; }
+.ac-diff-file { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: var(--ac-fs-xs); color: var(--t-2); border-bottom: 1px solid var(--glass-border); }
+.ac-diff-name { font-weight: var(--fw-semibold); color: var(--t-1); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-diff-op { color: var(--t-3); }
+.ac-diff-file .ac-diff-stat { margin-left: auto; }
+.ac-diff-lines { max-height: 320px; overflow: auto; padding: 4px 0; font-family: var(--font-mono); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+.ac-diff-line { display: flex; align-items: baseline; white-space: pre-wrap; word-break: break-word; color: var(--t-2); }
+.ac-diff-no { flex: none; width: 3.2em; padding-right: 8px; text-align: right; color: var(--t-3); opacity: .7; user-select: none; font-variant-numeric: tabular-nums; }
+.ac-diff-sign { flex: none; width: 1.4em; text-align: center; user-select: none; }
+.ac-diff-text { flex: 1; min-width: 0; padding-right: 10px; }
+.ac-diff-line.is-add { background: rgba(var(--sem-ok-rgb), .14); color: var(--t-1); }
+.ac-diff-line.is-add .ac-diff-sign { color: var(--sem-ok); }
+.ac-diff-line.is-del { background: var(--sem-danger-soft); color: var(--t-1); }
+.ac-diff-line.is-del .ac-diff-sign { color: var(--sem-danger); }
+.ac-diff-more { padding: 4px 10px 6px; font-size: var(--ac-fs-xs); color: var(--t-3); }
+
+
+/* ── 回到最新 ──────────────────────────────────────────────────────────
+   零高度外壳 + sticky bottom：贴滚动视口底沿、不占版面。按钮用 translateY(-100%)
+   从零高度里「长」上去。pointer-events 在外壳上关掉、按钮上打开——外壳横跨整行，
+   不关的话会挡住底下最后一条消息的点击。 */
+.ac-jump-wrap {
+  position: sticky;
+  bottom: 10px;
+  z-index: 3;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ac-jump {
+  pointer-events: auto;
+  transform: translateY(-100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 4px 12px 4px 10px;
+  line-height: 1;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-2);
+  backdrop-filter: var(--blur);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  cursor: pointer;
+  animation: ac-jump-breathe 2.4s ease-in-out infinite;
+}
+.ac-jump:hover {
+  color: var(--fg);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+/* 忙着时加一颗「进行中」状态点——同 chat-card-status 的配方与呼吸动效（15 号图纸规矩②：语义色只染状态点） */
+.ac-jump-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: rgb(var(--sem-run-rgb)); animation: chat-card-breathe 1.6s ease-in-out infinite; }
+/* 箭头向下轻微往复：幅度 2px，别做成在跳 */
+.ac-jump svg {
+  animation: ac-jump-bob 1.6s ease-in-out infinite;
+}
+@keyframes ac-jump-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes ac-jump-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-jump,
+  .ac-jump svg,
+  .ac-jump-dot {
+    animation: none;
+  }
+}
+
+/* 2026-11-01 起「正在处理…」这一行已取消（忙碌由摘要胶囊里的猫表达，capsuleModel.ts）；
+   .ac-busy-hint 现在只剩后台任务运行行（.ac-bg-hint）在用，别再拿它画忙碌提示。 */
+.ac-busy-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-sm);
+  opacity: 0.8;
+  padding-left: 4px;
+}
+
+/* 后台任务提示：沿用 busy 提示的语气，命令描述单行截断，完整列表在 title 里。 */
+.ac-bg-hint { max-width: 100%; min-width: 0; }
+.ac-bg-hint-text { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ac-bg-hint-label {
+  min-width: 0;
+  max-width: 36ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+/* 清单详情弹窗：浮层档（chatCard.css .is-float）。遮罩走 --card-scrim —— 亮色不再是一层黑；这一轮不加模糊 */
+.ac-plan-overlay { position: absolute; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--card-scrim); }
+.ac-plan-dialog { display: flex; flex-direction: column; width: min(620px,100%); height: min(620px,100%); min-height: 260px; overflow: hidden; }
+.ac-plan-dialog-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 16px; box-shadow: inset 0 -1px 0 var(--glass-border-strong); color: var(--t-1); font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); }
+.ac-plan-dialog-body { flex: 1; min-height: 0; overflow: hidden; }
+.ac-plan-dialog-body .plg-frame { width: 100%; height: 100%; border: 0; }
+.ac-plan-dialog button:focus-visible { background-image: var(--focus-fill); }
+
+/* Split view keeps its native row; canvas mode portals the queue outside the chat pane.
+   ⚠️ 停靠形态 portal 到 document.body：不在 .agent-chat-view 里，拿不到挂在对话根节点上的任何东西 ——
+   卡片令牌因此全在 :root；它的窄档也不靠 `@container agent-chat`，靠卡片自己的 chat-card 容器（宽 260）。
+   几何（planDockPlacement）、z-index（planDockZ）、portal 都不在这一轮的改动范围。 */
+/* ── 分屏（非停靠）：任务队列 = 工具行上的一颗 chip + 点开的浮层（设计稿 docs/reports/2026-10-13-split-chat-layout-design.html）──
+   chip 在 `.ac-history-bar` 里，要压过 `.ac-history-bar button` 的通用按钮样式，所以选择器带上父类。 */
+.ac-plan-slot { display: inline-flex; align-items: center; }
+.ac-plan-slot:empty { display: none; }
+.ac-plan-chip-row { flex: none; display: flex; justify-content: flex-end; padding: 4px 12px 0; }
+.ac-history-bar .ac-plan-chip, .ac-plan-chip-row .ac-plan-chip { display: inline-flex; align-items: center; gap: 8px; height: 28px; max-width: min(340px, 42cqw); min-height: 0; padding: 0 10px 0 8px; border: 0; border-radius: var(--radius-card); background: var(--lift-2); color: var(--t-1); font: inherit; font-size: var(--ac-fs-md); cursor: pointer; transition: background-color var(--dur-fast), transform var(--dur-fast); }
+.ac-history-bar .ac-plan-chip:hover, .ac-plan-chip-row .ac-plan-chip:hover, .ac-plan-chip[aria-expanded="true"] { background: var(--lift-3); }
+/* 按下（P2）：两处摆放一致。放在工具行时原来跟着 `.ac-history-bar button:active` 缩到 0.96，芯片最宽 340px，按「大按钮」改成 --press-lg；
+   放在芯片行时原来没有按下态 */
+.ac-history-bar .ac-plan-chip:active, .ac-plan-chip-row .ac-plan-chip:active { transform: scale(var(--press-lg)); }
+@media (prefers-reduced-motion: reduce) { .ac-history-bar .ac-plan-chip:active, .ac-plan-chip-row .ac-plan-chip:active { transform: none; } }
+.ac-plan-chip:focus-visible { background-image: var(--focus-fill); }
+.ac-plan-chip .ac-plan-ring { width: 18px; height: 18px; }
+.ac-plan-chip-n { flex: none; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.ac-plan-chip-t { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); }
+.ac-plan-chip-chev { flex: none; color: var(--t-3); }
+/* AI 在跑：一个小点呼吸（只动 opacity，合成属性） */
+.ac-plan-chip-busy { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--card-accent); animation: ac-plan-chip-pulse 1.4s ease-in-out infinite; }
+@keyframes ac-plan-chip-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.ac-plan-chip.is-hot, .ac-plan-chip.is-hot .ac-plan-chip-t { color: var(--sem-orange); }
+.ac-plan-chip.is-hot .ac-plan-ring .fg { stroke: var(--sem-orange); }
+.ac-plan-chip.is-ok .ac-plan-chip-n { color: var(--sem-ok); }
+.ac-plan-chip.is-ok .ac-plan-ring .fg { stroke: var(--sem-ok); }
+/* 窄窗格：只留圆环 + 数字，标题进浮层 */
+@container agent-chat (max-width: 620px) { .ac-plan-chip-t, .ac-plan-chip-chev { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-plan-chip-busy { animation: none; opacity: .8; } }
+/* 浮层：盖在对话上，不推开对话；最高 380px（或视口一半），步骤在里面自己滚。
+   portal 到 body、fixed。z-index 比停靠卡片高、比全局 tooltip（9999）低；确认框 / 详情弹窗在点按钮前会先收起它。 */
+.ac-plan-pop.ac-plan-card-shell { position: fixed; z-index: var(--z-hint); margin: 0; align-self: auto; max-width: calc(100vw - 16px); max-height: min(380px, 50vh); overflow-y: auto; border-radius: var(--radius-card); box-shadow: var(--card-sheen), var(--card-float-shadow); background: var(--card-float-base); }
+.ac-plan-pop .ac-plan-card { --card-surface: var(--card-float-base); box-shadow: none; background: transparent; }
+.ac-plan-pop .ac-plan-card-steps { max-height: min(260px, 32vh); }
+/* 窄容器规则会把标题折成「展开」按钮、把步骤列表藏起来 —— 浮层里一律展开 */
+.ac-plan-pop .ac-plan-card .ac-plan-card-body { display: block; }
+.ac-plan-pop .ac-plan-card .ac-plan-card-collapse { display: none; }
+.ac-plan-pop .ac-plan-card .ac-plan-card-title, .ac-plan-pop .ac-plan-card .ac-plan-card-count { display: revert; }
+.ac-plan-card-shell { align-self: flex-end; flex: none; box-sizing: border-box; width: min(320px, calc(100% - 24px)); margin: 6px 12px 4px; z-index: 1; }
+.ac-plan-dock-anchor { position: absolute; width: 0; height: 0; pointer-events: none; }
+.ac-plan-card-shell.ac-plan-dock { position: fixed; margin: 0; max-width: calc(100vw - 16px); pointer-events: auto; }
+.ac-plan-dock .ac-plan-card { --card-surface: var(--card-float-base); box-shadow: var(--card-sheen), var(--card-float-shadow); }
+.ac-plan-dock .ac-plan-card-steps { max-height: min(196px, 40vh); }
+.ac-plan-dock-toggle.chat-card-btn { color: var(--card-t-weak); }
+.ac-plan-dock.side-left .ac-plan-dock-toggle { transform: rotate(180deg); }
+.ac-plan-dock-marker {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; width: 32px; max-height: 40vh; overflow-y: auto; padding: 12px 0;
+  border: 1px solid transparent; border-radius: var(--radius-card);
+  background: linear-gradient(var(--card-float-base), var(--card-float-base)) padding-box, linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 48%, var(--card-rim-c)) border-box;
+  box-shadow: var(--card-sheen), var(--card-float-shadow);
+  cursor: pointer; opacity: 0; pointer-events: none; transition: opacity var(--dur-med) ease;
+}
+/* 收起条上每个任务一个圆环：状态色那一套（绿完成 · 蓝进行中 · 红受阻），只在环上 */
+.ac-plan-task-ring { display: block; flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid var(--card-t-weak); border-radius: 50%; }
+.ac-plan-task-ring.is-reported_done,.ac-plan-task-ring.is-accepted { border-color: var(--sem-ok); background: var(--sem-ok); }
+.ac-plan-task-ring.is-blocked { border-style: dashed; border-color: var(--sem-danger); }
+.ac-plan-task-ring.is-in_progress { border-color: var(--sem-run); border-top-color: transparent; }
+.ac-plan-task-ring.is-spinning { animation: ac-plan-ring-spin var(--dur-spin) linear infinite; }
+@keyframes ac-plan-ring-spin { to { transform: rotate(360deg); } }
+.ac-plan-dock-detail { position: absolute; top: 0; left: 0; width: 260px; max-width: calc(100vw - 16px); opacity: 1; transform: translateX(0) scale(1); transform-origin: top left; transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out, cubic-bezier(.32,.72,0,1)), visibility 0s; }
+.ac-plan-dock.side-left .ac-plan-dock-detail { left: auto; right: 0; transform-origin: top right; }
+.ac-plan-dock.is-collapsed .ac-plan-dock-detail { opacity: 0; transform: translateX(-6px) scale(.96); visibility: hidden; pointer-events: none; transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out, cubic-bezier(.32,.72,0,1)), visibility 0s 280ms; }
+.ac-plan-dock.side-left.is-collapsed .ac-plan-dock-detail { transform: translateX(6px) scale(.96); }
+.ac-plan-dock.is-collapsed .ac-plan-dock-marker { opacity: 1; visibility: visible; pointer-events: auto; }
+.ac-plan-dock-marker:hover { background: linear-gradient(var(--lift-1), var(--lift-1)) padding-box, linear-gradient(var(--card-float-base), var(--card-float-base)) padding-box, linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 48%, var(--card-rim-c)) border-box; }
+.ac-plan-dock-marker:focus-visible { background-image: var(--focus-fill); }
+@media (prefers-reduced-motion: reduce) { .ac-plan-task-ring.is-spinning { animation: none; } .ac-plan-dock-detail,.ac-plan-dock.is-collapsed .ac-plan-dock-detail,.ac-plan-dock-marker { transition: none; } }
+/* 执行清单卡：对话卡片材质的标准卡，运行蓝色调（全部完成时绿）。两处都落在窄档（停靠 260 / 分屏 ≤320） */
+.ac-plan-card { padding: 10px 12px; font-size: var(--ac-fs-sm); }
+.ac-plan-card-head { display: flex; align-items: center; gap: 8px; min-height: 24px; min-width: 0; }
+.ac-plan-ring { flex: none; display: block; }
+.ac-plan-ring .bg { stroke: var(--lift-3); }
+.ac-plan-ring .fg { stroke: var(--card-accent); transition: stroke-dashoffset var(--dur-slow) var(--ease-out, cubic-bezier(.32,.72,0,1)); }
+.ac-plan-card-count { flex: none; font-size: var(--ac-fs-lg); font-weight: 300; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--t-1); }
+.ac-plan-card-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); }
+.ac-plan-card-collapse { display: none; }
+.ac-plan-card-body { padding-top: 6px; }
+.ac-plan-card-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; max-height: 196px; overflow-y: auto; overscroll-behavior: contain; }
+.ac-plan-card-steps li { display: flex; align-items: center; gap: 8px; min-height: 26px; font-size: var(--ac-fs-sm); }
+.ac-plan-card-check { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--card-t-weak); background: transparent; color: var(--t-2); font: 700 calc(10px * var(--ac-fs))/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ac-plan-card-steps li[data-state="accepted"] .ac-plan-card-check { box-shadow: none; background: rgba(var(--sem-ok-rgb), .16); color: var(--sem-ok); }
+.ac-plan-card-steps li[data-state="blocked"] .ac-plan-card-check { box-shadow: none; background: var(--sem-danger-soft); color: var(--sem-danger); }
+.ac-plan-card-steps li[data-state="in_progress"] .ac-plan-card-check { box-shadow: none; border: 1.5px solid rgba(var(--sem-run-rgb), .3); border-top-color: var(--sem-run); }
+.ac-plan-card-check.is-spinning { animation: ac-plan-ring-spin 1s linear infinite; }
+/* 刚完成的那一次（PlanCard.tsx 的 StepCheck）：圆点从一小点弹开，对勾从左到右描出来。只播一次；首次渲染不带这个类 */
+.ac-plan-card-tick { display: inline-block; }
+/* 类名故意不叫 .ac-plan-card-check.is-xxx：后台省电守卫按类名认元素，同名会把它和上面那条转圈（循环动画）当成同时生效 —— 两者其实互斥（进行中 / 刚完成） */
+/* --anim-when-paused：对勾是内容，窗口没焦点时完成的步骤也要照常播完，否则停在「一小点、没有对勾」（见 ui/motion/backgroundVisuals.css） */
+.ac-plan-just-done { animation: ac-plan-check-pop var(--dur-slow) var(--ease-spring) both; --anim-when-paused: running; }
+.ac-plan-just-done .ac-plan-card-tick { animation: ac-plan-tick-draw var(--dur-med) var(--ease-out) var(--dur-fast) both; --anim-when-paused: running; }
+@keyframes ac-plan-check-pop { from { transform: scale(.4); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+@keyframes ac-plan-tick-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ac-plan-card-step-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); }
+.ac-plan-card-steps li[data-state="accepted"] .ac-plan-card-step-title { color: var(--t-2); }
+.ac-plan-card-step-state { flex: none; margin-left: auto; color: var(--t-2); font-size: var(--ac-fs-xs); }
+.ac-plan-card-steps li[data-state="blocked"] .ac-plan-card-step-state { color: var(--sem-danger); }
+.ac-plan-card-steps li[data-state="in_progress"] .ac-plan-card-step-state { color: var(--sem-run); }
+.ac-plan-card-wait { padding: 6px 0 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+.ac-plan-card-actions { padding-top: 8px; }
+/* 出错条：红边 = 出错（规矩 ② 的本义）。字用 --sem-danger、底与边用它的 rgb（同 .ph-err，亮色过 4.5:1） */
+.ac-plan-card-error { margin-top: 8px; padding: 6px 10px; border-radius: var(--radius-md); background: linear-gradient(rgba(var(--sem-danger-rgb), .08), rgba(var(--sem-danger-rgb), .08)), var(--card-float-base); box-shadow: inset 0 0 0 1px rgba(var(--sem-danger-rgb), .4); color: var(--sem-danger); font-size: var(--ac-fs-xs); }
+/* 容器里的 button 通配让开 .ui-btn（15a；工作栏清单页里这两行与列表的按钮是 .ui-btn，Task 8）：0,1,1 会盖掉共享按钮的底 / 字 / 焦点环 */
+.ac-plan-card-error button:not(.ui-btn) { margin-left: 8px; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.ac-plan-card button:not(.ui-btn):focus-visible,.ac-plan-card-error button:not(.ui-btn):focus-visible { background-image: var(--focus-fill); }
+/* 输入框上方的调度等待行：原来借用 .ac-plan-card-wait，改清单样式会误伤它，2026-10-08 拆成自己的类名 */
+.ac-dispatch-wait { padding: 8px 0 2px; color: var(--t-2); font-size: var(--ac-fs-sm); }
+/* 减少动效：要写在上面那些规则**之后**（同特异度，后写的赢） */
+@media (prefers-reduced-motion: reduce) { .ac-plan-card-check.is-spinning, .ac-plan-just-done, .ac-plan-just-done .ac-plan-card-tick { animation: none; } .ac-plan-ring .fg { transition: none; } }
+@container agent-chat (max-width: 460px) {
+  .ac-plan-card-shell { width: calc(100% - 16px); margin: 4px 8px; }
+  .ac-plan-card { padding: 6px 12px; }
+  .ac-plan-card-title,.ac-plan-card-count { display: none; }
+  .ac-plan-card-collapse { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; padding: 0; border: 0; background: none; color: var(--t-1); font: inherit; font-size: var(--ac-fs-sm); font-weight: var(--fw-semibold); text-align: left; cursor: pointer; }
+  .ac-plan-card-collapse-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ac-plan-card-collapse > .chat-card-chevron { color: var(--t-2); }
+  .ac-plan-card-body { display: none; }
+  .ac-plan-card.is-compact-open .ac-plan-card-body { display: block; }
+}
+/* 「正在处理」那颗球（ThinkingOrb.tsx，画在 canvas 上）。
+   原来这里是三个错相位呼吸的点；换成参考站 orbs.jakubantalik.com 的 `solving` 形态
+   —— 一个点阵球，若干层像魔方一样依次拧过去再拧回来。
+
+   **不给它任何胶囊 / 边框 / 底色**：参考站把它裹在一颗 pill 里，那是它作为展示件的
+   需要；摆进对话流之后，一圈描边会让这行提示看起来像个可点的控件。
+
+   颜色走 currentColor（组件开画时读一次 `color` 计算值），这里把它设成 --accent ——
+   **原来那三个点就是这么做的**（`background: var(--accent); opacity: 1`，特意从
+   .ac-busy-hint 的 --fg-dim 里跳出来）。不接这一手的话球会暗到几乎看不见：
+   容器本身 opacity .8，再乘上远端点 0.38 的透明度就只剩三成。 */
+.ac-busy-hint .ac-orb {
+  flex: none;
+  color: var(--accent);
+  /* 抵掉球面四周那圈空白（点阵只铺到半径的 82%，四周各空 ~2.5px），
+     让它和文字的间距看起来跟别处的 gap 一致；上下负边距是为了不把这行撑高 */
+  margin: -6px -4px -6px -5px;
+}
+/* 2026-09-28 起这里放的是像素团子（ui/mascot/Dango.tsx），沿用上面的 --accent 取色；
+   它没有球面那圈空白，负边距会让它压到文字，归零。 */
+.ac-busy-hint .dango { margin: 0; }
+
+/* Live role contract: one quiet row in the message gutter. The reader opens either
+   permissions or one operation, never a wall of forms. No nested scroll or tooltip. */
+.role-action-shelf {
+  flex: none; align-self: flex-start; inline-size: min(100%, 720px);
+  display: grid; gap: var(--gap-item); padding: var(--sp-3) var(--sp-6); overflow-wrap: anywhere;
+}
+.role-contract-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--gap-item); min-inline-size: 0; }
+.role-contract-toggle {
+  flex: 1 1 14rem; display: flex; align-items: baseline; gap: var(--sp-3);
+  border: 0; border-radius: var(--radius-sm); padding: var(--sp-1) 0; min-inline-size: 0; min-height: var(--ctl-h-sm);
+  background: transparent; color: var(--t-1); font: inherit; text-align: start; cursor: pointer;
+}
+.role-contract-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--gap-item); min-inline-size: 0; }
+.role-contract-line > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.role-contract-scope { color: var(--t-2); font-size: var(--ac-fs-sm); line-height: var(--lh-snug); }
+.role-contract-scope[data-risk] { color: var(--sem-warn); }
+.role-contract-toggle > .chat-card-chevron, .role-contract-evidence > svg { flex: none; color: var(--t-2); transform: rotate(-90deg); }
+.role-contract-toggle[aria-expanded="true"] > svg, .role-contract-evidence[aria-expanded="true"] > svg { transform: none; }
+.role-contract-head > .chat-card-btn { margin-inline-start: auto; }
+.role-contract-toggle:hover .chat-card-title, .role-contract-evidence:hover { text-decoration: underline; text-underline-offset: var(--sp-1); }
+.role-action-shelf :is(.role-contract-toggle,.role-contract-evidence,input):focus-visible { background-image: var(--focus-fill); }
+.role-action-body { display: grid; gap: var(--gap-item); min-width: 0; padding-block: var(--sp-1) var(--sp-3); font-size: var(--ac-fs-sm); }
+.role-action-body[hidden], .role-contract-table tbody[hidden] { display: none; }
+.role-action-body p { margin: 0; }
+/* On the permission table only, do not stack tinted glass between the transcript and its rows.
+   Summary, form, and warning states retain the shared quiet-card material. */
+.role-action-shelf:has(.role-contract-table) { background: var(--card-surface); }
+.role-contract-table {
+  /* Start at the flat conversation-card base; the row gap, not a darker slab, separates items. */
+  --role-band-a: color-mix(in srgb, var(--card-surface) 98%, var(--t-1));
+  --role-band-b: color-mix(in srgb, var(--card-surface) 96%, var(--t-1));
+  --role-band: var(--role-band-a);
+  inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 var(--sp-2); color: var(--t-1); font: inherit;
+}
+/* Keep the text origins fixed even if expanding adds a scrollbar to the message flow. */
+.role-contract-label-col { width: 9.5em; }
+/* Header A, then B/A/B/A (including the disclosure). Optional launch rows continue at B. */
+.role-contract-table tbody > tr:nth-child(odd) { --role-band: var(--role-band-b); }
+.role-contract-table :is(th,td) { padding: var(--sp-2) var(--sp-5); background: var(--role-band); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+/* Zero horizontal spacing and only the two outer caps: a two-cell row is one continuous strip.
+   A spanning disclosure cell matches both selectors and therefore gets both caps. */
+.role-contract-table tr > :first-child { padding-inline-start: var(--sp-7); border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.role-contract-table tr > :last-child { padding-inline-end: var(--sp-7); border-start-end-radius: 999px; border-end-end-radius: 999px; }
+.role-contract-table thead th { color: var(--t-2); font-size: var(--ac-fs-xs); font-weight: var(--fw-semibold); }
+.role-contract-table th[scope="row"] { color: var(--t-2); font-weight: var(--fw-medium); }
+/* 「角色章程」那一行先说契约送没送到，自成一行；还没送到 / 没有契约的用弱色，送到了的和别的取值一个颜色 */
+.role-contract-delivery { display: block; }
+.role-contract-delivery:is([data-delivery='idle'], [data-delivery='pending'], [data-delivery='none']) { color: var(--t-2); }
+.role-contract-table .role-table-section { padding-block: var(--sp-1); }
+.role-contract-evidence { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--ctl-h-sm); border: 0; border-radius: var(--radius-sm); padding: 0; font: inherit; color: var(--t-2); background: transparent; cursor: pointer; }
+.role-review-state { margin: 0; display: flex; align-items: baseline; gap: var(--sp-3); color: var(--t-1); font-size: var(--ac-fs-sm); }
+.role-review-state::before { content: ''; width: var(--sp-3); height: var(--sp-3); flex: none; align-self: center; border-radius: 50%; background: var(--sem-warn); }
+.role-review-state[data-state='failed']::before { background: var(--sem-danger); }
+.role-prior-check { justify-self: start; }
+.role-action-fields { align-items: flex-end; }
+.role-action-fields label { display: grid; gap: var(--sp-1); flex: 1 1 13rem; min-width: 0; color: var(--t-2); }
+.role-action-fields input {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--ctl-h-sm);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-4);
+  font: inherit; color: var(--t-1); background: var(--s-2);
+}
+@container chat-card (max-width: 359px) {
+  .role-contract-toggle { flex-basis: 12rem; }
+}
+
+.ac-approval {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 12px 16px;
+  animation: chat-card-enter 0.24s var(--ease-out, cubic-bezier(.32, .72, 0, 1));
+  /* 内容入场：窗口没焦点时也要播完，否则停在透明的第一帧、卡片一直看不见（ui/motion/backgroundVisuals.css） */
+  --anim-when-paused: running;
+}
+/* 最小增强（2026-10-08 与旧样式并排对照后加）：标准色调发丝线从左上的橙渐隐到右下的中性色，
+   在亮色白卡里只剩左上一角是橙的，扫一眼和旁边的工具调用卡分不开。审批卡这一张让橙色走满整圈、并加粗到 1.5px ——
+   仍然只是一圈线，卡面不染色（不回到整卡橙底）。其他卡的发丝线不变。 */
+.ac-approval.chat-card {
+  --card-rim: linear-gradient(145deg, rgba(var(--card-tone-rgb), var(--card-tone-a)), rgba(var(--card-tone-rgb), 0.42) 48%, rgba(var(--card-tone-rgb), 0.3));
+  border-width: 1.5px;
+}
+.ac-approval .chat-card-eyebrow { color: var(--sem-orange); }
+.ac-approval-cwd { word-break: break-all; }
+/* 换到下一张时旧标题是不换行的一层，长的会伸到卡外、把对话区撑出横向滚动条 */
+.ac-approval-title { overflow-x: clip; }
+.ac-approval-detail { max-height: 220px; }
+.ac-approval-detail-toggle .chat-card-chevron { margin-left: -2px; }
+@media (prefers-reduced-motion: reduce) { .ac-approval { animation: none; } }
+/* 首启 B 期任务 4：排队计数「1/3」（RollingNumber 滚）、三颗 .ui-btn、第三颗下面的说明小字。令牌只引 base.css。 */
+.ac-approval-top-end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-4); flex: none; }
+.ac-approval-queue { color: var(--t-2); font-size: var(--ac-fs-xs); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+/* 卡内的字跟「对话字号」走（--ac-fs-md = 原 chat-card-btn 的字号）；刚出现的 600ms 淡显（aria-disabled）到可点要有过渡，不硬切 */
+.ui-btn.ac-approval-btn {
+  --_fs: var(--ac-fs-md);
+  transition: opacity var(--dur-med), background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), filter var(--dur-fast), transform var(--dur-fast);
+}
+.ac-approval-persist { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+/* 第三颗的文字长（英文尤其），窄卡里允许折行而不是被省略号吃掉 */
+.ui-btn.ac-approval-btn.persist { height: auto; min-height: var(--_h); max-width: 100%; padding-block: var(--sp-2); white-space: normal; text-align: start; }
+.ac-approval-persist-note { margin: 0; color: var(--t-2); font-size: var(--ac-fs-xs); line-height: var(--lh-snug); }
+/* 首启 B 期任务 7：Claude 自己报的权限模式那一行（同上一条的弱字小号；展开收起由 MotionDisclosure 管） */
+.ac-approval-mode { margin: 0; color: var(--t-2); font-size: var(--ac-fs-xs); line-height: var(--lh-snug); }
+
+/* ---------- 空态：审批 hook 首次安装前的询问卡片（Task 7）---------- */
+/* 复用 .ac-approval 的卡片外壳（背景/边框/圆角），这里只补它没有的两处：
+   居中定宽（空态其它元素都是 min(480px,100%)）、说明段落的字号/行高。 */
+.ac-hook-ask {
+  width: min(480px, 100%);
+}
+.ac-hook-ask-body {
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-md);
+  line-height: var(--lh-body);
+}
+/* 渐进式披露：第一屏只有一句话，代价与撤销方式收进这里。
+   该说的一条没删（这是安全告知），只是不再一上来就糊用户一脸。 */
+.ac-hook-ask-more {
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+}
+.ac-hook-ask-more > summary {
+  cursor: pointer;
+  opacity: 0.75;
+  list-style: none;
+  user-select: none;
+}
+.ac-hook-ask-more > summary::-webkit-details-marker {
+  display: none;
+}
+.ac-hook-ask-more > summary::before {
+  content: '▸ ';
+}
+.ac-hook-ask-more[open] > summary::before {
+  content: '▾ ';
+}
+.ac-hook-ask-more > summary:hover {
+  opacity: 1;
+}
+.ac-hook-ask-detail {
+  margin-top: 6px;
+  padding-left: 2px;
+  line-height: var(--lh-loose);
+  opacity: 0.8;
+  white-space: pre-line; /* 文案里用 \n 分条，不写成三个 <div> */
+}
+
+/* ---------- 对话态：底部工具栏（Task 6）---------- */
+.ac-toolbar {
+  flex-shrink: 0;
+  position: relative; /* 语音按钮 interim/err 气泡的定位锚点（voice.css .voice-ctl.inline） */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* 2026-10-10：底部上下留白 12/14 → 8/10。默认节点里消息区是有限的，底部每省一像素都回到消息区 */
+  padding: 8px max(16px, calc((100% - var(--ac-reading-width)) / 2)) 10px;
+  border-top: none;
+  background: transparent;
+}
+
+/* notices：中性背景，警告和错误用不同图标及细边线区分；保持可见、去重和关闭。 */
+.ac-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0; /* 卡片发丝线贴着滚动容器的上下沿时不被裁掉 */
+  /* 上限 + 滚动，是「对话区不会被 notices 挤没」这条的**真正保证**（2026-08-17 全分支
+     最终评审 I5）：.ac-toolbar 是 flex-shrink:0、.ac-messages 是 flex:1;min-height:0，
+     所以 notices 长多高，对话区就被挤掉多高。在画布上一个 300px 的 agent 节点里，
+     攒到七八条对话区就基本看不见了，十几条之后连输入框都被顶出视野。
+     超出的自己滚，永远不再吃对话区的高度。
+     上限 = 对话视图高度的四分之一，夹在两头之间（cqh 认 .agent-chat-view 的 container-type: size）：
+     - 下限 96px：不到四百像素高的小节点照旧，装得下一条两行的加半条
+     - 上限装得下两条各两行的提示（没开成：原因 + 「刚才那条没发出去」，英文原因常折成两行）：四行字 ＋ 50px。
+       50 = 两条各自的上下内边距 12 + 字上方 2 + 描边 2，加间距 6、本容器内边距 4，再加带「去设置」的那一行被按钮撑高的几像素
+     去重与条数上限在归约器那边（reduce.ts 的 Notice.count / MAX_NOTICES），
+     这里是最后一道、也是唯一一道跟真实版面有关的闸。 */
+  max-height: clamp(96px, 25cqh, calc(4 * var(--ac-fs-sm) * var(--lh-body) + 50px));
+  overflow-y: auto;
+  /* 滚动容器要能收缩，否则 flex 列里它会按内容撑开、max-height 形同虚设 */
+  flex-shrink: 0;
+}
+/* 通知横幅：对话卡片材质的紧凑卡（圆角 12）。级别只落在发丝线色调和图标上（警告 = 注意黄、致命 = 失败红），底色不染。
+   改这里的内边距 / 描边 / 行高，要一起改上面 .ac-notices 限高里的那个 50px。 */
+.ac-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 6px 6px 6px 10px;
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-body);
+  color: var(--t-1);
+}
+.ac-notice > .ac-status-icon { margin-top: 4px; }
+.ac-notice-text {
+  flex: 1;
+  min-width: 0; /* 不给的话长文本会把关闭按钮挤出边界 */
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+/* 同一条 notice 重复发生的次数（Claude 每次 restart 重推、Codex 每条消息一个新进程）。
+   次要信息用二级文字色，**不再靠 opacity 压淡** —— 原来 .65 在亮色白底上只有 2.97:1（2026-10-08 审计） */
+.ac-notice-count {
+  margin-left: 6px;
+  color: var(--t-2);
+  font-variant-numeric: tabular-nums;
+}
+/* 关闭键：幽灵小胶囊（chat-card-btn is-ghost is-sm is-icon），原来 opacity .55 同样不过 4.5:1 */
+.ac-notice-close.chat-card-btn { flex: none; color: var(--t-2); }
+.ac-notice .ac-notice-login { flex: none; }
+/* 自动关闭仍由 noticeDismiss.ts 决定，样式不改变通知生命周期。 */
+
+/* 次级信息行：用量 / 审批 hook 状态 / 压缩。始终可见、弱视觉层级
+   （task-6-brief.md「用量...次级视觉层级」——次级指小字弱层级，不是点了才看到，
+   跟 MessageList 执行区那一套语言一致，见 agentChat.css 文件头规则①）。 */
+.ac-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ac-hook-on {
+  color: var(--sem-ok); /* 跟 .ac-exec-row.ac-exec-ok 的柔和绿同一支色 */
+}
+.ac-hook-off {
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+.ac-meta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+  padding: 2px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.ac-meta-btn:hover:not(:disabled) {
+  border-color: var(--glass-border-strong);
+  color: var(--fg);
+}
+.ac-meta-btn:disabled {
+  cursor: var(--cursor-default);
+  opacity: var(--op-disabled);
+}
+.ac-sandbox-note {
+  cursor: var(--cursor-default);
+  border-bottom: 1px dotted var(--glass-border-strong);
+}
+
+/* ---------- 输入区：一个容器，内部分层 ----------
+   之前是「图片行 + 快照行 + 控制行 + 输入行」四条横带各占一层，加上 notices
+   能叠到五层，界面被切得很碎。现在全部收进这一个圆角框：
+   用量/错误 → 图片 → 输入 → 控件，外面只留 notices。 */
+/* 跟空态那个输入框（.ac-input-wrap）长一样 —— 参考图里首页和聊天中是同一个框，
+   进了对话之后换一套圆角和留白，会让人觉得是两个不同的东西。 */
+.ac-composer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* 斜杠候选浮在它上方（.ac-slash 用 bottom:100% 定位），这里是那个定位上下文 */
+  position: relative;
+  padding: 12px 16px 10px;
+  border-radius: var(--radius-composer);
+  border: 1px solid var(--stroke-input);
+  background: var(--lift-2);
+  transition: background-color var(--dur-fast) ease;
+}
+/* 焦点落在框内任何地方都算「这个框激活了」——底色在容器上换一档（2026-12-15 方向 D：不再换边色），textarea 自己没有边框了 */
+.ac-composer-box:focus-within {
+  background: var(--composer-bg-focus);
+}
+
+/* textarea 交出边框和背景 —— 那些现在归外层容器 */
+.ac-composer {
+  width: 100%;
+  min-width: 0;
+  /* rows=1 + autoGrow：空框时高度就是一行，长 placeholder 会被截得只剩尾巴
+     （真机截图里只看得到「片）」两个字）。给个两行的下限，autoGrow 只管往上长。 */
+  min-height: 38px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-lg);
+  line-height: var(--lh-body);
+  resize: none;
+  outline: none;
+}
+.ac-composer::placeholder {
+  color: var(--fg-dim);
+}
+
+/* 仪表盘：框内顶部一行，默认收起（点控件行那个表盘展开）。
+   用量数字与额度 chip 同住一行 —— 同一类信息，同一个开关。 */
+.ac-gauge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.85;
+}
+/* 附件区：快照占位块与已带上的图排同一行 */
+.ac-attach-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ac-attach-snap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--glass-border-strong);
+  background: none;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-sm);
+  cursor: pointer;
+}
+.ac-attach-snap:hover {
+  color: var(--fg);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.ac-attach {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  flex-shrink: 0;
+}
+.ac-attach img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ac-attach-x {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--wash-3);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  cursor: pointer;
+  /* 默认就看得见（原来是 0，只有 hover 才出现——用户找不到它）。
+     不用 1 是因为一排缩略图上顶着一排实心 X 太吵 */
+  opacity: 0.6;
+  transition: opacity var(--dur-fast) ease;
+}
+.ac-attach:hover .ac-attach-x {
+  opacity: 1;
+}
+/* 快照 chip 的划掉键，跟图片那颗同款 */
+.ac-attach-snap-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.ac-attach-snap-x {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 50%;
+  background: var(--pane-solid);
+  color: var(--fg-dim);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity var(--dur-fast), color var(--dur-fast);
+}
+.ac-attach-snap-wrap:hover .ac-attach-snap-x,
+.ac-attach-snap-x:hover {
+  opacity: 1;
+  color: var(--fg);
+}
+
+/* 控件行：框内底部。模型/强度/压缩/用量在左，语音和发送靠右 */
+.ac-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ac-bar-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+.ac-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.ac-bar-btn.icon-only {
+  padding: 4px;
+  gap: 0;
+  width: 22px;
+  justify-content: center;
+}
+
+.ac-bar-btn:hover:not(:disabled) {
+  border-color: var(--glass-border-strong);
+  color: var(--fg);
+}
+.ac-bar-btn.on {
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+}
+/* `.ac-bar-send` 的样式在本文件下方「聊天态的发送键」那一段，只此一处。
+   这里原本还有一份早期定义（整块 12 个属性 + hover + disabled），2026-08-19 删掉了：
+   它的每一条都被下面那份覆盖，**唯独 `:disabled` 的 `opacity: 0.4` 逃了出来** ——
+   下面那份没有重新声明 opacity，于是它叠在 `background: rgba(accent, 0.28)` 上，
+   实际不透明度只剩 0.28×0.4≈0.11，禁用时那颗按钮几乎看不见。
+   跟 `.ac-input-send` 修过的那个 bug（「在暗底上几乎消失、真机截图里整个不见了」）
+   是同一个，只是发生在另一颗按钮上。**别再在别处重开一份同名定义。** */
+
+/* 参数下拉：现在住在控件行里 */
+.ac-param-control {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-dim);
+}
+.ac-param-select {
+  appearance: none;
+  field-sizing: content;
+  height: 34px;
+  max-width: 200px;
+  padding: 0 32px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: var(--wash-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m3 4.5 3 3 3-3' stroke='%23888888' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: var(--t-2);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  cursor: pointer;
+  min-width: 64px;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.ac-param-select option { background: var(--s-2); color: var(--t-1); }
+.ac-param-control:has(> svg) { position: relative; }
+.ac-param-control > svg { position: absolute; left: 11px; pointer-events: none; z-index: 1; }
+.ac-param-control:has(> svg) .ac-param-select { padding-left: 32px; }
+.ac-param-select:hover:not(:disabled) {
+  border-color: var(--border);
+  background-color: var(--lift-2);
+  color: var(--t-1);
+}
+/* 待生效仍由 tooltip 说明，只提亮文字，不绘制强对比描边。 */
+.ac-param-control.pending .ac-param-select { color: var(--t-1); }
+
+/* ---------- 模型回答的 Markdown ----------
+   容器带 **md-view**（editor.css 那整套样式的前缀，少了它全部落空）+ ac-md（本文件的收紧）。
+   editor.css 是给文档视图设计的：h1 23px 还带下边框，段落下边距 1em —— 那是「读一篇文档」
+   的尺度。对话气泡里一段回答常有三四个小标题，照文档尺度渲染就会：标题大得像分章、
+   条目之间空出一大片，一屏装不下几句话，正是「层级不规整」的由来。
+
+   这里按对话尺度重排一遍。优先级要压过 `.md-view .md-*`（0-2-0），所以统一写成
+   `.ac-md.md-view .md-*`（0-3-0）—— 只写 `.ac-md .md-h1` 是压不过的。 */
+/* **先把 .md-view 的容器属性全部推翻。**
+   那个类是为「铺满整个面板的文档视图」写的：height:100% + overflow:auto 撑满容器、
+   background 叠一层黑压住底下的画布、padding 22/26/60 给长文阅读留白。
+   套到一条对话气泡上，结果是每条回复外面罩一个直角黑框、底部空 60px，
+   而且 height/overflow 会跟消息列表自己的滚动打架。
+   对话正文使用透明底与阅读宽度；代码块、表格保留各自边界，高度交给内容。 */
+.ac-md.md-view {
+  height: auto;
+  overflow: visible;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  /* 2026-10-08 排版 D：正文 14→15px，行高 1.8→1.55（字大一号，同一屏反而多放约 8%；
+     默认节点里消息区只有 241px，行高与段间距是最便宜的信息量）。对照图见 docs/design/chat-density/ */
+  font-size: var(--ac-fs-lg);
+  line-height: var(--lh-body);
+  /* Markdown 块间本来就有段落间距；不要再把渲染器的换行文本节点当成空行。 */
+  white-space: normal;
+}
+.ac-md.md-view > :first-child {
+  margin-top: 0;
+}
+.ac-md.md-view > :last-child {
+  margin-bottom: 0;
+}
+
+/* 标题：四级压进 16.5 → 14px（2026-10-08 跟正文一起 +1px，相对关系不变），级差 0.5~1px 靠字重和留白拉开而不是靠字号。
+   **h1/h2 的下边框去掉** —— 那是文档里分章用的，聊天里每隔几行来一条横线像被切碎了。 */
+.ac-md.md-view .md-h {
+  margin: calc(9px * var(--ac-fs)) 0 calc(3px * var(--ac-fs));
+  line-height: var(--lh-snug);
+  font-weight: var(--fw-semibold);
+}
+.ac-md.md-view .md-h1 {
+  /* 标题层级相对正文（--ac-fs-lg = 15px×档位）：h1 +10% / h2 +3.3% / h3 −3.3%，与迁移前的 16.5 / 15.5 / 14.5 一致（令牌迁移时三个都并成了正文大小，层级消失，发版审查抓到） */
+  font-size: calc(var(--ac-fs-lg) * 1.1);
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.ac-md.md-view .md-h2 {
+  font-size: calc(var(--ac-fs-lg) * 1.0333);
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.ac-md.md-view .md-h3 {
+  font-size: calc(var(--ac-fs-lg) * 0.9667);
+}
+.ac-md.md-view .md-h4,
+.ac-md.md-view .md-h5,
+.ac-md.md-view .md-h6 {
+  font-size: var(--ac-fs-md);
+  opacity: 0.9;
+}
+
+/* 段落与列表：文档里段落下边距 1em（≈13px），聊天里太散；2026-10-08 排版 D 再收到 7px（原 12px），列表块间 3px、条目间 0。
+   这几处留白（标题 / 段落 / 列表 / 引用 / 代码块的外边距、列表缩进）**跟着 --ac-fs 走**：它们是字号体系的一部分，
+   大档下字大了、段落还挤着会很难读；而消息之间的距离（--ac-turn-gap）与控件尺寸是版面，不跟。 */
+.ac-md.md-view .md-p {
+  margin: 0 0 calc(7px * var(--ac-fs));
+}
+.ac-md.md-view .md-ul,
+.ac-md.md-view .md-ol {
+  margin: calc(3px * var(--ac-fs)) 0;
+  padding-left: calc(20px * var(--ac-fs));
+}
+.ac-md.md-view li {
+  margin: 0;
+}
+.ac-md.md-view li > .md-p {
+  margin: 0;
+}
+.ac-md.md-view .md-quote {
+  margin: calc(5px * var(--ac-fs)) 0;
+  padding: 2px 0 2px 10px;
+}
+
+/* 代码块：文档里 padding-top 32px 是为了给右上角复制按钮让位（见 editor.css 的说明），
+   聊天里代码块又多又短，那个留白占比过大。压到 24px —— 仍然够按钮那一行不重叠。 */
+.ac-md.md-view .md-pre {
+  margin: calc(5px * var(--ac-fs)) 0;
+  padding: 24px 12px 10px;
+  font-size: var(--ac-fs-md);
+}
+.ac-md.md-view code {
+  font-size: var(--ac-fs-md);
+}
+
+/* 编辑器（文件预览）共用的 .md-view 里这几处自己写死了 px（editor.css），对话里的 Markdown 也会用到：
+   表格 / 任务勾 / 缺图提示 / 代码块右上角的语言标签。不接进来的话，选了「大」只有这几处还是小字（2026-10-08 验收抓到）。
+   「中」档跟正文、代码一起 +1px：表格 12.5→13.5、缺图提示 12→13、任务勾 9→10、语言标签 10→11。 */
+.ac-md.md-view .md-table {
+  font-size: var(--ac-fs-md);
+}
+.ac-md.md-view .md-img-miss {
+  font-size: var(--ac-fs-md);
+}
+.ac-md.md-view .md-task {
+  font-size: var(--ac-fs-2xs);
+}
+.ac-md.md-view .md-codewrap[data-lang]::before {
+  font-size: var(--ac-fs-xs);
+}
+
+/* 同一份 editor.css 还给代码块外壳 / 表格壳 / 分隔线写了 **em** 的外边距（1.2em / 1.2em / 1.8em，
+   按 15px 的正文算是 18 / 18 / 27px）。它们和 .md-pre 自己的 5px 外边距一合并，代码块和表格后面实际空 18px、
+   分隔线两侧各空 27px，比改前还松（2026-10-08 评审抓到，只量 .md-pre 的 margin 会被骗过）。
+   对话里：外壳不带外边距（里面 .md-pre 的 5px 穿过外壳合并出去，才是真正的块间距），
+   表格壳 / 分隔线用和段间距同量级的留白，同样跟 --ac-fs。 */
+.ac-md.md-view .md-codewrap {
+  margin: 0;
+}
+.ac-md.md-view .md-tw {
+  margin: calc(5px * var(--ac-fs)) 0;
+}
+.ac-md.md-view .md-hr {
+  margin: calc(10px * var(--ac-fs)) 0;
+}
+
+/* 宽内容各自横向滚动，不许把对话区撑宽 */
+.ac-md.md-view .md-pre,
+.ac-md.md-view .md-tw,
+.ac-md.md-view table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ---------- 对话内容可以选中、可以复制 ----------
+   base.css 给 body 设了 `user-select: none`（桌面应用的常规做法，免得拖拽时
+   满屏划蓝）。代价是对话内容也跟着选不中 —— 而这是个聊天界面，
+   复制模型给的命令、路径、代码是最基本的动作。
+   这里把内容区显式放开。**只放内容，不放控件** —— 按钮和标签选中了没有意义，
+   反而会在拖拽节点时划出一片蓝。
+   画布上拖动 agent 节点靠的是节点头部（.cfile-head 的 onMouseDown），
+   不经过这里，所以放开不影响拖拽。 */
+.ac-turn-text,
+.ac-md,
+.ac-exec-pre,
+.ac-notice-text {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: auto;
+}
+/* Preserve the existing cursor behavior without re-enabling selection on every
+   descendant (including native buttons, labels and tabs). Usage is UI chrome. */
+.ac-md *,
+.ac-gauge-row { cursor: auto; }
+/* 拖图进来时给个落点提示。缩略图行、快照 chip、错误条都直接复用 terminal.css 里
+   term-input-imgs / term-snap-* / term-input-err 那几套 —— 两个输入框要长得一样，
+   样式也不该有两份（同 usePastedImages：实现共用一份） */
+.ac-toolbar.dragover {
+  outline: 1px dashed rgba(var(--accent-rgb), 0.6);
+  outline-offset: -3px;
+  border-radius: var(--radius-sm);
+}
+
+/* 用户消息的附件（2026-11-01，UserAttachments.tsx）：气泡**正下方独立一行**的简易图标，右靠，走正常文档流——
+   绝不绝对定位压在气泡或下一条消息上（验收脚本量过 getBoundingClientRect 不相交）。一个附件一个圆形图标，最多 3 个 + 「+N」。
+   气泡与附件行间距 6px：.ac-turn 是 flex 列、自带 --ac-content-gap，这里用负外边距折回 6px（只收紧，不会重叠）。 */
+.ac-atts {
+  align-self: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  max-width: 100%;
+  margin-top: calc(var(--sp-3) - var(--ac-content-gap));
+}
+.ac-att {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--ctl-h-sm);
+  height: var(--ctl-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card-pill);
+  box-shadow: inset 0 0 0 1px var(--card-rim-b);
+  color: var(--t-2);
+  font: inherit;
+  font-size: var(--ac-fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ac-att.is-more { padding: 0 var(--sp-4); }
+/* 文件夹给的是原位置：名字直接写出来，不用悬停才知道是哪个 */
+.ac-att[data-kind='folder'] { flex: 0 1 auto; min-width: 0; gap: var(--sp-2); padding: 0 var(--sp-4); }
+.ac-att[data-kind='folder'] > svg { flex: none; }
+.ac-att-name { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-att:hover, .ac-att[aria-expanded='true'] { background: var(--lift-3); color: var(--t-1); }
+.ac-att:focus-visible { background-image: var(--focus-fill); }
+/* 悬停 / 聚焦详情浮层：portal 到 body、fixed 定位（位置由 UserAttachments 算），不接管指针 */
+.ac-att-pop {
+  position: fixed;
+  z-index: var(--z-hint);
+  display: flex;
+  gap: var(--sp-5);
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  padding: var(--sp-5);
+  border-radius: var(--radius-md);
+  background: var(--popover-solid);
+  box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--card-rim-b);
+  color: var(--t-1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.ac-att-pop[data-ready] { opacity: 1; }
+.ac-att-pop-thumb {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--lift-2);
+  color: var(--t-2);
+}
+.ac-att-pop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ac-att-pop-meta { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--ac-fs-xs); color: var(--t-3); }
+.ac-att-pop-name { color: var(--t-1); font-size: var(--ac-fs-sm); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-att-pop-path { font-family: var(--font-mono); font-size: var(--ac-fs-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.ac-att-pop-hint { margin-top: var(--sp-1); font-size: var(--ac-fs-2xs); }
+/* 引用项（来自被隐藏的「@ 引用展开段」）：浮层只有文字——名字 + 前 12 行内容，粘贴文本 / 路径用等宽 */
+.ac-att-pop.is-ref { width: 300px; }
+.ac-att-pop-ref { margin: 0; max-height: 14em; overflow: hidden; white-space: pre-wrap; word-break: break-all; font: inherit; font-size: var(--ac-fs-xs); color: var(--t-2); }
+.ac-att-pop-ref[data-mono] { font-family: var(--font-mono); font-size: var(--ac-fs-2xs); }
+@media (prefers-reduced-motion: reduce) {
+  .ac-att, .ac-att-pop { transition: none; }
+}
+
+/* 上下文占用进度：控件行里常驻的一小条。
+   跟旁边的 chip 同一套语言（圆角、弱色、10.5px），不是一个抢眼的仪表。
+   颜色只在真的该管的时候才变——65% 起转暖、85% 起转红，平时就是中性色，
+   免得一个每时每刻都在的东西天天喊「注意我」。 */
+.ac-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  cursor: var(--cursor-default);
+  flex-shrink: 0;
+}
+.ac-ctx-track {
+  position: relative;
+  width: 42px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--lift-3);
+  overflow: hidden;
+}
+.ac-ctx-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--hl-bg);
+  transition: width var(--dur-slow) ease;
+}
+.ac-ctx-num {
+  font-variant-numeric: tabular-nums; /* 数字等宽，涨到 100% 时布局不跳 */
+}
+.ac-ctx.warm {
+  color: var(--sem-path);
+  border-color: rgba(var(--sem-orange-dim-rgb), 0.4);
+}
+.ac-ctx.warm .ac-ctx-fill {
+  background: #e0af68;
+}
+.ac-ctx.hot {
+  color: var(--sem-danger);
+  border-color: var(--sem-danger-edge);
+}
+.ac-ctx.hot .ac-ctx-fill {
+  background: #fb7185;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-ctx-fill {
+    transition: none;
+  }
+}
+
+/* 画布上的面板右下角有个 16×16 的缩放手柄（.pane-rz，PaneView 里 canvasRect 非空
+   才渲染 —— 也就是只有画布模式有）。输入区改成铺满宽度的一体化容器之后，
+   容器右下角正好压到它身上：两条斜线跟容器圆角叠在一起，手柄也不好点。
+   给工具栏底部让出手柄的高度。
+   限定在画布模式（`.pane.has-rz`，PaneView 在 canvasRect 存在时加）—— 分屏里没有这个手柄，不该白白多一截空白。
+   **不要改回 `.pane:has(.pane-rz)`**：:has() 以整个 .pane 为锚点，流式输出每次插节点都会让 .pane 重算样式（见 PaneView 的类名注释）。 */
+.pane.has-rz .ac-toolbar {
+  padding-bottom: 20px;
+}
+/* **同一个坑，终端那侧当初漏了。** 2026-08-20 在画布上量出来：终端节点右下角的
+   `.term-input-send`（44×24）和手柄（16×16）实测重叠约 8px —— 按钮压在手柄上，
+   两条斜线从按钮底下露出来，手柄也点不着。
+   上面那条只限定了 `.ac-toolbar`（AI 对话的工具栏），终端的输入条不在其中。
+   放在这个文件里是因为**手柄和这条规则是一回事**，拆到 terminal.css 会让
+   「为什么要留 20px」这个理由失去上下文。 */
+.pane.has-rz .term-input {
+  padding-bottom: 20px;
+}
+
+.pane.is-agent {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 订阅额度 chip。跟上下文占用、压缩那几个同一套语言（圆角、10.5px、弱色）。
+   平时是中性色 —— 一个常驻的东西天天喊「注意我」等于没喊。 */
+.ac-quota {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  cursor: var(--cursor-default);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.ac-quota.warm {
+  color: var(--sem-path);
+  border-color: rgba(var(--sem-orange-dim-rgb), 0.4);
+}
+.ac-quota.hot {
+  color: var(--sem-danger);
+  border-color: var(--sem-danger-edge);
+}
+
+/* 额度进度条。只在 CLI 真给了 utilization 时才渲染（五小时那条不带）。
+   跟上下文占用那条同粗同色系 —— 都是「还剩多少」，视觉语言不该有两套。 */
+.ac-quota {
+  gap: 6px;
+}
+.ac-quota-track {
+  position: relative;
+  width: 34px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--lift-3);
+  overflow: hidden;
+}
+.ac-quota-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: currentColor; /* 跟着 chip 的严重度变色，不另设一套 */
+  opacity: 0.75;
+  transition: width var(--dur-slow) ease;
+}
+.ac-quota-num {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-quota-fill {
+    transition: none;
+  }
+}
+
+/* 正文里认出来的网址与本地路径。
+   **平时只有很淡的下划线**：对话正文是拿来读的，一片蓝色链接会把注意力全带走。
+   按住 ⌘/Ctrl 时整段变成可点的样子（光标 + 颜色），这时才提示「现在点会跳走」。 */
+.ac-link {
+  border-bottom: 1px dotted var(--fg-dim); /* 用令牌：写死白色在亮色主题里看不见 */
+  cursor: text; /* 不按修饰键时就是普通文字，光标也该是文字光标 */
+}
+.ac-link-path {
+  /* 路径用等宽，和代码里的路径看起来是同一种东西 */
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+}
+/* 按住修饰键时才显出「可点」。（原来写成 `.ac-md:has(.ac-link) .ac-link:hover`，与不带 :has 的写法等价——能 hover 到 .ac-link 就说明 .ac-md 里有 .ac-link；
+   :has 还让流式插入的每个链接都触发祖先重算。） */
+.ac-md .ac-link:hover {
+  border-bottom-color: rgba(var(--accent-rgb), 0.6);
+}
+.ac-mod-down .ac-link {
+  cursor: pointer;
+  color: var(--accent);
+  border-bottom-color: rgba(var(--accent-rgb), 0.55);
+}
+
+/* 流式回复里新到的字淡入（useStreamFade.ts 包的 span；插件芯片不拆字，整颗挂这个类）。
+   正文每次整段重写后重新包、用负的 animation-delay 接着上一次的进度播，看起来是一段连续的淡入；淡完 JS 把包裹拆掉。
+   --anim-when-paused：窗口没焦点时（放在副屏上看它流式）照常播完，不然新字停在透明帧（03b「内容的入场动画」）。 */
+.ac-md .ac-fresh {
+  animation: ac-fresh-in var(--dur-med) var(--ease-out) both;
+  --anim-when-paused: running;
+}
+@keyframes ac-fresh-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-md .ac-fresh { animation: none; }
+}
+
+
+/* ── 输入框上方的上下文行（在哪跑 / 用哪个 CLI）──
+   跟输入框同宽、左对齐 —— 它标的是「这次对话的前提」，和框里那条
+   「这条消息怎么发」分开。照 DeepSeek Harness 的布局（2026-08-19）。 */
+.ac-ctxbar {
+  width: min(720px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+/* Restored conversations have no outer gap/padding. Give their footer its own
+   spacing and the same reading width as the resumed input, including narrow panes. */
+.ac-empty:has(.ac-restored) > .ac-ctxbar {
+  width: min(var(--ac-reading-width), calc(100% - 32px));
+  margin: 12px 16px 16px;
+  flex-shrink: 0;
+}
+.ac-ctxbar-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  max-width: 46%;
+  /* flex 子项默认 min-width:auto，撑到内容宽就不肯再缩 —— 于是这条上下文行
+     一超宽就整体溢出，最右边那个（有 worktree 时是分支徽标）被硬切掉，
+     `.ac-ctxbar-name` 的省略号一次也用不上（2026-09-06 真机：clientWidth 390 / scrollWidth 502）。
+     min-width:0 让四项都能缩，省略号才生效。 */
+  min-width: 0;
+}
+/* 图标不参与收缩：它只有 12px，跟着缩就成了一条竖线，而省略号本来就该出在文字上 */
+.ac-ctxbar-item > svg {
+  flex: none;
+}
+.ac-ctxbar-item.as-btn {
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast);
+}
+.ac-ctxbar-item.as-btn:hover:not(:disabled) {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+/* 按下（P2）：输入框下方的 CLI / 分支芯片是小控件，缩到 --press-sm、底色深一档。要写在悬停后面：两条特异度相同，按住时悬停也成立。
+   分支告警态的悬停底（警示色）选择器更具体，按下时仍是警示底，只缩 */
+.ac-ctxbar-item.as-btn:active:not(:disabled) { background: var(--lift-3); transform: scale(var(--press-sm)); }
+@media (prefers-reduced-motion: reduce) { .ac-ctxbar-item.as-btn:active:not(:disabled) { transform: none; } }
+.ac-ctxbar-item:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+.ac-ctxbar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 圆形发送键。截图里它是右下角一个实心圆 —— 暗色下用强调色，
+   禁用时不整个变透明（那样看着像坏了），只降饱和 */
+.ac-input-send {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb), 0.9);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.ac-input-send:hover:not(:disabled) {
+  background: rgb(var(--accent-rgb));
+  transform: scale(1.06);
+}
+.ac-input-send:active:not(:disabled) { background: rgb(var(--accent-rgb)); transform: scale(var(--press-sm)); }
+.ac-input-send:focus-visible, .ac-bar-send:focus-visible {
+  background-image: var(--focus-fill);
+}
+.ac-input-send:disabled {
+  /* 空框时仍然要看得见 —— 原来用 rgba(255,255,255,.1)，在暗底上几乎消失，
+     真机截图里那颗按钮整个不见了。照参考 UI：空框时是一颗淡的强调色圆。 */
+  background: rgba(var(--accent-rgb), 0.28);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  cursor: var(--cursor-default);
+  transform: none;
+}
+
+/* 麦克风跟发送同高，否则两颗圆一大一小，右下角看着是歪的。
+   只在对话输入框里改，终端那边的 inline 尺寸不动。 */
+.ac-input-bar .voice-ctl.inline .voice-btn {
+  width: 28px;
+  height: 28px;
+}
+
+
+/* 聊天态的主操作键：生成中显示停止图标，调用 interrupt 保留会话。 */
+.ac-bar-send {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb), 0.9);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.ac-bar-send:hover:not(:disabled) {
+  background: rgb(var(--accent-rgb));
+  transform: scale(1.06);
+}
+.ac-bar-send:active:not(:disabled) { background: rgb(var(--accent-rgb)); transform: scale(var(--press-sm)); }
+.ac-bar-send:disabled {
+  background: rgba(var(--accent-rgb), 0.28);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  cursor: var(--cursor-default);
+  transform: none;
+}
+.ac-bar-send.busy {
+  background: var(--lift-2);
+  color: var(--fg-dim);
+  cursor: var(--cursor-default);
+}
+.ac-bar-send.busy .ac-spin {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: rgba(var(--accent-rgb), 0.95);
+  border-radius: 50%;
+  animation: ac-spin var(--dur-spin) linear infinite;
+}
+@keyframes ac-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ac-toolbar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-width: 0;
+  padding: 0 4px;
+}
+.ac-toolbar-foot > .ac-toolbar-context {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* 会话统计：常驻只是一个小图标，悬停 / 聚焦 / 点击（pinned）才展开（ChatStatsBadge.tsx） */
+.ac-stats-badge {
+  position: relative;
+  display: inline-flex;
+  margin-left: auto;
+  flex: none;
+}
+.ac-stats-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.ac-stats-badge:hover .ac-stats-btn,
+.ac-stats-badge.pinned .ac-stats-btn,
+.ac-stats-btn:focus-visible {
+  opacity: 1;
+  color: var(--fg);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.ac-stats-pop {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: max-content;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--popover-solid);
+  box-shadow: var(--card-sheen), var(--card-float-shadow);
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  white-space: nowrap;
+  user-select: text;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(2px, -50%);
+  /* 收起：先等 --hover-leave 宽限（鼠标能移进气泡），再淡出 */
+  transition: opacity var(--dur-fast) ease var(--hover-leave), transform var(--dur-fast) ease var(--hover-leave), visibility 0s linear calc(var(--hover-leave) + var(--dur-fast));
+}
+/* 悬停：等 --hover-show 再出现（鼠标只是路过不闪）；聚焦 / 点击固定立刻出现（键盘与点击是明确意图） */
+.ac-stats-badge:hover .ac-stats-pop,
+.ac-stats-badge:focus-within .ac-stats-pop,
+.ac-stats-badge.pinned .ac-stats-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition-delay: var(--hover-show), var(--hover-show), var(--hover-show);
+}
+.ac-stats-badge:focus-within .ac-stats-pop,
+.ac-stats-badge.pinned .ac-stats-pop {
+  transition-delay: 0s, 0s, 0s;
+}
+
+/* 空态里那组「这个项目还有关掉的对话」。
+   放在 slogan 下面、输入框上面 —— 它是一条可选的岔路，不是主路：
+   主路仍然是「说第一句话」，所以视觉分量压到最低。 */
+.ac-orphans {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(420px, 100%);
+}
+.ac-orphans-t {
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.7;
+  padding-left: 2px;
+}
+.ac-orphan {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.ac-orphan:hover {
+  background: var(--lift-2);
+  border-color: var(--glass-border-strong);
+  color: var(--fg);
+}
+/* 预览挤掉时长，而不是反过来 —— 「这是不是我刚才那个」主要靠内容认 */
+.ac-orphan-p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-orphan-m {
+  flex: none;
+  font-size: var(--ac-fs-2xs);
+  opacity: 0.6;
+}
+
+
+.ac-slash {
+  position: fixed;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--popover-solid);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  /* 盖住画布上的一切：节点头部、工具条、缩放条。它是个短暂的弹出层，
+     被任何东西压住都会让人以为「点不中」。用 --z-hint（与 @ 列表同层）：仍低于版本作废拦截层（2026-11-28 由 --z-system 降下来） */
+  z-index: var(--z-hint);
+}
+.ac-slash-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+/* 选中态：键盘上下键和鼠标悬停共用同一个状态，不做两套视觉 —— 
+   两套的话键盘选着 A、鼠标停在 B，界面上会同时亮两行 */
+.ac-slash-row.on {
+  background: var(--accent-soft);
+}
+.ac-slash-name {
+  flex: none;
+  font-weight: var(--fw-semibold);
+}
+.ac-slash-desc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-sm);
+}
+.ac-slash-tag {
+  flex: none;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xs);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-2xs);
+}
+.ac-slash-more {
+  padding: 4px 8px;
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+}
+
+
+/* 停止按钮在明暗主题及悬停时均保持白底黑图标。 */
+.ac-bar-send.stop,
+.ac-bar-send.stop:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- 压缩分隔线（2026-08-28）----------
+   CLI 把上下文压缩之后，界面上那一刀以上的内容 agent 已经不记得了。
+   这道线的用途是**止损**：不画的话用户会拿着满屏历史继续追问
+   「你刚才不是说过吗」，而 agent 完全不知道他在说什么。
+   所以做得低调但不能省 —— 它是一条事实，不是装饰。 */
+.ac-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 2px 12px;
+  user-select: none;
+}
+
+.ac-compact-line {
+  flex: 1;
+  height: 1px;
+  background: var(--glass-border-strong);
+}
+
+.ac-compact-txt {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--fg-dim);
+  text-align: center;
+}
+
+/* 「不再记得细节」那句要比上面那行更弱一档：它是解释，不是标题。
+   但**不能删** —— 只写「已压缩」的话，用户不会知道这对他意味着什么。 */
+.ac-compact-txt em {
+  font-style: normal;
+  font-size: var(--ac-fs-2xs);
+  color: color-mix(in srgb, var(--fg-dim) 72%, transparent);
+}
+
+.ac-login {
+  margin-top: 10px;
+  padding: 12px 12px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.06);
+  max-width: min(520px, 100%);
+  text-align: left;
+}
+
+.ac-login-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-5);
+}
+
+.ac-login-head-l { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.ac-login-title { font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 返回上一步：和菜单里的后退同一套图标按钮写法 */
+.ui-btn.ac-login-back { --_fs: var(--ac-fs-2xl); line-height: 1; }
+/* 标题旁的问号：解释性文字默认收起（对齐设置页的问号写法，2026-11-06） */
+.ac-login-help { display: inline-grid; place-items: center; flex: none; width: var(--sp-7); height: var(--sp-7); padding: 0; border-radius: 50%; border: 1px solid var(--stroke-input); background: transparent; color: var(--t-3); font-family: inherit; font-size: var(--ac-fs-xs); font-weight: var(--fw-semibold); cursor: help; }
+.ac-login-help:hover { color: var(--t-1); }
+.ac-login-help:focus-visible { background-image: var(--focus-fill); }
+
+/* 关闭键走共享图标按钮（尺寸 / 悬停 / 焦点环都由 .ui-btn 管），这里只把字形放大一点 */
+.ui-btn.ac-login-x {
+  --_fs: var(--ac-fs-lg);
+  line-height: 1;
+}
+
+.ac-login-step {
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+}
+
+
+.ac-login-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+
+
+.ac-login-code,
+.ac-login-paste {
+  margin-top: 10px;
+}
+
+.ac-login-code-l {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+}
+
+/* 一次性码：用户要照着往网页里手输，所以要大、要等宽、字距要拉开 */
+.ac-login-code-v {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(var(--accent-rgb), 0.45);
+  background: var(--lift-1);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  text-align: center;
+  cursor: pointer;
+  user-select: text;
+}
+.ac-login-code-v:hover {
+  border-style: solid;
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.ac-login-paste-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ac-login-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--stroke-input);
+  background: var(--lift-2);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-sm);
+}
+.ac-login-input:focus {
+  outline: none;
+  background: var(--input-bg-focus);
+}
+
+.ac-login-submit {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ac-login-submit:disabled {
+  cursor: var(--cursor-default);
+  opacity: var(--op-disabled);
+}
+
+.ac-login-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ac-fs-sm);
+  color: var(--fg);
+}
+
+.ac-login-err {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--ac-fs-sm);
+  color: var(--danger, #e0796b);
+  line-height: var(--lh-body);
+}
+
+.ac-login-retry {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--lift-2);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast);
+}
+.ac-login-retry:active { background: var(--lift-3); transform: scale(var(--press-sm)); } /* 按下（P2）：照 .ui-btn 小号 */
+@media (prefers-reduced-motion: reduce) { .ac-login-retry:active { transform: none; } }
+.ac-login-retry:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+/* 未登录闸门：空态里选了 CLI 但没登录时，替代输入框摆出来的那一条 */
+.ac-authgate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.06);
+  max-width: min(520px, 100%);
+  text-align: left;
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+.ac-authgate b {
+  color: var(--fg);
+}
+
+.ac-authgate-go {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.ac-authgate-go:hover {
+  border-color: rgba(var(--accent-rgb), 0.85);
+}
+
+/* notices 里那条「没登录」自带的入口按钮（kind==='auth'）：会话跑到一半掉线时走这条路——不用回空态也能登。
+   2026-10-08 起是卡片按钮（chat-card-btn is-primary is-sm，见 chatCard.css），这里不再单独画一套。 */
+
+.ac-setup-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--wash-3);
+  backdrop-filter: blur(4px);
+}
+
+/* 卡片本身仍沿用 .ac-login 那套配色：对用户来说「装」和「登录」是同一件事的两步，
+   长得不一样只会让人以为撞上了两个不同的东西。 */
+.ac-setup-loading { display: inline-flex; flex-direction: column; align-items: center; gap: var(--sp-5); color: var(--t-1); }
+/* 图形自带平行涟漪；不要再膨胀 alpha 或提亮整张图，否则两圈会糊成一圈。文字继续走自己的描边。 */
+.ac-loading-mascot { display: block; width: calc(var(--ac-fs-2xl) * 4); height: auto; }
+.ac-loading-text { display: inline-flex; color: var(--bg); font-family: var(--font-lively), inherit; font-size: var(--ac-fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); transform: skewX(-6deg); }
+.ac-loading-svg { overflow: visible; }
+/* 字用 SVG 描边：paint-order 让描边整圈垫在字芯下面，是矢量抗锯齿的平滑边，不是多份副本叠出来的台阶，也没有模糊羽化 */
+.ac-loading-char {
+  font-family: var(--font-lively), inherit;
+  font-size: var(--ac-fs-2xl);
+  font-weight: var(--fw-semibold);
+  fill: var(--bg);
+  stroke: var(--t-1);
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ac-loading-bob 1s ease-in-out infinite;
+}
+@keyframes ac-loading-bob { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-4px); } }
+.ac-setup-loading-hint { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.omp-menu-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4); padding: var(--sp-7); color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-setup {
+  width: 460px;
+  max-width: 100%;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  /* 跟 `.confirm-dialog` 用同一套节奏（见 base.css 的 `--pop-*`）——
+     原来是 `16px 17px 17px`，与那边的 `24/22/18` 各走各的，
+     两个弹窗摆在一起量感不一。 */
+  padding: var(--pop-pad) var(--pop-pad) calc(var(--pop-pad) - 4px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  color: var(--fg);
+  text-align: left;
+}
+
+/* 头部右侧：问号 + 关闭 */
+.ac-setup-head-r {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* GUI 走不通时的出口。**平时只是个小图标，不抢戏** —— 默认路径仍然是 GUI */
+.ac-setup-help {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: var(--ac-fs-xs);
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ac-setup-help:hover,
+.ac-setup-help[aria-expanded='true'] {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  color: var(--fg);
+}
+
+.ac-login-term { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
+/* 底色用实色 --s-1（暗亮两套都和弹窗底差一截），终端自己的底是透明的（LoginTerminal.tsx）：原来 --lift-1 上再压一层近白的终端底，亮色下只和弹窗差一级灰，像空白一片。
+   内边距写在 .xterm 自己身上（同 terminal.css 的 .terminal-host .xterm）：写在外框上会被 FitAddon 当成能用的高度，最后一行被切掉。右边本来就留着滚动条的位置 */
+.ac-login-term-host { position: relative; height: 200px; border-radius: var(--radius-sm); background: var(--s-1); overflow: hidden; }
+.ac-login-term-host .xterm { height: 100%; padding: var(--sp-3) 0 var(--sp-3) var(--sp-3); }
+.ac-login-term-note { margin: 0; color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+/* 新 agent 的登录面板（AcpSetupPanel.tsx，P2c-2 任务 5）：外壳 / 头部 / 进度条 / 内嵌终端同上面那套。
+   · 宽度固定，比内置那两个面板宽：终端要摆得下 80 列，否则它自己的全屏界面会折行；各状态同宽，换状态不跳。
+   · 标题行和动作区固定，只有中间的 .ac-acp-body 会滚（对方原话可能很长、登录方式最多三十来条）：窗口最矮 520 时 × 和主按钮也都看得见。
+     它左右伸到弹窗边上再垫回来：滚动条贴着边，里面按钮的焦点环不被切。
+   · 每一块外面是共享的 MotionDisclosure（裁切写法同顶部横幅的 .ac-setup-reveal）。上间距写在最里面的 .ac-acp-part：写在共享件的里层上收不掉，卸载那一下会跳。
+     裁切线往外放一点（overflow-clip-margin）：每块的高度常是小数，裁切线收到整像素上，主按钮底边会少一两个物理像素、圆角变平；焦点环也画在按钮外面。它不认 calc()（算成 0、不报错），只能直接给令牌。
+     列写死 minmax(0, 1fr)：缺省那一列按内容撑开，登录方式的名字很长时整行伸出弹窗、主按钮被切。 */
+.ac-setup.ac-acp-setup { display: flex; flex-direction: column; width: min(calc(var(--sp-10) * 20), 100%); overflow: hidden; }
+.ac-acp-setup:focus { outline: none; }
+.ac-acp-setup > .ac-login-head { flex: none; }
+.ac-acp-body { min-height: 0; margin: 0 calc(-1 * var(--pop-pad)); padding: 0 var(--pop-pad); overflow-y: auto; }
+.ac-acp-setup .motion-disclosure.ac-setup-reveal { grid-template-columns: minmax(0, 1fr); overflow-clip-margin: var(--sp-2); }
+.ac-acp-say { display: flex; align-items: flex-start; gap: var(--sp-3); margin: 0; color: var(--t-1); font-size: var(--ac-fs-md); line-height: var(--lh-body); }
+.ac-acp-say > .ui-swap-icon { flex: none; height: calc(1em * var(--lh-body)); align-items: center; }
+.ac-acp-part { padding-top: var(--sp-5); }
+.ac-acp-detail { margin: 0; color: var(--t-2); font-size: var(--ac-fs-sm); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.ac-acp-ways-t { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.ac-acp-ways ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.ac-acp-ways li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-3) 0; border-top: 1px solid var(--card-rim-b); }
+.ac-acp-ways-t + ul { margin-top: var(--sp-3); }
+.ac-acp-ways li > .ui-btn { flex: none; }
+.ac-acp-way { display: grid; gap: var(--sp-1); min-width: 0; margin: 0; font-size: var(--ac-fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.ac-acp-way > b { color: var(--t-1); font-weight: var(--fw-medium); }
+.ac-acp-way > span { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.ac-acp-note { margin: 0; color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+/* 动作区（15a「带操作的卡片」）：主按钮在最右，其余幽灵按钮在最左；只有一颗时，主的靠右、次的靠左。放不下时只缩主按钮（名字是对方给的，出省略号） */
+.ac-acp-acts { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; padding-top: var(--sp-3); }
+.ac-acp-acts > .ui-btn { flex: none; }
+.ac-acp-acts > .ui-btn--primary { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+.ac-acp-setup .ac-login-term { margin-top: 0; }
+/* 终端跟着窗口高度收（减掉的是弹窗里除它以外的那些）：窗口最矮时也不用滚就看得见主按钮，再矮才滚 */
+.ac-acp-setup .ac-login-term-host { height: clamp(calc(var(--sp-10) * 5), calc(100vh - var(--sp-10) * 9), calc(var(--sp-10) * 11)); }
+/* 终端还没开起来（旧的那次没收完时要等几秒）：盖住空终端，不让人对着一块黑猜 */
+.ac-login-term-wait { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; border-radius: inherit; background: var(--s-1); color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-setup-help-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--lift-1);
+}
+.ac-setup-help-t {
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+.ac-setup-help-d {
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+  margin-bottom: 8px;
+}
+.ac-setup-help-d b {
+  color: var(--fg);
+}
+/* 展开态里的按钮带图标，要能并排 */
+.ac-setup-help-box .ac-login-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 嵌在 .ac-setup 里的登录面板不再画自己的框（bare）—— 否则是框里套框 */
+.ac-setup .ac-login.bare {
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  max-width: none;
+}
+
+.ac-setup-say {
+  font-size: var(--ac-fs-sm);
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+  margin-bottom: 10px;
+}
+.ac-setup-say b {
+  color: var(--fg);
+}
+
+.ac-setup-cmd-l {
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  margin-bottom: 6px;
+}
+
+/* 要执行的命令原文。**必须看得见** —— 代跑的前提是用户知道自己同意了什么。
+   可选中：想拿去自己跑的人直接复制。 */
+.ac-setup-cmd {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--lift-2);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-body);
+  word-break: break-all;
+  user-select: text;
+}
+
+.ac-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 进度条：**不确定态**。curl|bash 和 npm 都不给可解析的进度，
+   凑一个百分比是在骗人（卡在 87% 比没有更让人焦虑）。
+   这条动画只表达「还在动」，真正的信息在下面那行字。 */
+.ac-setup-bar {
+  position: relative;
+  height: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  overflow: hidden;
+}
+
+.ac-setup-bar-run {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 34%;
+  border-radius: var(--radius-xs);
+  background: rgba(var(--accent-rgb), 0.75);
+  animation: ac-setup-slide 1.25s ease-in-out infinite;
+}
+
+@keyframes ac-setup-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+/* 动效关掉时不能只剩一条静止的短杠 —— 那看着像卡死了。铺满并轻微呼吸。 */
+@media (prefers-reduced-motion: reduce) {
+  .ac-setup-bar-run {
+    width: 100%;
+    animation: ac-setup-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes ac-setup-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+}
+
+/* 安装器自己最后说的那句话。等宽 + 单行省略：它常常是一条长路径 */
+.ac-setup-step {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-xs);
+  color: var(--fg);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-setup-err {
+  margin-bottom: 8px;
+}
+
+/* 失败时的输出。**这是终端那条路唯一不可替代的地方**，别为了界面干净删掉：
+   公司网络 / 代理 / 权限的问题，只有原始报错才解得开。 */
+.ac-setup-out {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 132px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--wash-1);
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+
+/* 「装没装 / 登没登」那枚小标签。引导页和空态共用一套措辞。 */
+.ac-ob-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--lift-2);
+  color: var(--fg-dim);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-snug);
+}
+.ac-ob-tag.warn {
+  border-color: rgba(var(--sem-orange-dim-rgb), 0.4);
+  color: var(--sem-orange-dim);
+}
+.ac-ob-tag.ok {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  color: var(--fg);
+}
+
+.ac-ob-acc {
+  margin-left: 6px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.85;
+}
+
+/* ── 辞典 chip：输入框上方那一行「这条消息要带的提示词」 ──────────────
+   跟图片附件同处一行、同一套语言（都是「这条消息要带的东西」），
+   但形状不同：图是方块缩略图，提示词是胶囊 —— 一眼能分清带的是图还是词条。
+   全文挂在 data-tip 上，鼠标停上去能看见发出去的到底是什么。 */
+.ac-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--fg);
+  font-size: var(--ac-fs-sm);
+  line-height: 1;
+  max-width: 190px;
+  flex-shrink: 0;
+}
+.ac-chip > svg {
+  color: rgba(var(--accent-rgb), 0.95);
+  flex-shrink: 0;
+}
+
+/* ── 「这次会不会发出去」要看得见（2026-09-02）──────────────────────────────
+   chip 改成由正文里的 `@` 决定发不发之后，**预加载但没被 @ 的那些不会发** ——
+   如果界面上两种 chip 长得一模一样，用户就会以为都发了，而实际没有。
+   **静默的不一致是最难自查的一类问题**，所以让它显形：
+
+     被 @ 了  → 正常亮度（就是下面没有 .idle 的那一档）
+     没被 @   → 压暗 ＋ 虚线边，读作「备着，这次不用」
+
+   虚线在这里是有意的（跟 Frame 那条同一个道理）：它读作「候选」，
+   而实线读作「已定」。 */
+.ac-chip.idle {
+  color: var(--fg-dim);
+  border-style: dashed;
+}
+.ac-chip.idle > svg {
+  color: var(--t-3);
+}
+/* 名字长了截断而不是把整行撑开 —— 完整的名字和全文都在 data-tip 里 */
+.ac-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-chip-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  /* 默认就看得见（照 .ac-attach-x 那条注释的结论：藏起来用户找不到它），
+     只是淡一些，一排胶囊上顶着一排实心 X 太吵 */
+  opacity: 0.55;
+  transition: opacity var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
+}
+.ac-chip-x:hover {
+  opacity: 1;
+  color: var(--fg);
+  background: var(--lift-3);
+}
+/* 空态输入框：那儿本来没有附件行，chip 自己撑出一条，跟输入框留点距离 */
+.ac-attach-row.in-empty {
+  padding: 0 2px 6px;
+}
+
+/* ── omp 设置灯箱（OmpSetupPanel）──────────────────────────────────────────
+   卡片、头部、按钮、进度条、错误输出全部复用上面 .ac-setup-* / .ac-login-* 那套：
+   对用户来说「让这个 CLI 能用」是同一类事，长得不一样只会让人以为撞上了
+   两个不同的东西。这里只补它独有的四样：链路面包屑、可选列表、搜索框、附注行。 */
+
+/* 走到哪一步了。**这不是进度条** —— 四段全摆出来、当前那段标亮，
+   一个编出来的百分比都没有（那条约束在 OmpSetupPanel 文件头写着）。 */
+.ac-omp-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-snug);
+}
+.ac-omp-chain-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ac-omp-chain-i.on {
+  color: var(--t-1);
+}
+.ac-omp-chain-sep {
+  font-style: normal;
+  opacity: 0.45;
+}
+
+/* 服务商 / 模型的候选列表。**自己滚，不把灯箱撑高** ——
+   omp 一家服务商能列出几十个模型，撑高之后底下那排按钮会被挤出屏幕。 */
+.ac-omp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+  margin-top: 4px;
+  /* 藏掉原生滚动条 —— 沿边那条（`CtxScrollRail`）已经在表达同一件事，
+     两条同时在就是「一个信息画了两遍」（同双击菜单那处的理由）。 */
+  scrollbar-width: none;
+}
+.ac-omp-list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.ac-omp-list.tall {
+  max-height: 240px;
+}
+
+.ac-omp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--lift-1);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-snug);
+  text-align: left;
+  cursor: pointer;
+}
+.ac-omp-item:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.ac-omp-item.on {
+  background: var(--sel-bg);
+}
+.ac-omp-item-l {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 模型 id。人眼认的是 label，但真正传给 omp 的是 id —— 两者不一样时必须都看得见，
+   否则「我选的明明是 X」和账单上的名字对不上时无从查起。 */
+.ac-omp-item-s {
+  flex-shrink: 0;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-2xs);
+  color: var(--fg-dim);
+}
+
+.ac-omp-empty {
+  padding: 12px 10px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+  text-align: center;
+}
+
+.ac-omp-search {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--stroke-input);
+  background: var(--lift-2);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--ac-fs-sm);
+  outline: none;
+}
+.ac-omp-search:focus {
+  background: var(--input-bg-focus);
+}
+
+/* 输入框 + 提交按钮并排。.ac-login-input 自己是块级的，单独用会把按钮挤到下一行 */
+.ac-omp-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ac-omp-row .ac-login-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.ac-omp-row .ac-login-submit {
+  flex-shrink: 0;
+}
+
+/* 附注行：上次冒烟的结果、key 被别的组占着这类「得说清楚但不该抢戏」的话 */
+.ac-omp-meta {
+  margin-top: 8px;
+  font-size: var(--ac-fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+}
+.ac-omp-meta b {
+  color: var(--fg);
+}
+
+/* 「去申请一个」。是链接不是按钮：它把人送出这个 app，不该长得像主操作 */
+.ac-omp-link {
+  padding: 0 0 0 4px;
+  border: none;
+  background: none;
+  color: rgba(var(--accent-rgb), 0.95);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ac-omp-link:hover {
+  color: var(--fg);
+}
+
+/* ── omp 订阅登录的分步引导 ────────────────────────────────────────────────
+   **不把终端输出倒给用户看。** 第一版就是那样做的（一整段 <pre>），
+   用户的原话是「不知道他在干什么」。这几个类支撑的是「现在轮到你做什么」：
+   左边一个序号（或一颗转着的点），右边是这一步的内容。 */
+.ac-omp-stage {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.ac-omp-stage-n {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--ac-accent, #7aa2f7);
+  background: color-mix(in srgb, var(--ac-accent, #7aa2f7) 14%, transparent);
+}
+.ac-omp-stage-b {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* 等待态那颗点。**不用百分比进度条冒充确定性** —— 我们不知道要多久 */
+.ac-omp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ac-accent, #7aa2f7);
+  animation: ac-omp-pulse 1.1s ease-in-out infinite;
+}
+@keyframes ac-omp-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+/* 失败：一句人话 + 一个动作。**这里不放任何原始输出** ——
+   那些进控制台给我们排障，用户看到的是分类之后的结论 */
+.ac-omp-fail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ac-danger, var(--sem-danger)) 10%, transparent);
+}
+
+/* 对方自己那句「为什么不行」。**排在结论下面、提示上面** ——
+   结论是我们的判断，这一句是原始事实，提示是下一步动作，顺序就该是这个。
+   等宽是有意的：它是引述，不是我们说的话，字形上就该看得出来。
+   摘不到这一句时整个元素不渲染 —— 不摆一个空框子在那儿。 */
+.ac-omp-why {
+  font-family: var(--font-mono);
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-snug);
+  color: var(--ac-fg-dim, #9aa5b1);
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border-left: 2px solid color-mix(in srgb, var(--ac-danger, var(--sem-danger)) 40%, transparent);
+  background: color-mix(in srgb, var(--ac-danger, var(--sem-danger)) 6%, transparent);
+  /* 一句话本来就该放得下；真放不下也要换行，不许横向撑破灯箱 */
+  overflow-wrap: anywhere;
+}
+
+.ac-orphans-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--t-3);
+  font-size: var(--ac-fs-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.ac-orphans-t:hover {
+  color: var(--t-2);
+  background: var(--lift-1);
+}
+
+/* 展开时箭头转下来 —— 折叠态的方向本身就是「还有东西没露出来」的提示 */
+.ac-orphans-t svg {
+  transition: transform var(--dur-med) ease;
+}
+
+.ac-orphans-t.on svg {
+  transform: rotate(90deg);
+}
+
+/* 分支徽标。和 CLI 并排在上下文条上 —— 它同样是「这次对话开起来之前
+   就定了的前提」：会话跑在哪棵 worktree、哪条分支上。
+   分支名用等宽：它是个标识符，跟目录名一样要能一眼看清有没有多一位。 */
+.ac-branch .ac-ctxbar-name {
+  font-family: var(--font-mono);
+}
+/* 有别的分支在改同一个文件时染成告警底。
+   只染底不加感叹号：这不是错误，是「动手前先看一眼板」。 */
+.ac-branch.warn {
+  background: rgba(var(--sem-warn-rgb), 0.16);
+}
+/* 空态那条上下文条的通用 hover（`.ac-ctxbar-item.as-btn:hover:not(:disabled)`，0-4-0）
+   特指度压过 `.ac-branch.warn`（0-2-0），于是鼠标一放上去告警底就被 `var(--lift-2)`
+   整个盖掉 —— 而那正是用户要点开菜单看协同板的那一刻。
+   2026-09-06 真机量到：hover 前 rgba(252,211,77,.16)，hover 中 rgba(255,255,255,.07)。
+   对话态那份不用补：`.ac-bar-btn:hover` 只改 border-color 和 color，不动 background。 */
+.ac-ctxbar-item.as-btn.ac-branch.warn:hover:not(:disabled) {
+  background: rgba(var(--sem-warn-rgb), 0.24);
+}
+/* 对话态那份挂在 `.ac-bar-btn` 上（胶囊、10.5px），跟旁边的模型/强度是一套。
+   分支名可以很长（`eas/<角色>/<id>`），不封顶会把控件行整条挤换行 —— 那条行
+   是 flex-wrap，挤了不会溢出，但会白占一层高度。 */
+.ac-bar-btn.ac-branch {
+  max-width: 34%;
+  min-width: 0;
+}
+.ac-bar-btn.ac-branch .ac-ctxbar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-bar-btn.ac-branch.warn {
+  border-color: rgba(var(--sem-warn-rgb), 0.45);
+}
+
+/* 能力驱动的目录/资源 UI，适用于所有 harness。 */
+.ac-turn { min-width: 0; }
+.ac-turn-assistant { width: 100%; min-width: 0; }
+.ac-model-catalog, .ac-resource-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--fg-muted); font-size: var(--ac-fs-xs); }
+/* 资源链接是卡内的胶囊（跟随所在的工具调用卡）：卡内胶囊底 + 一级文字，悬停浮一档 */
+.ac-resource-links { padding: 2px 8px 4px 24px; }
+.ac-resource-link { display: inline-flex; align-items: center; min-height: 22px; color: var(--t-1); background: var(--card-pill); border: 0; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: var(--ac-fs-xs); line-height: var(--lh-snug); cursor: pointer; overflow-wrap: anywhere; text-align: left; transition: background-color var(--dur-fast) ease; }
+.ac-resource-link:hover { background: var(--lift-3); }
+.ac-resource-link:focus-visible { background-image: var(--focus-fill); }
+@media (prefers-reduced-motion: reduce) { .ac-resource-link { transition: none; } }
+.ac-param-select { text-overflow: ellipsis; }
+
+/* 首轮与运行中共用输入卡片语言。能力、选择及刷新请求仍由各自数据层管理。 */
+.ac-startup-models { min-width: 0; padding: 0 16px 12px; }
+.ac-startup-controls, .ac-toolbar-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ac-startup-controls label { display: flex; min-width: 0; max-width: 100%; }
+.ac-startup-controls select { max-width: 200px; }
+.ac-startup-summary { color: color-mix(in srgb, var(--fg-dim) 85%, transparent); font-size: var(--ac-fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); margin-top: 8px; overflow-wrap: anywhere; }
+.ac-message-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; margin-left: auto; }
+.ac-message-actions .voice-ctl.inline .voice-btn { --voice-size: 36px; }
+.ac-message-actions .voice-ctl.inline .voice-btn, .ac-icon-button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--t-2); flex-shrink: 0; cursor: pointer; }
+.ac-message-actions .voice-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
+.ac-message-actions .voice-ctl.inline .voice-btn { background: var(--lift-3); color: var(--t-1); box-shadow: none; transition: width var(--dur-slow) var(--ease-out), background var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.ac-message-actions .voice-ctl.inline .voice-btn:hover { background: color-mix(in srgb, var(--lift-3) 70%, var(--t-1) 12%); transform: none; }
+.ac-message-actions .voice-ctl.inline .voice-btn:active { transform: scale(var(--press-sm)); }
+.ac-message-actions .voice-ctl.inline .voice-btn.rec { width: calc(var(--voice-size) * 2 + 52px); border-radius: 999px; background: var(--lift-3); color: var(--t-1); }
+/* 启动中的转圈（voice.css .voice-spin）跟这里 18px 的麦克风图标一样大 */
+.ac-message-actions .voice-ctl.inline .voice-spin { width: 16px; height: 16px; }
+.ac-message-actions .voice-settings-button { width: 16px; height: 16px; right: -5px; bottom: -5px; }
+/* 工具组与右侧动作之间多留 4px（连同 gap 共 12px），让「组」和「动作」分开 */
+.ac-message-actions .ac-composer-extras { margin-right: 4px; }
+/* 麦克风里计时 / 停止键一直在 DOM 里（收起时被裁掉），内容比按钮宽：必须靠左排，居中会把麦克风图标挤到按钮外面裁没（2026-12-15 启动输入框里出过空白按钮） */
+.ac-message-actions .voice-ctl.inline .voice-btn { justify-content: flex-start; border-radius: 999px; }
+:is(.ac-input-wrap, .ac-composer-box) :is(.ac-settings-trigger, .ac-where-chip, .ac-composer-more, .ac-icon-button, .voice-btn, .ac-input-send, .ac-bar-send) { border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .ac-message-actions .voice-ctl.inline .voice-btn { transition: none; } .ac-message-actions .voice-ctl.inline .voice-btn:active { transform: none; } }
+.ac-icon-button:hover:not(:disabled) { background: var(--lift-2); color: var(--t-1); }
+.ac-icon-button:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ac-toolbar-context { color: var(--t-2); font-size: var(--ac-fs-xs); padding: 0 4px; }
+.ac-effort-select { max-width: 140px; }
+.ac-param-select:focus-visible, .ac-icon-button:focus-visible, .ac-message-actions button:focus-visible { background-image: var(--focus-fill); }
+/* --anim-when-paused：输入框是内容，窗口没焦点时打开对话也要照常淡入（同上，见 ui/motion/backgroundVisuals.css） */
+.ac-input-wrap, .ac-composer-box { animation: ac-composer-enter 180ms ease-out; --anim-when-paused: running; }
+@keyframes ac-composer-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+/* Wide panes keep primary actions on one line. Narrow container rules below
+   take precedence; action hit areas retain their size. */
+.ac-startup-controls, .ac-composer-bar { flex-wrap: nowrap; }
+.ac-startup-controls label, .ac-composer-bar .ac-param-control { min-width: 0; flex: 0 1 auto; }
+.ac-startup-controls select, .ac-composer-bar .ac-param-select { width: auto; max-width: 200px; }
+.ac-startup-controls select[aria-label="启动思考强度"], .ac-composer-bar .ac-effort-select { max-width: 136px; }
+.ac-startup-controls > .ac-message-actions, .ac-composer-bar > .ac-message-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
+.ac-startup-controls > .ac-settings-trigger, .ac-composer-bar > .ac-settings-trigger { flex: 0 1 auto; min-width: 52px; overflow: hidden; }
+@container agent-chat (max-width: 540px) {
+  .ac-empty { padding: 24px 16px; gap: 16px; }
+  .ac-empty:has(.ac-restored) { padding: 0; gap: 0; }
+  .ac-slogan { font-size: var(--ac-fs-2xl); overflow-wrap: anywhere; }
+  .ac-ctxbar { flex-wrap: wrap; }
+  .ac-startup-controls select, .ac-composer-bar .ac-param-select { max-width: 180px; }
+  .ac-input-wrap, .ac-composer-box { border-radius: var(--radius-card); }
+  .ac-input { padding: 12px 12px 8px; }
+  .ac-startup-models { padding: 0 12px 12px; }
+  .ac-composer-box { padding: 12px; }
+}
+@container agent-chat (max-width: 360px) {
+  .ac-startup-controls select, .ac-composer-bar .ac-param-select { max-width: 148px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-input-wrap, .ac-composer-box { animation: none; }
+  .ac-input-send, .ac-bar-send, .ac-icon-button { transition: none; }
+  .ac-input-send:hover:not(:disabled), .ac-bar-send:hover:not(:disabled),
+  .ac-input-send:active:not(:disabled), .ac-bar-send:active:not(:disabled) { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .ac-param-select { transition: none; } }
+
+/* 权限作为启动操作行的单个图标，气泡 portal 避免被 Frame 裁切。 */
+.ac-sandbox-button[aria-disabled="true"] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ac-sandbox-bubble { max-width: min(260px, calc(100vw - 16px)); padding: 10px 12px; text-align: left; }
+.ac-sandbox-bubble strong { display: block; font-weight: var(--fw-semibold); }
+.ac-sandbox-bubble span { display: block; margin-top: 4px; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .ac-sandbox-bubble { animation: none; } }
+
+/* 对话推理强度：能力目录决定档数，0 为 CLI 默认。看得见的是 EffortSlider 画的像素 SVG（几何在 effortPixel.ts），
+   原生 range 透明地盖在上面管键盘 / 读屏 / 拖动。三层底色：底槽（沉一档）、液团核、核外的浅色罩子。
+   暗色用正文色调淡；亮色「白底上加白看不见」（15 号图纸 ③），所以底槽压深一档、液团用白色表面。 */
+.ac-effort-slider { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; width: 154px; flex: 0 0 auto; border-radius: 999px; background: var(--effort-well); color: var(--t-2);
+  --effort-well: var(--wash-1); --effort-core: color-mix(in srgb, var(--t-1) 22%, transparent); --effort-hood: color-mix(in srgb, var(--t-1) 10%, transparent); }
+[data-theme='light'] .ac-effort-slider { --effort-well: var(--wash-3); --effort-core: var(--s-3); --effort-hood: color-mix(in srgb, var(--s-3) 68%, transparent); }
+.ac-effort-track { position: relative; width: 80px; height: 28px; flex: none; }
+.ac-effort-pixels { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ac-effort-line { fill: var(--t-3); opacity: .45; }
+.ac-effort-cap { fill: var(--t-3); opacity: .7; }
+.ac-effort-hood { fill: var(--effort-hood); }
+.ac-effort-core { fill: var(--effort-core); }
+.ac-effort-stop { fill: var(--t-3); opacity: .55; }
+.ac-effort-stop[data-tone='hood'] { fill: var(--t-2); opacity: 1; }
+.ac-effort-stop[data-tone='core'], .ac-effort-thumb { fill: var(--t-1); opacity: 1; }
+.ac-effort-track input { appearance: none; position: absolute; left: 0; top: 0; height: 28px; margin: 0; background: transparent; cursor: pointer; opacity: 0; }
+.ac-effort-track input::-webkit-slider-runnable-track { height: 28px; background: transparent; }
+.ac-effort-track input::-webkit-slider-thumb { appearance: none; width: var(--effort-thumb-w); height: 28px; background: transparent; }
+/* 输入框本身是透明的，焦点环画在轨道上 */
+.ac-effort-track:has(input:focus-visible) { background-image: var(--focus-fill); border-radius: var(--radius-sm); }
+.ac-effort-value { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ac-fs-xs); cursor: pointer; }
+.ac-effort-slider.pending .ac-effort-value { color: var(--t-1); }
+
+.ac-session-cli { display: inline-flex; align-items: center; gap: 6px; max-width: 160px; min-width: 0; padding: 4px 0; color: var(--t-2); flex: 0 1 auto; }
+.ac-session-cli > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 能换 agent 的对话：同一行字变成可点的，只多一块悬停底 */
+button.ac-session-cli { border: 0; background: transparent; font: inherit; padding: var(--sp-2) var(--sp-3); margin: 0 calc(-1 * var(--sp-3)); border-radius: var(--radius-sm); cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+button.ac-session-cli:hover, button.ac-session-cli[aria-expanded="true"] { background: var(--lift-2); }
+button.ac-session-cli:active { background: var(--lift-3); }
+button.ac-session-cli:focus-visible { background-image: var(--focus-fill); }
+button.ac-session-cli:disabled { cursor: var(--cursor-default); background: transparent; }
+
+/* Review 02 composer: scoped to the shared picker; no canvas or global token changes.
+   层级 --z-hint：低于版本作废拦截层 --z-gate（15b：拦截层压过一切弹窗与悬停提示，2026-11-28 由 --z-system 降下来） */
+.ac-mentions { z-index: var(--z-hint); display: flex; flex-direction: column; overflow: hidden; background: var(--popover-solid); color: var(--fg); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-card); box-shadow: var(--shadow-pop); font-size: var(--ac-fs-sm); }
+.ac-mentions button { color: inherit; background: transparent; border: 0; font: inherit; cursor: pointer; border-radius: var(--radius-sm); }
+.ac-mentions button:not(:where(nav > button)):hover { background: var(--glass-3); }
+.ac-mentions button:focus-visible { background-image: var(--focus-fill); }
+.ac-mentions-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--glass-border); flex: none; }
+.ac-mentions-head strong { font-weight: var(--fw-semibold); }
+.ac-mentions-head button { font-size: var(--ac-fs-xl); padding: 0 6px; }
+.ac-mentions-body { display: flex; min-height: 0; flex: 1; overflow: hidden; }
+.ac-mentions-body nav { width: 108px; flex: none; overflow: auto; padding: 8px; border-right: 1px solid var(--glass-border); }
+/* 英文分类名长（Native commands），108 放不下；按语言给定宽，不按内容撑——选中那项加粗会变宽，列表就跟着左右晃 */
+html:lang(en) .ac-mentions-body nav { width: 144px; }
+.ac-mentions-body nav button { display: block; width: 100%; padding: 8px 10px; text-align: left; white-space: nowrap; }
+.ac-mentions-body nav button[aria-pressed=true] { --slide-bg: transparent; background: var(--sel-bg); color: var(--sel-fg); }
+.ac-mentions-results { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.ac-mentions-row { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; min-height: 46px; }
+.ac-mentions-row { --slide-bg: color-mix(in srgb, var(--fg) 9%, transparent); } /* 高亮底由 ui/slideHighlight.ts 的滑块画，行自己不铺底 */
+.ac-mentions-row[aria-disabled=true] { cursor: not-allowed; }
+.ac-mentions-glyph { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--fg-dim); }
+.ac-mentions-copy { flex: 1; min-width: 0; }
+.ac-mentions-copy strong, .ac-mentions-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-mentions-copy strong { font-weight: var(--fw-medium); font-size: var(--ac-fs-sm); }
+.ac-mentions-copy small { font-size: var(--ac-fs-xs); color: var(--fg-dim); margin-top: 4px; }
+.ac-mentions-copy .ac-mention-context { margin-top: 0; margin-bottom: 3px; color: var(--fg-dim); font-size: var(--ac-fs-2xs); }
+.ac-mentions-kind { flex: none; font-size: var(--ac-fs-2xs); color: var(--fg-dim); }
+/* @ 候选（2026-11-19，规则见 mentionRowModel.ts）：第二行（路径 / 说明）平时收起，悬停或键盘选中（都是 .on）才出现；
+   停住再展开（2026-11-25）：指到 / 选中满 --hover-show 才展开，划过不展开；收起不等。两行一直占着位，只动位移与透明度 ——
+   收起时文件名下移「第二行高 + 间距」的一半就是垂直居中（50% 是自己的半行高，1.25px 补两种字号的行高差与 4px 间距）。
+   行高按「两行都在」留足，展开时列表不跳。图标自己带色（SemanticIcon，与文件树、输入框芯片同一套），右侧是中性芯片。 */
+.ac-mentions-row[data-kind] { min-height: 52px; }
+.ac-mentions-row[data-fold] strong { transform: translateY(calc(50% + 1.25px)); transition: transform calc(var(--dur-fast) / 2) var(--ease-out); }
+.ac-mentions-row[data-fold] .ac-mentions-more { visibility: hidden; opacity: 0; transform: translateY(calc(-1 * var(--sp-2))); transition: opacity calc(var(--dur-fast) / 2), transform calc(var(--dur-fast) / 2) var(--ease-out), visibility 0s calc(var(--dur-fast) / 2); }
+.ac-mentions-row[data-fold].on strong { transform: none; transition: transform var(--dur-fast) var(--ease-out) var(--hover-show); }
+.ac-mentions-row[data-fold].on .ac-mentions-more { visibility: visible; opacity: 1; transform: none; transition: opacity var(--dur-fast) var(--hover-show), transform var(--dur-fast) var(--ease-out) var(--hover-show), visibility 0s var(--hover-show); }
+.ac-mentions-hint { color: var(--fg-dim); font-weight: var(--fw-regular); }
+.ac-mentions-row[data-kind] .ac-mentions-glyph { line-height: 0; }
+.ac-mentions-glyph[data-logo] { border: 0; }
+.ui-chip.ac-mentions-type { flex: none; --_fs: var(--ac-fs-2xs); }
+.ui-chip.ac-mentions-type svg { flex: none; }
+.ac-mentions-group { font-size: var(--ac-fs-2xs); padding: 8px; color: var(--fg-dim); }
+.ac-mentions-foot { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--glass-border); color: var(--fg-dim); font-size: var(--ac-fs-2xs); flex: none; }
+.ac-mentions-foot > span:last-child { margin-left: auto; white-space: nowrap; }
+.ac-mentions-status { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; color: var(--fg-dim); }
+.ac-mentions-status > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-mentions-status > button { flex: none; padding: 4px 8px; }
+.ac-mentions-empty { padding: 34px 12px; text-align: center; }
+/* 助理里的 @：只列画布对话（计划 Task 10）。没有分类栏，宽度跟输入框；状态点 + 词，颜色同标题栏胶囊的语义 */
+.ac-mentions-chats .ac-mentions-results { padding: var(--sp-3); }
+.ac-mentions-chats .ac-mentions-row { min-height: var(--ctl-h-lg); }
+.ac-mention-status { flex: none; display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--ac-fs-xs); color: var(--fg-dim); }
+.ac-mention-status i { width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--fg-dim); }
+.ac-mention-status[data-status='needsYou'] i { background: var(--sem-orange); }
+.ac-mention-status[data-status='running'] i { background: var(--sem-run); }
+.ac-mention-status[data-status='justDone'] i { background: var(--sem-ok); }
+/* 助理 @ 逐级下钻（2026-11-02）：头部是面包屑，列表一次只列一级；空间 / 项目行带计数 + 提醒点 + 右箭头 */
+.ac-mentions-crumbs { gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.ac-mentions-crumbs nav { flex: 1; min-width: 0; }
+.ac-mentions-crumbs ol { display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.ac-mentions-crumbs li { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.ac-mentions-crumbs li:last-child { flex: 1; }
+.ac-mentions-crumbs nav button, .ac-mentions-crumb { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--sp-1) var(--sp-3); font-size: var(--ac-fs-sm); }
+.ac-mentions-crumbs nav button { color: var(--fg-dim); }
+.ac-mentions-crumbs nav button:hover { color: var(--fg); }
+.ac-mentions-crumb[aria-current] { color: var(--t-1); }
+.ac-mentions-crumbs li:last-child .ac-mentions-crumb { max-width: none; }
+.ac-mentions-sep, .ac-mention-chev { color: var(--fg-dim); flex: none; }
+.ac-mention-chev { font-size: var(--ac-fs-xl); line-height: 1; }
+.ac-mention-attn { flex: none; display: inline-flex; }
+.ac-mention-attn i { width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--fg-dim); }
+.ac-mention-attn[data-attn='needsYou'] i { background: var(--sem-orange); }
+.ac-mention-attn[data-attn='running'] i { background: var(--sem-run); }
+.ac-mention-check { flex: none; color: var(--fg); font-size: var(--ac-fs-sm); }
+.ac-mentions-row[data-picked] .ac-mentions-glyph { border-color: var(--fg-dim); }
+.ac-mentions-level[data-dir='in'] { animation: ac-mention-in var(--dur-fast) ease-out both; }
+.ac-mentions-level[data-dir='out'] { animation: ac-mention-out var(--dur-fast) ease-out both; }
+@keyframes ac-mention-in { from { opacity: 0.4; transform: translateX(var(--sp-5)); } to { opacity: 1; transform: none; } }
+@keyframes ac-mention-out { from { opacity: 0.4; transform: translateX(calc(-1 * var(--sp-5))); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-mentions-level { animation: none !important; } }
+.ac-mentions-foot > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-mentions-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ac-mentions-empty small { display: block; color: var(--fg-dim); margin-top: 8px; line-height: var(--lh-body); }
+.ac-mentions-detail { flex: 0 1 170px; min-height: 60px; overflow: auto; padding: 12px; border-top: 1px solid var(--glass-border); }
+.ac-mentions-detail p { white-space: pre-wrap; font-size: var(--ac-fs-sm); line-height: var(--lh-loose); }
+.ac-mentions-detail button { border: 1px solid var(--glass-border); padding: 6px 10px; }
+.ac-composer-extras { padding: 2px 12px 6px; }
+.ac-chip-state { font-size: var(--ac-fs-2xs); color: var(--fg-dim); white-space: nowrap; }
+.ac-send-preview { position: fixed; z-index: 9980; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px; border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--popover-solid); color: var(--fg); box-shadow: var(--shadow-md); }
+.ac-send-preview-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.ac-send-preview-head > strong { flex: 1; min-width: 0; }
+.ac-popover-leading, .ac-popover-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.ac-popover-leading:empty, .ac-popover-actions:empty { display: none; }
+.ac-send-preview-head button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: var(--ac-fs-xl); }
+.ac-send-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; max-height: 240px; overflow: auto; font: inherit; line-height: var(--lh-loose); user-select: text; }
+
+/* Typed reference widgets share the same tones in both editors and attachment trays. */
+.ac-reference-chip, .ac-reference-preview, .ac-chip[data-kind], .ac-image-chip { --reference-tone: #538bdb; }
+[data-kind="dict"].ac-reference-chip, [data-kind="dict"].ac-reference-preview, .ac-chip[data-kind="dict"] { --reference-tone: #9874d8; }
+[data-kind="folder"].ac-reference-chip, [data-kind="folder"].ac-reference-preview { --reference-tone: #c89539; }
+[data-kind="skill"].ac-reference-chip, [data-kind="skill"].ac-reference-preview { --reference-tone: #4eac86; }
+[data-kind="plugin"].ac-reference-chip, [data-kind="plugin"].ac-reference-preview, [data-kind="app"].ac-reference-chip, [data-kind="app"].ac-reference-preview { --reference-tone: #ca7d57; }
+[data-kind="browser"].ac-reference-chip, [data-kind="browser"].ac-reference-preview { --reference-tone: #49a9b7; }
+[data-kind="image"].ac-reference-chip, [data-kind="image"].ac-reference-preview, .ac-image-chip { --reference-tone: #cd78ac; }
+.ac-chip[data-kind], .ac-image-chip { background: color-mix(in srgb, var(--reference-tone) 17%, var(--lift-2)); border: 1px solid color-mix(in srgb, var(--reference-tone) 48%, var(--glass-border)); color: var(--fg); }
+.ac-reference-chip { background: var(--lift-2); border: 1px solid var(--glass-border); color: var(--fg); }
+.ac-reference-chip { display: inline-flex; align-items: center; gap: 6px; max-width: min(260px, 90%); vertical-align: baseline; padding: 2px 10px; border-radius: 999px; line-height: var(--lh-body); font-size: .92em; cursor: var(--cursor-default); margin: 2px; }
+.ac-reference-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 图标自己带色（SemanticIcon 的 semantic-icon-* 调色，与左侧文件树同一套）：这里只管排布，不再染色 —— 染了就和文件树对不上。
+   仍留 line-height:0，免得 svg 作为行内盒把芯片撑高。 */
+.ac-reference-glyph { flex: none; display: inline-flex; line-height: 0; }
+/* 插件 / 应用引用：图标位画插件自己的 logo（内置 SVG 没写宽高，这里给） */
+.ac-reference-glyph[data-logo] svg { width: 14px; height: 14px; border-radius: var(--radius-xs); }
+.ac-reference-chip:focus-visible, .ac-reference-hover:focus-visible { background-image: var(--focus-fill); }
+.ac-reference-hover { display: inline-flex; align-items: center; max-width: 100%; border-radius: var(--radius-sm); }
+/* 引用预览：与 @ 列表同层 --z-hint、低于作废拦截层 --z-gate（2026-11-28 由 10010 降下来）；同层时后打开的在上（portal 到 body 末尾） */
+.ac-reference-preview { position: fixed; z-index: var(--z-hint); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 16px; background: var(--popover-solid); color: var(--fg); border: 1px solid color-mix(in srgb, var(--reference-tone) 36%, var(--glass-border)); border-radius: var(--radius-card); box-shadow: var(--shadow-pop); font-size: var(--ac-fs-sm); }
+.ac-reference-preview header { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+.ac-reference-preview header span { font-size: var(--ac-fs-2xs); padding: 2px 6px; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--reference-tone) 17%, transparent); flex: none; }
+.ac-reference-preview header strong { overflow-wrap: anywhere; font-size: var(--ac-fs-md); }
+.ac-reference-preview p { margin: 0; color: var(--fg-dim); line-height: var(--lh-body); }
+.ac-reference-preview small { color: var(--fg-dim); }
+.ac-reference-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; min-height: 45px; max-height: 230px; overflow: auto; font: inherit; line-height: var(--lh-loose); user-select: text; }
+.ac-reference-preview img { display: block; width: 100%; max-height: 190px; object-fit: contain; border-radius: var(--radius-sm); background: var(--lift-2); flex-shrink: 0; }
+/* 设计参考：左边预览图、右边名字。宽度封顶 300 —— 封面原图 600 宽，再大在 2 倍屏上就糊；3:2 的位置先占好，图到了不跳 */
+.ac-reference-lead { display: flex; align-items: flex-start; gap: 16px; flex-shrink: 0; }
+.ac-reference-lead > img { width: clamp(170px, 46%, 300px); max-height: none; aspect-ratio: 3 / 2; object-fit: cover; box-sizing: border-box; border: 1px solid var(--glass-border); }
+.ac-reference-lead > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ac-reference-lead header { flex-direction: column; align-items: flex-start; }
+.ac-rich-input { min-width: 0; width: 100%; }
+.ac-rich-input .cm-editor { background: transparent; font: inherit; color: var(--fg); }
+.ac-rich-input .cm-content.ac-input { box-sizing: border-box; min-height: 76px; padding: 12px 16px 8px; }
+.ac-rich-input .cm-content.ac-composer { padding: 2px 0; min-height: 44px; }
+.ac-rich-input .cm-content[aria-disabled="true"] { opacity: var(--op-disabled); }
+.ac-attach-row.in-empty { padding: 12px 16px 0; }
+.ac-image-chip { display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: 220px; height: 34px; padding: 4px 24px 4px 4px; border-radius: var(--radius-sm); }
+.ac-image-chip img { width: 26px; height: 26px; border-radius: var(--radius-xs); }
+.ac-image-chip-label { max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ac-fs-sm); }
+.ac-image-chip .ac-attach-x { top: 9px; right: 5px; }
+
+/* Pending messages are visibly separate from the sent transcript. */
+/* 排队消息：对话卡片材质的标准卡（无色调），按钮是次要小胶囊；160px 限高自己滚，不挤对话区 */
+.ac-message-queue { padding: 8px 12px 8px 16px; margin-bottom: 10px; max-height: 160px; overflow: auto; flex: none; }
+.ac-queue-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; color: var(--t-2); font-size: var(--ac-fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-wide); text-transform: uppercase; margin-bottom: 2px; }
+.ac-queue-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: var(--ac-fs-sm); min-width: 0; color: var(--t-1); }
+.ac-queue-number, .ac-queue-item small { color: var(--card-t-weak); flex-shrink: 0; }
+.ac-queue-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 共用队列（P1b）：待答卡挡着时标题下一行「先回应卡片，或点仍然发送」+ 按钮（.ui-btn--sm）；手机排的那行序号后一枚 .ui-chip 小标 */
+.ac-queue-hold { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-2) 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+.ac-queue-hold-text { min-width: 0; }
+/* 暂停着、队首回应照发（R9）：标题下一行说明，不带按钮 */
+.ac-queue-note { padding: var(--sp-2) 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+.ac-queue-origin { flex-shrink: 0; }
+.ac-redirect-button { border: 1px solid var(--stroke-input); border-radius: var(--radius-sm); padding: 6px 8px; background: var(--lift-1); color: var(--t-2); font: inherit; font-size: var(--ac-fs-sm); cursor: pointer; flex-shrink: 0; }
+.ac-redirect-button:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ac-redirect-button:hover:not(:disabled) { background: var(--wash-1); color: var(--t-1); }
+
+/* Native OMP authorization: presentation only, no duplicated provider/OAuth logic. */
+.ac-native-login { min-height: 0; overflow-y: auto; padding: var(--sp-2) 0 var(--sp-4); }
+.ac-native-logo { display: grid; place-items: center; height: 35px; width: 35px; border-radius: var(--radius-md); background: var(--lift-1); font-size: var(--ac-fs-xl); }
+/* 当前供应商徽标（标题栏右上角，2026-11-06）：点它就是「更换」；入场时从点选的卡片 logo 飞到这里 */
+.ac-login-head-r { display: flex; align-items: center; gap: var(--sp-4); }
+.ac-login-provider-slot:empty { display: none; }
+.ui-btn.ac-login-provider { --_bg: var(--lift-1); border-radius: var(--radius-sm); }
+.ui-btn.ac-login-provider img, .ui-btn.ac-login-provider svg { width: var(--icon-lg); height: var(--icon-lg); }
+/* 按钮不再在这里统一定样式：全部换成共享 .ui-btn（高 24/28/34、圆角 7、悬停 / 焦点环 / 禁用按 15a 的矩阵）。
+   保留的只有「正文与主按钮之间的间距」这一条布局。 */
+.ac-native-status > .ui-btn { margin-top: var(--sp-7); }
+/* 链路（2026-11-06）：不是三块卡片，而是「虚线 + 圆点 + 文字」的细进度条 ——
+   三个步骤的导航不该和正文抢重量（用户：进度条视觉也不要太大）。
+   当前步 = 实心强调色圆点 + 加粗文字；走过的连线是实线，没走的仍是虚线。 */
+.ac-native-steps { position: relative; display: flex; align-items: flex-start; gap: var(--sp-3); list-style: none; padding: 0; margin: var(--sp-4) 0 var(--sp-5); }
+.ac-native-steps li { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; text-align: center; color: var(--t-3); font-size: var(--ac-fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 每段连线：从上一个圆点右缘到这一个圆点左缘 */
+.ac-native-steps li + li::before { content: ''; position: absolute; top: calc(var(--sp-7) / 2); left: calc(-50% + var(--sp-7) / 2); right: calc(50% + var(--sp-7) / 2); border-top: 1px dashed var(--stroke-input); }
+.ac-native-step-n { display: inline-grid; place-items: center; position: relative; flex: none; width: var(--sp-7); height: var(--sp-7); border-radius: 50%; border: 1px dashed var(--stroke-input); background: var(--popover-solid); color: var(--t-3); font-size: var(--ac-fs-xs); font-weight: var(--fw-semibold); }
+.ac-native-steps li[data-state='done'] { color: var(--t-2); }
+.ac-native-steps li[data-state='done'] .ac-native-step-n { border-style: solid; color: var(--sem-ok); }
+/* 走到这一步 = 它前面那段路已经走完 → 实线 */
+.ac-native-steps li[aria-current]::before,
+.ac-native-steps li[data-state='done']::before { border-top-style: solid; }
+.ac-native-steps li[aria-current] { color: var(--t-1); }
+.ac-native-steps li[aria-current] .ac-native-step-n { --ink-boost: 0px; background: var(--accent); border-color: var(--accent); border-style: solid; color: var(--on-accent); }
+
+.ac-native-status { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; background: var(--lift-2); padding: var(--sp-9); border-radius: var(--radius-card); min-height: 200px; }
+.ac-native-status h4 { display: flex; align-items: center; gap: var(--sp-5); font-size: var(--ac-fs-xl); font-weight: var(--fw-semibold); margin: 0 0 var(--sp-5); }
+.ac-native-status p { color: var(--fg-dim); font-size: var(--ac-fs-sm); line-height: var(--lh-loose); margin: var(--sp-4) 0; }
+/* 服务商原文（2026-11-06）：broker 给的英文说明/提示原样放在一个引用块里，
+   上面标「服务商原文」—— 中文界面里它读起来是**引用**，不是我们的文案。 */
+.ac-native-hint { margin: var(--sp-4) 0; color: var(--t-2); font-size: var(--ac-fs-sm); line-height: var(--lh-body); }
+.ac-native-actions { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin-top: var(--sp-7); }
+/* 2026-10-04 密钥输入分级：提示常驻在按钮左侧，极弱一档 */
+.ac-native-submit-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-5); margin-top: var(--sp-7); }
+.ac-native-weak { flex: 1; min-width: 0; color: var(--t-3); font-size: var(--ac-fs-sm); line-height: var(--lh-body); }
+.ac-native-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ac-native-instructions { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-native-status label { display: block; font-size: var(--ac-fs-sm); margin: var(--sp-7) 0 var(--sp-4); }
+.ac-native-input-row { display: flex; align-items: center; gap: var(--sp-3); }
+.ac-native-input-row .ui-input { flex: 1; min-width: 0; }
+.ac-native-footer { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-6); padding-top: var(--sp-9); color: var(--fg-dim); font-size: var(--ac-fs-xs); }
+@keyframes ac-native-spin { to { transform: rotate(360deg); } }
+
+/* CodeMirror minimalSetup draws its own cursor and hides the native caret.
+   CSS variables switch live without remounting the editor or losing IME/selection. */
+.ac-rich-input { --ac-caret: #f5f5f5; }
+[data-theme='light'] .ac-rich-input { --ac-caret: #171719; }
+.ac-rich-input .cm-editor .cm-cursor, .ac-rich-input .cm-editor .cm-dropCursor { border-left: 2px solid var(--ac-caret); margin-left: -1px; }
+.ac-rich-input .cm-editor .cm-content { caret-color: var(--ac-caret); }
+/* 选区底是编辑器自己画的，字色走全局 ::selection；没焦点时原生选区没了、字变回正文色，底也得跟着变淡 */
+.ac-rich-input .cm-editor .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--accent-soft); }
+.ac-rich-input .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--text-sel-bg); }
+.ac-native-fallback { margin-top: var(--sp-7); }
+.ac-native-fallback summary { cursor: pointer; color: var(--fg-dim); font-size: var(--ac-fs-sm); }
+.ac-omp-setup { width: 580px; background: var(--popover-solid); }
+/* 只对**列表态**生效：模型页（左厂商右模型 = .omp-menu-split）与连接厂商页（.omp-menu-scroll）。
+   登录 / 冒烟那几屏内容本来就短，跟着内容走；给它们也钉 520 会在下半屏留出空壳。 */
+.ac-omp-setup:has(.omp-menu-split),
+.ac-omp-setup:has(.omp-menu-scroll) {
+  height: min(520px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ac-omp-setup:has(.omp-menu-split) > .ac-login-head,
+.ac-omp-setup:has(.omp-menu-scroll) > .ac-login-head { flex: none; }
+.ac-omp-setup:has(.omp-menu-split) > .omp-menu,
+.ac-omp-setup:has(.omp-menu-scroll) > .omp-menu { flex: 1; min-height: 0; }
+.ac-native-choice-title { font-size: var(--ac-fs-2xl); font-weight: var(--fw-semibold); letter-spacing: -.5px; margin: 4px 0 10px; }
+.ac-native-providers { gap: 8px; padding: 6px 4px; }
+.ac-native-providers .ac-omp-item { gap: 12px; border: 0; border-radius: var(--radius-md); background: var(--lift-2); min-height: 60px; padding: 10px 12px; }
+.ac-native-providers .ac-omp-item:hover { background: var(--wash-2); }
+.ac-native-providers .ac-native-logo { flex: none; }
+
+.ac-native-close-confirm { min-height: 0; padding: 16px; margin: 12px 0; }
+
+/* 多厂商模型与授权菜单：沿用现有 surface / 字阶 / 圆角，不另起视觉系统。 */
+.ac-composer-popover:has(.omp-menu) { display: flex; flex-direction: column; height: 100%; }
+.ac-composer-popover:has(.omp-menu) .ac-settings-content { min-height: 0; overflow: hidden; flex: 1 1 auto; }
+/* 菜单占满中间那段，思考强度才落得到底边（不然内容区撑开了、控件都挤在上面） */
+.ac-composer-popover:has(.omp-menu) .omp-menu { flex: 1 1 auto; min-height: 0; max-height: none; }
+.ac-settings-content:has([data-action="choose-provider"]) > :not(.omp-menu) { display: none; } /* 只在「连接厂商」列表里藏强度等无关控件；模型视图左栏的厂商行（select-provider）不算，否则选完模型就没有思考强度可调 */
+.omp-menu { display: flex; flex-direction: column; gap: var(--sp-4); width: 100%; min-width: 0; min-height: 0; max-width: none; max-height: 560px; color: var(--fg); }
+.omp-menu-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.omp-menu-head > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-3); min-width: 0; }
+.omp-menu-head strong { font-size: var(--ac-fs-lg); font-weight: var(--fw-semibold); }
+.omp-menu-head small { color: var(--t-3); font-size: var(--ac-fs-xs); line-height: calc(16px * var(--ac-fs)); }
+.omp-menu-head > span { margin-left: auto; color: var(--t-3); font-size: var(--ac-fs-xs); white-space: nowrap; }
+.ui-btn.omp-menu-back { --_fs: var(--ac-fs-2xl); line-height: 1; }
+/* 标题行右侧：只读提示 + 常驻小搜索框（2026-11-05）。不再有「图标展开 / Esc 收起」那一套。 */
+.omp-menu-head-right { display: inline-flex; align-items: center; gap: var(--sp-6); }
+.omp-menu-search { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; width: 168px; }
+.omp-menu-search svg { position: absolute; left: var(--sp-4); color: var(--t-3); pointer-events: none; }
+.omp-menu-search .ui-input { width: 100%; height: var(--ctl-h-sm); padding-left: calc(var(--sp-4) + var(--icon-sm) + var(--sp-3)); padding-right: calc(var(--sp-4) + var(--ctl-h-sm)); }
+.ui-btn.omp-menu-search-clear { position: absolute; right: 0; --_h: var(--ctl-h-sm); --_fs: var(--ac-fs-lg); line-height: 1; }
+/* 顶栏被 ComposerPopover 接管时没有标题行：搜索单独占一行，仍然常驻、仍然是小框 */
+.omp-menu-search-row { display: flex; padding: 0 0 var(--sp-3); }
+.omp-menu-search-row .omp-menu-search { width: 100%; }
+.omp-menu-scroll { display: grid; gap: var(--sp-2); min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--sp-1); }
+.omp-menu-split { display: grid; grid-template-columns: 180px 1fr; flex: 1; min-height: 0; }
+/* 左右两栏的文字起点统一在 12px：栏内 padding 4 + 行 padding 8 = 右栏 context / 行的 12 */
+.omp-menu-rail { min-height: 0; overflow: auto; padding: var(--sp-2); border-right: 1px solid var(--lift-2); background: var(--lift-1); }
+.omp-menu-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.omp-menu-context { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--lift-2); flex: none; }
+.omp-menu-context > div { display: grid; gap: 2px; min-width: 0; }
+.omp-menu-context strong, .omp-menu-context small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.omp-menu-context small { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.omp-menu-group { display: grid; gap: var(--sp-2); }
+.omp-menu:has(.omp-menu-provider-row) { gap: var(--sp-3); }
+.omp-menu:has(.omp-menu-provider-row) .omp-menu-head small { display: none; }
+.omp-menu:has(.omp-menu-provider-row) .omp-menu-scroll { gap: var(--sp-2); padding: 0; }
+.omp-menu:has(.omp-menu-provider-row) .omp-menu-provider-row { padding: var(--sp-3) var(--sp-6); }
+.omp-menu-provider { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); color: var(--t-2); font-size: var(--ac-fs-xs); }
+.omp-menu-provider > span:last-child { margin-left: auto; color: var(--t-3); }
+.omp-menu-logo { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: var(--radius-sm); background: var(--lift-2); font-size: var(--ac-fs-sm); font-weight: var(--fw-semibold); }
+/* 单色（黑色填充）品牌标志：浅色主题原样，深色主题反相成白色（ProviderBrandIcon 的 mono 品牌带 data-provider-mono） */
+.omp-menu-logo[data-provider-mono='true'] img, .ac-native-logo[data-provider-mono='true'] img { filter: none; }
+[data-theme='dark'] .omp-menu-logo[data-provider-mono='true'] img, [data-theme='dark'] .ac-native-logo[data-provider-mono='true'] img { filter: invert(1); }
+.omp-menu-model, .omp-menu-provider-row { display: flex; align-items: center; gap: var(--sp-4); width: 100%; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--fg); padding: var(--sp-3) var(--sp-6); text-align: left; cursor: pointer; }
+.omp-menu-model.on, .omp-menu-provider-choice.on { --slide-bg: transparent; background: var(--lift-2); }
+.omp-menu-model:focus-visible, .omp-menu-provider-row:focus-visible, .omp-menu-back:focus-visible { background-image: var(--focus-fill); }
+.omp-menu-model:disabled { opacity: var(--op-disabled); cursor: not-allowed; }
+.omp-menu-model > span:first-child, .omp-menu-provider-row > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.omp-menu-model strong, .omp-menu-provider-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ac-fs-md); font-weight: var(--fw-medium); }
+.omp-menu-model small, .omp-menu-provider-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-3); font-size: var(--ac-fs-xs); }
+.omp-menu-model > span:last-child { color: var(--sem-ok); }
+/* 底部操作永远贴着卡片底部；列表短时，空白留在它上面（不是把卡片缩下去） */
+.omp-menu-foot { display: flex; align-items: center; margin-top: auto; padding: var(--sp-4) var(--sp-1) 0; }
+.omp-menu-local { display: grid; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); border-top: 1px solid var(--lift-2); }
+.omp-menu-local-chain { display: grid; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5); color: var(--t-2); font-size: var(--ac-fs-sm); }
+.omp-menu-local-chain p { margin: 0; line-height: var(--lh-body); }
+.omp-menu-local-label { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.omp-menu-empty { padding: var(--sp-7) var(--sp-5); color: var(--t-3); text-align: center; font-size: var(--ac-fs-sm); }
+.omp-menu-empty button { display: block; margin: var(--sp-4) auto 0; }
+.omp-menu-unknown { padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-sm); background: var(--lift-1); color: var(--t-2); font-size: var(--ac-fs-xs); }
+.omp-menu-smoke { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); min-height: 80px; color: var(--t-2); }
+.omp-menu-failure { display: grid; gap: var(--sp-4); }
+.omp-menu-failure p { margin: 0; color: var(--t-2); font-size: var(--ac-fs-sm); }
+.omp-menu-actions { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+@media (max-width: 580px) {
+  .omp-menu-split { grid-template-columns: 132px 1fr; }
+  .omp-menu { min-width: 0; width: 100%; }
+  .omp-menu-head > span { display: none; }
+  .omp-menu-model strong, .omp-menu-provider-row strong { white-space: normal; }
+}
+
+/* 返回图片独立于工具文本折叠，避免收到图但用户看不到。
+   2026-10-08 起是对话卡片材质的标准卡 + 自适应网格（卡宽 ≥520 四列，以下两列；单元格 4:3）。
+   单元格的尺寸只由列宽决定、和图片加载没关系 —— 占位与出图同高，按需加载时滚动不跳。
+   2026-11-26 起一张卡装的是**一段**拿到的全部图（imageGroups.ts），不再是每次工具调用各一张卡。 */
+.ac-returned-images { display: flex; flex-direction: column; gap: 12px; margin: 4px 0; padding: 12px 16px; }
+.ac-returned-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@container chat-card (min-width: 520px) { .ac-returned-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ac-returned-image-error { color: var(--t-2); font-size: var(--ac-fs-sm); margin: 6px 0; }
+
+/* CLI onboarding: window-owned task, opaque semantic surfaces (2026-09-22). */
+.ac-setup { background: var(--s-3); color: var(--t-1); box-shadow: var(--shadow-pop); }
+.ac-setup-stage { display:flex;align-items:center;gap:8px;margin:12px 0 10px;color:var(--t-1);font-size:var(--ac-fs-sm);font-weight:var(--fw-semibold); }
+.ac-setup-stage-dot { width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent); }
+.ac-setup-activity { display:grid;gap:4px;min-height:68px;padding:10px 12px;border:1px solid var(--stroke-input);border-radius:var(--radius-md);background:var(--s-1);overflow:hidden; }
+.ac-setup-activity-line { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t-2);font:calc(11px * var(--ac-fs))/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.ac-setup-activity-line:last-child { color:var(--t-1); }
+.ac-setup-activity-empty { align-self:center;color:var(--t-2);font-size:var(--ac-fs-sm); }
+.ac-setup-log { margin-top:10px;color:var(--t-2);font-size:var(--ac-fs-xs); }
+.ac-setup-log summary { cursor:pointer; }
+.ac-setup-log .ac-setup-out { max-height:180px;overflow:auto;margin:8px 0 0; }
+.ac-install-mini {
+ position:fixed;right:24px;bottom:24px;z-index:3200;width:min(330px,calc(100vw - 32px));
+ padding:var(--pop-pad);border-radius:var(--radius-lg);background:var(--s-3);color:var(--t-1);box-shadow:var(--shadow-pop);
+}
+.ac-install-mini p {color:var(--t-2);font-size:var(--ac-fs-sm);margin:8px 0 12px}
+.ac-install-mini button {border:0;border-radius:var(--radius-md);background:var(--s-1);color:var(--t-1);padding:8px 12px;cursor:pointer}
+.ac-setup select {display:block;width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--stroke-input);background:var(--s-1);color:var(--t-1)}
+.ac-snake-mask {z-index:3300}
+.ac-snake {width:380px;outline:none}
+.ac-snake-board {display:block;width:100%;aspect-ratio:1;background:var(--s-1);border-radius:var(--radius-md);margin:var(--pop-gap) 0}
+.ac-snake-head {fill:var(--t-1)} .ac-snake-body {fill:var(--t-2)} .ac-snake-food {fill:var(--sem-warn)}
+.ac-snake-scrim {fill:var(--s-1);opacity:.78}
+.ac-snake-board text {fill:var(--t-1);font-size:var(--ac-fs-md)}
+.ac-snake-controls {justify-content:space-between;color:var(--t-2)}
+.ac-snake-controls button {min-width:90px;width:auto;flex:none;border:0;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 88%,#000));--ink-boost: 0px; color:var(--on-accent)}
+.ac-snake-controls > span {white-space:nowrap}
+.ac-snake .ac-login-hint {text-align:center;margin-top:16px}
+.ac-assistant-row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.ac-assistant-row strong {display:block;color:var(--t-1)}
+.ac-assistant-row span {font-size:var(--ac-fs-sm);color:var(--t-2)}
+/* 品牌图标 + 名称 / 状态两行（2026-11-02 设置 · AI 助手带 logo） */
+.ac-assistant-id {display:flex;align-items:center;gap:var(--sp-5);min-width:0}
+
+/* Unsent recovery stays a compact action inside the column-oriented turn. */
+.ac-unsent-recover { align-self: flex-start; width: fit-content; margin: 8px 0 0; }
+
+/* 卡片工具被 CLI 侧拒掉时的兜底入口（CardRejectedAttach.tsx）：一行说明 + 「接上 X」+「先不用」，窄了折行；英文长名字在按钮内省略，不撑破容器。按钮是共享 .ui-btn */
+.ac-card-rejected { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--ac-fs-xs); color: var(--t-2); }
+.ac-card-rejected .ui-btn { max-width: 100%; min-width: 0; }
+.ac-card-rejected-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ac-card-rejected-fail { flex-basis: 100%; color: var(--sem-danger); }
+
+/* Local next-reply suggestion: placeholder only, never editor content or a send action. */
+.ac-composer-ghost { color: var(--fg-dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-composer-ghost kbd { display: inline-block; margin-left: 8px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius-xs); font: calc(10px * var(--ac-fs))/1.5 var(--font-mono, monospace); white-space: nowrap; vertical-align: 1px; }
+.ac-composer-recall-hint { font-size: var(--ac-fs-2xs); line-height: calc(16px * var(--ac-fs)); color: var(--t-3); opacity: 0; transition: opacity var(--dur-fast) ease; pointer-events: none; }
+.ac-composer-recall-hint.startup { padding: 0 16px 4px; }
+.ac-rich-input:focus-within .ac-composer-recall-hint { opacity: .55; pointer-events: auto; }
+/* 对话态（ChatToolbar 的输入框）：提示浮在框内右上角，不占一行。
+   原来它是普通块，平时 opacity 0 却照样占 16px + 一个间距（2026-10-10 量出 138px 的输入框里有 28px 是它）。 */
+.ac-composer-box .ac-composer-recall-hint { position: absolute; top: 12px; right: 16px; }
+.ac-composer-recall-hint span { opacity: .75; }
+/* 第一行文字铺过输入框一半宽度就不显示了（ComposerInput.firstLineCrowded），免得压在字上 */
+.ac-rich-input .ac-composer-recall-hint.crowded { display: none; }
+@media (prefers-reduced-motion: reduce) { .ac-composer-recall-hint { transition: none; } }
+
+/* Lightweight composer uses the application theme in both modes. */
+.ac-composer-bar .ac-composer-extras, .ac-startup-controls .ac-composer-extras, .ac-input-bar .ac-composer-extras { padding: 0; flex: 0 0 auto; }
+/* 五个辅助入口收成一个「更多」，语音 / 停止 / 发送仍直接可见。 */
+.ac-composer-more { display: inline-flex; align-items: center; justify-content: center; width: var(--ctl-h-lg); height: var(--ctl-h-lg); padding: 0; border: 0; border-radius: var(--radius-md); background: var(--lift-1); color: var(--t-2); cursor: pointer; transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast); }
+.ac-composer-more:hover, .ac-composer-more[aria-expanded="true"] { background: var(--lift-2); color: var(--t-1); }
+.ac-composer-more:active { background: var(--lift-3); transform: scale(var(--press-sm)); } /* 按下（P2）：和旁边发送键同一档缩放 */
+.ac-composer-more:focus-visible { background-image: var(--focus-fill); }
+@media (prefers-reduced-motion: reduce) { .ac-composer-more { transition: none; } .ac-composer-more:active { transform: none; } }
+.ac-startup-controls > .ac-composer-extras { margin-left: auto; }
+.ac-settings-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 210px; height: 34px; flex: 0 1 auto; border: 0; border-radius: var(--radius-sm); padding: 0 8px; background: transparent; color: var(--t-2); font: inherit; font-size: var(--ac-fs-xs); cursor: pointer; }
+.ac-settings-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-settings-trigger svg { flex: none; }
+.ac-settings-trigger:hover, .ac-settings-trigger[aria-expanded="true"] { background: var(--wash-1); color: var(--t-1); }
+.ac-settings-trigger:focus-visible { background-image: var(--focus-fill); }
+/* 背景用 --s-3（15-视觉令牌与主题.md「① 层级由 surface 的明度表达」：--s-3 就是文档登记的
+   「浮层：菜单、下拉、popup」那一档），不用 --popover-solid——暗色下 --popover-solid 是 #101010，
+   和画布 --bg 的 #0d0d0d 只差 3/255，几乎看不出分层；--s-3 的 #212121 才有肉眼可辨的明度差。
+   亮色下两者都是 #ffffff，这处改动只影响暗色主题。 */
+.ac-composer-popover { position: fixed; z-index: 9980; box-sizing: border-box; padding: 16px; border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--s-3); color: var(--fg); box-shadow: var(--shadow-md); overflow: auto; transition: opacity var(--dur-med) ease, transform var(--dur-med) ease; pointer-events: none; }
+:root[data-theme='light'] .ac-composer-popover {
+  border-color: transparent;
+  background:
+    var(--card-tint) padding-box,
+    linear-gradient(var(--card-float-base), var(--card-float-base)) padding-box,
+    linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 48%, var(--card-rim-c)) border-box;
+  box-shadow: var(--card-sheen), var(--card-float-shadow);
+}
+/* 打开时 ComposerPopover.tsx 会程序化 focus() 这个面板本身（方便 Esc / Tab 导航），
+   不加这条就落到浏览器默认焦点环（跟随系统强调色，可能很显眼的彩色）。面板自己拿焦点只是为了键盘导航，不需要任何指示（2026-12-15 方向 D 不画环） */
+.ac-composer-popover:focus { outline: none; }
+/* 打开只走弹层动效契约（PopExit 补的 data-pop，从点的那颗按钮长出来，2026-12-21）：这里不许再写起始的位移缩放，两套叠在一起起点就偏了。
+   下面这一条只管关掉时自己淡出。角色窗口整套另写（newChatRoleCards.css），不吃这几条 */
+.ac-composer-popover[aria-hidden="true"] { opacity: 0; transform: translateY(5px) scale(.98); }
+.ac-composer-popover[data-open="true"] { pointer-events: auto; }
+.ac-composer-popover pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; font: inherit; font-size: var(--ac-fs-sm); line-height: var(--lh-loose); user-select: text; }
+.ac-settings-content { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-6); padding-top: var(--sp-7); }
+.ac-settings-content .ac-param-select { max-width: 100%; width: 100%; }
+.ac-settings-content .ac-effort-slider { width: auto; }
+.ac-settings-content .ac-effort-track { width: auto; flex: 1; }
+.ac-settings-content .ac-effort-value { flex: 0 0 64px; }
+.ac-settings-content .ac-icon-button { align-self: flex-end; }
+.ac-settings-content { min-height: 0; }
+/* 思考强度常驻弹窗底部（2026-11-06）：内容区自己滚，这一条不跟着走 */
+.ac-settings-content > :has(> [data-startup-effort]) { margin-top: auto; }
+.ac-startup-effort { display: flex; align-items: center; gap: var(--sp-4); flex: none; padding: var(--sp-4) 0 var(--sp-2); border-top: 1px solid var(--lift-2); background: var(--surface-1); position: sticky; bottom: 0; z-index: 1; }
+.ac-startup-effort .ac-effort-slider { flex: 1 1 auto; }
+.ac-settings-content .ac-startup-summary, .ac-preview-note { margin: 0; color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+@media (prefers-reduced-motion: reduce) { .ac-composer-popover { transition: none; } .ac-composer-popover[aria-hidden="true"] { transform: none; } }
+.ac-startup-controls > .ac-message-actions { margin-left: 0; }
+.ac-settings-label { font-size: var(--ac-fs-xs); color: var(--t-3); margin-bottom: -8px; }
+/* 模型清单下面「登录 X，用自己的模型」：带图标的文字链接，不做成按钮（15a「带操作的卡片」）。
+   能点的高度照最小一档控件，多出来的用负外边距收回去，和上下两行的距离不变 */
+.ac-add-account { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--sp-3); max-width: 100%; min-height: var(--ctl-h-sm); margin: calc(-1 * var(--sp-1)) 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--t-2); font: inherit; font-size: var(--ac-fs-sm); line-height: var(--lh-snug); text-align: start; cursor: pointer; transition: color var(--dur-fast) var(--ease-out); }
+.ac-add-account > svg { flex: none; color: var(--t-3); }
+.ac-add-account:hover:not(:disabled) { color: var(--t-1); text-decoration: underline; text-underline-offset: 3px; }
+.ac-add-account:focus-visible { background-image: var(--focus-fill); }
+.ac-add-account:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ac-mentions-motion { opacity: 0; transform: translateY(5px); transition: opacity var(--dur-med) ease, transform var(--dur-med) ease; pointer-events: none; }
+.ac-mentions-motion[data-open="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .ac-mentions-motion { transition: none; transform: none; } }
+
+/* Returned media: preserve layout while pixels are unloaded; use existing theme tokens.
+   单元格是卡内子表面（比卡面沉一档 + 极淡内描边），图片整张显示（contain）—— 点开才看全图的话，缩略图裁掉的那部分用户根本不知道有 */
+.ac-returned-image-cell { position: relative; min-width: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: auto; background: var(--card-sub); box-shadow: inset 0 0 0 1px var(--glass-border-strong); }
+.ac-returned-image-cell > button { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; overflow: hidden; background: transparent; cursor: zoom-in; }
+.ac-returned-image-cell > button:disabled { cursor: var(--cursor-default); }
+/* 焦点环画在格子**内侧**（负的 offset）：钮铺满整格，而格子是 overflow:auto，往外画的描边整圈都被裁掉、键盘聚焦时什么都看不见（2026-11-26 实测，原来写的是 2px） */
+.ac-returned-image-cell > button:focus-visible { background-image: var(--focus-fill); }
+/* 图铺满整格，叠底看不见：键盘焦点和悬停同一个样子（图放大一点） */
+.ac-returned-image-cell > button:focus-visible img { transform: scale(1.03); }
+.ac-returned-image-cell img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform var(--dur-fast) var(--ease-out, cubic-bezier(.32, .72, 0, 1)); }
+.ac-returned-image-cell > button:hover:not(:disabled) img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .ac-returned-image-cell img { transition: none; } .ac-returned-image-cell > button:hover:not(:disabled) img { transform: none; } }
+/* 一段的图多于 8 张时先露 8 张：最后一格整格盖一层遮罩 + 「+N」，点它整组展开；展开后卡片底部一颗「收起」。
+   盖满整格而不是角上挂个小标：这一格自己的原图此刻点不开（要先展开），整格都是展开入口才不会点错。
+   「+N」是卡片实底的胶囊、不直接把字压在截图上：亮色截图上的白字读不出来。 */
+.ac-returned-image-cell > button.ac-returned-more { position: absolute; inset: 0; display: grid; place-items: center; width: auto; height: auto; background: var(--dialog-scrim); cursor: pointer; transition: background-color var(--dur-fast) ease; }
+.ac-returned-image-cell > button.ac-returned-more:hover { background: color-mix(in srgb, var(--dialog-scrim) 72%, transparent); }
+.ui-chip.ac-returned-more-n { --_h: var(--ctl-h-md); --_px: var(--sp-6); --_fs: var(--ac-fs-lg); --_bg: var(--card-base); --_fg: var(--t-1); font-weight: var(--fw-semibold); box-shadow: inset 0 0 0 1px var(--glass-border-strong); }
+.ac-returned-less { align-self: flex-start; }
+.ac-image-placeholder { display: block; padding: 20px 12px; color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-returned-image-cell .ac-returned-image-error { margin: 0; padding: 10px; }
+.ac-image-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* 图片提示：标准卡（无色调）。<details> 原生展开，摘要是这张卡的标题行 */
+.ac-image-notice { margin: 4px 0; padding: 10px 16px; color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-image-notice summary { display: flex; align-items: center; gap: 8px; min-height: 22px; cursor: pointer; list-style: none; color: var(--t-1); font-weight: var(--fw-semibold); font-size: var(--ac-fs-md); }
+.ac-image-notice summary::-webkit-details-marker { display: none; }
+.ac-image-notice summary > svg { flex: none; color: var(--t-2); }
+.ac-image-notice summary > .chat-card-chevron { margin-left: auto; }
+.ac-image-notice[open] summary > .chat-card-chevron { transform: rotate(180deg); }
+.ac-image-notice summary:focus-visible { background-image: var(--focus-fill); border-radius: var(--radius-sm); }
+.ac-image-notice p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.ac-image-notice > .chat-card-btn { margin-top: 10px; }
+.ac-image-notice [role='status'] { display: block; margin-top: 6px; color: var(--sem-danger); }
+
+/* 准备中按了发送：一行说明「好了会自动发送」，不然按 Enter 没反应、用户以为坏了（2026-10-02） */
+.ac-pending-send { margin: 6px 4px 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+
+/* ── 失败卡片（FailureCard，2026-10-07）──────────────────────────────
+   一轮失败收尾留在对话流里（进历史），不是飘在输入框上方的红条。
+   2026-10-08 起是对话卡片材质的标准卡（chatCard.css，红色调）：红色只在发丝线、眉标图标与状态点上（规矩②：红边 = 出错），
+   底色不染；文字三级令牌，亮暗两套主题自动跟随，不写死颜色。按钮出现的条件不归这里管（MessageList 决定）。 */
+.ac-fail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 12px 16px;
+}
+.ac-fail-raw { max-height: 160px; }
+
+/* ── 团队消息（TeamMessageCard，2026-10-20 协作面板 P2；2026-12-24 从卡片改成一条一行）──────────────
+   行的底和悬停与协作块的成员行同一套（.ac-crew-row）；点开的内容缩进到名字下面。 */
+.ac-team-msg { margin: var(--sp-2) 0; }
+.ac-team-items { display: grid; margin: 0; padding: 0; list-style: none; }
+.ac-team-line { max-width: 100%; }
+.ac-team-line .ac-tsum-chev { color: var(--card-t-weak); }
+.ac-team-line[aria-expanded='true'] .ac-tsum-chev { transform: rotate(90deg); }
+.ac-team-verb { flex: none; color: var(--t-1); }
+.ac-team-cause { flex: none; color: var(--sem-warn); }
+/* 点开后全文在下面，行里那句淡出、位置留着，后面的箭头不跳 */
+.ac-team-body { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); transition: opacity var(--dur-fast) var(--ease-out); }
+.ac-team-body[data-open] { opacity: 0; }
+.ac-team-more, .ac-team-hold { padding-inline: calc(18px + var(--sp-4) + var(--sp-3)) var(--sp-3); }
+.ac-team-more :is(p, .ac-team-paths) { margin: 0; padding-bottom: var(--sp-4); }
+.ac-team-paths { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ac-team-hold .chat-card-foot { margin-inline-end: var(--sp-4); }
+
+/* ===== 对话附件 =====
+   独立容器，不和 .ac-attach-row（创作参考 chip + 快照按钮）共用。芯片高度跟字号档位走，折叠高度也用同一个变量 */
+.ac-shelf, .ac-attach-row { --ac-chip-max: 132px; }
+/* isolation 必须留着：没有它，z-index:-1 会一路沉到**对话视图**的底色后面，托盘被整片盖暗（第二版踩过）。
+   有了它，负层级最多沉到这个 stack（它自己没有底色，所以托盘照常可见），输入框仍压在托盘上。 */
+.ac-composer-stack { position: relative; isolation: isolate; display: flex; flex-direction: column; }
+.ac-composer-stack > .ac-composer-box, .ac-composer-stack > .ac-input-wrap { position: relative; z-index: 0; }
+/* 空态那一份：宽度规则原来在 .ac-input-wrap 上，现在外层承宽、里层填满 */
+.ac-composer-stack.is-empty { width: min(720px, 100%); }
+.ac-composer-stack.is-empty.resumed { width: min(var(--ac-reading-width), calc(100% - 32px)); margin: 12px 16px 0; flex-shrink: 0; }
+.ac-composer-stack.is-empty > .ac-input-wrap, .ac-composer-stack.is-empty.resumed > .ac-input-wrap { width: 100%; margin: 0; }
+/* 芯片高度：承托那条带子的高度跟着它走 */
+.ac-shelf { --ac-chip-h: max(24px, calc(16px * var(--ac-fs) + 6px)); }
+.ac-attach-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: var(--ac-chip-h); max-width: var(--ac-chip-max); padding: 0 4px 0 6px; box-sizing: border-box;
+  border-radius: var(--radius-card-compact); font-size: var(--ac-fs-xs); line-height: calc(16px * var(--ac-fs));
+  color: var(--fg-dim); background: var(--lift-2); border: 1px solid var(--glass-border);
+}
+/* 文件名像 .env / 私钥：变黄，悬停写「发给 AI 前请确认」（主进程判的 warn:'sensitive'） */
+.ac-attach-chip[data-warn] { border-color: rgba(var(--sem-warn-rgb), 0.55); color: var(--sem-warn); }
+/* 折叠时被挤到第三行以后的芯片：占位不变（量得准），但看不见、Tab 不到、读屏读不到 */
+.ac-attach-chip[data-over] { visibility: hidden; }
+.ac-attach-chip img { width: 18px; height: 18px; border-radius: var(--radius-xs); object-fit: cover; flex: none; }
+.ac-attach-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; unicode-bidi: plaintext; }
+.ac-attach-chip-copy { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg-dim); opacity: 0.6; }
+.ac-attach-chip-x { flex: none; width: 16px; height: 16px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; }
+.ac-attach-chip-x:hover, .ac-attach-chip-x:focus-visible { background: var(--wash-2); color: var(--fg); outline: none; }
+.ac-attach-chip[data-insertable] { cursor: pointer; }
+.ac-attach-chip[data-insertable]:hover { background: var(--wash-1); color: var(--fg); }
+.ac-attach-chip[data-insertable]:focus-visible { background: var(--wash-1); color: var(--fg); background-image: var(--focus-fill); }
+.ac-attach-busy { font-size: var(--ac-fs-xs); line-height: calc(16px * var(--ac-fs)); color: var(--fg-dim); }
+/* 播报与错误各用自己的类（不借 .ac-inline-err）：播报视觉隐藏、读屏读得到；错误可见、role=alert */
+.ac-attach-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ac-attach-err { font-size: var(--ac-fs-sm); color: var(--sem-danger); }
+/* 空态的 .ac-input-wrap 没有内边距（子元素各管各的）：错误条自己留，否则贴在边框上、和圆角叠在一起 */
+.ac-input-wrap > .ac-attach-err { padding: 10px 16px 0; }
+/* 整个视图是落点：拖进来时输入框描虚线，视图上盖一层提示（pointer-events:none，不抢 dragleave） */
+.agent-chat-view.file-drag .ac-composer-box, .agent-chat-view.file-drag .ac-input-wrap { border-color: rgba(var(--accent-rgb), 0.85); border-style: dashed; }
+.ac-drop-hint { position: absolute; inset: 6px; z-index: 40; display: grid; place-items: center; border: 2px dashed rgba(var(--accent-rgb), 0.6); border-radius: var(--radius-card); background: rgba(var(--accent-rgb), 0.06); color: var(--fg); font-size: var(--ac-fs-md); pointer-events: none; }
+
+.ac-stats-line + .ac-stats-line::before {
+  content: '|';
+  margin-right: 10px;
+  opacity: 0.35;
+}
+
+/* 征询卡暂停条（2026-10-17）：输入框上方，提示「对话已暂停」。
+   与输入框的间距由父级 .ac-toolbar 的 gap（8px = --sp-4）给，这里不再叠 margin */
+.ac-pause-bar {
+  display: flex;
+  flex-wrap: wrap; /* 默认节点消息区只有约 241px：提示语放不下就整段换到下一行，不把标题挤成两行 */
+  align-items: baseline;
+  gap: var(--sp-4);
+  row-gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-md);
+  font-size: var(--ac-fs-xs);
+  color: rgb(var(--sem-warn-rgb));
+  background: rgba(var(--sem-warn-rgb), 0.07);
+  box-shadow: inset 0 0 0 1px rgba(var(--sem-warn-rgb), 0.2);
+}
+.ac-pause-bar b { flex-shrink: 0; white-space: nowrap; font-weight: var(--fw-semibold); }
+.ac-mention-chip[role='button'] { cursor: pointer; }
+
+/* 用户气泡里的引用芯片（UserText.tsx，2026-11-24）：气泡底是反色的，底色 / 描边一律从 currentColor 派生，亮暗两套和助理气泡都成立。
+   inline-block 而不是 inline-flex：flex 会在复制出来的文字里前后多出换行 */
+.ac-user-ref { display: inline-block; max-width: 100%; padding: 0 var(--sp-3); margin: 1px 0; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: color-mix(in srgb, currentColor 9%, transparent); line-height: inherit; vertical-align: baseline; cursor: var(--cursor-default); overflow-wrap: anywhere; transition: background-color var(--dur-fast) var(--ease-out); }
+/* 气泡里的芯片是这句话里的字：可点的带 role=button，会被 ui-controls.css 的「控件不可选」连坐 ——
+   那样手动选中复制就丢掉 `@图片1`、`@src/app.ts`（0.7.2 起坏过）。这里显式放开，别删 */
+.ac-user-ref, .ac-mention-chip { -webkit-user-select: text; user-select: text; }
+.ac-user-ref[role='button'] { cursor: pointer; }
+.ac-user-ref[role='button']:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.ac-user-ref:focus-visible { background-image: var(--focus-fill); }
+/* 图标跟字同色：语义色系是给页面底色调的，落在反色气泡上看不清 */
+.ac-user-ref-glyph { display: inline-block; margin-right: var(--sp-2); vertical-align: -0.1em; line-height: 0; }
+.ac-user-ref-glyph .semantic-icon { color: inherit; }
+.ac-user-ref-glyph .semantic-icon * { stroke: currentColor; }
+.ac-user-ref-glyph[data-logo] svg { width: 14px; height: 14px; border-radius: var(--radius-xs); }
+/* 隐去的那几个字（`@`、`src/`）：还在 DOM 里，选中复制出来一字不差；看不见、不占宽 */
+.ac-user-ref-raw { font-size: 0; }
+
+/* 助理代发（第 3 份）：目标对话里这条用户消息下面的小字，右对齐，吸顶路标不带 */
+.ac-sent-by-assistant { text-align: right; font-size: var(--ac-fs-xs); color: var(--t-3); margin-top: var(--sp-1); }
+
+/* 状态账恢复说明（2026-10-28）：对话顶部一条，样式同 .ac-pause-bar（警示色底），右侧两个按钮 */
+.ac-restored-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: var(--sp-3) var(--sp-5) 0;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-md);
+  font-size: var(--ac-fs-xs);
+  color: rgb(var(--sem-warn-rgb));
+  background: rgba(var(--sem-warn-rgb), 0.07);
+  box-shadow: inset 0 0 0 1px rgba(var(--sem-warn-rgb), 0.2);
+}
+.ac-restored-bar b { margin-right: var(--sp-3); font-weight: var(--fw-semibold); }
+.ac-restored-actions { display: inline-flex; gap: var(--sp-2); }
+
+/* 持续执行 P1：「它说还要继续做」条。中性底，不抢眼；位置在输入区正上方 */
+.ac-continue-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: var(--sp-3) var(--sp-5) 0;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-md);
+  font-size: var(--ac-fs-xs);
+  color: var(--t-2);
+  background: var(--lift-1);
+  box-shadow: inset 0 0 0 1px var(--lift-2);
+}
+.ac-continue-actions { display: inline-flex; gap: var(--sp-2); }
+/* 换 agent：输入框上方的提示条复用上面那条的底；分隔线复用 .ac-compact */
+.ac-empty:has(.ac-restored) > .ac-switch-reveal { width: min(var(--ac-reading-width), calc(100% - 32px)); } /* 与下面的输入框同宽 */
+.ac-empty:has(.ac-restored) > .ac-switch-reveal .ac-continue-bar { margin-inline: 0; }
+.ac-switch-text { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex: 1 1 240px; }
+.ac-switch-text b, .ac-handoff-title { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: var(--fw-medium); }
+.ac-switch-text b { color: var(--fg); }
+.ac-handoff-open { border: 0; background: transparent; font: inherit; font-size: var(--ac-fs-2xs); color: var(--fg-dim); padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; transition: background var(--dur-fast) var(--ease-out); }
+.ac-handoff-open:hover { background: var(--lift-2); }
+.ac-handoff-open:focus-visible { background-image: var(--focus-fill); }
+/* 交给另一段对话去做的活：原对话里一行。中性底，状态只染图标 */
+.ac-dispatch { display: flex; flex-direction: column; gap: var(--sp-2); margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-md); background: var(--lift-1); font-size: var(--ac-fs-sm); color: var(--t-2); }
+.ac-dispatch-head { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.ac-dispatch-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-weight: var(--fw-medium); }
+.ac-dispatch-state { display: inline-flex; flex: none; align-items: center; gap: var(--sp-2); font-size: var(--ac-fs-xs); }
+.ac-dispatch-state[data-state='done'] .ui-swap-icon { color: var(--sem-ok); }
+.ac-dispatch-state[data-state='asking'] .ui-swap-icon { color: var(--sem-warn); }
+.ac-dispatch-state[data-state='failed'] .ui-swap-icon, .ac-dispatch-state[data-state='lost'] .ui-swap-icon { color: var(--sem-danger); }
+.ac-dispatch-more { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ac-dispatch-more p { margin: 0; overflow-wrap: anywhere; }
+.ac-dispatch-where { font-size: var(--ac-fs-2xs); color: var(--t-3); overflow-wrap: anywhere; }
+.ac-dispatch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.ac-dispatch-note { color: var(--t-1); }
+
+/* 分屏只缩小按钮；同一份菜单贴「更多」弹出，不再铺满输入框。plus 类是旧验收定位名。 */
+.ac-composer-extras.is-compact .ac-composer-more { width: var(--ctl-h-md); height: var(--ctl-h-md); background: transparent; }
+.ac-composer-extras.is-compact .ac-composer-more:hover, .ac-composer-extras.is-compact .ac-composer-more[aria-expanded="true"] { background: var(--lift-2); }
+.ac-composer-extras.is-compact .ac-composer-more:active { background: var(--lift-3); } /* 按下（P2）：紧凑档的悬停那条特异度更高，按下要在这里再写一次，不然按住时还是悬停底 */
+.ac-composer-popover.is-menu { padding: var(--sp-3); border-radius: var(--radius-lg); }
+.ac-plus-menu { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ac-plus-menu button { display: flex; align-items: center; gap: var(--sp-4); width: 100%; padding: var(--sp-3) var(--sp-5); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--t-1); font: inherit; font-size: var(--ac-fs-sm); text-align: left; white-space: nowrap; cursor: pointer; }
+.ac-plus-menu button svg { flex: none; }
+.ac-plus-menu button:focus-visible { background-image: var(--focus-fill); }
+.ac-plus-menu button.on { background: var(--accent-soft); }
+.ac-plus-menu button.on[data-hl] { background: transparent; }
+.ac-plus-menu button:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+
+/* ===== 分屏模式的对话区（向 Codex 看齐三期）===== */
+.app.split-mode .agent-chat-view { --ac-reading-width: 820px; }
+/* 回复末尾操作行：画布里不出现；分屏里平时藏着，悬停回复 / 聚焦按钮才显（信息分级暴露） */
+.ac-reply-actions { display: none; }
+.app.split-mode .ac-reply-actions { display: flex; opacity: 0; transition: opacity var(--hover-show); margin-top: var(--sp-2); }
+.app.split-mode .ac-turn-text:hover + .ac-reply-actions, .app.split-mode .ac-reply-actions:hover, .app.split-mode .ac-reply-actions:focus-within { opacity: 1; }
+.ac-reply-copy { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-3); font: inherit; font-size: var(--ac-fs-xs); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.ac-reply-copy:hover { background: var(--lift-2); color: var(--t-1); }
+/* 「＋」挪到底栏最左后：原来靠 extras 的 margin-left:auto 把右边工具推到右侧，现在改由模型选择钮的 margin-right:auto 推 */
+.app.split-mode .ac-startup-controls > .ac-composer-extras.is-compact { margin-left: 0; }
+.app.split-mode .ac-startup-controls > .ac-model-execution { margin-right: auto; }
+
+/* Model-adjacent cloud control: same neutral family, darker only, never inverted. */
+.ac-model-execution { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.ac-model-execution > .ac-settings-trigger { min-width: 0; }
+/* 「在哪跑」芯片（RunWherePicker，2026-12-16 机器库第一期取代云开关）：本机 = 中性；选了机器 = 机器名 + 状态点；
+   这一轮正在那台机器上跑 = 点呼吸（只动 opacity）；此刻用不了（不支持的 agent / 角色、网关关了）= 灰，弹层里仍能改回本机。
+   判定在 runWhereModel.ts。选中只换底色、不描边（15a「选中与聚焦：只靠底色」）。 */
+.ac-where-control { display: inline-flex; flex: 0 1 auto; min-width: 0; }
+button.ui-chip.ac-where-chip { --_h: var(--ctl-h-md); --_px: var(--sp-4); --_fs: var(--ac-fs-xs); --_r: var(--radius-md); --_bg: var(--lift-1); --_fg: var(--t-2); min-width: 0; max-width: calc(var(--ctl-h-md) * 6); }
+button.ui-chip.ac-where-chip svg { flex: none; }
+button.ui-chip.ac-where-chip:hover:not(:disabled), button.ui-chip.ac-where-chip:active:not(:disabled), button.ui-chip.ac-where-chip[aria-expanded="true"] { background-color: var(--sel-bg); color: var(--sel-fg); }
+button.ui-chip.ac-where-chip.is-blocked { --_fg: var(--t-3); }
+.ac-where-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-where-dot { flex: none; width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--t-3); }
+.ac-where-dot.is-online { background: var(--sem-ok); }
+.ac-where-dot.is-offline { background: var(--sem-danger); }
+.ac-where-dot.is-installing { background: var(--sem-run); animation: ac-cloud-breathe calc(var(--dur-spin) * 2.6) ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ac-where-dot.is-installing { animation: none; } }
+/* 在线、但只开了远程 AI 子任务（没授权跑命令）：中性色空心环——绿色只说「能在那台跑命令」 */
+.ac-where-dot.is-ai { box-sizing: border-box; background: transparent; border: 1px solid var(--t-2); }
+/* 「在哪跑」弹层行尾的远程 CLI 小图标：已登录 = 原样；没登录 = 变淡 + 右下角警示小点；没装 = 去色变淡 */
+.ac-where-clis { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; }
+.ac-where-cli { position: relative; display: inline-grid; place-items: center; flex: none; }
+.ac-where-cli.is-signedOut { opacity: var(--op-disabled); }
+.ac-where-cli.is-signedOut::after { content: ''; position: absolute; right: calc(var(--sp-1) * -1); bottom: calc(var(--sp-1) * -1); width: var(--sp-2); height: var(--sp-2); border-radius: 50%; background: var(--sem-warn); }
+.ac-where-cli.is-missing { opacity: var(--op-disabled); filter: grayscale(1); }
+.ac-where-chip.is-blocked .ac-where-dot { background: var(--t-3); }
+.ac-where-chip.is-running .ac-where-dot { background: var(--sem-run); animation: ac-cloud-breathe calc(var(--dur-spin) * 2.6) ease-in-out infinite; }
+@keyframes ac-cloud-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ac-where-chip.is-running .ac-where-dot { animation: none; opacity: 1; } }
+.ac-where-menu { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.ac-where-title { padding: var(--sp-2) var(--sp-3) var(--sp-3); color: var(--t-3); font-size: var(--ac-fs-xs); }
+.ac-where-item { box-sizing: border-box; display: flex; align-items: center; gap: var(--sp-4); width: 100%; min-width: 0; padding: var(--sp-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--t-1); font: inherit; font-size: var(--ac-fs-sm); text-align: left; cursor: pointer; }
+.ac-where-item:focus-visible { background-image: var(--focus-fill); }
+/* 悬停 / 键盘高亮走滑动高亮（slideHighlightModel.ts 的 SLIDE_LISTS），不写 :hover 底色；选中那行只换底色 */
+.ac-where-item.is-selected { background: var(--sel-bg); color: var(--sel-fg); }
+.ac-where-item.is-selected:focus-visible { background: var(--sel-bg-focus); }
+.ac-where-item[aria-disabled="true"] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ac-where-ic { display: grid; place-items: center; flex: none; width: var(--ctl-h-md); height: var(--ctl-h-md); border-radius: var(--radius-sm); background: var(--lift-1); color: var(--t-2); }
+.ac-where-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ac-where-name { font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 原因可能一行放不下：最多两行（英文不许截断，文案按两行以内写） */
+.ac-where-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--t-3); font-size: var(--ac-fs-xs); overflow: hidden; overflow-wrap: anywhere; }
+.ac-where-sep { height: 1px; margin: var(--sp-2) 0; background: var(--border); }
+.ui-btn.ac-where-foot { align-self: flex-start; }
+/* 机器引用（2026-12-16，机器库任务 9）：@ 候选里不在线的机器标灰但仍可插入；气泡里的机器芯片带状态点；摘要胶囊前的「在 X 上」；芯片弹层 */
+.ac-mentions-row[data-dim] :is(.ac-mentions-glyph, .ac-mentions-copy) { opacity: var(--op-disabled); }
+.ac-machine-dot { display: inline-block; margin-left: var(--sp-2); vertical-align: baseline; }
+.ac-machine-dot.is-unchecked { background: var(--t-3); }
+.ac-machine-chip[aria-expanded="true"] { background: color-mix(in srgb, currentColor 16%, transparent); }
+.ui-chip.ac-machine-on { flex: none; max-width: calc(var(--ctl-h-md) * 5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; --_fs: var(--ac-fs-xs); }
+.ac-tsum-note { max-width: 100%; padding: 0 var(--sp-4); color: var(--card-t-weak); font-size: var(--ac-fs-xs); overflow-wrap: anywhere; }
+.ac-machine-pop { gap: var(--sp-3); min-width: calc(var(--ctl-h-md) * 7); }
+.ac-machine-pop-head { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
+.ac-machine-pop-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-medium); }
+.ac-machine-pop-note, .ac-machine-pop-checked { margin: 0; color: var(--t-3); font-size: var(--ac-fs-xs); overflow-wrap: anywhere; }
+.ac-machine-pop-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-5); margin: 0; font-size: var(--ac-fs-xs); }
+.ac-machine-pop-rows dt { color: var(--t-3); }
+.ac-machine-pop-rows dd { margin: 0; overflow-wrap: anywhere; }
+.ui-btn.ac-machine-pop-foot { align-self: flex-start; }
+.ac-cloud-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* 引导向导：复用 ComposerPopover 的弹层外壳，内容每步一句结论 + 一个主要行动点 */
+.ac-cloud-wizard { padding: var(--pop-gap); display: grid; gap: var(--gap-group); min-width: 280px; }
+.ac-cloud-wizard-dots { display: flex; gap: var(--sp-2); }
+.ac-cloud-wizard-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--lift-2); }
+.ac-cloud-wizard-dots i.done { background: var(--t-3); }
+.ac-cloud-wizard-dots i.cur { background: var(--accent); width: 14px; border-radius: var(--radius-xs); }
+.ac-cloud-wizard-step { display: grid; gap: var(--gap-item); }
+.ac-cloud-wizard-step .lede { margin: 0; font-size: var(--ac-fs-lg); font-weight: var(--fw-semibold); color: var(--t-1); }
+.ac-cloud-wizard-step .sub { margin: 0 0 var(--sp-2); font-size: var(--ac-fs-xs); color: var(--t-3); line-height: var(--lh-body); }
+.ac-cloud-wizard-step .actions { display: flex; gap: var(--sp-4); align-items: center; margin-top: var(--sp-2); }
+.ac-cloud-wizard-step .actions > :last-child { margin-left: auto; }
+.ac-cloud-wizard-field { display: grid; gap: var(--sp-2); font-size: var(--ac-fs-sm); color: var(--t-2); }
+.ac-cloud-wizard-consent { display: flex; align-items: flex-start; gap: var(--sp-3); font-size: var(--ac-fs-sm); line-height: var(--lh-body); color: var(--t-2); }
+.ac-cloud-wizard-consent .ui-check { flex: none; margin-top: var(--sp-1); }
+.ui-input.ac-cloud-wizard-script { font-family: var(--font-mono); font-size: var(--ac-fs-xs); }
+.ac-cloud-wizard-error { margin: 0; font-size: var(--ac-fs-xs); color: var(--sem-danger); }
+.ac-cloud-wizard-done { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-6); border-radius: var(--radius-md); background: var(--lift-1); border: 1px solid var(--stroke-input); }
+.ac-cloud-wizard-done .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sem-ok); flex: none; }
+.ac-cloud-wizard-done span:last-child { font-size: var(--ac-fs-sm); color: var(--t-1); }
+/* 分屏：回复正文铺满这一列（原来 max-width:92% 让回复比提问气泡 / 输入框右边短一截，用户对照 Codex 指出，2026-11-01）；画布不变 */
+.app.split-mode .ac-turn-assistant .ac-turn-text { max-width: 100%; }
+
+/* 输入框上方的芯片一律短胶囊 + 中性灰（不带类型色调）：详情在悬停 / 聚焦的预览里 */
+.ac-attach-row .ac-chip[data-kind], .ac-attach-row .ac-image-chip { max-width: var(--ac-chip-max); background: var(--lift-2); border-color: var(--glass-border); }
+.ac-attach-row .ac-chip[data-kind] > svg { color: var(--fg-dim); }
+.ac-attach-row .ac-reference-hover { max-width: var(--ac-chip-max); }
+.ac-attach-chip:focus-visible { background-image: var(--focus-fill); }
+
+.ac-plan-card-steps li[data-has-evidence] { flex-wrap: wrap; row-gap: 2px; }
+.ac-cloud-evidence { flex: 1 1 100%; min-width: 0; font-size: var(--ac-fs-xs); color: var(--t-2); overflow-wrap: anywhere; }
+.ac-cloud-evidence details { padding: 2px 0 2px 16px; }
+.ac-cloud-evidence summary { cursor: pointer; color: var(--t-1); }
+.ac-cloud-evidence summary:focus-visible { background-image: var(--focus-fill); }
+.ac-cloud-archive { padding-inline-start: 8px; font-size: var(--ac-fs-xs); }
+
+.ac-cloud-manual { flex: 1 1 100%; min-width: 0; margin-inline-start: 16px; font-size: var(--ac-fs-xs); color: var(--t-2); overflow-wrap: anywhere; }
+.ac-cloud-manual summary,.cloud-manual-project summary { cursor: pointer; }
+.ac-cloud-manual summary:focus-visible { background-image: var(--focus-fill); }
+.ac-cloud-manual p,.cloud-manual-project p { margin: 4px 0; }
+.ac-cloud-buttons { display: flex; gap: 4px 8px; align-items: center; flex-wrap: wrap; margin-block: 4px; }
+.ac-cloud-buttons select { max-width: 100%; font: inherit; }
+.ac-cloud-scope ul { max-height: 8em; overflow: auto; padding-inline-start: 0; margin-block: 4px; }
+.ac-plan-card-steps .ac-cloud-scope li { min-height: 0; padding: 2px 0; }
+.ac-cloud-scope code { overflow-wrap: anywhere; }
+.cloud-manual-project { padding: 8px 12px; overflow-wrap: anywhere; }
+.ui-card.cloud-receipt-dialog { max-width: min(28rem,90vw); max-height: 72vh; overflow: auto; color: var(--t-1); background: var(--card-float-base); padding: 16px; }

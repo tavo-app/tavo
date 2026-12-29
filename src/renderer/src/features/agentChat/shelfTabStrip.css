@@ -1,0 +1,239 @@
+/* 工作栏连体页签（规格 docs/superpowers/specs/2026-12-07-工作栏连体页签-design.md 第四节）。
+   选中 = 实心页签 + 两只脚 + 页面上沿的承托线，读成一个形状。形状不画在页签自己身上，是轨道里单独一层
+   .cs-pagetabs-sel（五段：左角 / 中段 / 右角 / 两只脚，排在页签之下），位置由 ShelfTabStrip.tsx 往五个 <i>
+   写内联 transform；换选中时整块滑过去（CSS 过渡，天然可打断）。
+   可关闭页签外壳上的 cs-tab 类只是真机脚本的计数钩子：这里别给它写样式，也别删。 */
+.cs-pagetabs {
+  --cs-tab-r: calc(var(--ctl-h-md) / 2);
+  --cs-tab-fill: var(--hl-bg);
+  --cs-sel-base: 100px;
+  display: flex;
+  flex: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 下内边距 + 等量负外边距：把横向滚动容器的裁剪边界往下让出一截，拖起的阴影与焦点环下沿不被切；页签仍贴着承托线站 */
+  padding: var(--sp-2) calc(var(--sp-4) + var(--cs-tab-r)) var(--sp-4);
+  margin-bottom: calc(0px - var(--sp-4));
+}
+/* 带「+」的页签条：页签条能缩、「+」不能，所以平时它紧跟最后一个页签，挤满了停在右端、页签在它左边滚 */
+.cs-tabrow {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  min-width: 0;
+}
+.cs-tabrow > .cs-pagetabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline-end: var(--cs-tab-r);
+}
+.cs-tabrow > .cs-tab-add {
+  flex: none;
+  margin: var(--sp-2) var(--sp-4) 0 0;
+  border-radius: 50%;
+}
+.cs-pagetabs[data-fade='start'] { mask-image: linear-gradient(to right, transparent, #000 var(--sp-9)); }
+.cs-pagetabs[data-fade='end'] { mask-image: linear-gradient(to left, transparent, #000 var(--sp-9)); }
+.cs-pagetabs[data-fade='both'] { mask-image: linear-gradient(to right, transparent, #000 var(--sp-9), #000 calc(100% - var(--sp-9)), transparent); }
+.cs-pagetabs-track {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--sp-1);
+}
+.cs-pagetabs .cs-pagetab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: var(--ctl-h-md);
+  border-radius: var(--cs-tab-r) var(--cs-tab-r) 0 0;
+  color: var(--t-2);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.cs-pagetabs .cs-pagetab > [role='tab'] {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  max-width: 144px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ac-fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 有 × 的页签：标签右边只留一点，空间给 ×（按「有 × 这个子元素」认，不认 cs-tab——那个类只是脚本的计数钩子） */
+.cs-pagetabs .cs-pagetab:has(> .cs-pagetab-x) > [role='tab'] { padding-inline-end: var(--sp-1); }
+/* 选中时字重 400 → 600 会变宽：用一份看不见的粗体占好宽度，选不选中同宽 */
+.cs-pagetab > [role='tab']::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--fw-semibold);
+  pointer-events: none;
+}
+.cs-pagetab-label { max-width: 100%; overflow-x: clip; /* 只裁左右：行高是 1，上下也裁会切掉 g / p 的尾巴 */ text-overflow: ellipsis; }
+.cs-pagetab[data-selected] { color: var(--hl-fg); --ink-boost: 0px; }
+.cs-pagetab[data-selected] > [role='tab'] { font-weight: var(--fw-semibold); }
+.cs-pagetab:not([data-selected]):hover { background: var(--lift-2); color: var(--t-1); }
+.cs-pagetab:not([data-selected]):active { background: var(--lift-3); }
+/* 页签的按下反馈是底色，不缩放（盖掉 conversationShelf.css 里面板按钮的通用按下缩放与内缩焦点环；
+   那条通用按下规则是 0,4,1，所以这里多写一层轨道把特异度提到 0,5,0） */
+.cs-pagetabs .cs-pagetabs-track > .cs-pagetab > [role='tab']:active { transform: none; }
+.cs-pagetabs .cs-pagetab > [role='tab']:focus-visible { outline: none; }
+.cs-pagetab:has(> [role='tab']:focus-visible) { background-image: var(--focus-fill); }
+.cs-pagetabs-track:not(:has(> .cs-pagetabs-sel[data-ready])) > .cs-pagetab[data-selected] { background: var(--cs-tab-fill); }
+
+.cs-pagetab-x {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--ctl-h-sm) - 2 * var(--sp-1));
+  height: calc(var(--ctl-h-sm) - 2 * var(--sp-1));
+  margin-inline-end: var(--sp-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast), background-color var(--dur-fast);
+}
+.cs-pagetab:is(:hover, [data-selected], :focus-within) > .cs-pagetab-x { opacity: 1; }
+.cs-pagetab:not([data-selected]) > .cs-pagetab-x:hover { background: var(--lift-2); }
+/* 实心底上的 × / ⋯：demo 的 0.72，悬停回到 1（仓库没有对应的不透明度令牌） */
+.cs-pagetab[data-selected] > .cs-pagetab-x { opacity: 0.72; }
+.cs-pagetab[data-selected] > .cs-pagetab-x:hover { opacity: 1; }
+.cs-pagetabs .cs-pagetab > .cs-pagetab-x:focus-visible { background-image: var(--focus-fill); }
+.cs-pagetab-more { display: inline-flex; flex: none; padding-inline-end: var(--sp-1); }
+.cs-pagetab-more > .ui-btn {
+  --_h: calc(var(--ctl-h-sm) - 2 * var(--sp-1));
+  --_fg: currentColor;
+  --_fg-h: currentColor;
+  --_bg-h: transparent;
+  --_bg-a: transparent;
+  opacity: 0.72;
+}
+.cs-pagetab-more > .ui-btn:hover { opacity: 1; }
+/* 按下的缩放与底色来自 .ui-btn 自己；这一条是给守卫看的（同文件里有悬停就得有按下） */
+.cs-pagetab-more > .ui-btn:active { opacity: 1; }
+
+/* 相邻两段的边沿落在小数像素上时，两边各自抗锯齿、叠起来盖不满那一列，透出一条发丝线（任务 10 真机 2 倍图里页签与右脚之间那条竖线）。
+   所以相邻段互相多盖 --cs-seam：两只脚朝页签多伸一列（径向渐变的圆心仍在外侧角，多出的那一列离圆心超过半径，是实心底）；
+   两个角朝中段各一道同色投影（中段本来就两侧各多盖半像素，这道投影让 1 倍屏上也盖得满）。同色重叠看不出来 */
+.cs-pagetabs-sel {
+  --cs-seam: 1px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: var(--ctl-h-md);
+  z-index: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.cs-pagetabs-sel[data-ready] { visibility: visible; }
+.cs-pagetabs-sel > i { position: absolute; left: 0; bottom: 0; display: block; transform-origin: 0 100%; }
+.cs-pagetabs-sel[data-anim] > i { transition: transform var(--dur-med) var(--ease-out); }
+.cs-pagetabs-sel > [data-part='l'] { width: var(--cs-tab-r); height: 100%; background: var(--cs-tab-fill); border-radius: var(--cs-tab-r) 0 0 0; box-shadow: var(--cs-seam) 0 0 var(--cs-tab-fill); }
+.cs-pagetabs-sel > [data-part='r'] { width: var(--cs-tab-r); height: 100%; background: var(--cs-tab-fill); border-radius: 0 var(--cs-tab-r) 0 0; box-shadow: calc(0px - var(--cs-seam)) 0 0 var(--cs-tab-fill); }
+.cs-pagetabs-sel > [data-part='m'] { width: var(--cs-sel-base); height: 100%; background: var(--cs-tab-fill); }
+.cs-pagetabs-sel > :is([data-part='fl'], [data-part='fr']) { width: var(--cs-tab-r); height: var(--cs-tab-r); }
+.cs-pagetabs-sel > :is([data-part='fl'], [data-part='fr'])::before { content: ''; position: absolute; inset: 0; }
+.cs-pagetabs-sel > [data-part='fl']::before { inset: 0 calc(0px - var(--cs-seam)) 0 0; transform-origin: 100% 100%; background: radial-gradient(circle at 0 0, transparent calc(var(--cs-tab-r) - 0.5px), var(--cs-tab-fill) var(--cs-tab-r)); }
+.cs-pagetabs-sel > [data-part='fr']::before { inset: 0 0 0 calc(0px - var(--cs-seam)); transform-origin: 0 100%; background: radial-gradient(circle at 100% 0, transparent calc(var(--cs-tab-r) - 0.5px), var(--cs-tab-fill) var(--cs-tab-r)); }
+
+/* 关页签留在原槽位的副本（退场幽灵）：不占排版、不接点击；关的是选中的那个时自己带着底色淡出 */
+.cs-pagetabs .cs-pagetab[data-ghost] { position: absolute; bottom: 0; z-index: 0; pointer-events: none; }
+.cs-pagetabs .cs-pagetab[data-ghost][data-selected] { background: var(--cs-tab-fill); }
+
+/* 拖拽换位：被拖的页签自己接过实心底，收成胶囊、略缩、带浮层投影；别的页签用 translate 让位；只有 border-radius 是非合成属性 */
+.cs-pagetabs .cs-pagetab:not([data-fixed]) { touch-action: pan-y; }
+.cs-pagetabs-track[data-sorting] > .cs-pagetab:not([data-drag]) { transition: translate var(--dur-med) var(--ease-out), background-color var(--dur-fast), color var(--dur-fast); }
+.cs-pagetabs .cs-pagetab[data-drag] { z-index: 3; background: var(--cs-tab-fill); }
+.cs-pagetabs .cs-pagetab[data-drag='lift'] {
+  border-radius: var(--cs-tab-r);
+  scale: 0.94;
+  box-shadow: var(--card-float-shadow);
+  transition: border-radius var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+.cs-pagetabs .cs-pagetab[data-drag='drop'] { transition: translate var(--dur-med) var(--ease-out), border-radius var(--dur-med) var(--ease-out), scale var(--dur-med) var(--ease-out), box-shadow var(--dur-med); }
+/* 拖起：形状的三段收起（底色交给被拖的页签），两只脚在原位淡出缩回；落下：脚在新槽位晚 0.45 × --dur-med 长回来 */
+.cs-pagetabs-sel[data-lift] > :is([data-part='l'], [data-part='m'], [data-part='r']) { visibility: hidden; }
+.cs-pagetabs-sel > :is([data-part='fl'], [data-part='fr'])::before { transition: opacity var(--dur-med) var(--ease-out), scale var(--dur-med) var(--ease-out); }
+.cs-pagetabs-sel[data-lift]:not([data-feet-in]) > :is([data-part='fl'], [data-part='fr'])::before { opacity: 0; scale: 0.2; transition-duration: var(--dur-fast); }
+.cs-pagetabs-sel[data-lift][data-feet-in] > :is([data-part='fl'], [data-part='fr'])::before { transition-delay: calc(var(--dur-med) * 0.45); }
+.cs-pagetabs-track[data-no-tr] .cs-pagetab,
+.cs-pagetabs-track[data-no-tr] .cs-pagetabs-sel > i,
+.cs-pagetabs-track[data-no-tr] .cs-pagetabs-sel > i::before { transition: none !important; }
+body.cs-tab-dragging,
+body.cs-tab-dragging * { cursor: grabbing !important; user-select: none; }
+body.cs-tab-dragging iframe,
+body.cs-tab-dragging webview { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-pagetabs .cs-pagetab[data-drag='lift'] { border-radius: var(--cs-tab-r) var(--cs-tab-r) 0 0; scale: none; }
+}
+
+/* 页面：承托线在页面容器的上沿（通栏，与页签、脚同色，三者读成一个形状）；它是选中指示，不是分层描边 */
+.cs-pages {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-top: var(--sp-1) solid var(--hl-bg);
+}
+.cs-pages-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 资产页的每一页（插件页用它自己原有的 .cs-plugin-page / .cs-library 盒子，只加 .cs-page 这个记号） */
+.cs-asset-page {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 正在退场的旧页：叠在新页上面原来的位置，不占排版、不接点击 */
+.cs-page[data-cs-leaving] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 贴着承托线的第一行各补一点上边距 */
+.cs-pages .cs-file-bar,
+.cs-pages .plugin-dock-label { padding-top: var(--sp-4); }
+/* 换一组（点窄轨）：正在退场的那一组叠在标题行下面原来的位置淡出，新的一组在文档流里从下方进来。
+   --cs-leave-top = 标题行的高度，ShelfGroupSwap 在切换那一刻量一次写在面板上，放完就摘 */
+.cs-window > .cs-section[data-cs-leaving] {
+  position: absolute;
+  inset: var(--cs-leave-top, 0px) 0 0 0;
+  pointer-events: none;
+}
+/* 历史清单行不参与换组，资产 → 清单时它当场显示、比整组早出现约一截：有组正在退场时先透明占位，退场放完再淡入 */
+.cs-window > .cs-plan-history-slot {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.cs-window:has(> .cs-section[data-cs-leaving]) > .cs-plan-history-slot {
+  opacity: 0;
+}

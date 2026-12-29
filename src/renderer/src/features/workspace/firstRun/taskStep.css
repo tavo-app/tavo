@@ -1,0 +1,188 @@
+/* 首启 v2「派它第一件事」（任务 5；规格 demo 的 .ttiles / .ttile / .tb / .own / .who / .cli-chip）。
+   任务卡是 ui/OptionTiles 的预览形态（选中只换底，归 .ui-pick 管）；这里只画三张缩略图、输入框与「交给」一行的排法。
+   新文件零字面值：尺寸只引用 base.css 令牌与 introStage.css 在 .onb-mask 上定的 --fr2-*（发丝线 --fr2-hair、小横条 --fr2-bar、预览最小高 --fr2-pv-min）；
+   百分比是缩略图里的比例，不是尺寸。没有循环动画。 */
+
+/* 三张卡随面板高度撑满（同 .fr2-view）：放不下时 .fr-main 自己滚 */
+.fr2-task {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.fr2-task .ui-pick-group[data-layout='grid'] {
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+.fr2-task .ui-pick-preview {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: var(--fr2-pv-min);
+}
+
+/* ── 缩略图（demo thumb()）── */
+.fr2-tb {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--sp-5) var(--sp-6);
+  border: var(--fr2-hair) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.fr2-tb i {
+  display: block;
+  flex: none;
+  height: var(--fr2-bar);
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+}
+.fr2-tb i[data-h] {
+  height: calc(var(--fr2-bar) * 1.5);
+  background: var(--accent-soft);
+}
+/* 小工具：行号 ＋ 代码行 */
+.fr2-tb[data-k='doc'] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-3);
+}
+.fr2-tb em {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  line-height: 1;
+  color: var(--t-3);
+}
+.fr2-tb-hero {
+  display: block;
+  flex: none;
+  height: 34%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+}
+.fr2-tb-hero[data-alt] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sem-ok) 30%, transparent), color-mix(in srgb, var(--sem-ok) 6%, transparent));
+}
+.fr2-tb-cta {
+  display: block;
+  width: 30%;
+  height: calc(var(--fr2-bar) * 1.5);
+  margin-top: auto;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+}
+/* 流程图：三个框 ＋ 两根连线 */
+.fr2-tb[data-k='dia'] {
+  padding: 0;
+}
+.fr2-tb-bx {
+  position: absolute;
+  width: 26%;
+  height: 24%;
+  border: var(--fr2-hair) solid var(--glass-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--s-2);
+}
+.fr2-tb-bx[data-k='a'] {
+  left: 37%;
+  top: 10%;
+}
+.fr2-tb-bx[data-k='b'] {
+  left: 10%;
+  top: 62%;
+}
+.fr2-tb-bx[data-k='c'] {
+  left: 64%;
+  top: 62%;
+}
+.fr2-tb-ln {
+  position: absolute;
+  top: 48%;
+  width: 24%;
+  height: var(--fr2-hair);
+  background: var(--glass-border-strong);
+  transform-origin: left center;
+}
+.fr2-tb-ln[data-k='1'] {
+  left: 28%;
+  transform: rotate(-35deg) translateY(var(--sp-6));
+}
+.fr2-tb-ln[data-k='2'] {
+  left: 50%;
+  transform: rotate(35deg) translateY(calc(var(--sp-3) * -1));
+}
+/* 两版并排 */
+.fr2-tb[data-k='two'] {
+  flex-direction: row;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+.fr2-tb-pg {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-3);
+  border: var(--fr2-hair) solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.fr2-tb i[data-w='40'] { width: 40%; }
+.fr2-tb i[data-w='45'] { width: 45%; }
+.fr2-tb i[data-w='50'] { width: 50%; }
+.fr2-tb i[data-w='60'] { width: 60%; }
+.fr2-tb i[data-w='65'] { width: 65%; }
+.fr2-tb i[data-w='70'] { width: 70%; }
+.fr2-tb i[data-w='72'] { width: 72%; }
+.fr2-tb i[data-w='80'] { width: 80%; }
+.fr2-tb i[data-w='86'] { width: 86%; }
+.fr2-tb i[data-w='90'] { width: 90%; }
+
+/* ── 自己写一句 ── */
+.ui-input.fr2-own {
+  flex: none;
+  width: 100%;
+  margin-top: var(--sp-6);
+}
+
+/* ── 交给：agent 芯片 ＋ 模型与思考设置 ＋「在起步项目里」 ── */
+.fr2-who {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+  font-size: var(--fs-sm);
+  color: var(--t-2);
+}
+.fr2-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+/* 芯片本身是对话里那颗（.ac-ctxbar-item），这里只把「占一半宽」放开：首启这行没有别的芯片要挤 */
+.fr2-chips > .fr2-agent {
+  max-width: none;
+  color: var(--t-1);
+}
+/* 还没选：虚线框 ＋ 淡字（demo .cli-chip.empty），只是占位的样子，不是选中态 */
+.fr2-chips > .fr2-agent[data-empty] {
+  color: var(--t-2);
+  outline: var(--fr2-hair) dashed var(--glass-border-strong);
+  outline-offset: calc(var(--fr2-hair) * -1);
+}
+.fr2-where {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--t-3);
+}

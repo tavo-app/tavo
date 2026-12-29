@@ -1,0 +1,2022 @@
+/* 灵动岛样式。独立一份，不吃主窗口的 base.css ——
+ * 那份带着整套主题变量和终端配色，而这个窗口的配色必须固定：
+ * 它挂在别人的桌面壁纸上，不能跟着应用主题一起变粉变蓝。 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  /* 页面铺满视口、岛在视口里**顶边对齐、水平居中**（2026-11-26 第三批，原来是 fit-content 贴左上角）。
+   * 窗口尺寸照旧只跟 .isl-root 走（上报的是它的尺寸），视口和窗口一样大时这两种写法没有区别；
+   * 外壳宽高过渡时窗口先撑到包络（useShellMorph），岛要在更宽的窗口里待在中线上，窗口按中线居中摆，屏幕上就不动。
+   * 两种宿主上视口都就是窗口：原生宿主的网页视图是面板的内容视图、跟着面板改尺寸（Host.swift autoresizingMask）。
+   * （这里原来还写着「原生宿主的网页视图固定成最大尺寸、面板只当取景框」—— 那是第三批试过又退回的写法，见 10d，2026-11-27 改正）
+   * 根节点比视口宽时 flex 居中会向两边对称溢出 —— 正是要的（不能写 safe center） */
+  width: 100%;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  /* 整块不可选中、不可拖拽：它是个按钮面板，不是文档 */
+  user-select: none;
+  cursor: default;
+}
+
+/* 岛自己的一小套令牌（2026-11-26 视觉优化第一批，方案页「岛的令牌（轻档）」）。
+   **灵动岛是独立窗口、只 import 自己这份 css**，主窗口 base.css 里的变量在这儿一个都没有 ——
+   hover 高亮最早写成 rgba(var(--accent-rgb),…)，变量解析不到，整条 box-shadow 直接失效
+   （computed 值是 none），而界面上看不出任何报错，只是「hover 没反应」。
+   所以这里按主窗口**暗色**令牌的值写一份（岛挂在别人的壁纸上，固定暗色），名字也照抄，
+   改 base.css 那边时记得同步。主窗口没有对应物的才用 --isl- 前缀。
+   强调色原来是 162,185,224 的旧蓝调，主窗口早就换成了中性的 223,227,232，这里一直没跟上。 */
+:root {
+  --accent: #dfe3e8;
+  --accent-rgb: 223, 227, 232;
+  --radius-lg: 20px; /* 贴顶外壳的下圆角：全应用圆角的基准（15 号图纸「基准钉在灵动岛上」），不动 */
+  --radius-card-compact: 12px; /* 瓷片 = 20 − 8，和外壳同心 */
+  --card-rim-a: rgba(255, 255, 255, 0.16); /* 瓷片 145° 发丝线，和对话卡片同一个配方 */
+  --card-rim-b: rgba(255, 255, 255, 0.05);
+  --card-rim-c: rgba(255, 255, 255, 0.03);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --dur-fast: 0.15s;
+  /* 第二批：动效只用这几个数（方案页动效规格）。余韵 = slow × 2，和状态面板的按压环同一个数。
+     ui/motion 的 RollingNumber / SwapText 也吃 --dur-med / --ease-out / --ease-spring */
+  --dur-med: 0.24s;
+  --dur-slow: 0.35s;
+  --dur-trail: 0.7s;
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --isl-fil: 8px; /* 上沿内凹圆角（S1） */
+  --isl-r-float: 24px; /* 外接屏形态的四角（S2）：= 瓷片 12 + 内边距 12，同心 */
+  --isl-pad: 8px; /* 外壳到瓷片；外接屏形态 12，见 .isl-shell.floating */
+  --isl-row-gap: 4px; /* 瓷片之间 */
+  --isl-tile: #0f0f0f; /* 瓷片实底 */
+  --isl-tile-h: #161616; /* 瓷片悬停 */
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+#root,
+.isl-root {
+  flex: none;
+  width: fit-content;
+  height: fit-content;
+}
+
+/* 外壳在根节点里也要水平居中：过渡期间根节点被撑到包络（新旧取大），外壳比它窄，
+ * 靠左的话就是贴着左边长 / 缩 —— 录屏里实测就是左缘一帧跳出去、右缘慢慢长。平时根节点 = 外壳，这条不起作用 */
+.isl-root {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ── 外壳宽高过渡（2026-11-26 第三批，用户：宽高一变不要硬切；机制见 useShellMorph.ts）──
+ * 过渡期间外壳钉着内联的 width / height 在动，这里把排版换成竖排 flex：
+ *   · 折叠条跟着外壳伸缩（两只耳朵跟着边缘走）；
+ *   · 内容区按新尺寸的宽度排好（useShellMorph 写了内联 width）、水平居中，比外壳宽时向两边对称溢出、被外壳裁掉 ——
+ *     不让它跟着动画宽度一帧帧重排，正文才不会一帧帧换行；
+ *   · flex:none：外壳比内容矮时（长高的前半段）内容不许被挤扁，只被裁。
+ * 这是岛上唯一一处布局属性动画（15 号图纸「布局动画例外」登记）。 */
+.isl-shell.morphing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.isl-shell.morphing > .isl-toprow {
+  align-self: stretch;
+  flex: none;
+}
+
+.isl-shell.morphing > .isl-body,
+.isl-shell.morphing > .isl-compact {
+  flex: none;
+}
+
+/* 换屏 / 重排时旧内容的副本（MotionStage.tsx）：在外壳里原位淡出（WAAPI，播完即删）。
+ * 图层铺满外壳、压在内容上面、发丝线和亮边下面 */
+.isl-ghosts {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.isl-ghost {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 飞行的团子（MotionStage.tsx / motionDom.fly）：原点钉在外壳上沿中点（外壳过渡时左右对称伸缩、上沿不动），
+ * 压在内容、旧内容的副本和发丝线上面；外壳 overflow:hidden，飞出外壳的部分照样被裁掉 */
+.isl-flights {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.isl-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.isl-fly-in {
+  display: grid;
+  place-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl-ghost,
+  .isl-flights {
+    display: none;
+  }
+}
+
+/* ── 到达动效（2026-11-26 第三批，useArrivals.ts 用 WAAPI 一次性播；这里只给形状和颜色）──
+ * 下沿扫光：和外壳亮边同一种 1px 环的写法，只留下沿（padding 只给底边，下圆角处自然收细）；
+ * --isl-sx 是光斑走到哪（注册成百分比，WAAPI 才能插值），--sc 是颜色（完成绿 / 审批橙） */
+@property --isl-sx {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.isl-sweep {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  padding: 0 0 1px;
+  background: linear-gradient(90deg, transparent calc(var(--isl-sx, 0%) - 26%), var(--sc, var(--sem-ok)) var(--isl-sx, 0%), transparent calc(var(--isl-sx, 0%) + 26%));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.isl-shell.pinned > .isl-sweep {
+  inset: var(--isl-fil) var(--isl-fil) 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.isl-shell.floating > .isl-sweep {
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* 摞后面那一圈光：完成绿 / 审批橙（--gc） */
+.isl-stack {
+  position: relative;
+}
+
+.isl-stack-glow {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 64px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--gc, var(--sem-ok)), transparent);
+}
+
+/* 审批卡到达时卡底闪一下：铺满卡片的一层状态色，内容压在它上面 */
+.isl-body.detail {
+  position: relative;
+}
+
+.isl-body.detail > .isl-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(110, 231, 183, 0.14);
+}
+
+.isl-body.detail.approval > .isl-flash {
+  background: rgba(251, 146, 60, 0.14);
+}
+
+.isl-body.detail > :not(.isl-flash) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 内容区的进场（列表一行一行进、卡片淡入、行长成卡片）、重排时行的滑动都在 MotionStage.tsx 里用 WAAPI 播，
+ * 这里不再写 CSS 进场动画：新挂上的元素会自己播 CSS 动画，和舞台的那一段叠在一起，播完时会闪回半透明的一帧 */
+
+/* 图标级换状态（motionDom.morphDango / swapMain）的两个临时件：垫在新样子下面的旧样子、荡开的那一圈。
+ * 点头以团子的底部为轴（压扁时脚不离地） */
+.isl-root .st-dg,
+.isl-dango {
+  transform-origin: 50% 90%;
+}
+
+/* 旧样子追加在团子最后（不插在前面：带着同样的类名，按类名查会先碰到它），靠 z-index 垫在新样子下面 */
+.isl-root .st-dg-box {
+  z-index: 1;
+}
+
+.st-dg-old {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.st-dg-ring {
+  position: absolute;
+  right: calc(var(--dg-b) / -2);
+  bottom: calc(var(--dg-b) / -2);
+  width: var(--dg-b);
+  height: var(--dg-b);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--c);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 主团子的旧样子摆在左耳里（左耳是定位元素，见 .isl-ear） */
+.isl-dango-old {
+  position: absolute;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl-sweep,
+  .isl-stack-glow,
+  .isl-body.detail > .isl-flash {
+    display: none;
+  }
+}
+
+/* ---------- 外壳：三态共用的那一块黑 ---------- */
+/*
+ * **不透明纯黑，中间不留缝。**
+ *
+ * 试过中间留透明缝、指望刘海从缝里透出来——结果缝里露的是壁纸，整条断成两截。
+ * 而且刘海位置根本量不准：截屏分析过屏幕顶部，一行纯黑像素都没有
+ * （系统把那块填成了桌面内容），无从对齐。
+ *
+ * 纯黑整条覆盖就没这个问题：有刘海时两者同色、看不出接缝；没刘海时它就是一条黑条。
+ * 中间那段只是「不放字的区域」，即使被刘海盖住也不丢信息。
+ *
+ * **那块黑由 ::before 画，不是外壳自己的背景**（2026-11-26 第一批）：贴顶时外壳盒子要比黑块
+ * 左右各宽一个内凹半径，两只内凹圆角就画在外壳自己的背景上（见 .isl-shell.pinned）。
+ * 圆角挂在外壳上而不是 .isl-root 上，是为了进场 / 退场动画带着它们一起走；
+ * 外壳是 overflow:hidden，画到盒子外面会被裁掉，所以只能让盒子把它们包进来。
+ * isolation 给 ::before 的 z-index:-1 一个落脚的层叠上下文。
+ */
+.isl-shell {
+  position: relative;
+  isolation: isolate;
+  color: #f5f5f5;
+  overflow: hidden;
+}
+
+.isl-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #000;
+  pointer-events: none;
+}
+
+/* ---------- 进场 / 退场 ----------
+ * 它是「从屏幕上沿垂下来」的，不是淡入：所以带 Y 位移 + 轻微纵向压缩，
+ * 像一块东西被放下来。收回比出现快（160 vs 220ms）——离开该干脆，出现该稳。
+ *
+ * 曲线用 easeOutExpo 而不是回弹。屏幕顶部是常驻区，一个会「弹一下」的东西
+ * 每次出现都在把视线往上拽；一天出现二十次就知道问题了。 */
+.isl-shell.entering {
+  animation: isl-drop 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.isl-shell.leaving {
+  /* 时长必须和 main/island.ts 的 LEAVE_MS 一致 */
+  animation: isl-lift 160ms cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+@keyframes isl-drop {
+  from {
+    transform: translateY(-100%) scaleY(0.72);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes isl-lift {
+  from {
+    transform: translateY(0) scaleY(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%) scaleY(0.72);
+    opacity: 0;
+  }
+}
+
+/* 贴屏幕上沿时下面两个角是外凸的圆角，上面两个角是**内凹**的：黑色顺着一小段圆弧接进屏幕边缘，
+ * 和实体刘海接到屏幕上沿的方式一样（2026-11-26 第一批，S1 = 8px）。
+ * 原来上沿是直角，黑块和屏幕边缘硬接。
+ *
+ * 外壳盒子左右各多出一个内凹半径（padding），那块黑（::before）缩进去；
+ * 两只内凹圆角是外壳背景上的两块 --isl-fil 见方：圆心在小方块的外下角，圆以内透明、以外是黑。
+ * 主进程按窗口宽度居中摆（placeWindow），左右等宽地多出来，岛仍然居中，主进程不用改。
+ *
+ * **代价**：窗口是矩形，多出来的两条 8px 透明带贯穿整个高度，不只是圆角那 8×8。
+ * 下面那条「透明窗口盖住的桌面会暗约 17%」要是在原生宿主上也成立，两条透明带就会显成两道暗边 ——
+ * 落地前要在原生宿主上量一次；真看得出就退到「只留发丝线、不要内凹」（方案页风险 1）。 */
+.isl-shell.pinned {
+  padding: 0 var(--isl-fil);
+  background:
+    radial-gradient(circle at 0 100%, transparent calc(var(--isl-fil) - 0.6px), #000 var(--isl-fil)) left top / var(--isl-fil) var(--isl-fil) no-repeat,
+    radial-gradient(circle at 100% 100%, transparent calc(var(--isl-fil) - 0.6px), #000 var(--isl-fil)) right top / var(--isl-fil) var(--isl-fil) no-repeat;
+}
+
+.isl-shell.pinned::before {
+  inset: 0 var(--isl-fil);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  /* **不要投影。** 试过 `0 10px 30px rgba(0,0,0,.55)`，30px 的模糊会向外扩散约 15px，
+   * 正好糊在两个下圆角**外侧**那两小块本该全透明的三角上——在纯黑窗口上就显成
+   * 「圆角外挂着两个脏黑角」。
+   * 而且贴顶态本来就不需要投影：它要像屏幕的一部分（刘海的延伸），
+   * 不是一张浮在屏幕上的卡片。
+   *
+   * 去掉投影之后圆角外还剩一点暗：**这一条改不掉，是平台行为**——
+   * 透明窗口盖住的那块桌面，经窗口合成后比直接显示的桌面暗约 17%（实测采样：
+   * 圆角外 rgb(28,69,102) vs 同一片壁纸 rgb(32,83,123)）。圆角开得越大，
+   * 这块「透明但偏暗」的三角越显眼。16px 时肉眼可见，10px 基本看不出，
+   * 6px 全消但圆角太小、没了圆润感。所以取 10。 */
+}
+
+/* 没有刘海的屏幕上它悬在菜单栏下方，四周都是壁纸，用户预期就是「一张浮着的卡片」。
+ * 四角 24（S2，原来 32）：和里面的瓷片同心（瓷片 12 + 内边距 12）。
+ * **不要投影**（原来有 `0 8px 24px`）：窗口和内容等大，投影被窗口边缘裁掉，
+ * 只在四个圆角外露出一点，显成四个脏角（方案页现状截图 6）。改靠下面那一圈发丝线和周围分开。 */
+.isl-shell.floating {
+  border-radius: var(--isl-r-float);
+}
+
+/* ── 外壳发丝线（R1，2026-11-26 第一批）──────────────────────────────
+   **只描真实轮廓，不描外壳那个方框。**
+   · 贴顶：侧边 → 下圆角 → 下沿，下沿最亮、往上淡到没有；上沿贴着屏幕边缘，没有边可描。
+     起点放在内凹圆角的下沿（top = --isl-fil）：圆角高度以内两边都是黑的，不是轮廓；
+     渐变往上淡到 0，到那两段弧时已经看不见，所以弧不单画。
+   · 外接屏：四边都是轮廓，一整圈 145° 发丝线。
+   线是一层 1px 的环：padding 撑出环宽，遮罩把内容区挖掉（content-box 异或整块）。
+
+   这一圈只管静止时的轮廓；悬停时跟着指针走的那一段亮边是另外两层（下面的 .isl-edge / .isl-edge-arc，第二批）。 */
+.isl-shell::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.24;
+  transition: opacity var(--dur-fast);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 静止时 ×0.24 ≈ 下沿 .13、三分之一高处 .05，往上到 0 */
+.isl-shell.pinned::after {
+  inset: var(--isl-fil) var(--isl-fil) 0;
+  padding: 0 1px 1px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--accent-rgb), 0) 0,
+    rgba(var(--accent-rgb), 0.21) 34%,
+    rgba(var(--accent-rgb), 0.55) 100%
+  );
+}
+
+/* 静止时 ×0.33 ≈ 左上 .2 → 中段 .07 → 右下 .05 */
+.isl-shell.floating::after {
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  opacity: 0.33;
+  background: linear-gradient(
+    145deg,
+    rgba(var(--accent-rgb), 0.6),
+    rgba(var(--accent-rgb), 0.21) 45%,
+    rgba(var(--accent-rgb), 0.15)
+  );
+}
+
+/* ── 跟着指针走的那一段亮边（2026-11-26 第二批，方案五：折叠条悬停「亮边沿轮廓跟着指针」）──────
+   形状和上面的发丝线一样，**只描真实轮廓**：贴顶 = 侧边 → 下圆角 → 下沿（从内凹圆角下沿起、不画上沿）
+   ＋ 上沿两段内凹圆弧；外接屏 = 四边一圈。颜色是中性的强调色，不是蓝。
+   --ex / --ey 是指针相对外壳左上角的位置（Island.tsx 的 trackPointer 每帧最多写一次） */
+.isl-edge,
+.isl-edge-arc {
+  --edge-glow: rgba(var(--accent-rgb), 0.85), rgba(var(--accent-rgb), 0) 72%;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.isl-edge {
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 环的盒子从内凹圆角下沿、黑块左边起，所以光斑的位置要减掉一个内凹半径 */
+.isl-shell.pinned > .isl-edge {
+  inset: var(--isl-fil) var(--isl-fil) 0;
+  padding: 0 1px 1px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: radial-gradient(150px 90px at calc(var(--ex, 50%) - var(--isl-fil)) calc(var(--ey, 100%) - var(--isl-fil)), var(--edge-glow));
+}
+
+.isl-shell.floating > .isl-edge {
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(150px 90px at var(--ex, 50%) var(--ey, 100%), var(--edge-glow));
+}
+
+/* 内凹圆角上的那两段弧：一条横跨外壳顶上的窄条，遮罩只留两段 1px 的弧（描在黑色一侧，和侧边那条线首尾相接）。
+   遮罩比内凹圆角宽 1px、伸进黑块里：弧的下端有一小截落在侧边那 1px 上，不伸进去会在弧和侧边之间断开一截 */
+.isl-edge-arc {
+  --arc: transparent calc(var(--isl-fil) - 0.5px), #000 var(--isl-fil), #000 calc(var(--isl-fil) + 1px), transparent calc(var(--isl-fil) + 1.5px);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--isl-fil);
+  background: radial-gradient(150px 90px at var(--ex, 50%) var(--ey, 100%), var(--edge-glow));
+  -webkit-mask:
+    radial-gradient(circle at 0 100%, var(--arc)) left top / calc(var(--isl-fil) + 1px) var(--isl-fil) no-repeat,
+    radial-gradient(circle at 100% 100%, var(--arc)) right top / calc(var(--isl-fil) + 1px) var(--isl-fil) no-repeat;
+  mask:
+    radial-gradient(circle at 0 100%, var(--arc)) left top / calc(var(--isl-fil) + 1px) var(--isl-fil) no-repeat,
+    radial-gradient(circle at 100% 100%, var(--arc)) right top / calc(var(--isl-fil) + 1px) var(--isl-fil) no-repeat;
+}
+
+.isl-shell:hover > .isl-edge,
+.isl-shell:hover > .isl-edge-arc {
+  opacity: 1;
+}
+
+/* 按下折叠条：整条纵向压一下（.94），顶边不动（方案五）。展开着时不压 —— 那时点的是「回列表」，不是「打开」。
+   用 scale 属性而不是 transform：外壳上挂着进场动画（fill both），transform 会被它的末帧压住 */
+.isl-shell {
+  transform-origin: 50% 0;
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+
+.isl-shell:not(:has(> .isl-body)):has(> .isl-toprow:active),
+.isl-shell.compact:has(> .isl-compact:active) {
+  scale: 1 0.94;
+}
+
+/* 收起态那颗圆点也跟上，不然只有它没有反馈 */
+.isl-mini {
+  transition:
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.isl-mini:hover {
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.5);
+}
+
+/* 系统开了「减弱动态效果」就不做过渡，直接到位 —— 顶部常驻的东西尤其忌讳一直在动 */
+@media (prefers-reduced-motion: reduce) {
+  .isl-shell,
+  .isl-shell::after,
+  .isl-mini {
+    transition: none;
+  }
+}
+
+/* ---------- 顶行：三态都在，高度固定 ---------- */
+/* 三栏：左耳 · 刘海那段 · 右耳，两只耳朵**等宽**（2026-11-26 第一批）。
+ * 原来是 flex 1 1 auto：两只耳朵各自从内容宽度起步、再平分剩余空间，两边内容不一样宽时，
+ * 中间让给刘海的那段就不在屏幕正中（实测偏 16px，靠刘海宽度多取的 17pt 余量兜着）。
+ * 网格的 1fr 在 fit-content 下取两只耳朵里较宽那只的内容宽，两栏一样宽；
+ * 展开后外壳被内容区撑宽，多出来的也是两栏平分，中间那段始终在正中。 */
+.isl-toprow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* 外接屏没有刘海，不用对中：两只耳朵贴着内容，中间留一段弹性空隙 */
+.isl-shell.floating .isl-toprow {
+  grid-template-columns: auto minmax(14px, 1fr) auto;
+}
+
+.isl-ear {
+  /* 定位元素：主团子换状态时旧样子的副本摆在这里面（.isl-dango-old），折叠条变宽变窄时跟着左耳走 */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 92px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.isl-ear.left {
+  justify-content: flex-start;
+}
+
+.isl-ear.right {
+  justify-content: flex-end;
+}
+
+/* 中间不放任何内容：刘海要是真在这儿，放了也看不见 */
+.isl-gap {
+  flex: none;
+}
+
+/* 展开后右耳最后那颗「收成一颗点」（2026-11-26 第二批）：图标就是收起后的那颗点本身。
+   原来收成点藏在右键里，触控板两指一点岛就没了 */
+.isl-todot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.isl-todot i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.isl-todot:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* ---------- 状态标题：三种状态，三种 hover ----------
+ * 反馈方式本身就是信息——不读字也能从「它怎么响应」判断这条要紧不要紧。
+ * 三个都只在 hover 时动，唯一例外是「等待审批」：它确实在等你，允许持续脉冲。 */
+.isl-earlabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #e5e5e5;
+  position: relative;
+  display: inline-block;
+}
+
+.isl-earcount {
+  font-size: 11px;
+  color: #8a8a8a;
+}
+
+/* 混合态「N 在跑 · M 完成」缩成两个带数字的动态小图标（2026-10-06） */
+.isl-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-fill-color: currentColor; /* 不被 hover 扫光洗白 */
+}
+
+.isl-stat + .isl-stat {
+  margin-left: 9px;
+}
+
+.isl-stat.run {
+  color: #7d96b8;
+}
+
+.isl-stat.done {
+  color: #6ee7b7;
+}
+
+.isl-stat-ic {
+  flex: none;
+}
+
+/* 在跑：一圈缓转，一直在动才像「在跑」 */
+.isl-stat-ic.spin {
+  animation: isl-spin 1.1s linear infinite;
+}
+
+/* 完成：数量变化时对勾弹一下，之后静止（常驻窗口上持续动画是噪声） */
+.isl-stat-ic.pop {
+  animation: isl-pop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes isl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes isl-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* A. 工作中 —— 扫光。参考动效库 ShinyText 的亮度差 + GlareHover 的 650ms。
+ *    库里那个是无限循环的，放在常驻窗口上是纯噪声，改成只在 hover 时扫一遍。 */
+.isl-toprow.working .isl-earlabel {
+  background: linear-gradient(90deg, #e5e5e5 40%, #ffffff 50%, #e5e5e5 60%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.isl-toprow.working:hover .isl-earlabel {
+  -webkit-text-fill-color: transparent;
+  animation: isl-shine 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes isl-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+/* B. 等待审批 —— 左侧竖条推入 + 色温脉冲。竖条用 scaleY 而不是宽度动画，不触发重排。 */
+.isl-toprow.waiting .isl-earlabel {
+  color: #fb923c;
+  padding-left: 0;
+  transition: padding-left 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.isl-toprow.waiting .isl-earlabel::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 12%;
+  height: 76%;
+  width: 2px;
+  background: #fb923c;
+  border-radius: 2px;
+  transform: scaleY(0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.isl-toprow.waiting:hover .isl-earlabel {
+  padding-left: 8px;
+  animation: isl-urge 900ms ease-in-out infinite;
+}
+
+.isl-toprow.waiting:hover .isl-earlabel::before {
+  transform: scaleY(1);
+}
+
+@keyframes isl-urge {
+  0%,
+  100% {
+    color: #fb923c;
+  }
+  50% {
+    color: #fdba74;
+  }
+}
+
+/* C. 已完成 / 待处理 —— 下划线由左展开 + 提亮。最克制：事已了结，不该再抢注意。 */
+.isl-toprow.idle .isl-earlabel {
+  transition: color 160ms ease;
+}
+
+.isl-toprow.idle .isl-earlabel::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: #6ee7b7;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.isl-toprow.idle:hover .isl-earlabel {
+  color: #6ee7b7;
+}
+
+.isl-toprow.idle:hover .isl-earlabel::after {
+  transform: scaleX(1);
+}
+
+/* 未读数：绿色实心（完成）；有审批在等你时换橙色。扫一眼就知道有事等着 */
+.isl-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #6ee7b7;
+  color: #06150f;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.isl-unread.wait {
+  background: #fb923c;
+  color: #1a0d03;
+}
+
+/* ---------- 展开内容区：接在顶行下面，同属一块黑 ---------- */
+/* 展开：外壳从旧尺寸过渡到新尺寸，内容淡入（2026-11-26 第三批起；原来是「容器瞬间到位、只有内容做动画」）。
+ *
+ * **窗口仍然不能逐帧改尺寸**——窗口大小是「渲染层 ResizeObserver 量尺寸 → IPC → setBounds」定的，
+ * 每帧一次跨进程往返，窗口会一格一格地跳。所以外壳的过渡在窗口里做：过渡开始时窗口先撑到新旧取大的包络，
+ * 过渡完再收回（useShellMorph.ts），整段只上报两次。
+ * 内容的进场在 MotionStage.tsx（WAAPI）：详情卡晚 60ms、和外壳同一条缓出曲线淡入 —— 原来是 260ms 起步极快的曲线，
+ * 前 50ms 就不透明七成，和外壳一起长的时候像是「蹦」出来的（第三批抓帧验收判出来的）；从列表的一行点进来则是从那一行铺开；
+ * 列表不整块淡入，一行一行地进 */
+/* **内容区和折叠条等宽**（2026-11-26 第一批）。原来写死 width:420，顶行被刘海撑到 455 时
+ * 内容区够不到右边，右侧空着一条（方案页现状 #10）。现在外壳宽 = max(顶行, 420)，内容区铺满外壳：
+ * min-width 给下限；`contain: inline-size` 让内容区自己的内容宽度不参与撑宽外壳 ——
+ * 不加的话一行长标题（nowrap）的整句宽度会把外壳撑得很宽。
+ * 分隔线不要了，靠留白和折叠条分开；四周的内边距和外壳同心（瓷片 12 = 外壳下圆角 20 − 8）。 */
+.isl-body {
+  min-width: 420px;
+  contain: inline-size;
+  padding: var(--isl-pad);
+}
+
+/* 外接屏形态四角 24，内边距跟着放到 12，瓷片 12 仍然同心 */
+.isl-shell.floating .isl-body {
+  padding: 12px;
+}
+
+.isl-body.detail {
+  min-width: 540px;
+}
+
+/* 详情 / 审批：内容区自己就是一张卡（2026-11-26 第一批，方案 M1 的卡片质感）。
+ * 和瓷片同一套：145° 发丝线 + 顶部 1px 内高光，底色从上往下沉一点。
+ * 卡片外面那圈留白就是外壳到卡片的内边距。卡内分内容 / 动作两段（第二批，.isl-cmain / .isl-cta），
+ * 卡片自己不留内边距，overflow 把动作区那条沉一档的底色裁进圆角里。 */
+.isl-body.detail {
+  margin: 2px var(--isl-pad) var(--isl-pad);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card-compact);
+  background:
+    linear-gradient(180deg, #141414, #0e0e0e) padding-box,
+    linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 45%, var(--card-rim-c)) border-box;
+  box-shadow: var(--card-sheen);
+}
+
+.isl-shell.floating .isl-body.detail {
+  margin: 2px 12px 12px;
+  padding: 0;
+}
+
+/* 审批卡那圈线换成橙色：它和「已完成」性质不同——那个是通报，这个是有人卡着等你。
+ * 原来是顶上一条橙色分隔线，分隔线去掉之后语义色落到卡片这圈线上（语义色只给团子、角标、这圈线）。 */
+.isl-body.approval {
+  background:
+    linear-gradient(180deg, #151312, #0e0e0e) padding-box,
+    linear-gradient(145deg, rgba(251, 146, 60, 0.85), rgba(251, 146, 60, 0.42) 50%, rgba(251, 146, 60, 0.6)) border-box;
+}
+
+/* ── 详情卡分两个区（2026-11-26 第二批，用户：按钮不要堆在一起，CTA 单独一个区）────────
+   上面 .isl-cmain 是内容（这件事是什么、结论、命令、汇报文件），下面 .isl-cta 是动作区。
+   卡片自己不留内边距、把动作区那条底色裁进圆角里（见 .isl-body.detail）。 */
+
+/* --cx = 标题那一列的起点（返回箭头 + 团子之后），命令框和文件链接跟它对齐 */
+.isl-cmain {
+  --cx: 64px;
+  padding: 12px;
+}
+
+.isl-chd {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.isl-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  margin: 2px -2px 0 -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.isl-back:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.isl-ctx {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 标题：审批是那句问话，完成是结论第一句。原来最弱的字就是问话（12.5px 灰，方案页现状 #7） */
+.isl-hero {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f5f5f5;
+}
+
+.isl-hero.sum {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+/* 结论默认一行：沿用下面 .isl-sum 的单行截断，这里只把字号和颜色换成标题档 */
+.isl-hero .isl-sum {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #f5f5f5;
+}
+
+.isl-hero.isl-sumline {
+  margin-bottom: 0;
+}
+
+/* 说明行：项目 · 名称 · harness · 耗时。模型 / 力度 / 会话总时长这类元信息收起了 */
+.isl-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.isl-sub i {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.26);
+}
+
+.isl-sub b {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.isl-subterm {
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 动作区：卡片底部单独一条，上沿一根发丝线、底色沉一档。主按钮独占右侧，其余动作退到左边 */
+.isl-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.isl-cta .isl-btn.primary {
+  flex: none;
+  margin-left: auto;
+}
+
+.isl-cta-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 跑在哪个 harness 上：官方 logo，放在状态 / 计时的左边，只有图标不带字 */
+.isl-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  opacity: 0.9;
+}
+
+/* 视觉层级自大到小：项目 → 大名称 → 画板空间 → 任务总结（2026-10-06）。
+   两行：第一行 项目 · 名称 · 空间标签，第二行 任务总结（最小）。 */
+.isl-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  /* 第二批起行尾那一列挪出了这个按钮，这里吃掉剩下的宽度 */
+  flex: 1 1 auto;
+}
+
+.isl-hd1 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* 第一档：项目。最大最亮最重。
+   字号整体收一档（2026-11-26 第二批，方案三：15 → 13 / 600，名称 12、目标 11）——
+   主次不动，只是不再和行尾那几样抢宽度；收完以后中文「Eas-Term」也不会被挤成「Eas-Te…」 */
+.isl-proj {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f5f5f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* 第二档：大名称（用户给对话起的名字） */
+.isl-term {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.64);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* 第三档：所属画板空间，弱标签 */
+.isl-space {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
+  min-width: 40px;
+  flex: 0 100 auto;
+}
+
+/* 第四档：任务总结（这一轮的短目标）。最小，放在项目名下面 */
+.isl-goal {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.isl-spacer {
+  flex: 1;
+}
+
+/* 队列计数兼翻页按钮。做成按钮但保持文字外观——它在标题行里，长得像按钮会和标题抢视线。
+ * 颜色原来是 #525252，压在纯黑上对比度只有 2.7:1，提到白 50% */
+.isl-queue {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+  border: none;
+  background: none;
+  font-family: inherit;
+  padding: 2px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.isl-queue:hover {
+  color: #d4d4d4;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.isl-sumline {
+  margin-bottom: 8px;
+}
+
+/* 默认那一行：单行截断。它由 renderMarkdown 渲染，里面是 <p class="md-p">，
+   所以截断要落在那个 p 上，不是外层。 */
+.isl-sum {
+  font-size: 12.5px;
+  color: #d4d4d4;
+  line-height: 1.55;
+  cursor: default;
+}
+.isl-sum .md-p {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 展开态：原地长出来。限高 180 + 自己滚 —— 岛贴着屏幕顶，再高就开始压事。
+   **收起的条件挂在整个岛上**（Island.tsx 根节点的 onMouseLeave），不挂这一块：
+   挂这儿的话鼠标从摘要往正文里移的途中会先「离开」，展开当场消失。 */
+.isl-full {
+  font-size: 12.5px;
+  color: #d4d4d4;
+  line-height: 1.55;
+  max-height: 180px;
+  overflow: auto;
+  cursor: default;
+}
+
+/* ---------- 岛上的 Markdown ---------- */
+/*
+ * **岛只 import 自己这份 css**，editor.css 里那套 `.md-view` 样式在这儿一条都没有，
+ * 也用不了 base.css 的令牌（同本文件开头 --accent-rgb 那段的教训）。所以这里把
+ * renderMarkdown 会吐出来的那几种块各给一条紧凑规则，颜色沿用岛自己的灰阶。
+ *
+ * 排版口径：**比正文更紧**。卡片总共就几行高，段落间距照文档那套（12px+）会把
+ * 两句话撑成一屏。标题也不放大字号，只靠加粗 + 提亮来分层 —— 在 12.5px 的卡片里
+ * 把 h2 画成 18px，看着像另一个控件而不是一句话的小标题。
+ */
+.isl-md > :first-child { margin-top: 0; }
+.isl-md > :last-child { margin-bottom: 0; }
+.isl-md .md-p { margin: 0 0 5px; }
+.isl-md .md-h { margin: 7px 0 3px; font-size: 12.5px; font-weight: 600; color: #ececec; }
+.isl-md .md-ul, .isl-md .md-ol { margin: 0 0 5px; padding-left: 17px; }
+.isl-md li { margin: 1px 0; }
+.isl-md .md-task { display: inline-block; width: 11px; margin-right: 4px; color: #6ee7b7; }
+.isl-md strong { font-weight: 600; color: #ececec; }
+.isl-md em { font-style: italic; }
+.isl-md del { color: #8f8f8f; }
+.isl-md code {
+  padding: 0 4px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08); color: #ececec;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+}
+.isl-md .md-codewrap { position: relative; margin: 0 0 5px; }
+.isl-md .md-pre {
+  margin: 0; padding: 6px 8px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06); overflow-x: auto;
+}
+.isl-md .md-pre code { padding: 0; background: none; font-size: 11px; line-height: 1.45; }
+/* 复制按钮要 window.api.clipboard（bindCodeCopy），岛上没有这座桥；图片走 easfile://，
+   原生宿主的 WKWebView 只注册了 eas-island:// 这一个 scheme，加载必然失败成裂图。两样都不画。 */
+.isl-md .md-copy, .isl-md img { display: none; }
+.isl-md .md-img-miss { color: #8f8f8f; }
+.isl-md .md-quote {
+  margin: 0 0 5px; padding-left: 8px;
+  border-left: 2px solid rgba(255, 255, 255, 0.18); color: #a3a3a3;
+}
+.isl-md .md-hr { margin: 7px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.isl-md .md-tw { overflow-x: auto; }
+.isl-md .md-table { border-collapse: collapse; font-size: 11.5px; }
+.isl-md .md-table th, .isl-md .md-table td {
+  padding: 2px 6px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left;
+}
+.isl-md .md-table th { color: #ececec; font-weight: 600; }
+/* 外链在岛上**不可点**（`pointer-events: none`）：岛不接管导航，点下去要么在岛自己里开一个页面、
+   要么被原生宿主的 WKWebView 当成新窗口请求——两种都不是用户要的。只保留下划线提示「这儿原本是个链接」，
+   真要打开就点「跳到这个 AI 对话」回去看。 */
+.isl-md a, .isl-md .md-link {
+  color: #d4d4d4; text-decoration: underline; text-underline-offset: 2px; pointer-events: none;
+}
+
+/* 待审阅的汇报文件：带图标的**文字链接**，不做成胶囊 —— 和下面动作区的按钮分得开（2026-11-26 第二批）。
+   点一条直接聚焦到画布上那个节点（绿点 = 未读）。原来要先点一个文件图标展开、再点一条；
+   列表行尾的文件数（I1 选了「只留耗时」）也收到这里来了 */
+.isl-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 9px 0 0 var(--cx, 0px);
+}
+
+.isl-flabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.isl-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 22px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgba(255, 255, 255, 0.64);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.isl-file:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.isl-file svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.isl-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-filedot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #6ee7b7; }
+.isl-filemore { align-self: center; font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+
+/* 读不到会话正文时的解释文字：它不是内容，是内容缺席的说明，放在标题的位置上，比标题弱一档。
+   颜色原来是 #525252（压在黑上 2.7:1），提到白 50% */
+.isl-nodetail {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+/* 待执行的命令：等宽字体 + 高亮底，和散文体的问句拉开。
+ * **不截断**，长了就换行——审批的正是这段字，看不全等于没看。 */
+.isl-cmd {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #e5e5e5;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px 9px;
+  margin: 10px 0 0;
+  max-height: 54px;
+  overflow-y: auto;
+  word-break: break-all;
+}
+
+/* 危险命令 / 写回失效的提示条 */
+.isl-warn {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.12);
+  border-radius: 8px;
+  padding: 5px 9px;
+  margin: 8px 0 0;
+}
+
+/* 后台运行中的任务名（说明行里顶替耗时）：命令可能很长，一行截断 */
+.isl-bgtask {
+  min-width: 0;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 操作按钮 ---------- */
+
+/* 一律胶囊，主 / 次 / 幽灵三档（2026-11-26 第一批）。
+ * 主按钮用中性的强调色，**不用绿**：原来是绿底绿字，和「完成」这个状态色撞在一起，按钮看着像状态标签。
+ * 语义色只留给团子、角标、审批卡那圈线。按下态、点了之后的「已发送」是第二批的事。 */
+.isl-btn {
+  flex: none;
+  height: 30px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ececec;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast),
+    transform var(--dur-fast) var(--ease-spring),
+    filter var(--dur-fast),
+    opacity var(--dur-fast);
+}
+
+.isl-btn:hover {
+  background: rgba(255, 255, 255, 0.17);
+  color: #fff;
+}
+
+.isl-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.isl-btn.primary:hover {
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
+}
+
+/* 幽灵档：只是「别再为这条冒出来」这类退一步的动作，平时不占视线 */
+.isl-btn.ghost {
+  /* 图标 + 字（「不打扰」前面那个月亮），所以排成一行；别的按钮里只有字，保持行内块好让长选项截断 */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.isl-btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+/* 审批选项按钮：文案长短不一（「Yes」和「Yes, and don't ask again for npm
+ * commands in /Users/…」并排），允许收缩并截断，悬停看 title 全文。
+ * 一行放不下就换行，绝不横向溢出。 */
+.isl-btn.opt {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 按下（2026-11-26 第二批，方案五）：小控件缩到 .96，底色比悬停再进一档 ─────────────── */
+.isl-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.isl-btn.primary:active:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.9);
+}
+
+.isl-btn.ghost:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.17);
+  color: #fff;
+}
+
+.isl-rowopen:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.27);
+}
+
+.isl-rowmute:active,
+.isl-back:active,
+.isl-todot:active,
+.isl-chev:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* 文字链接不缩放，只把底色压深一档 */
+.isl-file:active,
+.isl-queue:active {
+  background: rgba(255, 255, 255, 0.17);
+  color: #fff;
+}
+
+.isl-rowopen,
+.isl-rowmute,
+.isl-back,
+.isl-todot,
+.isl-chev {
+  transition-property: background-color, color, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: ease, ease, var(--ease-spring);
+}
+
+/* 锁住的按钮（点完一个选项、其余等着）：淡下去、按不动 */
+.isl-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+/* ── 已发送：点过的那个按钮从按下点铺开一层、字交叉淡化成「✓ 已发送」（--bx/--by 是按下点）──
+   点完到 CLI 接手之间有几百毫秒空窗，没有反馈的话用户会以为没点上、再点一次 ——
+   那一下会被写进 pty 变成多余输入。所以这张卡上的按钮全锁住，点过的这个不淡下去 */
+.isl-btn.sent:disabled {
+  opacity: 1;
+  color: #06150f;
+}
+
+.isl-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(110, 231, 183, 0.92);
+  clip-path: circle(150% at var(--bx, 50%) var(--by, 50%));
+  animation: isl-fill var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes isl-fill {
+  from {
+    clip-path: circle(0 at var(--bx, 50%) var(--by, 50%));
+  }
+}
+
+.isl-btn-l {
+  position: relative;
+  z-index: 1;
+}
+
+/* 对勾一笔描出来（填充铺到一半再开始描） */
+.isl-check {
+  margin-right: 5px;
+  vertical-align: -2px;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  animation: isl-check-draw var(--dur-med) var(--ease-out) var(--dur-fast) forwards;
+}
+
+@keyframes isl-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 说明行换成「已发送，等它接着跑…」：淡进来 */
+.isl-sub-sent {
+  color: #6ee7b7;
+  animation: isl-fade-in var(--dur-med) var(--ease-out) both;
+}
+
+@keyframes isl-fade-in {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 系统开了「减弱动态效果」：按下不缩放、填充和对勾一步到位，只留颜色的变化 */
+@media (prefers-reduced-motion: reduce) {
+  .isl-shell,
+  .isl-row,
+  .isl-btn,
+  .isl-rowopen,
+  .isl-rowmute,
+  .isl-back,
+  .isl-todot,
+  .isl-chev,
+  .isl-edge,
+  .isl-edge-arc,
+  .isl-fx,
+  .isl-rowreveal svg {
+    transition: none !important;
+  }
+  .isl-shell:not(:has(> .isl-body)):has(> .isl-toprow:active),
+  .isl-shell.compact:has(> .isl-compact:active),
+  .isl-row:not(.done):active,
+  .isl-row.done:has(.isl-rowmain:active) {
+    scale: none;
+  }
+  .isl-btn:active:not(:disabled),
+  .isl-rowopen:active,
+  .isl-rowmute:active,
+  .isl-back:active,
+  .isl-todot:active,
+  .isl-chev:active,
+  .isl-row.armed .isl-rowreveal svg {
+    transform: none;
+  }
+  .isl-row::after,
+  .isl-fill,
+  .isl-sub-sent {
+    animation: none;
+  }
+  .isl-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- 运行列表 ---------- */
+/* 一件事 = 一块瓷片（2026-11-26 第一批，M1 = 瓷片 + 聚光网格；网格与按压是第二批）。
+ * 原来行没有底、没有边，平铺在纯黑上，悬停只是 7% 的白（方案页现状 #5）。
+ * 配方和对话卡片一样：实底 #0f0f0f，145° 发丝线（白 .16 → .05 → .03），顶部 1px 内高光，圆角 12。
+ * 发丝线用「透明边框 + 两层背景」画：padding-box 一层实底，border-box 一层渐变，边框那 1px 露出渐变。
+ * 悬停换底色要能过渡，所以底色走一个注册过类型的变量（下面的 @property）；
+ * 不认 @property 的环境里它只是个普通变量，取不到值时回落到 --isl-tile，最多是悬停不渐变。 */
+@property --isl-tile-bg {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #0f0f0f;
+}
+
+.isl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  /* 瓷片 50 高（第二批，方案令牌表）。左边 9 和完成行（.isl-rowmain）对齐 */
+  min-height: 50px;
+  padding: 0 6px 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card-compact);
+  background:
+    linear-gradient(var(--isl-tile-bg, var(--isl-tile)), var(--isl-tile-bg, var(--isl-tile))) padding-box,
+    linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 45%, var(--card-rim-c)) border-box;
+  box-shadow: var(--card-sheen);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  /* scale = 按下缩放；transform = 向左滑松手后弹回（滑动途中 .swiping 关掉过渡、跟手） */
+  transition:
+    --isl-tile-bg var(--dur-fast),
+    scale var(--dur-med) var(--ease-spring),
+    transform var(--dur-med) var(--ease-spring),
+    opacity var(--dur-fast);
+}
+
+.isl-row + .isl-row {
+  margin-top: var(--isl-row-gap);
+}
+
+.isl-row:hover {
+  --isl-tile-bg: var(--isl-tile-h);
+}
+
+/* ── 瓷片 + 聚光网格（2026-11-26 第二批，M1 = A）──────────────────────────────
+   数值与状态面板（.sp-srow-wrap / .sp-fx）同一套：格 8px、底线 0.4 倍、光斑 85px、亮线 0.4、按压环 0.65。
+   --fx-c 是这一行的状态色，亮线和按压环都用它；--text-mask 让文字底下的网格淡下去，不和字抢。
+   三层：::before 常驻的淡网格 · .isl-fx 指针周围那一圈亮线（--mx/--my）· ::after 按下时荡开的环（--px/--py） */
+.isl-row {
+  --fx-c: var(--sem-run);
+  --text-mask: linear-gradient(to right, #000 46px, rgba(0, 0, 0, 0.3) 62px, rgba(0, 0, 0, 0.3) calc(100% - 28px), #000 calc(100% - 12px));
+  --grid-img: linear-gradient(to right, var(--fx-c) 1px, transparent 1px), linear-gradient(to bottom, var(--fx-c) 1px, transparent 1px);
+  isolation: isolate;
+}
+
+.isl-row.done {
+  --fx-c: var(--sem-ok);
+}
+
+.isl-row.waiting {
+  --fx-c: var(--sem-orange);
+}
+
+/* 内容压在网格上面；露出来的「不打扰」提示、聚光层、去处理的闪自己管层级 */
+.isl-row > :not(.isl-fx):not(.isl-rowreveal):not(.isl-flash) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 去处理（2026-11-27）：点了那一行先闪一下状态色 22%（在跑蓝、完成绿），垫在内容下面，
+ * WAAPI 一次性播（motionDom.flashThenGo），平时透明。颜色跟着行状态的 --fx-c 走 */
+.isl-row > .isl-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--fx-c, var(--sem-run)) 22%, transparent);
+}
+
+.isl-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px;
+  -webkit-mask-image: var(--text-mask);
+  mask-image: var(--text-mask);
+}
+
+.isl-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-med) var(--ease-out);
+  background-image: var(--grid-img);
+  background-size: 8px 8px;
+  -webkit-mask-image: radial-gradient(85px circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, 0.4), transparent 100%), var(--text-mask);
+  mask-image: radial-gradient(85px circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, 0.4), transparent 100%), var(--text-mask);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.isl-row:hover .isl-fx {
+  opacity: 1;
+}
+
+@property --fx-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.isl-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background-image: var(--grid-img);
+  background-size: 8px 8px;
+  -webkit-mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), transparent calc(var(--fx-r) - 38px), rgba(0, 0, 0, 0.65) var(--fx-r), transparent calc(var(--fx-r) + 6px)), var(--text-mask);
+  mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), transparent calc(var(--fx-r) - 38px), rgba(0, 0, 0, 0.65) var(--fx-r), transparent calc(var(--fx-r) + 6px)), var(--text-mask);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.isl-row[data-pulse]::after {
+  animation: isl-ring var(--dur-trail) var(--ease-out) forwards;
+}
+
+@keyframes isl-ring {
+  from {
+    --fx-r: 0px;
+    opacity: 1;
+  }
+  to {
+    --fx-r: 440px;
+    opacity: 0;
+  }
+}
+
+/* 按下：整行缩到 .985、底色比悬停再进一档。完成行的主体是里面那个按钮，按的是它才算按整行；
+   行尾的小按钮各按各的（缩到 .96），不带着整行动。
+   **用独立的 scale 属性，别写 transform**：向左滑全程鼠标都按着，这条一直生效，而它的特异度比 .isl-row.swiping 高 ——
+   写成 transform 会把滑动的 translateX 盖掉，行不动、背后的「不打扰」提示反倒往右跑出行外被裁（第二批验收抓到）。
+   scale 和 transform 各管各的、叠在一起生效 */
+.isl-row:not(.done):active,
+.isl-row.done:has(.isl-rowmain:active) {
+  scale: 0.985;
+  --isl-tile-bg: #1c1c1c;
+}
+
+/* 向左滑过了线（松手就生效）：底色进一档、提示变亮，月亮弹一下 */
+.isl-row.armed {
+  --isl-tile-bg: #1c1c1c;
+}
+
+.isl-rowreveal svg {
+  transition: transform var(--dur-med) var(--ease-spring);
+}
+
+.isl-row.armed .isl-rowreveal {
+  color: #fff;
+}
+
+.isl-row.armed .isl-rowreveal svg {
+  transform: scale(1.35) rotate(-14deg);
+}
+
+.isl-rowtime {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+  /* 短目标很长时先省略短目标，计时不许被挤成两行 */
+  white-space: nowrap;
+  flex: none;
+}
+
+/* 等审批的那一行，行尾那个值就是「等审批」：橙色、加粗（语义色只给团子、角标、审批这几处） */
+.isl-rowtime.wait {
+  color: #fb923c;
+  font-weight: 600;
+}
+
+.isl-empty {
+  font-size: 12px;
+  color: #525252;
+  padding: 8px;
+}
+
+.isl-dango { flex: none; display: block; }
+.isl-dango.live { color: #7d96b8; }
+.isl-dango.idle { color: #6ee7b7; }
+.isl-dango.wait { color: #fb923c; }
+
+/* ---------- 无障碍 ----------
+ * 系统里开了「减弱动态效果」就全部退化成瞬变。这不是可选项：
+ * 这个窗口会一天弹几十次，对前庭敏感的人来说持续的位移动画是真的难受。 */
+@media (prefers-reduced-motion: reduce) {
+  .isl-shell,
+  .isl-shell.entering,
+  .isl-shell.leaving,
+  .isl-body,
+  .isl-stat-ic,
+  .isl-earlabel,
+  .isl-earlabel::before,
+  .isl-earlabel::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ── 展开列表里的分组标题与已完成行 ── */
+.isl-grouphd {
+  padding: 7px 10px 5px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+}
+
+/* 已完成的一行比在跑的略亮：它是要你处理的那个，在跑的只是余光信息 */
+.isl-row.done .isl-proj {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* 等审批的那行给一点存在感——agent 正卡着等人 */
+.isl-row.waiting .isl-term {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 完成行拆成「主体（跳转）+ 行尾（详情 / 不打扰 / 淡箭头）」两块可点区域。
+   主体继承原来整行的排版、撑满整行高度（左半边哪儿点都算），容器只负责把两者摆成一行。 */
+.isl-row.done {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+}
+
+.isl-rowmain {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 0 9px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* ── 行尾（2026-11-26 第二批，方案三「一眼看到重点」）────────────────────
+   两层叠在同一格里：静止时只有一个值（耗时 / 等审批）+ 淡箭头；悬停才换成「详情」和「不打扰」。
+   原来一行最多九样，右边五个小东西把主文字挤成省略号（方案页现状 #4）。 */
+.isl-rt {
+  display: grid;
+  flex: none;
+  align-items: center;
+  justify-items: end;
+  padding-right: 6px;
+}
+
+.isl-rt > * {
+  grid-area: 1 / 1;
+}
+
+.isl-rmeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 4px;
+  white-space: nowrap;
+  transition:
+    opacity var(--dur-fast),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.isl-acts {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.isl-row:hover .isl-acts {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.isl-row:hover .isl-acts:not(:empty) + .isl-rmeta {
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+}
+
+.isl-row.swiping .isl-acts,
+.isl-row.swiping .isl-rmeta {
+  opacity: 0;
+}
+
+/* 行尾常驻的淡箭头 = 不靠悬停也进得去的「详情」入口：岛上的悬停不可靠
+   （窗口被主进程重摆就会丢 :hover），入口不能只押在悬停上 */
+.isl-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 22px;
+  margin: 0 -4px 0 -3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.36);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.isl-chev:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 悬停出来的「详情」：在岛上就地展开这一条。做成**文字按钮而不是图标** —— 两个字最省解释 */
+.isl-rowopen {
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ececec;
+  font: inherit;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.isl-rowopen:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.isl-rowmute {
+  flex: none;
+  width: 26px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.isl-rowmute:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* ── 收起态：摄像头左边一颗呼吸的圆点 ──────────────────────────────
+   常驻那条黑块会压住顶部内容，右键收起后只剩这颗点。
+   它**不是"关掉了"**——通知照收、颜色跟着状态走，所以要一直呼吸着表示还活着。
+   位置由主进程算（placeWindow 按 islandMini 挪到刘海左侧），这里只管长相。 */
+.isl-root.mini {
+  /* 窗口尺寸是渲染层量出来报给主进程的，所以这里的盒子就是窗口大小。
+     留 4px 余量给外发光，不留的话光晕会被窗口边缘裁掉。 */
+  padding: 4px;
+  background: transparent;
+}
+
+/* 收成点的交接（2026-11-26 第三批，useMiniMorph.ts）：主进程换形态 → 渲染层报回新尺寸 → 主进程再摆窗口，
+ * 这之间有一两帧窗口还是旧尺寸、还在旧位置：
+ *   · 收成点：窗口还是展开时那么宽，点按它将来在屏幕上的位置摆（刘海左边，--isl-dot-dx 相对中线），接住外壳缩成的那颗点；
+ *   · 恢复：窗口还是点那么大、还在刘海左边，外壳反过来挪，让它从点长回来的那个圆心正好落在窗口里。
+ * 用媒体查询按窗口宽度判断：和窗口改尺寸同一帧生效，不用等 JS 收到 resize。--isl-dot-dx 由 Island.tsx 写在根节点上，
+ * 位置公式和主进程摆窗口同一份（shared/islandMini.ts）。平时（点的窗口 26 宽、折叠条几百宽）两条都不命中 */
+@media (min-width: 41px) {
+  .isl-root.mini {
+    translate: var(--isl-dot-dx, 0px) 0;
+  }
+}
+
+@media (max-width: 40px) {
+  .isl-root:not(.mini) {
+    translate: calc(var(--isl-dot-dx, 0px) * -1) 0;
+  }
+}
+
+.isl-mini {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.isl-mini-core {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: isl-breathe 2.6s ease-in-out infinite;
+}
+
+/* 状态配色和折叠条那套保持一致，换个形态不该换一套语义 */
+.isl-mini.idle { color: #8a8f99; }
+.isl-mini.working { color: #7d96b8; }
+.isl-mini.waiting { color: #fb923c; }
+/* 有事的时候呼吸快一点、亮一点 —— 一颗点能表达的只有节奏和颜色 */
+.isl-mini.working .isl-mini-core { animation-duration: 1.6s; }
+.isl-mini.waiting .isl-mini-core {
+  animation-duration: 1.1s;
+  box-shadow: 0 0 6px currentColor;
+}
+
+@keyframes isl-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* 待处理条数：贴在右上角，超过 9 显示 9+ */
+.isl-mini-n {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 11px;
+  height: 11px;
+  padding: 0 2px;
+  border-radius: 6px;
+  background: currentColor;
+  color: #0a0a0a;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+}
+
+.isl-mini:hover { background: rgba(0, 0, 0, 0.88); }
+.isl-mini:hover .isl-mini-core { animation-play-state: paused; opacity: 1; transform: scale(1); }
+
+/* 系统开了「减弱动态效果」就别呼吸了 —— 顶部常驻的东西一直动是最招人烦的那类 */
+@media (prefers-reduced-motion: reduce) {
+  .isl-mini-core { animation: none; opacity: 0.9; }
+}
+
+/* ===== P5（2026-11-24）：团子方块行 / 不打扰栏 / 向左滑 / 专注小体型 / 右耳叠放 =====
+   岛是独立窗口，只吃这份 css：团子方块（features/status/status.css 的 .st-dg）要的语义色与墨色在这里按暗色固定值给一份，
+   和主窗口 base.css 暗色主题同值，改那边时记得同步。 */
+.isl-root {
+  --sem-run: #7d96b8;
+  --sem-ok: #6ee7b7;
+  --sem-orange: #fb923c;
+  --on-accent: #0b0d12;
+  --t-1: #f5f5f5;
+  --t-3: #737373;
+  --s-3: #212121; /* 原来 #1b1b1d 带一点蓝，主窗口暗色是纯中性的 #212121（表面一律 R = G = B） */
+  --sp-1: 2px;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.isl-row { position: relative; }
+/* 右耳叠放的迷你团子（待处理的，最多 3 只） */
+.isl-stack { display: inline-flex; align-items: center; }
+.isl-stack-mini { display: inline-flex; flex: none; filter: drop-shadow(0 0 1px #000); }
+.isl-stack-mini + .isl-stack-mini { margin-left: -8px; }
+.isl-stack-mini .st-dg { width: 22px; height: 22px; }
+/* 不打扰数：月亮 + 数字 */
+.isl-moon { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: rgba(255, 255, 255, 0.42); font-variant-numeric: tabular-nums; }
+.isl-moon-ic { flex: none; }
+.isl-grouphd.muted { display: flex; align-items: center; gap: 5px; color: rgba(255, 255, 255, 0.42); }
+.isl-row.muted { opacity: 0.62; }
+.isl-row.muted:hover { opacity: 0.9; }
+/* 月亮按钮取代原来的 ✕：它不删除任何东西，只是「不打扰」 */
+.isl-rowmute .isl-moon-ic { display: block; }
+/* 向左滑：行跟着手指走，背后露出「不打扰」；松手过线才生效 */
+.isl-row.done:not(.waiting) { touch-action: pan-y; }
+.isl-row.swiping { transition: none; transform: translateX(var(--swx, 0px)); }
+.isl-rowreveal { position: absolute; right: 12px; top: 50%; display: flex; align-items: center; gap: 4px; font-size: 11px; color: rgba(255, 255, 255, 0.55); opacity: 0; transform: translateY(-50%); pointer-events: none; }
+.isl-row.swiping .isl-rowreveal { opacity: 1; transform: translateY(-50%) translateX(calc(var(--swx, 0px) * -1)); }
+/* 专注小体型：只有一只团子 + 数字，宽度跟内容走（比正常折叠条窄得多） */
+.isl-shell.compact { min-width: 0; }
+.isl-compact { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.isl-compact-n { display: inline-flex; align-items: center; gap: 8px; }
+/* 贴着刘海时两边一样宽：岛按屏幕中线摆，不对称的话刘海那段空不在正中，团子会被真刘海挡掉一截 */
+.isl-shell.pinned > .isl-compact { display: grid; grid-template-columns: minmax(var(--isl-side), 1fr) auto minmax(var(--isl-side), 1fr); --isl-side: 24px; }
+/* 右边有数字时两边一起放宽，放得下「未读 + 不打扰」 */
+.isl-shell.pinned > .isl-compact:has(> .isl-compact-n) { --isl-side: 36px; }
+.isl-shell.pinned > .isl-compact:has(> .isl-compact-n > :nth-child(2)) { --isl-side: 64px; }
+.isl-shell.pinned > .isl-compact > .isl-compact-n { justify-self: end; }
+/* 空闲的小条：团子用中性灰（绿是「已完成」）、压暗一档；和平时那条互换时里面的内容淡进来，宽度由外壳过渡 */
+.isl-compact.rest,
+.isl-toprow.wake { animation: isl-rest-in var(--dur-med) var(--ease-out); }
+.isl-compact.rest .isl-dango { color: #c9cbd3; opacity: 0.7; transition: opacity var(--dur-fast) ease; }
+.isl-compact.rest:hover .isl-dango { opacity: 1; }
+@keyframes isl-rest-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .isl-compact.rest, .isl-toprow.wake { animation: none; } }
+.isl-moon-ic { stroke-width: 1.6; }
+@media (prefers-reduced-motion: reduce) { .isl-row.swiping { transition: none; } }

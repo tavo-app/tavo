@@ -1,0 +1,11 @@
+.wf-plot > svg path[data-edge] {stroke-linejoin:round;stroke-linecap:round}
+.wf-mini .wf-dep,.wf-mini .wf-owner-edge {vector-effect:non-scaling-stroke;stroke-width:1}
+.wf-mini .wf-owner-edge {stroke-dasharray:2 2}
+.wf-mini-pair {fill:var(--accent)}
+.wf-paired-port {position:absolute;z-index:1;translate:-50% -50%;display:grid;place-items:center;
+  min-width:18px;height:16px;padding:0 2px;box-sizing:border-box;
+  border:1px solid var(--glass-border-strong);border-radius:var(--radius-sm);background:var(--s-2);
+  color:var(--t-1);font:inherit;font-size:var(--fs-xs);font-variant-numeric:tabular-nums;line-height:1;cursor:pointer}
+.wf-paired-port[data-highlighted],.wf-paired-port:hover,.wf-paired-port[aria-pressed=true] {background:var(--sel-bg);color:var(--sel-fg)}
+.wf-paired-port:focus-visible {background-image:var(--focus-fill)}
+.wf-paired-hint {margin:var(--sp-2) 0 0;color:var(--t-2);font-size:var(--fs-xs)}

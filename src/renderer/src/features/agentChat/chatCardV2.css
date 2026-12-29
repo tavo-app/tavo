@@ -1,0 +1,347 @@
+.cc2 { font-family: inherit; text-align: left; }
+.cc2 button { font: inherit; }
+/* ══ 征询卡 v2 ═══════════════════════════════════════════════════════════════════
+   同源：发丝线渐变边 + 内高光 + 不透明底（不用 backdrop-filter）。突出：圆角 22、投影加一档、点阵纹理 + 品牌色辉光、右上大品牌位。 */
+.cc2{
+  --b-rgb:var(--accent-rgb);--b-hi:var(--accent);--b-ink:var(--on-accent);
+  container:cc2 / inline-size;
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid transparent;border-radius:var(--cc2-radius);
+  background:
+    var(--card-tint) padding-box,
+    linear-gradient(var(--card-base),var(--card-base)) padding-box,
+    linear-gradient(145deg,var(--card-rim-a),var(--card-rim-b) 48%,var(--card-rim-c)) border-box;
+  box-shadow:var(--card-sheen),var(--card-shadow),var(--cc2-lift);
+  padding:20px 22px 18px;color:var(--t-2);
+  display:flex;flex-direction:column;gap:16px;
+}
+:root[data-theme=light] .cc2{
+  box-shadow:var(--card-sheen),
+    0 1px 2px rgba(var(--cc2-halo-b),.07),
+    -5px 6px 15px -5px rgba(var(--cc2-halo-a),.19),
+    5px 6px 15px -5px rgba(var(--cc2-halo-c),.17),
+    0 9px 16px -8px rgba(var(--cc2-halo-b),.17)}
+/* 品牌色辉光（右上）+ 点阵纹理（左上）：两层伪元素，都在内容之下 */
+.cc2::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(var(--b-rgb),var(--cc2-glow-a)),transparent 62%)}
+.cc2::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(var(--cc2-dot) 1px,transparent 1.3px);background-size:11px 11px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 0% 0%,#000,transparent 72%);mask-image:radial-gradient(ellipse 70% 80% at 0% 0%,#000,transparent 72%)}
+
+/* 头部：左文右标。品牌位固定右侧，logo 大（≥ 480 宽 64px，窄了缩到 48px 但仍在右侧） */
+.cc2-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:start}
+.cc2-eyebrow{display:flex;align-items:center;gap:7px;font-size:calc(10.5px * var(--ac-fs));letter-spacing:.14em;text-transform:uppercase;color:var(--t-3);font-weight:600;margin-bottom:6px}
+.cc2-eyebrow i{width:6px;height:6px;border-radius:50%;background:rgb(var(--b-rgb));box-shadow:0 0 10px rgba(var(--b-rgb),.7);animation:cc2-breathe 1.8s ease-in-out infinite}
+@keyframes cc2-breathe{0%,100%{opacity:1}50%{opacity:.35}}
+.cc2-title{margin:0;font-size:calc(19px * var(--ac-fs));line-height:1.35;font-weight:650;color:var(--t-1);letter-spacing:-.01em;overflow-wrap:anywhere}
+.cc2-sub{margin:5px 0 0;font-size:calc(12px * var(--ac-fs));letter-spacing:.05em;text-transform:uppercase;color:var(--t-3);line-height:1.5}
+.cc2-sub.plain{text-transform:none;letter-spacing:0;font-size:calc(13px * var(--ac-fs));color:var(--t-2)}
+.cc2-sumrow{display:flex}
+.cc2-sum{overflow-wrap:anywhere}
+.cc2-sum:not(.is-open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cc2-sum::before{content:'';float:right;height:calc(100% - 1lh)}
+.cc2-sum-more{float:right;clear:both;display:inline-flex;align-items:center;justify-content:center;height:1lh;margin:0 0 0 var(--sp-1);padding:0 var(--sp-1);border:0;border-radius:var(--radius-xs);background:none;color:var(--t-3);cursor:pointer}
+.cc2-sum-more svg{transition:transform var(--dur-fast) var(--ease-out)}
+.cc2-sum-more[aria-expanded='true'] svg{transform:rotate(180deg)}
+.cc2-sum.is-toggle{cursor:pointer;transition:color var(--dur-fast)}
+.cc2-sum.is-toggle:hover,.cc2-sum.is-toggle:hover .cc2-sum-more{color:var(--t-1)}
+.cc2-sum-more:focus-visible{background-image:var(--focus-fill)}
+.cc2-help{flex:none}
+.cc2-brand{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:64px}
+.cc2-logo{width:64px;height:64px;border-radius:19px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(150deg,var(--b-hi),rgb(var(--b-rgb)) 70%);--ink-boost: 0px; color:var(--b-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.14),0 10px 24px -8px rgba(var(--b-rgb),.65),0 0 0 1px rgba(var(--b-rgb),.35)}
+.cc2-logo svg{width:32px;height:32px}
+.cc2-brand-name{font-size:calc(10.5px * var(--ac-fs));letter-spacing:.12em;text-transform:uppercase;color:var(--t-2);font-weight:600;max-width:88px;text-align:center;line-height:1.3}
+@container cc2 (max-width:439px){
+  .cc2-logo{width:48px;height:48px;border-radius:15px}.cc2-logo svg{width:25px;height:25px}
+  .cc2-brand{min-width:48px}.cc2-title{font-size:calc(17px * var(--ac-fs))}
+}
+
+/* 凹陷子面板（对应参考稿右侧 ETA 面板）：比 --card-sub 更「陷下去」，描边 + 内阴影 */
+.cc2-well{border-radius:var(--cc2-radius-in);background:var(--cc2-well);box-shadow:inset 0 0 0 1px var(--cc2-well-edge),inset 0 2px 8px rgba(0,0,0,.18);padding:12px 14px}
+:root[data-theme=light] .cc2-well{box-shadow:inset 0 0 0 1px var(--cc2-well-edge)}
+.cc2-section-label{font-size:calc(10.5px * var(--ac-fs));letter-spacing:.12em;text-transform:uppercase;color:var(--t-3);font-weight:600;margin:0 0 8px}
+.cc2-accent{color:rgb(var(--b-rgb));font-weight:650}
+:root[data-theme=light] .cc2-accent{color:rgb(var(--b-rgb))}
+
+/* —— 选项（选择卡）：每项一个独立的子面板，选中 = 品牌色描边 + 淡底 + 辉光 —— */
+.cc2-opts{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;border:0}
+.cc2-opt{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 13px;align-items:center;
+  padding:12px 14px;border-radius:var(--cc2-radius-in);cursor:pointer;
+  background:var(--card-sub);box-shadow:inset 0 0 0 1px var(--glass-border-strong),inset 0 1px 0 rgba(255,255,255,.03);
+  transition:background-color .15s,box-shadow .2s var(--ease-out),transform .15s var(--ease-out)}
+.cc2-opt:hover{background:var(--lift-2)}
+.cc2-opt:active{transform:scale(.995)}
+.cc2-opt:focus-visible{background-image:var(--focus-fill)}
+.cc2-ind{grid-row:1/3;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--t-3);display:grid;place-items:center;transition:box-shadow .2s,background-color .2s}
+.cc2-ind::after{content:"";width:10px;height:10px;border-radius:50%;background:rgb(var(--b-rgb));transform:scale(0);transition:transform .22s var(--ease-out);box-shadow:0 0 12px rgba(var(--b-rgb),.8)}
+.cc2-opts.multi .cc2-ind{border-radius:7px}
+.cc2-opts.multi .cc2-ind::after{width:12px;height:12px;border-radius:4px}
+.cc2-opt-label{font-size:calc(14.5px * var(--ac-fs));font-weight:600;color:var(--t-1);line-height:1.4}
+.cc2-opt-desc{grid-column:2;font-size:calc(12px * var(--ac-fs));color:var(--t-2);line-height:1.5}
+.cc2-opt-meta{grid-column:3;grid-row:1/3;display:flex;align-items:center;gap:8px;font-size:calc(11.5px * var(--ac-fs));color:var(--t-3)}
+.cc2-kbd{min-width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:calc(11px * var(--ac-fs));font-family:var(--mono);color:var(--t-3);background:var(--card-pill)}
+.cc2-rec{font-size:calc(10.5px * var(--ac-fs));letter-spacing:.08em;font-weight:700;color:rgb(var(--b-rgb));padding:2px 8px;border-radius:999px;background:rgba(var(--b-rgb),.14)}
+.cc2-opt[aria-checked=true]{background:linear-gradient(180deg,rgba(var(--b-rgb),.13),rgba(var(--b-rgb),.06))}
+.cc2-opt[aria-checked=true] .cc2-ind{box-shadow:inset 0 0 0 1.5px rgb(var(--b-rgb))}
+.cc2-opt[aria-checked=true] .cc2-ind::after{transform:scale(1)}
+.cc2-opt[aria-checked=true] .cc2-kbd{color:rgb(var(--b-rgb));background:rgba(var(--b-rgb),.14)}
+.cc2-input{width:100%;height:40px;border-radius:12px;border:0;outline:0;padding:0 14px;font:inherit;font-size:calc(13.5px * var(--ac-fs));color:var(--t-1);background:var(--cc2-well);box-shadow:inset 0 0 0 1px var(--cc2-well-edge);transition:background-color .15s}
+.cc2-input:focus{background-image:var(--focus-fill)}
+.cc2-input::placeholder{color:var(--t-3)}
+
+/* 「其他」展开才出现的书写区：与选项列表分开，紧凑档也保留两行可写空间。
+   输入框与工具行共用一层底；聚焦只换底，保持细边，不单给文本区再套框。 */
+.cc2-other-editor{
+  display:grid;gap:var(--gap-item);min-width:0;
+  padding:var(--sp-6);border:1px solid var(--stroke-input);border-radius:var(--cc2-radius-in);
+  background:var(--input-bg);transition:background-color var(--dur-fast);
+}
+.cc2-other-editor:hover{background-color:var(--input-bg-h)}
+.cc2-other-editor:focus-within{background-color:var(--input-bg-focus)}
+.cc2-other-editor .cc2-opt-other{
+  display:block;box-sizing:border-box;width:100%;min-width:0;min-height:2lh;max-height:6lh;
+  field-sizing:content;resize:none;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;color:var(--t-1);font:inherit;font-size:calc(13.5px * var(--ac-fs));
+  line-height:var(--lh-body);overflow-wrap:anywhere;cursor:text;
+}
+.cc2-opt-other::placeholder{color:var(--t-3)}
+.cc2-other-toolbar{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:var(--gap-item)}
+.cc2-other-meta{min-width:0;overflow-wrap:anywhere;color:var(--t-3);font-size:calc(11px * var(--ac-fs));line-height:var(--lh-snug)}
+.cc2-other-meta .cc2-count{margin:0;text-align:start}
+.cc2-other-toolbar .voice-ctl.inline{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--gap-item)}
+.cc2-other-toolbar .voice-ctl.inline .voice-btn{
+  --voice-size:var(--ctl-h-md);height:var(--voice-size);box-shadow:none;
+}
+/* 开始录音、识别中的字和错误走正常文档流，给停止按钮让位；不会浮过文本或被卡片裁掉。 */
+.cc2-other-toolbar .voice-ctl.inline :is(.voice-interim,.voice-err){
+  flex:1 1 8rem;position:static;min-width:0;max-width:100%;overflow-wrap:anywhere;
+  padding:0;background:none;border:0;backdrop-filter:none;box-shadow:none;
+  font-size:calc(11.5px * var(--ac-fs));line-height:var(--lh-snug);
+}
+.cc2-other-toolbar .voice-settings{max-width:calc(100cqw - var(--sp-10))}
+
+/* —— 点阵数值（参考稿的大号点阵 YYZ → HND）：粗体字 + 圆点网格做 background-clip:text。数值的真实内容放 aria-label —— */
+.cc2-dotnum{font-weight:900;font-size:calc(clamp(34px,11cqw,50px) * var(--ac-fs));line-height:1;font-family:ui-rounded,"SF Pro Rounded",-apple-system,"PingFang SC",system-ui,sans-serif;letter-spacing:.03em;
+  background:radial-gradient(circle at 50% 50%,var(--t-1) 0 1.45px,transparent 1.85px) 0 0/4px 4px;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap}
+.cc2-unit{font-size:calc(13px * var(--ac-fs));color:var(--t-3);letter-spacing:.06em;margin-left:6px}
+
+/* —— 滑块：胶囊轨道（凹陷）+ 品牌渐变填充（辉光）+ 圆形拇指 + 轨道内右侧余量文字（对应参考稿的 -7H 01M）—— */
+.cc2-range{display:flex;flex-direction:column;gap:9px;touch-action:none}
+.cc2-track{position:relative;height:46px;border-radius:999px;background:var(--cc2-well);box-shadow:inset 0 0 0 1px var(--cc2-well-edge),inset 0 3px 8px rgba(0,0,0,.25);cursor:pointer;outline:0}
+:root[data-theme=light] .cc2-track{box-shadow:inset 0 0 0 1px var(--cc2-well-edge),inset 0 2px 5px rgba(0,0,0,.06)}
+.cc2-track:focus-visible{background-image:var(--focus-fill)}
+.cc2-fill{position:absolute;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(180deg,var(--b-hi),rgb(var(--b-rgb)) 85%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -5px 10px rgba(0,0,0,.12),0 0 26px rgba(var(--b-rgb),.55)}
+:root[data-theme=light] .cc2-fill{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -6px rgba(var(--b-rgb),.6)}
+.cc2-thumb{position:absolute;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#fff,#e9e9e9);color:#1a1d22;box-shadow:0 3px 10px rgba(0,0,0,.24),inset 0 -2px 4px rgba(0,0,0,.08)}
+.cc2-thumb svg{width:17px;height:17px}
+.cc2-track[data-dual] .cc2-thumb{width:30px;height:30px;margin:-15px 0 0 -15px}
+.cc2-track[data-dual] .cc2-thumb svg{display:none}
+/* 拇指自己是白色渐变底，叠底会把渐变盖掉：键盘焦点让它稍放大（2026-12-15 方向 D 不画环） */
+.cc2-thumb:focus-visible{transform:scale(1.08)}
+.cc2-tmeta{position:absolute;right:18px;top:0;bottom:0;display:flex;align-items:center;font-size:calc(12px * var(--ac-fs));font-weight:650;letter-spacing:.06em;color:var(--t-3);pointer-events:none}
+.cc2-ticks{display:flex;justify-content:space-between;font-size:calc(11px * var(--ac-fs));letter-spacing:.06em;color:var(--t-3);padding:0 4px}
+.cc2-quick{display:flex;flex-wrap:wrap;gap:7px}
+.cc2-chip{border:0;border-radius:999px;height:28px;padding:0 12px;font-size:calc(12px * var(--ac-fs));color:var(--t-2);background:var(--card-pill);box-shadow:inset 0 0 0 1px var(--glass-border-strong);transition:background-color .15s,color .15s}
+.cc2-chip:hover{background:var(--lift-3);color:var(--t-1)}
+.cc2-chip[aria-pressed=true]{background:rgba(var(--b-rgb),.16);color:rgb(var(--b-rgb))}
+/* 卡片上带的文件（files，2026-11-19 看板待办）：头下面一排快速打开按钮。同 .cc2-chip 的胶囊材质，前面加文件种类图标；
+   名字过长省略（全路径在悬停提示里）；点开是和「本次产出」同一个预览弹窗 */
+.cc2-files{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
+.cc2-files-label{font-size:calc(12px * var(--ac-fs));color:var(--t-3)}
+.cc2-file{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;height:28px;padding:0 12px 0 10px;border:0;border-radius:999px;
+  font-size:calc(12px * var(--ac-fs));color:var(--t-2);background:var(--card-pill);box-shadow:inset 0 0 0 1px var(--glass-border-strong);transition:background-color .15s,color .15s}
+.cc2-file:hover{background:var(--lift-3);color:var(--t-1)}
+.cc2-file:focus-visible{background-image:var(--focus-fill)}
+.cc2-file svg{flex:none}
+.cc2-file-name{min-width:0;max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* —— 键值 / 信息 / 列表 —— */
+.cc2-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;margin:0}
+.cc2-kv>div{min-width:0}
+.cc2-kv dt{font-size:calc(10.5px * var(--ac-fs));letter-spacing:.1em;text-transform:uppercase;color:var(--t-3);font-weight:600;margin-bottom:2px}
+.cc2-kv dd{margin:0;font-size:calc(15px * var(--ac-fs));font-weight:600;color:var(--t-1);overflow-wrap:anywhere}
+.cc2-kv dd.big{font-size:calc(22px * var(--ac-fs));letter-spacing:-.01em}
+.cc2-badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:calc(11.5px * var(--ac-fs));font-weight:600;background:var(--card-pill);color:var(--t-2)}
+.cc2-badge i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--t-3))}
+.cc2-badge.ok{--c:var(--sem-ok)}.cc2-badge.or{--c:var(--sem-orange)}.cc2-badge.dn{--c:var(--sem-danger)}
+.cc2-list{width:100%;border-collapse:collapse;font-size:calc(13px * var(--ac-fs))}
+.cc2-list th{text-align:left;font-size:calc(10.5px * var(--ac-fs));letter-spacing:.1em;text-transform:uppercase;color:var(--t-3);font-weight:600;padding:0 8px 8px 0}
+.cc2-list td{padding:9px 8px 9px 0;border-top:1px solid var(--glass-border-strong);color:var(--t-1)}
+.cc2-list td.dim{color:var(--t-2)}
+
+/* —— 表单字段 —— */
+.cc2-fields{display:flex;flex-direction:column;gap:14px}
+.cc2-field>label{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(12.5px * var(--ac-fs));color:var(--t-2);margin-bottom:6px}
+.cc2-field>label em{font-style:normal;font-size:calc(11px * var(--ac-fs));color:var(--t-3)}
+.cc2-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--cc2-well);box-shadow:inset 0 0 0 1px var(--cc2-well-edge)}
+.cc2-seg button{flex:1;border:0;height:32px;border-radius:10px;font-size:calc(12.5px * var(--ac-fs));background:transparent;color:var(--t-2);transition:background-color .15s,color .15s}
+.cc2-seg button[aria-pressed=true]{background:rgba(var(--b-rgb),.18);color:rgb(var(--b-rgb))}
+.cc2-switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc2-sw{width:46px;height:28px;border-radius:999px;border:0;background:var(--cc2-well);box-shadow:inset 0 0 0 1px var(--cc2-well-edge);position:relative;transition:background-color .2s}
+.cc2-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.24);transition:transform .22s var(--ease-out)}
+.cc2-sw[aria-checked=true]{background:rgb(var(--b-rgb));box-shadow:0 0 18px rgba(var(--b-rgb),.45)}
+.cc2-sw[aria-checked=true]::after{transform:translateX(18px)}
+
+/* —— 行动区：主 / 次 / 幽灵 三种胶囊（沿用 chatCard.css 的三档），主按钮用品牌色 —— */
+.cc2-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.cc2-grow{flex:1 1 auto}
+.cc2-btn{border:0;height:36px;padding:0 18px;border-radius:999px;font-size:calc(13.5px * var(--ac-fs));font-weight:600;transition:filter .15s,background-color .15s,transform .15s var(--ease-out)}
+.cc2-btn:active{transform:scale(.97)}
+.cc2-btn.pri{background:linear-gradient(180deg,var(--b-hi),rgb(var(--b-rgb)));--ink-boost: 0px; color:var(--b-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -8px rgba(var(--b-rgb),.75)}
+.cc2-btn.pri:hover{filter:brightness(1.06)}
+.cc2-btn.pri[disabled]{filter:grayscale(.9) opacity(.45);cursor:not-allowed;box-shadow:none}
+.cc2-btn.alt{background:var(--card-pill);color:var(--t-1);box-shadow:inset 0 0 0 1px var(--glass-border-strong)}
+.cc2-btn.alt:hover{background:var(--lift-3)}
+.cc2-btn.ghost{background:transparent;color:var(--t-2);padding:0 12px}
+.cc2-btn.ghost:hover{color:var(--t-1);background:var(--lift-1)}
+.cc2-foot{font-size:calc(11.5px * var(--ac-fs));color:var(--t-3);margin:0}
+
+/* —— 已回应 / 过期 —— */
+.cc2[data-state=answered] .cc2-ask,.cc2[data-state=answered] .cc2-actions{display:none}
+.cc2-done{display:none;align-items:center;gap:10px}
+.cc2[data-state=answered] .cc2-done{display:flex}
+.cc2-done-mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--b-rgb),.16);color:rgb(var(--b-rgb));flex:none}
+.cc2-done-text{font-size:calc(13px * var(--ac-fs));color:var(--t-1);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cc2-done-text small{display:block;font-weight:400;color:var(--t-3);font-size:calc(11.5px * var(--ac-fs))}
+.cc2-undo{margin-left:auto;font-size:calc(12px * var(--ac-fs));border:0;background:transparent;color:var(--t-3);text-decoration:underline;text-underline-offset:3px}
+.cc2[data-state=expired]{opacity:.62}
+.cc2[data-state=expired] .cc2-ask,.cc2[data-state=expired] .cc2-actions{pointer-events:none;filter:grayscale(.7)}
+
+
+/* 点阵数值太长（> 8 位）时退回普通粗体：点阵字形在长串里会糊 */
+.cc2-dotnum.is-plain { background: none; -webkit-text-fill-color: currentColor; color: var(--t-1); font-weight: 700; letter-spacing: -0.01em; }
+/* 品牌位的 logo 是整张图（内置卡 = 应用图标）：铺满瓷砖，不套品牌渐变 */
+.cc2-logo.is-image { background: none; padding: 0; overflow: hidden; }
+.cc2-logo.is-image img { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* 展示卡的链接：品牌色、下划线，不是蓝字 */
+.cc2-link { color: rgb(var(--b-rgb)); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.cc2-code { font-family: var(--mono); font-size: calc(12.5px * var(--ac-fs)); background: var(--card-pill); border-radius: 6px; padding: 1px 7px; }
+.cc2-err { margin: 0; font-size: calc(12px * var(--ac-fs)); color: var(--sem-danger); }
+.cc2-source { font-size: calc(11px * var(--ac-fs)); color: var(--card-t-weak); margin: 0; }
+.cc2-btn.danger { background: linear-gradient(180deg, rgba(var(--sem-danger-rgb), 0.95), rgba(var(--sem-danger-rgb), 0.8)); color: #1a0508; }
+.cc2[data-tone='warn'] .cc2-eyebrow i { background: rgb(var(--sem-orange-rgb)); box-shadow: 0 0 10px rgba(var(--sem-orange-rgb), 0.7); }
+.cc2[data-tone='danger'] .cc2-eyebrow i { background: rgb(var(--sem-danger-rgb)); box-shadow: 0 0 10px rgba(var(--sem-danger-rgb), 0.7); }
+.cc2[data-tone='success'] .cc2-eyebrow i { background: rgb(var(--sem-ok-rgb)); box-shadow: 0 0 10px rgba(var(--sem-ok-rgb), 0.7); }
+.cc2[data-state='answered'] .cc2-eyebrow i, .cc2[data-state='cancelled'] .cc2-eyebrow i, .cc2[data-state='expired'] .cc2-eyebrow i, .cc2[data-state='shown'] .cc2-eyebrow i { animation: none; }
+.cc2-done { display: flex; }
+
+.cc2-stack { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 4px; }
+
+.cc2 { max-width: min(760px, calc(100% - 48px)); }
+
+.cc2-pay-amt{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.cc2-pay-amt small{font-size:calc(11.5px * var(--ac-fs));color:var(--t-3);margin-right:2px}
+.cc2-pay-amt b{font-size:calc(30px * var(--ac-fs));line-height:1;font-weight:700;color:rgb(var(--b-rgb));font-variant-numeric:tabular-nums}
+.cc2-pay-amt span{font-size:calc(13px * var(--ac-fs));color:var(--t-2)}
+.cc2-pay-auth{display:flex;flex-direction:column;gap:8px}
+.cc2-pay-ok{color:rgb(var(--b-rgb))}
+
+:root:not([data-card-size=standard]){
+.cc2{--cc2-radius:14px;--cc2-radius-in:10px;padding:10px 12px 9px;gap:8px}
+.cc2-head{gap:6px 10px}
+.cc2-eyebrow{font-size:calc(9px * var(--ac-fs));margin-bottom:2px;gap:5px}
+.cc2-eyebrow i{width:5px;height:5px}
+.cc2-title{font-size:calc(14px * var(--ac-fs));line-height:1.3}
+.cc2-sub{margin-top:2px;font-size:calc(10.5px * var(--ac-fs))}
+.cc2-sub.plain{font-size:calc(11.5px * var(--ac-fs))}
+.cc2-brand{min-width:32px;gap:3px}
+.cc2-logo{width:32px;height:32px;border-radius:10px}
+.cc2-logo svg{width:16px;height:16px}
+.cc2-brand-name{font-size:calc(9px * var(--ac-fs));max-width:64px}
+@container cc2 (max-width:439px){
+  .cc2-logo{width:32px;height:32px;border-radius:10px}.cc2-logo svg{width:16px;height:16px}
+  .cc2-brand{min-width:32px}.cc2-title{font-size:calc(14px * var(--ac-fs))}
+}
+.cc2-well{padding:6px 8px}
+.cc2-section-label{font-size:calc(9px * var(--ac-fs));margin-bottom:4px}
+.cc2-opts{gap:4px}
+.cc2-opt{gap:1px 8px;padding:6px 9px}
+.cc2-ind{width:16px;height:16px}
+.cc2-ind::after{width:7px;height:7px}
+.cc2-opts.multi .cc2-ind{border-radius:5px}
+.cc2-opts.multi .cc2-ind::after{width:9px;height:9px;border-radius:3px}
+.cc2-opt-label{font-size:calc(12.5px * var(--ac-fs));line-height:1.3}
+.cc2-opt-desc{font-size:calc(10.5px * var(--ac-fs));line-height:1.35}
+.cc2-opt-meta{font-size:calc(10px * var(--ac-fs));gap:5px}
+.cc2-kbd{min-width:16px;height:16px;border-radius:5px;font-size:calc(9.5px * var(--ac-fs))}
+.cc2-rec{font-size:calc(9px * var(--ac-fs));padding:1px 6px}
+.cc2-input{height:28px;border-radius:9px;padding:0 10px;font-size:calc(12px * var(--ac-fs))}
+.cc2-dotnum{font-size:calc(clamp(22px,7cqw,30px) * var(--ac-fs))}
+.cc2-unit{font-size:calc(11px * var(--ac-fs))}
+.cc2-range{gap:5px}
+.cc2-track{height:28px}
+.cc2-thumb{width:22px;height:22px;margin:-11px 0 0 -11px}
+.cc2-thumb svg{width:11px;height:11px}
+.cc2-track[data-dual] .cc2-thumb{width:20px;height:20px;margin:-10px 0 0 -10px}
+.cc2-tmeta{right:10px;font-size:calc(10.5px * var(--ac-fs))}
+.cc2-ticks{font-size:calc(9.5px * var(--ac-fs))}
+.cc2-quick{gap:4px}
+.cc2-chip{height:22px;padding:0 9px;font-size:calc(10.5px * var(--ac-fs))}
+.cc2-files{gap:4px}
+.cc2-files-label{font-size:calc(10.5px * var(--ac-fs))}
+.cc2-file{height:22px;padding:0 9px 0 8px;font-size:calc(10.5px * var(--ac-fs))}
+.cc2-kv{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px 12px}
+.cc2-kv dt{font-size:calc(9px * var(--ac-fs))}
+.cc2-kv dd{font-size:calc(12px * var(--ac-fs))}
+.cc2-kv dd.big{font-size:calc(16px * var(--ac-fs))}
+.cc2-badge{height:18px;padding:0 7px;font-size:calc(10px * var(--ac-fs))}
+.cc2-list{font-size:calc(11.5px * var(--ac-fs))}
+.cc2-list th{font-size:calc(9px * var(--ac-fs));padding:0 6px 4px 0}
+.cc2-list td{padding:5px 6px 5px 0}
+.cc2-fields{gap:8px}
+.cc2-field>label{font-size:calc(11px * var(--ac-fs));margin-bottom:3px}
+.cc2-field>label em{font-size:calc(9.5px * var(--ac-fs))}
+.cc2-seg{padding:2px;border-radius:10px}
+.cc2-seg button{height:22px;border-radius:8px;font-size:calc(11px * var(--ac-fs))}
+.cc2-sw{width:34px;height:20px}
+.cc2-sw::after{top:2px;left:2px;width:16px;height:16px}
+.cc2-sw[aria-checked=true]::after{transform:translateX(14px)}
+.cc2-actions{gap:5px;margin-top:0}
+.cc2-btn{height:26px;padding:0 12px;font-size:calc(12px * var(--ac-fs))}
+/* 紧凑档追加：品牌名挪到 logo 左侧同一行（原来在 logo 下方，单独占一行高度）；logo 再小一点，头部高度 = 标题块高度 */
+.cc2-brand{flex-direction:row-reverse;align-items:center;gap:6px}
+.cc2-brand-name{max-width:96px;text-align:right;letter-spacing:.08em}
+.cc2-logo{width:28px;height:28px;border-radius:9px}
+.cc2-logo svg{width:14px;height:14px}
+@container cc2 (max-width:439px){
+  .cc2-logo{width:28px;height:28px;border-radius:9px}.cc2-logo svg{width:14px;height:14px}.cc2-brand{min-width:28px}
+  .cc2-brand-name{display:none}
+}
+}
+
+.cc2-clamp{position:relative}
+/* 只有真有多出的项（data-more）才裁切 / 可滚：4 项以内的卡不裁。
+   裁切时 4px 内边距 + 等量负外边距：选项 / 输入框 / 滑块的外侧焦点环、选中辉光不被切掉，版面位置不变；
+   scrollbar-gutter 预留滚动条槽位，指针移进来出滚动条时宽度不跳（不然会换行、把按钮挤走） */
+.cc2-clamp[data-more]{overflow-y:hidden;padding:4px;margin:-4px;scrollbar-gutter:stable}
+.cc2-list-wrap{overflow-x:auto}
+.cc2-clamp[data-more]:hover{overflow-y:auto}
+.cc2-clamp[data-more]:not([data-end]){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--sp-10)),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--sp-10)),transparent)}
+.cc2-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── 协作建议卡（card_team，2026-10-20 团队面板 P1b）：目标一行、专家一行一位（CLI 标 + 角色 + 为什么）、估算一行 ── */
+.cc2-beta{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin-left:8px;vertical-align:3px;border-radius:var(--radius-xs);font-size:calc(10px * var(--ac-fs));font-weight:var(--fw-semibold);letter-spacing:.06em;color:var(--t-1);background:var(--accent-soft)}
+.cc2-team-goal{margin:0 0 8px;color:var(--t-1);font-size:calc(13.5px * var(--ac-fs));line-height:1.5}
+.cc2-team-ppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cc2-team-ppl li{display:flex;align-items:center;gap:8px;min-width:0;font-size:calc(12.5px * var(--ac-fs));color:var(--t-2)}
+.cc2-team-ppl b{color:var(--t-1);font-weight:var(--fw-semibold);flex:none}
+.cc2-team-ppl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc2-team-est{margin:10px 0 0;color:var(--t-3);font-size:calc(11.5px * var(--ac-fs))}
+.cc2-team-dot{flex:none;width:14px;height:14px;display:grid;place-items:center}
+.cc2-team-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--t-3)}
+
+.cc2-seg button{min-width:0;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc2-seg.stack{flex-direction:column}
+.cc2-seg.stack button{flex:none;text-align:left}
+.cc2-opt-label,.cc2-opt-desc,.cc2-done-main{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* 输入框字数快到上限才出现的「已输 / 上限」；到顶变橙色（maxLength 已经让多的打不进去，这里说明为什么） */
+.cc2-count{display:block;margin-top:2px;text-align:right;font-size:calc(10.5px * var(--ac-fs));color:var(--t-3);font-variant-numeric:tabular-nums}
+.cc2-count.full{color:var(--sem-orange)}
+.cc2-btn,.cc2-seg button,.cc2-chip,.cc2-file,.cc2-sw,.cc2-undo{cursor:pointer}
+.cc2-btn[disabled],.cc2-seg button[disabled],.cc2-chip[disabled],.cc2-sw[disabled]{cursor:var(--cursor-default)}

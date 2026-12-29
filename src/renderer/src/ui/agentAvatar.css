@@ -1,0 +1,32 @@
+/* 对话行的头像位（AgentAvatar.tsx）。尺寸、角标、洞的圆心与半径全由内联变量给：
+   --aa-size 头像格边长，--aa-badge 角标边长，--aa-off 角标探出格外的距离，
+   --aa-hx / --aa-hy / --aa-hr 洞的圆心与半径（相对头像格左上角）。这里只出现 var() / calc()。 */
+.agent-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--aa-size);
+  height: var(--aa-size);
+}
+.agent-avatar-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+/* 角标位置挖真镂空（不垫色环）：悬停、选中滑块、菜单高亮下，洞里透出的都是底下原本的颜色 */
+.agent-avatar[data-badge] > .agent-avatar-face {
+  -webkit-mask-image: radial-gradient(circle at var(--aa-hx) var(--aa-hy), transparent var(--aa-hr), black calc(var(--aa-hr) + var(--aa-edge)));
+  mask-image: radial-gradient(circle at var(--aa-hx) var(--aa-hy), transparent var(--aa-hr), black calc(var(--aa-hr) + var(--aa-edge)));
+}
+.agent-avatar-badge {
+  position: absolute;
+  right: calc(var(--aa-off) * -1);
+  bottom: calc(var(--aa-off) * -1);
+  width: var(--aa-badge);
+  height: var(--aa-badge);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}

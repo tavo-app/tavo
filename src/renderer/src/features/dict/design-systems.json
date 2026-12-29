@@ -1,0 +1,4608 @@
+[
+ {
+  "slug": "ibm-carbon",
+  "title": "IBM Carbon Design System — White Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## IBM Carbon Design System — White Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#0f62fe\n- 关键色板：背景 #ffffff / 文字 #161616 / 边框 #c6c6c6 / 品牌 #0f62fe\n- 字体：IBM Plex Sans\n- 规模：45 tokens（34 色）",
+  "swatch": [
+   {
+    "n": "--cds-background",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--cds-background-hover",
+    "v": "rgba(141, 141, 141, 0.12)"
+   },
+   {
+    "n": "--cds-background-selected",
+    "v": "rgba(141, 141, 141, 0.2)"
+   },
+   {
+    "n": "--cds-layer-01",
+    "v": "#f4f4f4"
+   },
+   {
+    "n": "--cds-layer-02",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--cds-layer-accent-01",
+    "v": "#e0e0e0"
+   },
+   {
+    "n": "--cds-field-01",
+    "v": "#f4f4f4"
+   },
+   {
+    "n": "--cds-text-primary",
+    "v": "#161616"
+   },
+   {
+    "n": "--cds-text-secondary",
+    "v": "#525252"
+   },
+   {
+    "n": "--cds-text-placeholder",
+    "v": "rgba(22, 22, 22, 0.4)"
+   },
+   {
+    "n": "--cds-text-helper",
+    "v": "#6f6f6f"
+   },
+   {
+    "n": "--cds-text-on-color",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--cds-text-disabled",
+    "v": "rgba(22, 22, 22, 0.25)"
+   },
+   {
+    "n": "--cds-border-subtle-00",
+    "v": "#e0e0e0"
+   },
+   {
+    "n": "--cds-border-subtle-01",
+    "v": "#c6c6c6"
+   },
+   {
+    "n": "--cds-border-strong-01",
+    "v": "#8d8d8d"
+   }
+  ],
+  "tokenCount": 45,
+  "colorCount": 34,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "企业级 Web 应用设计系统，按官方 white 主题取 token。",
+  "origin": {
+   "name": "IBM Carbon Design System",
+   "url": "https://carbondesignsystem.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2015 IBM Corp."
+  }
+ },
+ {
+  "slug": "github-primer",
+  "title": "GitHub Primer Design System — Light Theme",
+  "services": [
+   "开发者"
+  ],
+  "tone": "light",
+  "corpus": "## GitHub Primer Design System — Light Theme\n分类：开发者\n- 色调：亮色系\n- 主色：#1f883d\n- 关键色板：背景 #ffffff / 文字 #1f2328 / 边框 #d1d9e0 / 品牌 #1f883d\n- 字体：Mona Sans VF\n- 规模：42 tokens（22 色）",
+  "swatch": [
+   {
+    "n": "--bgColor-default",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--bgColor-muted",
+    "v": "#f6f8fa"
+   },
+   {
+    "n": "--bgColor-inset",
+    "v": "#f6f8fa"
+   },
+   {
+    "n": "--bgColor-emphasis",
+    "v": "#25292e"
+   },
+   {
+    "n": "--bgColor-accent-muted",
+    "v": "#ddf4ff"
+   },
+   {
+    "n": "--bgColor-accent-emphasis",
+    "v": "#0969da"
+   },
+   {
+    "n": "--bgColor-success-emphasis",
+    "v": "#1f883d"
+   },
+   {
+    "n": "--bgColor-danger-emphasis",
+    "v": "#cf222e"
+   },
+   {
+    "n": "--bgColor-attention-emphasis",
+    "v": "#9a6700"
+   },
+   {
+    "n": "--fgColor-default",
+    "v": "#1f2328"
+   },
+   {
+    "n": "--fgColor-muted",
+    "v": "#59636e"
+   },
+   {
+    "n": "--fgColor-onEmphasis",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--fgColor-accent",
+    "v": "#0969da"
+   },
+   {
+    "n": "--fgColor-success",
+    "v": "#1a7f37"
+   },
+   {
+    "n": "--fgColor-danger",
+    "v": "#d1242f"
+   },
+   {
+    "n": "--fgColor-attention",
+    "v": "#9a6700"
+   }
+  ],
+  "tokenCount": 42,
+  "colorCount": 22,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "GitHub 产品界面的设计系统，按官方 light 主题取 token。",
+  "origin": {
+   "name": "GitHub Primer Primitives",
+   "url": "https://primer.style/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2018 GitHub Inc."
+  }
+ },
+ {
+  "slug": "material-3",
+  "title": "Material 3 Design System — Baseline Light",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Material 3 Design System — Baseline Light\n分类：APP 设计\n- 色调：亮色系\n- 主色：#6750a4\n- 关键色板：背景 #fef7ff / 文字 #1d1b20 / 边框 #cac4d0 / 品牌 #6750a4\n- 圆角尺度：4–28px（含全圆）\n- 字体：Roboto\n- 规模：30 tokens（22 色）",
+  "swatch": [
+   {
+    "n": "--md-sys-color-background",
+    "v": "#fef7ff"
+   },
+   {
+    "n": "--md-sys-color-surface",
+    "v": "#fef7ff"
+   },
+   {
+    "n": "--md-sys-color-surface-container-low",
+    "v": "#f7f2fa"
+   },
+   {
+    "n": "--md-sys-color-surface-container",
+    "v": "#f3edf7"
+   },
+   {
+    "n": "--md-sys-color-surface-container-high",
+    "v": "#ece6f0"
+   },
+   {
+    "n": "--md-sys-color-on-surface",
+    "v": "#1d1b20"
+   },
+   {
+    "n": "--md-sys-color-on-surface-variant",
+    "v": "#49454f"
+   },
+   {
+    "n": "--md-sys-color-outline",
+    "v": "#79747e"
+   },
+   {
+    "n": "--md-sys-color-outline-variant",
+    "v": "#cac4d0"
+   },
+   {
+    "n": "--md-sys-color-primary",
+    "v": "#6750a4"
+   },
+   {
+    "n": "--md-sys-color-on-primary",
+    "v": "#fff"
+   },
+   {
+    "n": "--md-sys-color-primary-container",
+    "v": "#eaddff"
+   },
+   {
+    "n": "--md-sys-color-on-primary-container",
+    "v": "#21005d"
+   },
+   {
+    "n": "--md-sys-color-secondary",
+    "v": "#625b71"
+   },
+   {
+    "n": "--md-sys-color-secondary-container",
+    "v": "#e8def8"
+   },
+   {
+    "n": "--md-sys-color-tertiary",
+    "v": "#7d5260"
+   }
+  ],
+  "tokenCount": 30,
+  "colorCount": 22,
+  "interfaceTypes": [
+   "mobile",
+   "webapp"
+  ],
+  "classificationNote": "Google Material 3 基线配色（浅色），面向移动端与 Web 应用。",
+  "origin": {
+   "name": "Material Web (Material 3)",
+   "url": "https://m3.material.io/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2021 Google LLC"
+  }
+ },
+ {
+  "slug": "radix-colors",
+  "title": "Radix Colors Design Kit — Slate & Indigo",
+  "services": [
+   "设计/工具"
+  ],
+  "tone": "light",
+  "corpus": "## Radix Colors Design Kit — Slate & Indigo\n分类：设计/工具\n- 色调：亮色系\n- 主色：#3e63dd\n- 关键色板：背景 #fcfcfd / 文字 #1c2024 / 边框 #d9d9e0 / 品牌 #3e63dd\n- 规模：33 tokens（33 色）",
+  "swatch": [
+   {
+    "n": "--slate-1",
+    "v": "#fcfcfd"
+   },
+   {
+    "n": "--slate-2",
+    "v": "#f9f9fb"
+   },
+   {
+    "n": "--slate-3",
+    "v": "#f0f0f3"
+   },
+   {
+    "n": "--slate-4",
+    "v": "#e8e8ec"
+   },
+   {
+    "n": "--slate-5",
+    "v": "#e0e1e6"
+   },
+   {
+    "n": "--slate-6",
+    "v": "#d9d9e0"
+   },
+   {
+    "n": "--slate-7",
+    "v": "#cdced6"
+   },
+   {
+    "n": "--slate-8",
+    "v": "#b9bbc6"
+   },
+   {
+    "n": "--slate-9",
+    "v": "#8b8d98"
+   },
+   {
+    "n": "--slate-10",
+    "v": "#80838d"
+   },
+   {
+    "n": "--slate-11",
+    "v": "#60646c"
+   },
+   {
+    "n": "--slate-12",
+    "v": "#1c2024"
+   },
+   {
+    "n": "--indigo-1",
+    "v": "#fdfdfe"
+   },
+   {
+    "n": "--indigo-2",
+    "v": "#f7f9ff"
+   },
+   {
+    "n": "--indigo-3",
+    "v": "#edf2fe"
+   },
+   {
+    "n": "--indigo-4",
+    "v": "#e1e9ff"
+   }
+  ],
+  "tokenCount": 33,
+  "colorCount": 33,
+  "interfaceTypes": [
+   "component"
+  ],
+  "classificationNote": "纯配色系统（12 阶色阶），只含颜色 token，圆角与字体为预览页示意。",
+  "origin": {
+   "name": "Radix Colors",
+   "url": "https://www.radix-ui.com/colors",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021 Radix"
+  }
+ },
+ {
+  "slug": "open-props",
+  "title": "Open Props Design Kit — Core Props",
+  "services": [
+   "网页设计"
+  ],
+  "tone": "light",
+  "corpus": "## Open Props Design Kit — Core Props\n分类：网页设计\n- 色调：亮色系\n- 主色：#4263eb\n- 关键色板：背景 #f8f9fa / 文字 #212529 / 边框 #dee2e6 / 品牌 #4263eb\n- 圆角尺度：2–5px\n- 字体：system-ui\n- 规模：49 tokens（22 色）",
+  "swatch": [
+   {
+    "n": "--gray-0",
+    "v": "#f8f9fa"
+   },
+   {
+    "n": "--gray-1",
+    "v": "#f1f3f5"
+   },
+   {
+    "n": "--gray-2",
+    "v": "#e9ecef"
+   },
+   {
+    "n": "--gray-3",
+    "v": "#dee2e6"
+   },
+   {
+    "n": "--gray-4",
+    "v": "#ced4da"
+   },
+   {
+    "n": "--gray-5",
+    "v": "#adb5bd"
+   },
+   {
+    "n": "--gray-6",
+    "v": "#868e96"
+   },
+   {
+    "n": "--gray-7",
+    "v": "#495057"
+   },
+   {
+    "n": "--gray-8",
+    "v": "#343a40"
+   },
+   {
+    "n": "--gray-9",
+    "v": "#212529"
+   },
+   {
+    "n": "--gray-10",
+    "v": "#16191d"
+   },
+   {
+    "n": "--gray-11",
+    "v": "#0d0f12"
+   },
+   {
+    "n": "--gray-12",
+    "v": "#030507"
+   },
+   {
+    "n": "--indigo-0",
+    "v": "#edf2ff"
+   },
+   {
+    "n": "--indigo-2",
+    "v": "#bac8ff"
+   },
+   {
+    "n": "--indigo-4",
+    "v": "#748ffc"
+   }
+  ],
+  "tokenCount": 49,
+  "colorCount": 22,
+  "interfaceTypes": [
+   "component",
+   "website"
+  ],
+  "classificationNote": "通用 CSS 变量原语库（颜色、尺寸、圆角、字体、缓动），不绑定具体产品界面。",
+  "origin": {
+   "name": "Open Props",
+   "url": "https://open-props.style/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021 Adam Argyle"
+  }
+ },
+ {
+  "slug": "ibm-carbon-g100",
+  "title": "IBM Carbon G100 Design System — Dark Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## IBM Carbon G100 Design System — Dark Theme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#0f62fe\n- 关键色板：背景 #161616 / 文字 #f4f4f4 / 边框 #525252 / 品牌 #0f62fe\n- 字体：IBM Plex Sans\n- 规模：45 tokens（34 色）",
+  "swatch": [
+   {
+    "n": "--cds-background",
+    "v": "#161616"
+   },
+   {
+    "n": "--cds-background-hover",
+    "v": "rgba(141, 141, 141, 0.16)"
+   },
+   {
+    "n": "--cds-background-selected",
+    "v": "rgba(141, 141, 141, 0.24)"
+   },
+   {
+    "n": "--cds-layer-01",
+    "v": "#262626"
+   },
+   {
+    "n": "--cds-layer-02",
+    "v": "#393939"
+   },
+   {
+    "n": "--cds-layer-accent-01",
+    "v": "#393939"
+   },
+   {
+    "n": "--cds-field-01",
+    "v": "#262626"
+   },
+   {
+    "n": "--cds-text-primary",
+    "v": "#f4f4f4"
+   },
+   {
+    "n": "--cds-text-secondary",
+    "v": "#c6c6c6"
+   },
+   {
+    "n": "--cds-text-placeholder",
+    "v": "rgba(244, 244, 244, 0.4)"
+   },
+   {
+    "n": "--cds-text-helper",
+    "v": "#a8a8a8"
+   },
+   {
+    "n": "--cds-text-on-color",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--cds-text-disabled",
+    "v": "rgba(244, 244, 244, 0.25)"
+   },
+   {
+    "n": "--cds-border-subtle-00",
+    "v": "#393939"
+   },
+   {
+    "n": "--cds-border-subtle-01",
+    "v": "#525252"
+   },
+   {
+    "n": "--cds-border-strong-01",
+    "v": "#6f6f6f"
+   }
+  ],
+  "tokenCount": 45,
+  "colorCount": 34,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "企业级 Web 应用设计系统，按官方 g100（暗色）主题取 token。",
+  "origin": {
+   "name": "IBM Carbon Design System",
+   "url": "https://carbondesignsystem.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2015 IBM Corp."
+  }
+ },
+ {
+  "slug": "github-primer-dark",
+  "title": "GitHub Primer Dark Design System — Dark Theme",
+  "services": [
+   "开发者"
+  ],
+  "tone": "dark",
+  "corpus": "## GitHub Primer Dark Design System — Dark Theme\n分类：开发者\n- 色调：暗色系\n- 主色：#238636\n- 关键色板：背景 #0d1117 / 文字 #f0f6fc / 边框 #3d444d / 品牌 #238636\n- 字体：Mona Sans VF\n- 规模：42 tokens（22 色）",
+  "swatch": [
+   {
+    "n": "--bgColor-default",
+    "v": "#0d1117"
+   },
+   {
+    "n": "--bgColor-muted",
+    "v": "#151b23"
+   },
+   {
+    "n": "--bgColor-inset",
+    "v": "#010409"
+   },
+   {
+    "n": "--bgColor-emphasis",
+    "v": "#3d444d"
+   },
+   {
+    "n": "--bgColor-accent-muted",
+    "v": "#388bfd1a"
+   },
+   {
+    "n": "--bgColor-accent-emphasis",
+    "v": "#1f6feb"
+   },
+   {
+    "n": "--bgColor-success-emphasis",
+    "v": "#238636"
+   },
+   {
+    "n": "--bgColor-danger-emphasis",
+    "v": "#da3633"
+   },
+   {
+    "n": "--bgColor-attention-emphasis",
+    "v": "#9e6a03"
+   },
+   {
+    "n": "--fgColor-default",
+    "v": "#f0f6fc"
+   },
+   {
+    "n": "--fgColor-muted",
+    "v": "#9198a1"
+   },
+   {
+    "n": "--fgColor-onEmphasis",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--fgColor-accent",
+    "v": "#4493f8"
+   },
+   {
+    "n": "--fgColor-success",
+    "v": "#3fb950"
+   },
+   {
+    "n": "--fgColor-danger",
+    "v": "#f85149"
+   },
+   {
+    "n": "--fgColor-attention",
+    "v": "#d29922"
+   }
+  ],
+  "tokenCount": 42,
+  "colorCount": 22,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "GitHub 产品界面的设计系统，按官方 dark 主题取 token。",
+  "origin": {
+   "name": "GitHub Primer Primitives",
+   "url": "https://primer.style/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2018 GitHub Inc."
+  }
+ },
+ {
+  "slug": "material-3-dark",
+  "title": "Material 3 Dark Design System — Baseline Dark",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Material 3 Dark Design System — Baseline Dark\n分类：APP 设计\n- 色调：暗色系\n- 主色：#d0bcff\n- 关键色板：背景 #141218 / 文字 #e6e0e9 / 边框 #49454f / 品牌 #d0bcff\n- 圆角尺度：4–28px（含全圆）\n- 字体：Roboto\n- 规模：30 tokens（22 色）",
+  "swatch": [
+   {
+    "n": "--md-sys-color-background",
+    "v": "#141218"
+   },
+   {
+    "n": "--md-sys-color-surface",
+    "v": "#141218"
+   },
+   {
+    "n": "--md-sys-color-surface-container-low",
+    "v": "#1d1b20"
+   },
+   {
+    "n": "--md-sys-color-surface-container",
+    "v": "#211f26"
+   },
+   {
+    "n": "--md-sys-color-surface-container-high",
+    "v": "#2b2930"
+   },
+   {
+    "n": "--md-sys-color-on-surface",
+    "v": "#e6e0e9"
+   },
+   {
+    "n": "--md-sys-color-on-surface-variant",
+    "v": "#cac4d0"
+   },
+   {
+    "n": "--md-sys-color-outline",
+    "v": "#938f99"
+   },
+   {
+    "n": "--md-sys-color-outline-variant",
+    "v": "#49454f"
+   },
+   {
+    "n": "--md-sys-color-primary",
+    "v": "#d0bcff"
+   },
+   {
+    "n": "--md-sys-color-on-primary",
+    "v": "#381e72"
+   },
+   {
+    "n": "--md-sys-color-primary-container",
+    "v": "#4f378b"
+   },
+   {
+    "n": "--md-sys-color-on-primary-container",
+    "v": "#eaddff"
+   },
+   {
+    "n": "--md-sys-color-secondary",
+    "v": "#ccc2dc"
+   },
+   {
+    "n": "--md-sys-color-secondary-container",
+    "v": "#4a4458"
+   },
+   {
+    "n": "--md-sys-color-tertiary",
+    "v": "#efb8c8"
+   }
+  ],
+  "tokenCount": 30,
+  "colorCount": 22,
+  "interfaceTypes": [
+   "mobile",
+   "webapp"
+  ],
+  "classificationNote": "Google Material 3 基线配色（深色），面向移动端与 Web 应用。",
+  "origin": {
+   "name": "Material Web (Material 3)",
+   "url": "https://m3.material.io/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2021 Google LLC"
+  }
+ },
+ {
+  "slug": "fluent-2",
+  "title": "Microsoft Fluent 2 Design System — Web Light Theme",
+  "services": [
+   "生产力工具"
+  ],
+  "tone": "light",
+  "corpus": "## Microsoft Fluent 2 Design System — Web Light Theme\n分类：生产力工具\n- 色调：亮色系\n- 主色：#0f6cbd\n- 关键色板：背景 #fafafa / 文字 #242424 / 边框 #e0e0e0 / 品牌 #0f6cbd\n- 圆角尺度：2–8px\n- 字体：Segoe UI\n- 规模：31 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--colorNeutralBackground1",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--colorNeutralBackground2",
+    "v": "#fafafa"
+   },
+   {
+    "n": "--colorNeutralBackground3",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--colorNeutralForeground1",
+    "v": "#242424"
+   },
+   {
+    "n": "--colorNeutralForeground2",
+    "v": "#424242"
+   },
+   {
+    "n": "--colorNeutralForeground3",
+    "v": "#616161"
+   },
+   {
+    "n": "--colorNeutralStroke1",
+    "v": "#d1d1d1"
+   },
+   {
+    "n": "--colorNeutralStroke2",
+    "v": "#e0e0e0"
+   },
+   {
+    "n": "--colorBrandBackground",
+    "v": "#0f6cbd"
+   },
+   {
+    "n": "--colorBrandBackgroundHover",
+    "v": "#115ea3"
+   },
+   {
+    "n": "--colorBrandForeground1",
+    "v": "#0f6cbd"
+   },
+   {
+    "n": "--colorNeutralForegroundOnBrand",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--colorStrokeFocus2",
+    "v": "#000000"
+   },
+   {
+    "n": "--colorStatusSuccessForeground1",
+    "v": "#0e700e"
+   },
+   {
+    "n": "--colorStatusDangerForeground1",
+    "v": "#b10e1c"
+   },
+   {
+    "n": "--colorStatusWarningForeground1",
+    "v": "#bc4b09"
+   }
+  ],
+  "tokenCount": 31,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "微软 Fluent 2 设计系统（Fluent UI React v9 的 webLightTheme），Office / Teams 等产品界面的基础。",
+  "origin": {
+   "name": "Microsoft Fluent 2 (Fluent UI React)",
+   "url": "https://fluent2.microsoft.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) Microsoft Corporation"
+  }
+ },
+ {
+  "slug": "ant-design",
+  "title": "Antd Design System — Ant Design 6 Default Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Antd Design System — Ant Design 6 Default Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#1677ff\n- 关键色板：背景 #f5f5f5 / 文字 rgba(0,0,0,0.88) / 边框 #f0f0f0 / 品牌 #1677ff\n- 圆角尺度：4–8px\n- 字体：-apple-system\n- 规模：32 tokens（17 色）",
+  "swatch": [
+   {
+    "n": "--ant-color-primary",
+    "v": "#1677ff"
+   },
+   {
+    "n": "--ant-color-primary-hover",
+    "v": "#4096ff"
+   },
+   {
+    "n": "--ant-color-bg-layout",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--ant-color-bg-container",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--ant-color-bg-elevated",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--ant-color-fill-secondary",
+    "v": "rgba(0,0,0,0.06)"
+   },
+   {
+    "n": "--ant-color-text",
+    "v": "rgba(0,0,0,0.88)"
+   },
+   {
+    "n": "--ant-color-text-secondary",
+    "v": "rgba(0,0,0,0.65)"
+   },
+   {
+    "n": "--ant-color-text-tertiary",
+    "v": "rgba(0,0,0,0.45)"
+   },
+   {
+    "n": "--ant-color-text-light-solid",
+    "v": "#fff"
+   },
+   {
+    "n": "--ant-color-border",
+    "v": "#d9d9d9"
+   },
+   {
+    "n": "--ant-color-border-secondary",
+    "v": "#f0f0f0"
+   },
+   {
+    "n": "--ant-color-success",
+    "v": "#52c41a"
+   },
+   {
+    "n": "--ant-color-error",
+    "v": "#ff4d4f"
+   },
+   {
+    "n": "--ant-color-warning",
+    "v": "#faad14"
+   },
+   {
+    "n": "--ant-color-info",
+    "v": "#1677ff"
+   }
+  ],
+  "tokenCount": 32,
+  "colorCount": 17,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "蚂蚁集团企业级中后台设计系统，取默认主题的设计 token（theme.getDesignToken）。",
+  "origin": {
+   "name": "Ant Design",
+   "url": "https://ant.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2015-present Ant UED"
+  }
+ },
+ {
+  "slug": "adobe-spectrum",
+  "title": "Adobe Spectrum Design System — Light Theme",
+  "services": [
+   "设计/工具"
+  ],
+  "tone": "light",
+  "corpus": "## Adobe Spectrum Design System — Light Theme\n分类：设计/工具\n- 色调：亮色系\n- 主色：rgb(59, 99, 251)\n- 关键色板：背景 rgb(248, 248, 248) / 文字 rgb(41, 41, 41) / 边框 rgb(218, 218, 218) / 品牌 rgb(59, 99, 251)\n- 圆角尺度：3–5px\n- 字体：Adobe Clean Spectrum VF\n- 规模：23 tokens（15 色）",
+  "swatch": [
+   {
+    "n": "--spectrum-background-base-color",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--spectrum-background-layer-1-color",
+    "v": "rgb(248, 248, 248)"
+   },
+   {
+    "n": "--spectrum-background-layer-2-color",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--spectrum-neutral-content-color-default",
+    "v": "rgb(41, 41, 41)"
+   },
+   {
+    "n": "--spectrum-neutral-subdued-content-color-default",
+    "v": "rgb(80, 80, 80)"
+   },
+   {
+    "n": "--spectrum-gray-200",
+    "v": "rgb(225, 225, 225)"
+   },
+   {
+    "n": "--spectrum-gray-300",
+    "v": "rgb(218, 218, 218)"
+   },
+   {
+    "n": "--spectrum-gray-400",
+    "v": "rgb(198, 198, 198)"
+   },
+   {
+    "n": "--spectrum-accent-background-color-default",
+    "v": "rgb(59, 99, 251)"
+   },
+   {
+    "n": "--spectrum-accent-content-color-default",
+    "v": "rgb(59, 99, 251)"
+   },
+   {
+    "n": "--spectrum-positive-visual-color",
+    "v": "rgb(7, 147, 85)"
+   },
+   {
+    "n": "--spectrum-negative-content-color-default",
+    "v": "rgb(215, 50, 32)"
+   },
+   {
+    "n": "--spectrum-notice-visual-color",
+    "v": "rgb(212, 91, 0)"
+   },
+   {
+    "n": "--spectrum-focus-indicator-color",
+    "v": "rgb(75, 117, 255)"
+   },
+   {
+    "n": "--spectrum-white",
+    "v": "rgb(255, 255, 255)"
+   }
+  ],
+  "tokenCount": 23,
+  "colorCount": 15,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Adobe 创意类产品的设计系统，按 light 主题、桌面尺度取 token。",
+  "origin": {
+   "name": "Adobe Spectrum",
+   "url": "https://spectrum.adobe.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2024 Adobe"
+  }
+ },
+ {
+  "slug": "atlassian",
+  "title": "Atlassian Design System — Light Theme",
+  "services": [
+   "生产力工具"
+  ],
+  "tone": "light",
+  "corpus": "## Atlassian Design System — Light Theme\n分类：生产力工具\n- 色调：亮色系\n- 主色：#1868DB\n- 关键色板：背景 #F8F8F8 / 文字 #292A2E / 边框 #0B120E24 / 品牌 #1868DB\n- 字体：Atlassian Sans\n- 规模：31 tokens（18 色）",
+  "swatch": [
+   {
+    "n": "--ds-text",
+    "v": "#292A2E"
+   },
+   {
+    "n": "--ds-text-subtle",
+    "v": "#505258"
+   },
+   {
+    "n": "--ds-text-subtlest",
+    "v": "#6B6E76"
+   },
+   {
+    "n": "--ds-text-inverse",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--ds-text-brand",
+    "v": "#1868DB"
+   },
+   {
+    "n": "--ds-text-success",
+    "v": "#4C6B1F"
+   },
+   {
+    "n": "--ds-text-danger",
+    "v": "#AE2E24"
+   },
+   {
+    "n": "--ds-text-warning",
+    "v": "#9E4C00"
+   },
+   {
+    "n": "--ds-surface",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--ds-surface-sunken",
+    "v": "#F8F8F8"
+   },
+   {
+    "n": "--ds-surface-raised",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--ds-border",
+    "v": "#0B120E24"
+   },
+   {
+    "n": "--ds-border-bold",
+    "v": "#7D818A"
+   },
+   {
+    "n": "--ds-border-focused",
+    "v": "#4688EC"
+   },
+   {
+    "n": "--ds-background-neutral",
+    "v": "#0515240F"
+   },
+   {
+    "n": "--ds-background-brand-bold",
+    "v": "#1868DB"
+   }
+  ],
+  "tokenCount": 31,
+  "colorCount": 18,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Jira / Confluence 等产品的设计系统，按 atlassian-light 主题取 token。",
+  "origin": {
+   "name": "Atlassian Design System",
+   "url": "https://atlassian.design/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2019 Atlassian Pty Ltd"
+  }
+ },
+ {
+  "slug": "fluent-2-dark",
+  "title": "Microsoft Fluent 2 Dark Design System — Web Dark Theme",
+  "services": [
+   "生产力工具"
+  ],
+  "tone": "dark",
+  "corpus": "## Microsoft Fluent 2 Dark Design System — Web Dark Theme\n分类：生产力工具\n- 色调：暗色系\n- 主色：#115ea3\n- 关键色板：背景 #1f1f1f / 文字 #ffffff / 边框 #525252 / 品牌 #115ea3\n- 圆角尺度：2–8px\n- 字体：Segoe UI\n- 规模：31 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--colorNeutralBackground1",
+    "v": "#292929"
+   },
+   {
+    "n": "--colorNeutralBackground2",
+    "v": "#1f1f1f"
+   },
+   {
+    "n": "--colorNeutralBackground3",
+    "v": "#141414"
+   },
+   {
+    "n": "--colorNeutralForeground1",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--colorNeutralForeground2",
+    "v": "#d6d6d6"
+   },
+   {
+    "n": "--colorNeutralForeground3",
+    "v": "#adadad"
+   },
+   {
+    "n": "--colorNeutralStroke1",
+    "v": "#666666"
+   },
+   {
+    "n": "--colorNeutralStroke2",
+    "v": "#525252"
+   },
+   {
+    "n": "--colorBrandBackground",
+    "v": "#115ea3"
+   },
+   {
+    "n": "--colorBrandBackgroundHover",
+    "v": "#0f6cbd"
+   },
+   {
+    "n": "--colorBrandForeground1",
+    "v": "#479ef5"
+   },
+   {
+    "n": "--colorNeutralForegroundOnBrand",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--colorStrokeFocus2",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--colorStatusSuccessForeground1",
+    "v": "#54b054"
+   },
+   {
+    "n": "--colorStatusDangerForeground1",
+    "v": "#dc626d"
+   },
+   {
+    "n": "--colorStatusWarningForeground1",
+    "v": "#faa06b"
+   }
+  ],
+  "tokenCount": 31,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "微软 Fluent 2 设计系统（Fluent UI React v9 的 webDarkTheme）。",
+  "origin": {
+   "name": "Microsoft Fluent 2 (Fluent UI React)",
+   "url": "https://fluent2.microsoft.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) Microsoft Corporation"
+  }
+ },
+ {
+  "slug": "ant-design-dark",
+  "title": "Antd Dark Design System — Ant Design 6 Dark Algorithm",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Antd Dark Design System — Ant Design 6 Dark Algorithm\n分类：Saas产品\n- 色调：暗色系\n- 主色：#1668dc\n- 关键色板：背景 #000000 / 文字 rgba(255,255,255,0.85) / 边框 #303030 / 品牌 #1668dc\n- 圆角尺度：4–8px\n- 字体：-apple-system\n- 规模：32 tokens（17 色）",
+  "swatch": [
+   {
+    "n": "--ant-color-primary",
+    "v": "#1668dc"
+   },
+   {
+    "n": "--ant-color-primary-hover",
+    "v": "#3c89e8"
+   },
+   {
+    "n": "--ant-color-bg-layout",
+    "v": "#000000"
+   },
+   {
+    "n": "--ant-color-bg-container",
+    "v": "#141414"
+   },
+   {
+    "n": "--ant-color-bg-elevated",
+    "v": "#1f1f1f"
+   },
+   {
+    "n": "--ant-color-fill-secondary",
+    "v": "rgba(255,255,255,0.12)"
+   },
+   {
+    "n": "--ant-color-text",
+    "v": "rgba(255,255,255,0.85)"
+   },
+   {
+    "n": "--ant-color-text-secondary",
+    "v": "rgba(255,255,255,0.65)"
+   },
+   {
+    "n": "--ant-color-text-tertiary",
+    "v": "rgba(255,255,255,0.45)"
+   },
+   {
+    "n": "--ant-color-text-light-solid",
+    "v": "#fff"
+   },
+   {
+    "n": "--ant-color-border",
+    "v": "#424242"
+   },
+   {
+    "n": "--ant-color-border-secondary",
+    "v": "#303030"
+   },
+   {
+    "n": "--ant-color-success",
+    "v": "#49aa19"
+   },
+   {
+    "n": "--ant-color-error",
+    "v": "#dc4446"
+   },
+   {
+    "n": "--ant-color-warning",
+    "v": "#d89614"
+   },
+   {
+    "n": "--ant-color-info",
+    "v": "#1668dc"
+   }
+  ],
+  "tokenCount": 32,
+  "colorCount": 17,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "蚂蚁集团企业级中后台设计系统，用官方 darkAlgorithm 生成的暗色设计 token。",
+  "origin": {
+   "name": "Ant Design",
+   "url": "https://ant.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2015-present Ant UED"
+  }
+ },
+ {
+  "slug": "adobe-spectrum-dark",
+  "title": "Adobe Spectrum Dark Design System — Dark Theme",
+  "services": [
+   "设计/工具"
+  ],
+  "tone": "dark",
+  "corpus": "## Adobe Spectrum Dark Design System — Dark Theme\n分类：设计/工具\n- 色调：暗色系\n- 主色：rgb(64, 105, 253)\n- 关键色板：背景 rgb(27, 27, 27) / 文字 rgb(219, 219, 219) / 边框 rgb(57, 57, 57) / 品牌 rgb(64, 105, 253)\n- 圆角尺度：3–5px\n- 字体：Adobe Clean Spectrum VF\n- 规模：23 tokens（15 色）",
+  "swatch": [
+   {
+    "n": "--spectrum-background-base-color",
+    "v": "rgb(17, 17, 17)"
+   },
+   {
+    "n": "--spectrum-background-layer-1-color",
+    "v": "rgb(27, 27, 27)"
+   },
+   {
+    "n": "--spectrum-background-layer-2-color",
+    "v": "rgb(34, 34, 34)"
+   },
+   {
+    "n": "--spectrum-neutral-content-color-default",
+    "v": "rgb(219, 219, 219)"
+   },
+   {
+    "n": "--spectrum-neutral-subdued-content-color-default",
+    "v": "rgb(175, 175, 175)"
+   },
+   {
+    "n": "--spectrum-gray-200",
+    "v": "rgb(50, 50, 50)"
+   },
+   {
+    "n": "--spectrum-gray-300",
+    "v": "rgb(57, 57, 57)"
+   },
+   {
+    "n": "--spectrum-gray-400",
+    "v": "rgb(68, 68, 68)"
+   },
+   {
+    "n": "--spectrum-accent-background-color-default",
+    "v": "rgb(64, 105, 253)"
+   },
+   {
+    "n": "--spectrum-accent-content-color-default",
+    "v": "rgb(86, 129, 255)"
+   },
+   {
+    "n": "--spectrum-positive-visual-color",
+    "v": "rgb(9, 157, 89)"
+   },
+   {
+    "n": "--spectrum-negative-content-color-default",
+    "v": "rgb(252, 67, 46)"
+   },
+   {
+    "n": "--spectrum-notice-visual-color",
+    "v": "rgb(224, 100, 0)"
+   },
+   {
+    "n": "--spectrum-focus-indicator-color",
+    "v": "rgb(64, 105, 253)"
+   },
+   {
+    "n": "--spectrum-white",
+    "v": "rgb(255, 255, 255)"
+   }
+  ],
+  "tokenCount": 23,
+  "colorCount": 15,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Adobe 创意类产品的设计系统，按 dark 主题、桌面尺度取 token。",
+  "origin": {
+   "name": "Adobe Spectrum",
+   "url": "https://spectrum.adobe.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2024 Adobe"
+  }
+ },
+ {
+  "slug": "atlassian-dark",
+  "title": "Atlassian Dark Design System — Dark Theme",
+  "services": [
+   "生产力工具"
+  ],
+  "tone": "dark",
+  "corpus": "## Atlassian Dark Design System — Dark Theme\n分类：生产力工具\n- 色调：暗色系\n- 主色：#669DF1\n- 关键色板：背景 #18191A / 文字 #CECFD2 / 边框 #E3E4F21F / 品牌 #669DF1\n- 字体：Atlassian Sans\n- 规模：31 tokens（18 色）",
+  "swatch": [
+   {
+    "n": "--ds-text",
+    "v": "#CECFD2"
+   },
+   {
+    "n": "--ds-text-subtle",
+    "v": "#A9ABAF"
+   },
+   {
+    "n": "--ds-text-subtlest",
+    "v": "#96999E"
+   },
+   {
+    "n": "--ds-text-inverse",
+    "v": "#1F1F21"
+   },
+   {
+    "n": "--ds-text-brand",
+    "v": "#669DF1"
+   },
+   {
+    "n": "--ds-text-success",
+    "v": "#B3DF72"
+   },
+   {
+    "n": "--ds-text-danger",
+    "v": "#FD9891"
+   },
+   {
+    "n": "--ds-text-warning",
+    "v": "#FBC828"
+   },
+   {
+    "n": "--ds-surface",
+    "v": "#1F1F21"
+   },
+   {
+    "n": "--ds-surface-sunken",
+    "v": "#18191A"
+   },
+   {
+    "n": "--ds-surface-raised",
+    "v": "#242528"
+   },
+   {
+    "n": "--ds-border",
+    "v": "#E3E4F21F"
+   },
+   {
+    "n": "--ds-border-bold",
+    "v": "#7E8188"
+   },
+   {
+    "n": "--ds-border-focused",
+    "v": "#8FB8F6"
+   },
+   {
+    "n": "--ds-background-neutral",
+    "v": "#CECED912"
+   },
+   {
+    "n": "--ds-background-brand-bold",
+    "v": "#669DF1"
+   }
+  ],
+  "tokenCount": 31,
+  "colorCount": 18,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Jira / Confluence 等产品的设计系统，按 atlassian-dark 主题取 token。",
+  "origin": {
+   "name": "Atlassian Design System",
+   "url": "https://atlassian.design/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright 2019 Atlassian Pty Ltd"
+  }
+ },
+ {
+  "slug": "radix-colors-dark",
+  "title": "Radix Colors Dark Design Kit — Slate & Indigo",
+  "services": [
+   "设计/工具"
+  ],
+  "tone": "dark",
+  "corpus": "## Radix Colors Dark Design Kit — Slate & Indigo\n分类：设计/工具\n- 色调：暗色系\n- 主色：#3e63dd\n- 关键色板：背景 #111113 / 文字 #edeef0 / 边框 #363a3f / 品牌 #3e63dd\n- 规模：33 tokens（33 色）",
+  "swatch": [
+   {
+    "n": "--slate-1",
+    "v": "#111113"
+   },
+   {
+    "n": "--slate-2",
+    "v": "#18191b"
+   },
+   {
+    "n": "--slate-3",
+    "v": "#212225"
+   },
+   {
+    "n": "--slate-4",
+    "v": "#272a2d"
+   },
+   {
+    "n": "--slate-5",
+    "v": "#2e3135"
+   },
+   {
+    "n": "--slate-6",
+    "v": "#363a3f"
+   },
+   {
+    "n": "--slate-7",
+    "v": "#43484e"
+   },
+   {
+    "n": "--slate-8",
+    "v": "#5a6169"
+   },
+   {
+    "n": "--slate-9",
+    "v": "#696e77"
+   },
+   {
+    "n": "--slate-10",
+    "v": "#777b84"
+   },
+   {
+    "n": "--slate-11",
+    "v": "#b0b4ba"
+   },
+   {
+    "n": "--slate-12",
+    "v": "#edeef0"
+   },
+   {
+    "n": "--indigo-1",
+    "v": "#11131f"
+   },
+   {
+    "n": "--indigo-2",
+    "v": "#141726"
+   },
+   {
+    "n": "--indigo-3",
+    "v": "#182449"
+   },
+   {
+    "n": "--indigo-4",
+    "v": "#1d2e62"
+   }
+  ],
+  "tokenCount": 33,
+  "colorCount": 33,
+  "interfaceTypes": [
+   "component"
+  ],
+  "classificationNote": "纯配色系统（12 阶暗色色阶），只含颜色 token，圆角与字体为预览页示意。",
+  "origin": {
+   "name": "Radix Colors",
+   "url": "https://www.radix-ui.com/colors",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021 Radix"
+  }
+ },
+ {
+  "slug": "ionic",
+  "title": "Ionic Design System — iOS Light",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Ionic Design System — iOS Light\n分类：APP 设计\n- 色调：亮色系\n- 主色：#0054e9\n- 关键色板：背景 #f4f5f8 / 文字 #000000 / 边框 #c8c7cc / 品牌 #0054e9\n- 字体：-apple-system\n- 规模：17 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--ion-background-color",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--ion-text-color",
+    "v": "#000000"
+   },
+   {
+    "n": "--ion-color-primary",
+    "v": "#0054e9"
+   },
+   {
+    "n": "--ion-color-secondary",
+    "v": "#0163aa"
+   },
+   {
+    "n": "--ion-color-tertiary",
+    "v": "#6030ff"
+   },
+   {
+    "n": "--ion-color-success",
+    "v": "#2dd55b"
+   },
+   {
+    "n": "--ion-color-warning",
+    "v": "#ffc409"
+   },
+   {
+    "n": "--ion-color-danger",
+    "v": "#c5000f"
+   },
+   {
+    "n": "--ion-color-medium",
+    "v": "#636469"
+   },
+   {
+    "n": "--ion-color-light",
+    "v": "#f4f5f8"
+   },
+   {
+    "n": "--ion-color-dark",
+    "v": "#222428"
+   },
+   {
+    "n": "--ion-color-primary-contrast",
+    "v": "#fff"
+   },
+   {
+    "n": "--ion-color-primary-shade",
+    "v": "#004acd"
+   },
+   {
+    "n": "--ion-color-primary-tint",
+    "v": "#1a65eb"
+   },
+   {
+    "n": "--ion-border-color",
+    "v": "#c8c7cc"
+   },
+   {
+    "n": "--ion-toolbar-background",
+    "v": "#f7f7f7"
+   }
+  ],
+  "tokenCount": 17,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Ionic 移动端 UI 框架的默认浅色主题（iOS 模式），背景/文字/边框取官方组件 CSS 的回退默认值。",
+  "origin": {
+   "name": "Ionic Framework",
+   "url": "https://ionicframework.com/docs/theming/basics",
+   "license": "MIT",
+   "attribution": "Copyright 2015-present Drifty Co."
+  }
+ },
+ {
+  "slug": "ionic-dark",
+  "title": "Ionic Dark Design System — iOS Dark",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Ionic Dark Design System — iOS Dark\n分类：APP 设计\n- 色调：暗色系\n- 主色：#4d8dff\n- 关键色板：背景 #000000 / 文字 #ffffff / 边框 #404040 / 品牌 #4d8dff\n- 字体：-apple-system\n- 规模：19 tokens（18 色）",
+  "swatch": [
+   {
+    "n": "--ion-background-color",
+    "v": "#000000"
+   },
+   {
+    "n": "--ion-text-color",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--ion-color-primary",
+    "v": "#4d8dff"
+   },
+   {
+    "n": "--ion-color-secondary",
+    "v": "#46b1ff"
+   },
+   {
+    "n": "--ion-color-tertiary",
+    "v": "#8482fb"
+   },
+   {
+    "n": "--ion-color-success",
+    "v": "#2dd55b"
+   },
+   {
+    "n": "--ion-color-warning",
+    "v": "#ffce31"
+   },
+   {
+    "n": "--ion-color-danger",
+    "v": "#f24c58"
+   },
+   {
+    "n": "--ion-color-medium",
+    "v": "#989aa2"
+   },
+   {
+    "n": "--ion-color-light",
+    "v": "#222428"
+   },
+   {
+    "n": "--ion-color-dark",
+    "v": "#f4f5f8"
+   },
+   {
+    "n": "--ion-color-primary-contrast",
+    "v": "#000"
+   },
+   {
+    "n": "--ion-color-primary-shade",
+    "v": "#447ce0"
+   },
+   {
+    "n": "--ion-color-primary-tint",
+    "v": "#5f98ff"
+   },
+   {
+    "n": "--ion-card-background",
+    "v": "#1c1c1d"
+   },
+   {
+    "n": "--ion-item-background",
+    "v": "#000000"
+   }
+  ],
+  "tokenCount": 19,
+  "colorCount": 18,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Ionic 移动端 UI 框架的官方暗色调色板（dark.always，iOS 模式）。",
+  "origin": {
+   "name": "Ionic Framework",
+   "url": "https://ionicframework.com/docs/theming/dark-mode",
+   "license": "MIT",
+   "attribution": "Copyright 2015-present Drifty Co."
+  }
+ },
+ {
+  "slug": "antd-mobile",
+  "title": "Antd Mobile Design System — Default Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Antd Mobile Design System — Default Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#1677ff\n- 关键色板：背景 #f5f5f5 / 文字 #333333 / 边框 #eeeeee / 品牌 #1677ff\n- 圆角尺度：4–12px\n- 字体：13px\n- 规模：19 tokens（13 色）",
+  "swatch": [
+   {
+    "n": "--adm-color-background",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--adm-color-box",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--adm-color-text",
+    "v": "#333333"
+   },
+   {
+    "n": "--adm-color-text-secondary",
+    "v": "#666666"
+   },
+   {
+    "n": "--adm-color-weak",
+    "v": "#999999"
+   },
+   {
+    "n": "--adm-color-border",
+    "v": "#eeeeee"
+   },
+   {
+    "n": "--adm-color-primary",
+    "v": "#1677ff"
+   },
+   {
+    "n": "--adm-color-success",
+    "v": "#00b578"
+   },
+   {
+    "n": "--adm-color-warning",
+    "v": "#ff8f1f"
+   },
+   {
+    "n": "--adm-color-danger",
+    "v": "#ff3141"
+   },
+   {
+    "n": "--adm-color-fill-content",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--adm-color-text-light-solid",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--adm-color-white",
+    "v": "#ffffff"
+   }
+  ],
+  "tokenCount": 19,
+  "colorCount": 13,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "蚂蚁集团移动端组件库 Ant Design Mobile 5 的默认主题变量。",
+  "origin": {
+   "name": "Ant Design Mobile",
+   "url": "https://mobile.ant.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2016-present Alipay.com"
+  }
+ },
+ {
+  "slug": "antd-mobile-dark",
+  "title": "Antd Mobile Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Antd Mobile Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：#3086ff\n- 关键色板：背景 #0a0a0a / 文字 #e6e6e6 / 边框 #2b2b2b / 品牌 #3086ff\n- 圆角尺度：4–12px\n- 字体：13px\n- 规模：19 tokens（13 色）",
+  "swatch": [
+   {
+    "n": "--adm-color-background",
+    "v": "#1a1a1a"
+   },
+   {
+    "n": "--adm-color-box",
+    "v": "#0a0a0a"
+   },
+   {
+    "n": "--adm-color-text",
+    "v": "#e6e6e6"
+   },
+   {
+    "n": "--adm-color-text-secondary",
+    "v": "#b3b3b3"
+   },
+   {
+    "n": "--adm-color-weak",
+    "v": "#808080"
+   },
+   {
+    "n": "--adm-color-border",
+    "v": "#2b2b2b"
+   },
+   {
+    "n": "--adm-color-primary",
+    "v": "#3086ff"
+   },
+   {
+    "n": "--adm-color-success",
+    "v": "#34b368"
+   },
+   {
+    "n": "--adm-color-warning",
+    "v": "#ffa930"
+   },
+   {
+    "n": "--adm-color-danger",
+    "v": "#ff4a58"
+   },
+   {
+    "n": "--adm-color-fill-content",
+    "v": "#0a0a0a"
+   },
+   {
+    "n": "--adm-color-text-light-solid",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--adm-color-white",
+    "v": "#ffffff"
+   }
+  ],
+  "tokenCount": 19,
+  "colorCount": 13,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Ant Design Mobile 5 官方暗色模式变量（data-prefers-color-scheme=dark）。",
+  "origin": {
+   "name": "Ant Design Mobile",
+   "url": "https://mobile.ant.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2016-present Alipay.com"
+  }
+ },
+ {
+  "slug": "vant",
+  "title": "Vant 4 Design System — Default Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Vant 4 Design System — Default Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#1989fa\n- 关键色板：背景 #f7f8fa / 文字 #323233 / 边框 #ebedf0 / 品牌 #1989fa\n- 圆角尺度：2–8px（含全圆）\n- 字体：-apple-system\n- 规模：30 tokens（21 色）",
+  "swatch": [
+   {
+    "n": "--van-background",
+    "v": "#f7f8fa"
+   },
+   {
+    "n": "--van-background-2",
+    "v": "#fff"
+   },
+   {
+    "n": "--van-background-3",
+    "v": "#fff"
+   },
+   {
+    "n": "--van-text-color",
+    "v": "#323233"
+   },
+   {
+    "n": "--van-text-color-2",
+    "v": "#969799"
+   },
+   {
+    "n": "--van-text-color-3",
+    "v": "#c8c9cc"
+   },
+   {
+    "n": "--van-border-color",
+    "v": "#ebedf0"
+   },
+   {
+    "n": "--van-primary-color",
+    "v": "#1989fa"
+   },
+   {
+    "n": "--van-success-color",
+    "v": "#07c160"
+   },
+   {
+    "n": "--van-danger-color",
+    "v": "#ee0a24"
+   },
+   {
+    "n": "--van-warning-color",
+    "v": "#ff976a"
+   },
+   {
+    "n": "--van-white",
+    "v": "#fff"
+   },
+   {
+    "n": "--van-gray-1",
+    "v": "#f7f8fa"
+   },
+   {
+    "n": "--van-gray-8",
+    "v": "#323233"
+   },
+   {
+    "n": "--van-gray-6",
+    "v": "#969799"
+   },
+   {
+    "n": "--van-gray-5",
+    "v": "#c8c9cc"
+   }
+  ],
+  "tokenCount": 30,
+  "colorCount": 21,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "有赞移动端组件库 Vant 4 的默认主题变量。",
+  "origin": {
+   "name": "Vant",
+   "url": "https://vant-ui.github.io/vant/",
+   "license": "MIT",
+   "attribution": "Copyright (c) Youzan"
+  }
+ },
+ {
+  "slug": "vant-dark",
+  "title": "Vant 4 Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Vant 4 Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：#1989fa\n- 关键色板：背景 #000 / 文字 #f5f5f5 / 边框 #3a3a3c / 品牌 #1989fa\n- 圆角尺度：2–8px（含全圆）\n- 字体：-apple-system\n- 规模：25 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--van-background",
+    "v": "#000"
+   },
+   {
+    "n": "--van-background-2",
+    "v": "#1c1c1e"
+   },
+   {
+    "n": "--van-background-3",
+    "v": "#37363b"
+   },
+   {
+    "n": "--van-text-color",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--van-text-color-2",
+    "v": "#707070"
+   },
+   {
+    "n": "--van-text-color-3",
+    "v": "#4d4d4d"
+   },
+   {
+    "n": "--van-border-color",
+    "v": "#3a3a3c"
+   },
+   {
+    "n": "--van-primary-color",
+    "v": "#1989fa"
+   },
+   {
+    "n": "--van-success-color",
+    "v": "#07c160"
+   },
+   {
+    "n": "--van-danger-color",
+    "v": "#ee0a24"
+   },
+   {
+    "n": "--van-warning-color",
+    "v": "#ff976a"
+   },
+   {
+    "n": "--van-white",
+    "v": "#fff"
+   },
+   {
+    "n": "--van-blue",
+    "v": "#1989fa"
+   },
+   {
+    "n": "--van-green",
+    "v": "#07c160"
+   },
+   {
+    "n": "--van-red",
+    "v": "#ee0a24"
+   },
+   {
+    "n": "--van-orange",
+    "v": "#ff976a"
+   }
+  ],
+  "tokenCount": 25,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Vant 4 官方暗色主题（van-theme-dark 覆盖默认变量）。",
+  "origin": {
+   "name": "Vant",
+   "url": "https://vant-ui.github.io/vant/",
+   "license": "MIT",
+   "attribution": "Copyright (c) Youzan"
+  }
+ },
+ {
+  "slug": "tdesign-mobile",
+  "title": "TDesign Mobile Design System — Light Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## TDesign Mobile Design System — Light Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#0052d9\n- 关键色板：背景 #f3f3f3 / 文字 rgba(0, 0, 0, 0.9) / 边框 #dcdcdc / 品牌 #0052d9\n- 圆角尺度：3–12px\n- 字体：PingFang SC\n- 规模：29 tokens（24 色）",
+  "swatch": [
+   {
+    "n": "--td-bg-color-page",
+    "v": "#f3f3f3"
+   },
+   {
+    "n": "--td-bg-color-container",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--td-bg-color-secondarycontainer",
+    "v": "#f3f3f3"
+   },
+   {
+    "n": "--td-text-color-primary",
+    "v": "rgba(0, 0, 0, 0.9)"
+   },
+   {
+    "n": "--td-text-color-secondary",
+    "v": "rgba(0, 0, 0, 0.6)"
+   },
+   {
+    "n": "--td-text-color-placeholder",
+    "v": "rgba(0, 0, 0, 0.4)"
+   },
+   {
+    "n": "--td-component-border",
+    "v": "#dcdcdc"
+   },
+   {
+    "n": "--td-brand-color",
+    "v": "#0052d9"
+   },
+   {
+    "n": "--td-brand-color-light",
+    "v": "#f2f3ff"
+   },
+   {
+    "n": "--td-success-color",
+    "v": "#2ba471"
+   },
+   {
+    "n": "--td-error-color",
+    "v": "#d54941"
+   },
+   {
+    "n": "--td-warning-color",
+    "v": "#e37318"
+   },
+   {
+    "n": "--td-text-color-anti",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--td-gray-color-1",
+    "v": "#f3f3f3"
+   },
+   {
+    "n": "--td-font-white-1",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--td-font-gray-1",
+    "v": "rgba(0, 0, 0, 0.9)"
+   }
+  ],
+  "tokenCount": 29,
+  "colorCount": 24,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "腾讯 TDesign 移动端组件库的浅色主题 token。",
+  "origin": {
+   "name": "TDesign Mobile",
+   "url": "https://tdesign.tencent.com/mobile-vue/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021-present TDesign"
+  }
+ },
+ {
+  "slug": "tdesign-mobile-dark",
+  "title": "TDesign Mobile Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## TDesign Mobile Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：#4582e6\n- 关键色板：背景 #181818 / 文字 rgba(255, 255, 255, 0.9) / 边框 #5e5e5e / 品牌 #4582e6\n- 圆角尺度：3–12px\n- 字体：PingFang SC\n- 规模：30 tokens（25 色）",
+  "swatch": [
+   {
+    "n": "--td-bg-color-page",
+    "v": "#181818"
+   },
+   {
+    "n": "--td-bg-color-container",
+    "v": "#242424"
+   },
+   {
+    "n": "--td-bg-color-secondarycontainer",
+    "v": "#2c2c2c"
+   },
+   {
+    "n": "--td-text-color-primary",
+    "v": "rgba(255, 255, 255, 0.9)"
+   },
+   {
+    "n": "--td-text-color-secondary",
+    "v": "rgba(255, 255, 255, 0.55)"
+   },
+   {
+    "n": "--td-text-color-placeholder",
+    "v": "rgba(255, 255, 255, 0.35)"
+   },
+   {
+    "n": "--td-component-border",
+    "v": "#5e5e5e"
+   },
+   {
+    "n": "--td-brand-color",
+    "v": "#4582e6"
+   },
+   {
+    "n": "--td-brand-color-light",
+    "v": "#1b2f51"
+   },
+   {
+    "n": "--td-success-color",
+    "v": "#059465"
+   },
+   {
+    "n": "--td-error-color",
+    "v": "#c64751"
+   },
+   {
+    "n": "--td-warning-color",
+    "v": "#cf6e2d"
+   },
+   {
+    "n": "--td-text-color-anti",
+    "v": "rgba(255, 255, 255, 0.9)"
+   },
+   {
+    "n": "--td-gray-color-14",
+    "v": "#181818"
+   },
+   {
+    "n": "--td-gray-color-13",
+    "v": "#242424"
+   },
+   {
+    "n": "--td-gray-color-12",
+    "v": "#2c2c2c"
+   }
+  ],
+  "tokenCount": 30,
+  "colorCount": 25,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "腾讯 TDesign 移动端组件库的暗色主题 token。",
+  "origin": {
+   "name": "TDesign Mobile",
+   "url": "https://tdesign.tencent.com/mobile-vue/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021-present TDesign"
+  }
+ },
+ {
+  "slug": "weui",
+  "title": "WeUI Design System — Light Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## WeUI Design System — Light Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#07c160\n- 关键色板：背景 #ededed / 文字 rgba(0, 0, 0, 0.9) / 边框 rgba(0, 0, 0, 0.1) / 品牌 #07c160\n- 字体：system-ui\n- 规模：17 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--weui-BG-0",
+    "v": "#ededed"
+   },
+   {
+    "n": "--weui-BG-1",
+    "v": "#f7f7f7"
+   },
+   {
+    "n": "--weui-BG-2",
+    "v": "#fff"
+   },
+   {
+    "n": "--weui-BG-5",
+    "v": "#fff"
+   },
+   {
+    "n": "--weui-FG-0",
+    "v": "rgba(0, 0, 0, 0.9)"
+   },
+   {
+    "n": "--weui-FG-1",
+    "v": "rgba(0, 0, 0, 0.55)"
+   },
+   {
+    "n": "--weui-FG-2",
+    "v": "rgba(0, 0, 0, 0.3)"
+   },
+   {
+    "n": "--weui-SEPARATOR-0",
+    "v": "rgba(0, 0, 0, 0.1)"
+   },
+   {
+    "n": "--weui-BRAND",
+    "v": "#07c160"
+   },
+   {
+    "n": "--weui-RED",
+    "v": "#fa5151"
+   },
+   {
+    "n": "--weui-ORANGE",
+    "v": "#fa9d3b"
+   },
+   {
+    "n": "--weui-GREEN",
+    "v": "#91d300"
+   },
+   {
+    "n": "--weui-BLUE",
+    "v": "#10aeff"
+   },
+   {
+    "n": "--weui-LINK",
+    "v": "#576b95"
+   },
+   {
+    "n": "--weui-WHITE",
+    "v": "#fff"
+   },
+   {
+    "n": "--weui-OVERLAY",
+    "v": "rgba(0, 0, 0, 0.5)"
+   }
+  ],
+  "tokenCount": 17,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "微信官方 WeUI 的浅色主题；WeUI 没有圆角变量，预览里的圆角是示意。",
+  "origin": {
+   "name": "WeUI",
+   "url": "https://weui.io/",
+   "license": "MIT",
+   "attribution": "Copyright (C) 2017 THL A29 Limited, a Tencent company"
+  }
+ },
+ {
+  "slug": "weui-dark",
+  "title": "WeUI Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## WeUI Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：#07c160\n- 关键色板：背景 #111 / 文字 rgba(255, 255, 255, 0.8) / 边框 rgba(255, 255, 255, 0.05) / 品牌 #07c160\n- 字体：system-ui\n- 规模：17 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--weui-BG-0",
+    "v": "#111"
+   },
+   {
+    "n": "--weui-BG-1",
+    "v": "#1e1e1e"
+   },
+   {
+    "n": "--weui-BG-2",
+    "v": "#191919"
+   },
+   {
+    "n": "--weui-BG-5",
+    "v": "#2c2c2c"
+   },
+   {
+    "n": "--weui-FG-0",
+    "v": "rgba(255, 255, 255, 0.8)"
+   },
+   {
+    "n": "--weui-FG-1",
+    "v": "rgba(255, 255, 255, 0.5)"
+   },
+   {
+    "n": "--weui-FG-2",
+    "v": "rgba(255, 255, 255, 0.3)"
+   },
+   {
+    "n": "--weui-SEPARATOR-0",
+    "v": "rgba(255, 255, 255, 0.05)"
+   },
+   {
+    "n": "--weui-BRAND",
+    "v": "#07c160"
+   },
+   {
+    "n": "--weui-RED",
+    "v": "#fa5151"
+   },
+   {
+    "n": "--weui-ORANGE",
+    "v": "#c87d2f"
+   },
+   {
+    "n": "--weui-GREEN",
+    "v": "#74a800"
+   },
+   {
+    "n": "--weui-BLUE",
+    "v": "#10aeff"
+   },
+   {
+    "n": "--weui-LINK",
+    "v": "#7d90a9"
+   },
+   {
+    "n": "--weui-WHITE",
+    "v": "rgba(255, 255, 255, 0.8)"
+   },
+   {
+    "n": "--weui-OVERLAY",
+    "v": "rgba(0, 0, 0, 0.8)"
+   }
+  ],
+  "tokenCount": 17,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "微信官方 WeUI 的暗色主题（data-weui-theme=dark）；圆角为预览示意。",
+  "origin": {
+   "name": "WeUI",
+   "url": "https://weui.io/",
+   "license": "MIT",
+   "attribution": "Copyright (C) 2017 THL A29 Limited, a Tencent company"
+  }
+ },
+ {
+  "slug": "vkui",
+  "title": "VKUI Design System — iOS Light",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## VKUI Design System — iOS Light\n分类：APP 设计\n- 色调：亮色系\n- 主色：#2688eb\n- 关键色板：背景 #ebedf0 / 文字 #000 / 边框 #d7d8d9 / 品牌 #2688eb\n- 圆角尺度：10–12px\n- 字体：-apple-system\n- 规模：15 tokens（12 色）",
+  "swatch": [
+   {
+    "n": "--vkui--color_background",
+    "v": "#ebedf0"
+   },
+   {
+    "n": "--vkui--color_background_content",
+    "v": "#fff"
+   },
+   {
+    "n": "--vkui--color_background_secondary",
+    "v": "#f5f5f5"
+   },
+   {
+    "n": "--vkui--color_text_primary",
+    "v": "#000"
+   },
+   {
+    "n": "--vkui--color_text_secondary",
+    "v": "#818c99"
+   },
+   {
+    "n": "--vkui--color_separator_primary",
+    "v": "#d7d8d9"
+   },
+   {
+    "n": "--vkui--color_background_accent",
+    "v": "#2688eb"
+   },
+   {
+    "n": "--vkui--color_text_accent",
+    "v": "#2688eb"
+   },
+   {
+    "n": "--vkui--color_text_contrast",
+    "v": "#fff"
+   },
+   {
+    "n": "--vkui--color_background_positive",
+    "v": "#4bb34b"
+   },
+   {
+    "n": "--vkui--color_background_negative",
+    "v": "#e64646"
+   },
+   {
+    "n": "--vkui--color_icon_warning",
+    "v": "#f8a01c"
+   }
+  ],
+  "tokenCount": 15,
+  "colorCount": 12,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "VK 移动端与 Mini Apps 的 UI 库 VKUI，按 iOS 平台浅色主题取有效变量。",
+  "origin": {
+   "name": "VKUI",
+   "url": "https://vkcom.github.io/VKUI/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2017-present, VK LLC."
+  }
+ },
+ {
+  "slug": "vkui-dark",
+  "title": "VKUI Dark Design System — iOS Dark",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## VKUI Dark Design System — iOS Dark\n分类：APP 设计\n- 色调：暗色系\n- 主色：#529ef4\n- 关键色板：背景 #0a0a0a / 文字 #e1e3e6 / 边框 #363738 / 品牌 #529ef4\n- 圆角尺度：10–12px\n- 字体：-apple-system\n- 规模：15 tokens（12 色）",
+  "swatch": [
+   {
+    "n": "--vkui--color_background",
+    "v": "#0a0a0a"
+   },
+   {
+    "n": "--vkui--color_background_content",
+    "v": "#19191a"
+   },
+   {
+    "n": "--vkui--color_background_secondary",
+    "v": "#232324"
+   },
+   {
+    "n": "--vkui--color_text_primary",
+    "v": "#e1e3e6"
+   },
+   {
+    "n": "--vkui--color_text_secondary",
+    "v": "#76787a"
+   },
+   {
+    "n": "--vkui--color_separator_primary",
+    "v": "#363738"
+   },
+   {
+    "n": "--vkui--color_background_accent",
+    "v": "#529ef4"
+   },
+   {
+    "n": "--vkui--color_text_accent",
+    "v": "#529ef4"
+   },
+   {
+    "n": "--vkui--color_text_contrast",
+    "v": "#fff"
+   },
+   {
+    "n": "--vkui--color_background_positive",
+    "v": "#4bb34b"
+   },
+   {
+    "n": "--vkui--color_background_negative",
+    "v": "#ff5c5c"
+   },
+   {
+    "n": "--vkui--color_icon_warning",
+    "v": "#edb055"
+   }
+  ],
+  "tokenCount": 15,
+  "colorCount": 12,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "VK 移动端与 Mini Apps 的 UI 库 VKUI，按 iOS 平台暗色主题取有效变量。",
+  "origin": {
+   "name": "VKUI",
+   "url": "https://vkcom.github.io/VKUI/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2017-present, VK LLC."
+  }
+ },
+ {
+  "slug": "telegram-ui",
+  "title": "Telegram UI Design System — Light Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Telegram UI Design System — Light Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#007aff\n- 关键色板：背景 #efeff4 / 文字 #000 / 品牌 #007aff\n- 字体：system-ui\n- 规模：13 tokens（11 色）",
+  "swatch": [
+   {
+    "n": "--tgui--bg_color",
+    "v": "#fff"
+   },
+   {
+    "n": "--tgui--secondary_bg_color",
+    "v": "#efeff4"
+   },
+   {
+    "n": "--tgui--section_bg_color",
+    "v": "#fff"
+   },
+   {
+    "n": "--tgui--text_color",
+    "v": "#000"
+   },
+   {
+    "n": "--tgui--hint_color",
+    "v": "#707579"
+   },
+   {
+    "n": "--tgui--subtitle_text_color",
+    "v": "#707579"
+   },
+   {
+    "n": "--tgui--link_color",
+    "v": "#007aff"
+   },
+   {
+    "n": "--tgui--button_color",
+    "v": "#007aff"
+   },
+   {
+    "n": "--tgui--button_text_color",
+    "v": "#fff"
+   },
+   {
+    "n": "--tgui--accent_text_color",
+    "v": "#007aff"
+   },
+   {
+    "n": "--tgui--destructive_text_color",
+    "v": "#e53935"
+   }
+  ],
+  "tokenCount": 13,
+  "colorCount": 11,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Telegram Mini Apps 的组件库；颜色取包里写死的回退默认值（即 Telegram 浅色主题，运行时会被 Telegram 客户端的主题覆盖），无暗色；包里没有边框、成功/警示色，预览里这几项是示意。",
+  "origin": {
+   "name": "Telegram UI",
+   "url": "https://tgui.xelene.me/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2024 XeleneStudio"
+  }
+ },
+ {
+  "slug": "zarm",
+  "title": "Zarm Design System — Default Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Zarm Design System — Default Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：hsl(156, 100%, 36.9%)\n- 关键色板：背景 #f2f2f2 / 文字 #343434 / 边框 #e6e6e6 / 品牌 hsl(156, 100%, 36.9%)\n- 圆角尺度：4–8px\n- 字体：14px\n- 规模：15 tokens（11 色）",
+  "swatch": [
+   {
+    "n": "--za-background-color",
+    "v": "#fff"
+   },
+   {
+    "n": "--za-background-disabled",
+    "v": "#f2f2f2"
+   },
+   {
+    "n": "--za-color-text",
+    "v": "#343434"
+   },
+   {
+    "n": "--za-color-text-caption",
+    "v": "#909090"
+   },
+   {
+    "n": "--za-border-color",
+    "v": "rgba(60, 60, 67, 0.36)"
+   },
+   {
+    "n": "--za-border-disabled",
+    "v": "#e6e6e6"
+   },
+   {
+    "n": "--za-theme-primary",
+    "v": "hsl(156, 100%, 36.9%)"
+   },
+   {
+    "n": "--za-theme-success",
+    "v": "hsl(156, 100%, 36.9%)"
+   },
+   {
+    "n": "--za-theme-warning",
+    "v": "hsl(31, 83.1%, 55.9%)"
+   },
+   {
+    "n": "--za-theme-danger",
+    "v": "hsl(0, 100%, 65.7%)"
+   },
+   {
+    "n": "--za-color-text-inverse",
+    "v": "#fff"
+   }
+  ],
+  "tokenCount": 15,
+  "colorCount": 11,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "众安科技移动端组件库 Zarm 的默认主题变量，包内无暗色变量。",
+  "origin": {
+   "name": "Zarm",
+   "url": "https://zarm.design/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2017 ZhonganTech"
+  }
+ },
+ {
+  "slug": "varlet",
+  "title": "Varlet Design System — Light Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Varlet Design System — Light Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：hsla(220, 99%, 61%, 1)\n- 关键色板：背景 hsla(0, 0%, 100%, 1) / 文字 hsla(0, 0%, 20%, 1) / 边框 hsla(0, 0%, 0%, 0.12) / 品牌 hsla(220, 99%, 61%, 1)\n- 字体：14px\n- 规模：26 tokens（12 色）",
+  "swatch": [
+   {
+    "n": "--color-body",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-text",
+    "v": "hsla(0, 0%, 20%, 1)"
+   },
+   {
+    "n": "--color-primary",
+    "v": "hsla(220, 99%, 61%, 1)"
+   },
+   {
+    "n": "--color-on-primary",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-success",
+    "v": "hsla(164, 100%, 38%, 1)"
+   },
+   {
+    "n": "--color-danger",
+    "v": "hsla(4, 90%, 58%, 1)"
+   },
+   {
+    "n": "--color-warning",
+    "v": "hsla(37, 100%, 50%, 1)"
+   },
+   {
+    "n": "--color-info",
+    "v": "hsla(196, 100%, 47%, 1)"
+   },
+   {
+    "n": "--color-outline",
+    "v": "hsla(0, 0%, 0%, 0.12)"
+   },
+   {
+    "n": "--color-surface-container",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-surface-container-low",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-on-surface-variant",
+    "v": "hsla(0, 0%, 53%, 1)"
+   }
+  ],
+  "tokenCount": 26,
+  "colorCount": 12,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Varlet（Vue 3 的 Material 风格移动端组件库）的默认浅色主题。",
+  "origin": {
+   "name": "Varlet",
+   "url": "https://varletjs.org/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2024 varletjs"
+  }
+ },
+ {
+  "slug": "varlet-dark",
+  "title": "Varlet Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Varlet Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：hsla(224, 99%, 64%, 1)\n- 关键色板：背景 hsla(0, 0%, 12%, 1) / 文字 hsla(0, 0%, 100%, 1) / 边框 hsla(0, 0%, 100%, 0.2) / 品牌 hsla(224, 99%, 64%, 1)\n- 字体：14px\n- 规模：26 tokens（12 色）",
+  "swatch": [
+   {
+    "n": "--color-body",
+    "v": "hsla(0, 0%, 12%, 1)"
+   },
+   {
+    "n": "--color-text",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-primary",
+    "v": "hsla(224, 99%, 64%, 1)"
+   },
+   {
+    "n": "--color-on-primary",
+    "v": "hsla(0, 0%, 100%, 1)"
+   },
+   {
+    "n": "--color-success",
+    "v": "hsla(162, 85%, 42%, 1)"
+   },
+   {
+    "n": "--color-danger",
+    "v": "hsla(1, 83%, 63%, 1)"
+   },
+   {
+    "n": "--color-warning",
+    "v": "hsla(32, 100%, 50%, 1)"
+   },
+   {
+    "n": "--color-info",
+    "v": "hsla(197, 87%, 50%, 1)"
+   },
+   {
+    "n": "--color-outline",
+    "v": "hsla(0, 0%, 100%, 0.2)"
+   },
+   {
+    "n": "--color-surface-container",
+    "v": "hsla(0, 0%, 12%, 1)"
+   },
+   {
+    "n": "--color-surface-container-low",
+    "v": "hsla(0, 0%, 12%, 1)"
+   },
+   {
+    "n": "--color-on-surface-variant",
+    "v": "hsla(0, 0%, 100%, 1)"
+   }
+  ],
+  "tokenCount": 26,
+  "colorCount": 12,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Varlet 官方暗色主题（themes/dark）。",
+  "origin": {
+   "name": "Varlet",
+   "url": "https://varletjs.org/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2024 varletjs"
+  }
+ },
+ {
+  "slug": "framework7",
+  "title": "Framework7 Design System — iOS Light",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Framework7 Design System — iOS Light\n分类：APP 设计\n- 色调：亮色系\n- 主色：#007aff\n- 关键色板：背景 #efeff4 / 文字 #000 / 边框 rgba(0, 0, 0, 0.22) / 品牌 #007aff\n- 圆角尺度：4–24px\n- 字体：-apple-system\n- 规模：17 tokens（14 色）",
+  "swatch": [
+   {
+    "n": "--f7-page-bg-color",
+    "v": "#efeff4"
+   },
+   {
+    "n": "--f7-text-color",
+    "v": "#000"
+   },
+   {
+    "n": "--f7-bars-bg-color",
+    "v": "#efeff4"
+   },
+   {
+    "n": "--f7-bars-text-color",
+    "v": "#000"
+   },
+   {
+    "n": "--f7-block-strong-bg-color",
+    "v": "#fff"
+   },
+   {
+    "n": "--f7-list-item-border-color",
+    "v": "rgba(0, 0, 0, 0.22)"
+   },
+   {
+    "n": "--f7-list-item-after-text-color",
+    "v": "rgba(0, 0, 0, 0.45)"
+   },
+   {
+    "n": "--f7-block-title-text-color",
+    "v": "rgba(0, 0, 0, 0.6)"
+   },
+   {
+    "n": "--f7-card-bg-color",
+    "v": "#fff"
+   },
+   {
+    "n": "--f7-color-primary",
+    "v": "#007aff"
+   },
+   {
+    "n": "--f7-color-red",
+    "v": "#ff3b30"
+   },
+   {
+    "n": "--f7-color-green",
+    "v": "#4cd964"
+   },
+   {
+    "n": "--f7-color-orange",
+    "v": "#ff9500"
+   },
+   {
+    "n": "--f7-color-yellow",
+    "v": "#ffcc00"
+   }
+  ],
+  "tokenCount": 17,
+  "colorCount": 14,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Framework7 的 iOS 模式浅色变量；主题色取包里 app.colors 的默认值（运行时才生成为 CSS 变量）。",
+  "origin": {
+   "name": "Framework7",
+   "url": "https://framework7.io/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2014 Vladimir Kharlampidi"
+  }
+ },
+ {
+  "slug": "framework7-dark",
+  "title": "Framework7 Dark Design System — iOS Dark",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Framework7 Dark Design System — iOS Dark\n分类：APP 设计\n- 色调：暗色系\n- 主色：#007aff\n- 关键色板：背景 #000 / 文字 #fff / 边框 rgba(255, 255, 255, 0.15) / 品牌 #007aff\n- 圆角尺度：4–24px\n- 字体：-apple-system\n- 规模：17 tokens（14 色）",
+  "swatch": [
+   {
+    "n": "--f7-page-bg-color",
+    "v": "#000"
+   },
+   {
+    "n": "--f7-text-color",
+    "v": "#fff"
+   },
+   {
+    "n": "--f7-bars-bg-color",
+    "v": "rgba(0, 0, 0, 0.5)"
+   },
+   {
+    "n": "--f7-bars-text-color",
+    "v": "#fff"
+   },
+   {
+    "n": "--f7-block-strong-bg-color",
+    "v": "#1c1c1d"
+   },
+   {
+    "n": "--f7-list-item-border-color",
+    "v": "rgba(255, 255, 255, 0.15)"
+   },
+   {
+    "n": "--f7-list-item-after-text-color",
+    "v": "rgba(255, 255, 255, 0.55)"
+   },
+   {
+    "n": "--f7-block-title-text-color",
+    "v": "rgba(255, 255, 255, 0.6)"
+   },
+   {
+    "n": "--f7-card-bg-color",
+    "v": "#1c1c1d"
+   },
+   {
+    "n": "--f7-color-primary",
+    "v": "#007aff"
+   },
+   {
+    "n": "--f7-color-red",
+    "v": "#ff3b30"
+   },
+   {
+    "n": "--f7-color-green",
+    "v": "#4cd964"
+   },
+   {
+    "n": "--f7-color-orange",
+    "v": "#ff9500"
+   },
+   {
+    "n": "--f7-color-yellow",
+    "v": "#ffcc00"
+   }
+  ],
+  "tokenCount": 17,
+  "colorCount": 14,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Framework7 的 iOS 模式暗色变量（.dark）；主题色取包里 app.colors 的默认值。",
+  "origin": {
+   "name": "Framework7",
+   "url": "https://framework7.io/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2014 Vladimir Kharlampidi"
+  }
+ },
+ {
+  "slug": "arco-mobile",
+  "title": "Arco Mobile Design System — Light Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "light",
+  "corpus": "## Arco Mobile Design System — Light Theme\n分类：APP 设计\n- 色调：亮色系\n- 主色：#165DFF\n- 关键色板：背景 #FFFFFF / 文字 #1d2129 / 边框 #e5e6eb / 品牌 #165DFF\n- 圆角尺度：8px\n- 规模：14 tokens（13 色）",
+  "swatch": [
+   {
+    "n": "--background-color",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--container-background-color",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--card-background-color",
+    "v": "#F7F8FA"
+   },
+   {
+    "n": "--font-color",
+    "v": "#1d2129"
+   },
+   {
+    "n": "--sub-font-color",
+    "v": "#4e5969"
+   },
+   {
+    "n": "--sub-info-font-color",
+    "v": "#86909c"
+   },
+   {
+    "n": "--line-color",
+    "v": "#e5e6eb"
+   },
+   {
+    "n": "--primary-color",
+    "v": "#165DFF"
+   },
+   {
+    "n": "--danger-color",
+    "v": "#F53F3F"
+   },
+   {
+    "n": "--warning-color",
+    "v": "#FF7D00"
+   },
+   {
+    "n": "--success-color",
+    "v": "#00B42A"
+   },
+   {
+    "n": "--disabled-color",
+    "v": "#c9cdd4"
+   },
+   {
+    "n": "--mask-background",
+    "v": "rgba(0, 0, 0, 0.6)"
+   }
+  ],
+  "tokenCount": 14,
+  "colorCount": 13,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "字节跳动 Arco Design Mobile 的默认主题（取自包内 css-variables.less）。",
+  "origin": {
+   "name": "Arco Design Mobile",
+   "url": "https://arco.design/mobile/react",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2022 Bytedance Inc. and its affiliates."
+  }
+ },
+ {
+  "slug": "arco-mobile-dark",
+  "title": "Arco Mobile Dark Design System — Dark Theme",
+  "services": [
+   "APP 设计"
+  ],
+  "tone": "dark",
+  "corpus": "## Arco Mobile Dark Design System — Dark Theme\n分类：APP 设计\n- 色调：暗色系\n- 主色：#3C7EFF\n- 关键色板：背景 #17171A / 文字 #f6f6f6 / 边框 #484849 / 品牌 #3C7EFF\n- 圆角尺度：8px\n- 规模：14 tokens（13 色）",
+  "swatch": [
+   {
+    "n": "--background-color",
+    "v": "#17171A"
+   },
+   {
+    "n": "--container-background-color",
+    "v": "#232324"
+   },
+   {
+    "n": "--card-background-color",
+    "v": "hsla(0, 0%, 100%, 0.08)"
+   },
+   {
+    "n": "--font-color",
+    "v": "#f6f6f6"
+   },
+   {
+    "n": "--sub-font-color",
+    "v": "#c5c5c5"
+   },
+   {
+    "n": "--sub-info-font-color",
+    "v": "#929293"
+   },
+   {
+    "n": "--line-color",
+    "v": "#484849"
+   },
+   {
+    "n": "--primary-color",
+    "v": "#3C7EFF"
+   },
+   {
+    "n": "--danger-color",
+    "v": "#F76965"
+   },
+   {
+    "n": "--warning-color",
+    "v": "#FF9626"
+   },
+   {
+    "n": "--success-color",
+    "v": "#27C346"
+   },
+   {
+    "n": "--disabled-color",
+    "v": "#5f5f60"
+   },
+   {
+    "n": "--mask-background",
+    "v": "rgba(0, 0, 0, 0.6)"
+   }
+  ],
+  "tokenCount": 14,
+  "colorCount": 13,
+  "interfaceTypes": [
+   "mobile"
+  ],
+  "classificationNote": "Arco Design Mobile 的官方暗色变量（--dark-*）。",
+  "origin": {
+   "name": "Arco Design Mobile",
+   "url": "https://arco.design/mobile/react",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2022 Bytedance Inc. and its affiliates."
+  }
+ },
+ {
+  "slug": "daisyui",
+  "title": "daisyUI 5 Design System — Light Theme",
+  "services": [
+   "网页设计"
+  ],
+  "tone": "light",
+  "corpus": "## daisyUI 5 Design System — Light Theme\n分类：网页设计\n- 色调：亮色系\n- 主色：oklch(45% 0.24 277.023)\n- 关键色板：背景 oklch(98% 0 0) / 文字 oklch(21% 0.006 285.885) / 边框 oklch(95% 0 0) / 品牌 oklch(45% 0.24 277.023)\n- 规模：23 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--color-base-100",
+    "v": "oklch(100% 0 0)"
+   },
+   {
+    "n": "--color-base-200",
+    "v": "oklch(98% 0 0)"
+   },
+   {
+    "n": "--color-base-300",
+    "v": "oklch(95% 0 0)"
+   },
+   {
+    "n": "--color-base-content",
+    "v": "oklch(21% 0.006 285.885)"
+   },
+   {
+    "n": "--color-primary",
+    "v": "oklch(45% 0.24 277.023)"
+   },
+   {
+    "n": "--color-primary-content",
+    "v": "oklch(93% 0.034 272.788)"
+   },
+   {
+    "n": "--color-secondary",
+    "v": "oklch(65% 0.241 354.308)"
+   },
+   {
+    "n": "--color-secondary-content",
+    "v": "oklch(94% 0.028 342.258)"
+   },
+   {
+    "n": "--color-accent",
+    "v": "oklch(77% 0.152 181.912)"
+   },
+   {
+    "n": "--color-accent-content",
+    "v": "oklch(38% 0.063 188.416)"
+   },
+   {
+    "n": "--color-neutral",
+    "v": "oklch(14% 0.005 285.823)"
+   },
+   {
+    "n": "--color-neutral-content",
+    "v": "oklch(92% 0.004 286.32)"
+   },
+   {
+    "n": "--color-info",
+    "v": "oklch(74% 0.16 232.661)"
+   },
+   {
+    "n": "--color-success",
+    "v": "oklch(76% 0.177 163.223)"
+   },
+   {
+    "n": "--color-warning",
+    "v": "oklch(82% 0.189 84.429)"
+   },
+   {
+    "n": "--color-error",
+    "v": "oklch(71% 0.194 13.428)"
+   }
+  ],
+  "tokenCount": 23,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "website",
+   "webapp"
+  ],
+  "classificationNote": "Tailwind CSS 组件库 daisyUI 5 的官方主题（oklch 色值）；字体与阴影为预览页示意。",
+  "origin": {
+   "name": "daisyUI",
+   "url": "https://daisyui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2020 Pouya Saadeghi"
+  }
+ },
+ {
+  "slug": "daisyui-dark",
+  "title": "daisyUI 5 Dark Design System — Dark Theme",
+  "services": [
+   "网页设计"
+  ],
+  "tone": "dark",
+  "corpus": "## daisyUI 5 Dark Design System — Dark Theme\n分类：网页设计\n- 色调：暗色系\n- 主色：oklch(58% 0.233 277.117)\n- 关键色板：背景 oklch(23.26% 0.014 253.1) / 文字 oklch(97.807% 0.029 256.847) / 边框 oklch(21.15% 0.012 254.09) / 品牌 oklch(58% 0.233 277.117)\n- 规模：23 tokens（16 色）",
+  "swatch": [
+   {
+    "n": "--color-base-100",
+    "v": "oklch(25.33% 0.016 252.42)"
+   },
+   {
+    "n": "--color-base-200",
+    "v": "oklch(23.26% 0.014 253.1)"
+   },
+   {
+    "n": "--color-base-300",
+    "v": "oklch(21.15% 0.012 254.09)"
+   },
+   {
+    "n": "--color-base-content",
+    "v": "oklch(97.807% 0.029 256.847)"
+   },
+   {
+    "n": "--color-primary",
+    "v": "oklch(58% 0.233 277.117)"
+   },
+   {
+    "n": "--color-primary-content",
+    "v": "oklch(96% 0.018 272.314)"
+   },
+   {
+    "n": "--color-secondary",
+    "v": "oklch(65% 0.241 354.308)"
+   },
+   {
+    "n": "--color-secondary-content",
+    "v": "oklch(94% 0.028 342.258)"
+   },
+   {
+    "n": "--color-accent",
+    "v": "oklch(77% 0.152 181.912)"
+   },
+   {
+    "n": "--color-accent-content",
+    "v": "oklch(38% 0.063 188.416)"
+   },
+   {
+    "n": "--color-neutral",
+    "v": "oklch(14% 0.005 285.823)"
+   },
+   {
+    "n": "--color-neutral-content",
+    "v": "oklch(92% 0.004 286.32)"
+   },
+   {
+    "n": "--color-info",
+    "v": "oklch(74% 0.16 232.661)"
+   },
+   {
+    "n": "--color-success",
+    "v": "oklch(76% 0.177 163.223)"
+   },
+   {
+    "n": "--color-warning",
+    "v": "oklch(82% 0.189 84.429)"
+   },
+   {
+    "n": "--color-error",
+    "v": "oklch(71% 0.194 13.428)"
+   }
+  ],
+  "tokenCount": 23,
+  "colorCount": 16,
+  "interfaceTypes": [
+   "website",
+   "webapp"
+  ],
+  "classificationNote": "Tailwind CSS 组件库 daisyUI 5 的官方主题（oklch 色值）；字体与阴影为预览页示意。（暗色）",
+  "origin": {
+   "name": "daisyUI",
+   "url": "https://daisyui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2020 Pouya Saadeghi"
+  }
+ },
+ {
+  "slug": "mantine",
+  "title": "Mantine 9 Design System — Light Scheme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Mantine 9 Design System — Light Scheme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#228be6\n- 关键色板：背景 #fff / 文字 #000 / 边框 #ced4da / 品牌 #228be6\n- 字体：-apple-system\n- 规模：30 tokens（21 色）",
+  "swatch": [
+   {
+    "n": "--mantine-color-body",
+    "v": "#fff"
+   },
+   {
+    "n": "--mantine-color-text",
+    "v": "#000"
+   },
+   {
+    "n": "--mantine-color-dimmed",
+    "v": "#868e96"
+   },
+   {
+    "n": "--mantine-color-default",
+    "v": "#fff"
+   },
+   {
+    "n": "--mantine-color-default-hover",
+    "v": "#f8f9fa"
+   },
+   {
+    "n": "--mantine-color-default-border",
+    "v": "#ced4da"
+   },
+   {
+    "n": "--mantine-primary-color-filled",
+    "v": "#228be6"
+   },
+   {
+    "n": "--mantine-primary-color-contrast",
+    "v": "#fff"
+   },
+   {
+    "n": "--mantine-color-green-filled",
+    "v": "#40c057"
+   },
+   {
+    "n": "--mantine-color-red-filled",
+    "v": "#fa5252"
+   },
+   {
+    "n": "--mantine-color-yellow-filled",
+    "v": "#fab005"
+   },
+   {
+    "n": "--mantine-color-gray-0",
+    "v": "#f8f9fa"
+   },
+   {
+    "n": "--mantine-color-gray-1",
+    "v": "#f1f3f5"
+   },
+   {
+    "n": "--mantine-color-gray-6",
+    "v": "#868e96"
+   },
+   {
+    "n": "--mantine-color-white",
+    "v": "#fff"
+   },
+   {
+    "n": "--mantine-color-gray-4",
+    "v": "#ced4da"
+   }
+  ],
+  "tokenCount": 30,
+  "colorCount": 21,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "React 组件库 Mantine 9 的默认主题，取自官方样式表里的 light / dark 变量。",
+  "origin": {
+   "name": "Mantine",
+   "url": "https://mantine.dev/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021 Vitaly Rtishchev"
+  }
+ },
+ {
+  "slug": "mantine-dark",
+  "title": "Mantine 9 Dark Design System — Dark Scheme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Mantine 9 Dark Design System — Dark Scheme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#1971c2\n- 关键色板：背景 #242424 / 文字 #c9c9c9 / 边框 #424242 / 品牌 #1971c2\n- 字体：-apple-system\n- 规模：32 tokens（23 色）",
+  "swatch": [
+   {
+    "n": "--mantine-color-body",
+    "v": "#242424"
+   },
+   {
+    "n": "--mantine-color-text",
+    "v": "#c9c9c9"
+   },
+   {
+    "n": "--mantine-color-dimmed",
+    "v": "#828282"
+   },
+   {
+    "n": "--mantine-color-default",
+    "v": "#2e2e2e"
+   },
+   {
+    "n": "--mantine-color-default-hover",
+    "v": "#3b3b3b"
+   },
+   {
+    "n": "--mantine-color-default-border",
+    "v": "#424242"
+   },
+   {
+    "n": "--mantine-primary-color-filled",
+    "v": "#1971c2"
+   },
+   {
+    "n": "--mantine-primary-color-contrast",
+    "v": "#fff"
+   },
+   {
+    "n": "--mantine-color-green-filled",
+    "v": "#2f9e44"
+   },
+   {
+    "n": "--mantine-color-red-filled",
+    "v": "#e03131"
+   },
+   {
+    "n": "--mantine-color-yellow-filled",
+    "v": "#f08c00"
+   },
+   {
+    "n": "--mantine-color-dark-5",
+    "v": "#3b3b3b"
+   },
+   {
+    "n": "--mantine-color-dark-7",
+    "v": "#242424"
+   },
+   {
+    "n": "--mantine-color-dark-0",
+    "v": "#c9c9c9"
+   },
+   {
+    "n": "--mantine-color-dark-2",
+    "v": "#828282"
+   },
+   {
+    "n": "--mantine-color-dark-6",
+    "v": "#2e2e2e"
+   }
+  ],
+  "tokenCount": 32,
+  "colorCount": 23,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "React 组件库 Mantine 9 的默认主题，取自官方样式表里的 light / dark 变量。（暗色）",
+  "origin": {
+   "name": "Mantine",
+   "url": "https://mantine.dev/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2021 Vitaly Rtishchev"
+  }
+ },
+ {
+  "slug": "chakra-ui",
+  "title": "Chakra UI v3 Design System — Light Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Chakra UI v3 Design System — Light Mode\n分类：Saas产品\n- 色调：亮色系\n- 主色：#2563eb\n- 关键色板：背景 #FFFFFF / 文字 #09090B / 边框 #e4e4e7 / 品牌 #2563eb\n- 字体：Inter\n- 规模：49 tokens（40 色）",
+  "swatch": [
+   {
+    "n": "--chakra-colors-gray-50",
+    "v": "#fafafa"
+   },
+   {
+    "n": "--chakra-colors-gray-100",
+    "v": "#f4f4f5"
+   },
+   {
+    "n": "--chakra-colors-gray-200",
+    "v": "#e4e4e7"
+   },
+   {
+    "n": "--chakra-colors-gray-300",
+    "v": "#d4d4d8"
+   },
+   {
+    "n": "--chakra-colors-gray-400",
+    "v": "#a1a1aa"
+   },
+   {
+    "n": "--chakra-colors-gray-500",
+    "v": "#71717a"
+   },
+   {
+    "n": "--chakra-colors-gray-600",
+    "v": "#52525b"
+   },
+   {
+    "n": "--chakra-colors-gray-700",
+    "v": "#3f3f46"
+   },
+   {
+    "n": "--chakra-colors-gray-800",
+    "v": "#27272a"
+   },
+   {
+    "n": "--chakra-colors-gray-900",
+    "v": "#18181b"
+   },
+   {
+    "n": "--chakra-colors-gray-950",
+    "v": "#111111"
+   },
+   {
+    "n": "--chakra-colors-blue-500",
+    "v": "#3b82f6"
+   },
+   {
+    "n": "--chakra-colors-blue-600",
+    "v": "#2563eb"
+   },
+   {
+    "n": "--chakra-colors-red-500",
+    "v": "#ef4444"
+   },
+   {
+    "n": "--chakra-colors-red-600",
+    "v": "#dc2626"
+   },
+   {
+    "n": "--chakra-colors-green-500",
+    "v": "#22c55e"
+   }
+  ],
+  "tokenCount": 49,
+  "colorCount": 40,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Chakra UI v3 的默认主题（语义色的 light / dark 取值）。强调色取 blue 调色板的 solid —— Chakra 默认按钮其实是 gray，这里选蓝色是为了看得出强调色。",
+  "origin": {
+   "name": "Chakra UI",
+   "url": "https://chakra-ui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2019 Chakra Systems Inc."
+  }
+ },
+ {
+  "slug": "chakra-ui-dark",
+  "title": "Chakra UI v3 Dark Design System — Dark Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Chakra UI v3 Dark Design System — Dark Mode\n分类：Saas产品\n- 色调：暗色系\n- 主色：#2563eb\n- 关键色板：背景 #09090B / 文字 #fafafa / 边框 #27272a / 品牌 #2563eb\n- 字体：Inter\n- 规模：49 tokens（40 色）",
+  "swatch": [
+   {
+    "n": "--chakra-colors-gray-50",
+    "v": "#fafafa"
+   },
+   {
+    "n": "--chakra-colors-gray-100",
+    "v": "#f4f4f5"
+   },
+   {
+    "n": "--chakra-colors-gray-200",
+    "v": "#e4e4e7"
+   },
+   {
+    "n": "--chakra-colors-gray-300",
+    "v": "#d4d4d8"
+   },
+   {
+    "n": "--chakra-colors-gray-400",
+    "v": "#a1a1aa"
+   },
+   {
+    "n": "--chakra-colors-gray-500",
+    "v": "#71717a"
+   },
+   {
+    "n": "--chakra-colors-gray-600",
+    "v": "#52525b"
+   },
+   {
+    "n": "--chakra-colors-gray-700",
+    "v": "#3f3f46"
+   },
+   {
+    "n": "--chakra-colors-gray-800",
+    "v": "#27272a"
+   },
+   {
+    "n": "--chakra-colors-gray-900",
+    "v": "#18181b"
+   },
+   {
+    "n": "--chakra-colors-gray-950",
+    "v": "#111111"
+   },
+   {
+    "n": "--chakra-colors-blue-500",
+    "v": "#3b82f6"
+   },
+   {
+    "n": "--chakra-colors-blue-600",
+    "v": "#2563eb"
+   },
+   {
+    "n": "--chakra-colors-red-500",
+    "v": "#ef4444"
+   },
+   {
+    "n": "--chakra-colors-red-600",
+    "v": "#dc2626"
+   },
+   {
+    "n": "--chakra-colors-green-500",
+    "v": "#22c55e"
+   }
+  ],
+  "tokenCount": 49,
+  "colorCount": 40,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Chakra UI v3 的默认主题（语义色的 light / dark 取值）。强调色取 blue 调色板的 solid —— Chakra 默认按钮其实是 gray，这里选蓝色是为了看得出强调色。（暗色）",
+  "origin": {
+   "name": "Chakra UI",
+   "url": "https://chakra-ui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2019 Chakra Systems Inc."
+  }
+ },
+ {
+  "slug": "heroui",
+  "title": "HeroUI Design System — Light Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## HeroUI Design System — Light Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#006FEE\n- 关键色板：背景 #FFFFFF / 文字 #11181C / 边框 rgba(17, 17, 17, 0.15) / 品牌 #006FEE\n- 圆角尺度：8–14px\n- 字体：0.75rem\n- 规模：58 tokens（45 色）",
+  "swatch": [
+   {
+    "n": "--heroui-background",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--heroui-foreground",
+    "v": "#11181C"
+   },
+   {
+    "n": "--heroui-foreground-500",
+    "v": "#71717a"
+   },
+   {
+    "n": "--heroui-foreground-700",
+    "v": "#3f3f46"
+   },
+   {
+    "n": "--heroui-divider",
+    "v": "rgba(17, 17, 17, 0.15)"
+   },
+   {
+    "n": "--heroui-focus",
+    "v": "#006FEE"
+   },
+   {
+    "n": "--heroui-overlay",
+    "v": "#000000"
+   },
+   {
+    "n": "--heroui-content1",
+    "v": "#FFFFFF"
+   },
+   {
+    "n": "--heroui-content1-foreground",
+    "v": "#11181C"
+   },
+   {
+    "n": "--heroui-content2",
+    "v": "#f4f4f5"
+   },
+   {
+    "n": "--heroui-content2-foreground",
+    "v": "#27272a"
+   },
+   {
+    "n": "--heroui-content3",
+    "v": "#e4e4e7"
+   },
+   {
+    "n": "--heroui-content3-foreground",
+    "v": "#3f3f46"
+   },
+   {
+    "n": "--heroui-content4",
+    "v": "#d4d4d8"
+   },
+   {
+    "n": "--heroui-content4-foreground",
+    "v": "#52525b"
+   },
+   {
+    "n": "--heroui-default",
+    "v": "#d4d4d8"
+   }
+  ],
+  "tokenCount": 58,
+  "colorCount": 45,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "HeroUI（原 NextUI）的默认主题：语义色与默认布局取自 @heroui/theme，字体为预览页示意。",
+  "origin": {
+   "name": "HeroUI",
+   "url": "https://www.heroui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2020 Next UI Inc."
+  }
+ },
+ {
+  "slug": "heroui-dark",
+  "title": "HeroUI Dark Design System — Dark Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## HeroUI Dark Design System — Dark Theme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#006FEE\n- 关键色板：背景 #000000 / 文字 #ECEDEE / 边框 rgba(255, 255, 255, 0.15) / 品牌 #006FEE\n- 圆角尺度：8–14px\n- 字体：0.75rem\n- 规模：58 tokens（45 色）",
+  "swatch": [
+   {
+    "n": "--heroui-background",
+    "v": "#000000"
+   },
+   {
+    "n": "--heroui-foreground",
+    "v": "#ECEDEE"
+   },
+   {
+    "n": "--heroui-foreground-500",
+    "v": "#a1a1aa"
+   },
+   {
+    "n": "--heroui-foreground-700",
+    "v": "#e4e4e7"
+   },
+   {
+    "n": "--heroui-divider",
+    "v": "rgba(255, 255, 255, 0.15)"
+   },
+   {
+    "n": "--heroui-focus",
+    "v": "#006FEE"
+   },
+   {
+    "n": "--heroui-overlay",
+    "v": "#000000"
+   },
+   {
+    "n": "--heroui-content1",
+    "v": "#18181b"
+   },
+   {
+    "n": "--heroui-content1-foreground",
+    "v": "#fafafa"
+   },
+   {
+    "n": "--heroui-content2",
+    "v": "#27272a"
+   },
+   {
+    "n": "--heroui-content2-foreground",
+    "v": "#f4f4f5"
+   },
+   {
+    "n": "--heroui-content3",
+    "v": "#3f3f46"
+   },
+   {
+    "n": "--heroui-content3-foreground",
+    "v": "#e4e4e7"
+   },
+   {
+    "n": "--heroui-content4",
+    "v": "#52525b"
+   },
+   {
+    "n": "--heroui-content4-foreground",
+    "v": "#d4d4d8"
+   },
+   {
+    "n": "--heroui-default",
+    "v": "#3f3f46"
+   }
+  ],
+  "tokenCount": 58,
+  "colorCount": 45,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "HeroUI（原 NextUI）的默认主题：语义色与默认布局取自 @heroui/theme，字体为预览页示意。（暗色）",
+  "origin": {
+   "name": "HeroUI",
+   "url": "https://www.heroui.com/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2020 Next UI Inc."
+  }
+ },
+ {
+  "slug": "radix-themes",
+  "title": "Radix Themes Design System — Light Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Radix Themes Design System — Light Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#3e63dd\n- 关键色板：背景 white / 文字 #1c2024 / 边框 #d9d9e0 / 品牌 #3e63dd\n- 字体：calc(12px * 1)\n- 规模：52 tokens（27 色）",
+  "swatch": [
+   {
+    "n": "--color-surface",
+    "v": "rgba(255, 255, 255, 0.85)"
+   },
+   {
+    "n": "--gray-1",
+    "v": "#fcfcfd"
+   },
+   {
+    "n": "--gray-2",
+    "v": "#f9f9fb"
+   },
+   {
+    "n": "--gray-3",
+    "v": "#f0f0f3"
+   },
+   {
+    "n": "--gray-4",
+    "v": "#e8e8ec"
+   },
+   {
+    "n": "--gray-5",
+    "v": "#e0e1e6"
+   },
+   {
+    "n": "--gray-6",
+    "v": "#d9d9e0"
+   },
+   {
+    "n": "--gray-7",
+    "v": "#cdced6"
+   },
+   {
+    "n": "--gray-8",
+    "v": "#b9bbc6"
+   },
+   {
+    "n": "--gray-9",
+    "v": "#8b8d98"
+   },
+   {
+    "n": "--gray-10",
+    "v": "#80838d"
+   },
+   {
+    "n": "--gray-11",
+    "v": "#60646c"
+   },
+   {
+    "n": "--gray-12",
+    "v": "#1c2024"
+   },
+   {
+    "n": "--accent-3",
+    "v": "#edf2fe"
+   },
+   {
+    "n": "--accent-4",
+    "v": "#e1e9ff"
+   },
+   {
+    "n": "--accent-9",
+    "v": "#3e63dd"
+   }
+  ],
+  "tokenCount": 52,
+  "colorCount": 27,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Radix Themes 的默认 Theme：indigo 强调色、slate 灰、中等圆角、100% 缩放。色阶与 Radix Colors 同源，区别在圆角、间距、字号、阴影等组件层 token。",
+  "origin": {
+   "name": "Radix Themes",
+   "url": "https://www.radix-ui.com/themes",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2023 WorkOS"
+  }
+ },
+ {
+  "slug": "radix-themes-dark",
+  "title": "Radix Themes Dark Design System — Dark Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Radix Themes Dark Design System — Dark Theme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#3e63dd\n- 关键色板：背景 #111113 / 文字 #edeef0 / 边框 #363a3f / 品牌 #3e63dd\n- 字体：calc(12px * 1)\n- 规模：53 tokens（30 色）",
+  "swatch": [
+   {
+    "n": "--color-background",
+    "v": "#111113"
+   },
+   {
+    "n": "--color-panel-solid",
+    "v": "#18191b"
+   },
+   {
+    "n": "--color-surface",
+    "v": "rgba(0, 0, 0, 0.25)"
+   },
+   {
+    "n": "--gray-1",
+    "v": "#111113"
+   },
+   {
+    "n": "--gray-2",
+    "v": "#18191b"
+   },
+   {
+    "n": "--gray-3",
+    "v": "#212225"
+   },
+   {
+    "n": "--gray-4",
+    "v": "#272a2d"
+   },
+   {
+    "n": "--gray-5",
+    "v": "#2e3135"
+   },
+   {
+    "n": "--gray-6",
+    "v": "#363a3f"
+   },
+   {
+    "n": "--gray-7",
+    "v": "#43484e"
+   },
+   {
+    "n": "--gray-8",
+    "v": "#5a6169"
+   },
+   {
+    "n": "--gray-9",
+    "v": "#696e77"
+   },
+   {
+    "n": "--gray-10",
+    "v": "#777b84"
+   },
+   {
+    "n": "--gray-11",
+    "v": "#b0b4ba"
+   },
+   {
+    "n": "--gray-12",
+    "v": "#edeef0"
+   },
+   {
+    "n": "--accent-3",
+    "v": "#182449"
+   }
+  ],
+  "tokenCount": 53,
+  "colorCount": 30,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Radix Themes 的默认 Theme：indigo 强调色、slate 灰、中等圆角、100% 缩放。色阶与 Radix Colors 同源，区别在圆角、间距、字号、阴影等组件层 token。（暗色）",
+  "origin": {
+   "name": "Radix Themes",
+   "url": "https://www.radix-ui.com/themes",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2023 WorkOS"
+  }
+ },
+ {
+  "slug": "cloudscape",
+  "title": "Cloudscape Design System — Light Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Cloudscape Design System — Light Mode\n分类：Saas产品\n- 色调：亮色系\n- 主色：#006ce0\n- 关键色板：背景 #ffffff / 文字 #0f141a / 边框 #c6c6cd / 品牌 #006ce0\n- 圆角尺度：8–20px\n- 字体：Open Sans\n- 规模：32 tokens（24 色）",
+  "swatch": [
+   {
+    "n": "--color-background-layout-main",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--color-background-container-content",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--color-background-cell-shaded",
+    "v": "#f6f6f9"
+   },
+   {
+    "n": "--color-background-input-default",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--color-background-button-primary-default",
+    "v": "#006ce0"
+   },
+   {
+    "n": "--color-background-button-normal-hover",
+    "v": "#f0fbff"
+   },
+   {
+    "n": "--color-background-item-selected",
+    "v": "#f0fbff"
+   },
+   {
+    "n": "--color-background-status-error",
+    "v": "#fff5f5"
+   },
+   {
+    "n": "--color-background-status-success",
+    "v": "#effff1"
+   },
+   {
+    "n": "--color-background-status-warning",
+    "v": "#fffef0"
+   },
+   {
+    "n": "--color-background-status-info",
+    "v": "#f0fbff"
+   },
+   {
+    "n": "--color-text-body-default",
+    "v": "#0f141a"
+   },
+   {
+    "n": "--color-text-body-secondary",
+    "v": "#424650"
+   },
+   {
+    "n": "--color-text-heading-default",
+    "v": "#0f141a"
+   },
+   {
+    "n": "--color-text-link-default",
+    "v": "#006ce0"
+   },
+   {
+    "n": "--color-text-button-primary-default",
+    "v": "#ffffff"
+   }
+  ],
+  "tokenCount": 32,
+  "colorCount": 24,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "AWS 的开源设计系统 Cloudscape（Visual Refresh）的 light / dark 令牌，直接取自官方令牌表；Apache-2.0，随附 NOTICE。",
+  "origin": {
+   "name": "Cloudscape",
+   "url": "https://cloudscape.design/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
+  }
+ },
+ {
+  "slug": "cloudscape-dark",
+  "title": "Cloudscape Dark Design System — Dark Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Cloudscape Dark Design System — Dark Mode\n分类：Saas产品\n- 色调：暗色系\n- 主色：#42b4ff\n- 关键色板：背景 #161d26 / 文字 #c6c6cd / 边框 #424650 / 品牌 #42b4ff\n- 圆角尺度：8–20px\n- 字体：Open Sans\n- 规模：32 tokens（24 色）",
+  "swatch": [
+   {
+    "n": "--color-background-layout-main",
+    "v": "#161d26"
+   },
+   {
+    "n": "--color-background-container-content",
+    "v": "#161d26"
+   },
+   {
+    "n": "--color-background-cell-shaded",
+    "v": "#1b232d"
+   },
+   {
+    "n": "--color-background-input-default",
+    "v": "#161d26"
+   },
+   {
+    "n": "--color-background-button-primary-default",
+    "v": "#42b4ff"
+   },
+   {
+    "n": "--color-background-button-normal-hover",
+    "v": "#1b232d"
+   },
+   {
+    "n": "--color-background-item-selected",
+    "v": "#001129"
+   },
+   {
+    "n": "--color-background-status-error",
+    "v": "#1f0000"
+   },
+   {
+    "n": "--color-background-status-success",
+    "v": "#001401"
+   },
+   {
+    "n": "--color-background-status-warning",
+    "v": "#191100"
+   },
+   {
+    "n": "--color-background-status-info",
+    "v": "#001129"
+   },
+   {
+    "n": "--color-text-body-default",
+    "v": "#c6c6cd"
+   },
+   {
+    "n": "--color-text-body-secondary",
+    "v": "#c6c6cd"
+   },
+   {
+    "n": "--color-text-heading-default",
+    "v": "#ebebf0"
+   },
+   {
+    "n": "--color-text-link-default",
+    "v": "#42b4ff"
+   },
+   {
+    "n": "--color-text-button-primary-default",
+    "v": "#0f141a"
+   }
+  ],
+  "tokenCount": 32,
+  "colorCount": 24,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "AWS 的开源设计系统 Cloudscape（Visual Refresh）的 light / dark 令牌，直接取自官方令牌表；Apache-2.0，随附 NOTICE。（暗色）",
+  "origin": {
+   "name": "Cloudscape",
+   "url": "https://cloudscape.design/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
+  }
+ },
+ {
+  "slug": "patternfly",
+  "title": "PatternFly 6 Design System — Light Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## PatternFly 6 Design System — Light Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#0066cc\n- 关键色板：背景 #f2f2f2 / 文字 #151515 / 边框 #e0e0e0 / 品牌 #0066cc\n- 圆角尺度：6–24px\n- 字体：Red Hat Text\n- 规模：58 tokens（37 色）",
+  "swatch": [
+   {
+    "n": "--pf-t--global--background--color--secondary--default",
+    "v": "#f2f2f2"
+   },
+   {
+    "n": "--pf-t--global--background--color--primary--default",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--pf-t--global--background--color--tertiary--default",
+    "v": "rgb(199, 199, 199, 0.2500)"
+   },
+   {
+    "n": "--pf-t--global--text--color--regular",
+    "v": "#151515"
+   },
+   {
+    "n": "--pf-t--global--text--color--subtle",
+    "v": "#4d4d4d"
+   },
+   {
+    "n": "--pf-t--global--text--color--link--default",
+    "v": "#0066cc"
+   },
+   {
+    "n": "--pf-t--global--text--color--on-brand--default",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--pf-t--global--border--color--default",
+    "v": "#e0e0e0"
+   },
+   {
+    "n": "--pf-t--global--border--color--brand--default",
+    "v": "#0066cc"
+   },
+   {
+    "n": "--pf-t--global--color--brand--default",
+    "v": "#0066cc"
+   },
+   {
+    "n": "--pf-t--global--color--status--success--default",
+    "v": "#3d7317"
+   },
+   {
+    "n": "--pf-t--global--color--status--danger--default",
+    "v": "#b1380b"
+   },
+   {
+    "n": "--pf-t--global--color--status--warning--default",
+    "v": "#ffcc17"
+   },
+   {
+    "n": "--pf-t--global--background--color--200",
+    "v": "#f2f2f2"
+   },
+   {
+    "n": "--pf-t--global--background--color--100",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--pf-t--global--background--color--600",
+    "v": "rgb(199, 199, 199, 0.2500)"
+   }
+  ],
+  "tokenCount": 58,
+  "colorCount": 37,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Red Hat 的企业级设计系统 PatternFly 6 的默认亮 / 暗主题；字体 Red Hat Text 不随预览页加载，显示的是备用字体。",
+  "origin": {
+   "name": "PatternFly",
+   "url": "https://www.patternfly.org/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2019 Red Hat, Inc."
+  }
+ },
+ {
+  "slug": "patternfly-dark",
+  "title": "PatternFly 6 Dark Design System — Dark Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## PatternFly 6 Dark Design System — Dark Theme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#92c5f9\n- 关键色板：背景 #151515 / 文字 #ffffff / 边框 #4d4d4d / 品牌 #92c5f9\n- 圆角尺度：6–24px\n- 字体：Red Hat Text\n- 规模：60 tokens（39 色）",
+  "swatch": [
+   {
+    "n": "--pf-t--global--background--color--secondary--default",
+    "v": "#151515"
+   },
+   {
+    "n": "--pf-t--global--background--color--primary--default",
+    "v": "#292929"
+   },
+   {
+    "n": "--pf-t--global--background--color--tertiary--default",
+    "v": "rgb(199, 199, 199, 0.1500)"
+   },
+   {
+    "n": "--pf-t--global--text--color--regular",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--pf-t--global--text--color--subtle",
+    "v": "#c7c7c7"
+   },
+   {
+    "n": "--pf-t--global--text--color--link--default",
+    "v": "#b9dafc"
+   },
+   {
+    "n": "--pf-t--global--text--color--on-brand--default",
+    "v": "#1f1f1f"
+   },
+   {
+    "n": "--pf-t--global--border--color--default",
+    "v": "#4d4d4d"
+   },
+   {
+    "n": "--pf-t--global--border--color--brand--default",
+    "v": "#92c5f9"
+   },
+   {
+    "n": "--pf-t--global--color--brand--default",
+    "v": "#92c5f9"
+   },
+   {
+    "n": "--pf-t--global--color--status--success--default",
+    "v": "#87bb62"
+   },
+   {
+    "n": "--pf-t--global--color--status--danger--default",
+    "v": "#f0561d"
+   },
+   {
+    "n": "--pf-t--global--color--status--warning--default",
+    "v": "#ffcc17"
+   },
+   {
+    "n": "--pf-t--global--dark--background--color--100",
+    "v": "#151515"
+   },
+   {
+    "n": "--pf-t--global--dark--background--color--200",
+    "v": "#292929"
+   },
+   {
+    "n": "--pf-t--global--dark--background--color--600",
+    "v": "rgb(199, 199, 199, 0.1500)"
+   }
+  ],
+  "tokenCount": 60,
+  "colorCount": 39,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Red Hat 的企业级设计系统 PatternFly 6 的默认亮 / 暗主题；字体 Red Hat Text 不随预览页加载，显示的是备用字体。（暗色）",
+  "origin": {
+   "name": "PatternFly",
+   "url": "https://www.patternfly.org/",
+   "license": "MIT",
+   "attribution": "Copyright (c) 2019 Red Hat, Inc."
+  }
+ },
+ {
+  "slug": "blueprint",
+  "title": "Blueprint 6 Design System — Light Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Blueprint 6 Design System — Light Theme\n分类：Saas产品\n- 色调：亮色系\n- 主色：#2d72d2\n- 关键色板：背景 #ffffff / 文字 #1c2127 / 边框 #5f6b7c1f / 品牌 #2d72d2\n- 圆角尺度：4px\n- 字体：-apple-system\n- 规模：20 tokens（15 色）",
+  "swatch": [
+   {
+    "n": "--bp-surface-background-color-default-rest",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--bp-surface-background-color-default-hover",
+    "v": "#f6f7f9"
+   },
+   {
+    "n": "--bp-surface-background-color-default-active",
+    "v": "#edeff2"
+   },
+   {
+    "n": "--bp-typography-color-default-rest",
+    "v": "#1c2127"
+   },
+   {
+    "n": "--bp-typography-color-muted",
+    "v": "#5f6b7c"
+   },
+   {
+    "n": "--bp-surface-border-color-default",
+    "v": "#5f6b7c1f"
+   },
+   {
+    "n": "--bp-surface-border-color-strong",
+    "v": "#5f6b7c40"
+   },
+   {
+    "n": "--bp-intent-primary-rest",
+    "v": "#2d72d2"
+   },
+   {
+    "n": "--bp-intent-primary-hover",
+    "v": "#215db0"
+   },
+   {
+    "n": "--bp-intent-primary-foreground",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--bp-intent-success-rest",
+    "v": "#238551"
+   },
+   {
+    "n": "--bp-intent-warning-rest",
+    "v": "#c87619"
+   },
+   {
+    "n": "--bp-intent-danger-rest",
+    "v": "#cd4246"
+   },
+   {
+    "n": "--bp-emphasis-focus-color",
+    "v": "#2d72d2"
+   },
+   {
+    "n": "--bp-palette-gray-3",
+    "v": "#8f99a8"
+   }
+  ],
+  "tokenCount": 20,
+  "colorCount": 15,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Palantir 的 Blueprint 6 设计令牌：亮色与暗色（.bp6-dark），取静态十六进制值；阴影式边框，圆角只有 4px 一档。暗色下的弱化文字取灰阶 3（官方令牌表在暗色没有单独给它）。",
+  "origin": {
+   "name": "Blueprint",
+   "url": "https://blueprintjs.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright Palantir Technologies"
+  }
+ },
+ {
+  "slug": "blueprint-dark",
+  "title": "Blueprint 6 Dark Design System — Dark Theme",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Blueprint 6 Dark Design System — Dark Theme\n分类：Saas产品\n- 色调：暗色系\n- 主色：#2d72d2\n- 关键色板：背景 #111418 / 文字 #a5aab3 / 边框 #ffffff33 / 品牌 #2d72d2\n- 圆角尺度：4px\n- 字体：-apple-system\n- 规模：20 tokens（15 色）",
+  "swatch": [
+   {
+    "n": "--bp-surface-background-color-default-rest",
+    "v": "#111418"
+   },
+   {
+    "n": "--bp-surface-background-color-default-hover",
+    "v": "#1c2127"
+   },
+   {
+    "n": "--bp-surface-background-color-default-active",
+    "v": "#252a31"
+   },
+   {
+    "n": "--bp-typography-color-default-rest",
+    "v": "#a5aab3"
+   },
+   {
+    "n": "--bp-typography-color-muted",
+    "v": "#5f6b7c"
+   },
+   {
+    "n": "--bp-surface-border-color-default",
+    "v": "#ffffff33"
+   },
+   {
+    "n": "--bp-surface-border-color-strong",
+    "v": "#ffffff4d"
+   },
+   {
+    "n": "--bp-intent-primary-rest",
+    "v": "#2d72d2"
+   },
+   {
+    "n": "--bp-intent-primary-hover",
+    "v": "#215db0"
+   },
+   {
+    "n": "--bp-intent-primary-foreground",
+    "v": "#ffffff"
+   },
+   {
+    "n": "--bp-intent-success-rest",
+    "v": "#238551"
+   },
+   {
+    "n": "--bp-intent-warning-rest",
+    "v": "#c87619"
+   },
+   {
+    "n": "--bp-intent-danger-rest",
+    "v": "#cd4246"
+   },
+   {
+    "n": "--bp-emphasis-focus-color",
+    "v": "#2d72d2"
+   },
+   {
+    "n": "--bp-palette-gray-3",
+    "v": "#8f99a8"
+   }
+  ],
+  "tokenCount": 20,
+  "colorCount": 15,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "Palantir 的 Blueprint 6 设计令牌：亮色与暗色（.bp6-dark），取静态十六进制值；阴影式边框，圆角只有 4px 一档。暗色下的弱化文字取灰阶 3（官方令牌表在暗色没有单独给它）。（暗色）",
+  "origin": {
+   "name": "Blueprint",
+   "url": "https://blueprintjs.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright Palantir Technologies"
+  }
+ },
+ {
+  "slug": "salt",
+  "title": "Salt Design System — Light Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "light",
+  "corpus": "## Salt Design System — Light Mode\n分类：Saas产品\n- 色调：亮色系\n- 主色：rgb(21, 92, 147)\n- 关键色板：背景 rgb(234, 237, 239) / 文字 rgb(22, 22, 22) / 边框 rgb(206, 210, 217) / 品牌 rgb(21, 92, 147)\n- 圆角尺度：0px\n- 字体：Open Sans\n- 规模：54 tokens（36 色）",
+  "swatch": [
+   {
+    "n": "--salt-container-secondary-background",
+    "v": "rgb(234, 237, 239)"
+   },
+   {
+    "n": "--salt-container-primary-background",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--salt-container-tertiary-background",
+    "v": "rgb(224, 228, 233)"
+   },
+   {
+    "n": "--salt-content-primary-foreground",
+    "v": "rgb(22, 22, 22)"
+   },
+   {
+    "n": "--salt-content-secondary-foreground",
+    "v": "rgb(97, 101, 110)"
+   },
+   {
+    "n": "--salt-container-primary-borderColor",
+    "v": "rgb(206, 210, 217)"
+   },
+   {
+    "n": "--salt-actionable-cta-background",
+    "v": "rgb(21, 92, 147)"
+   },
+   {
+    "n": "--salt-actionable-cta-foreground",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--salt-status-success-foreground",
+    "v": "rgb(36, 135, 75)"
+   },
+   {
+    "n": "--salt-status-error-foreground",
+    "v": "rgb(227, 43, 22)"
+   },
+   {
+    "n": "--salt-status-warning-foreground",
+    "v": "rgb(214, 85, 19)"
+   },
+   {
+    "n": "--salt-focused-outlineColor",
+    "v": "rgb(21, 92, 147)"
+   },
+   {
+    "n": "--salt-palette-neutral-secondary-background",
+    "v": "rgb(234, 237, 239)"
+   },
+   {
+    "n": "--salt-palette-neutral-primary-background",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--salt-palette-neutral-tertiary-background",
+    "v": "rgb(224, 228, 233)"
+   },
+   {
+    "n": "--salt-palette-neutral-primary-foreground",
+    "v": "rgb(22, 22, 22)"
+   }
+  ],
+  "tokenCount": 54,
+  "colorCount": 36,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "摩根大通的开源设计系统 Salt 的默认主题（light / dark 两种模式，medium 密度）；默认主题的圆角是 0，即直角。",
+  "origin": {
+   "name": "Salt Design System",
+   "url": "https://www.saltdesignsystem.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright JPMorgan Chase & Co."
+  }
+ },
+ {
+  "slug": "salt-dark",
+  "title": "Salt Dark Design System — Dark Mode",
+  "services": [
+   "Saas产品"
+  ],
+  "tone": "dark",
+  "corpus": "## Salt Dark Design System — Dark Mode\n分类：Saas产品\n- 色调：暗色系\n- 主色：rgb(21, 92, 147)\n- 关键色板：背景 rgb(47, 49, 54) / 文字 rgb(255, 255, 255) / 边框 rgb(76, 80, 91) / 品牌 rgb(21, 92, 147)\n- 圆角尺度：0px\n- 字体：Open Sans\n- 规模：56 tokens（37 色）",
+  "swatch": [
+   {
+    "n": "--salt-container-secondary-background",
+    "v": "rgb(47, 49, 54)"
+   },
+   {
+    "n": "--salt-container-primary-background",
+    "v": "rgb(36, 37, 38)"
+   },
+   {
+    "n": "--salt-container-tertiary-background",
+    "v": "rgb(59, 63, 70)"
+   },
+   {
+    "n": "--salt-content-primary-foreground",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--salt-content-secondary-foreground",
+    "v": "rgb(180, 183, 190)"
+   },
+   {
+    "n": "--salt-container-primary-borderColor",
+    "v": "rgb(76, 80, 91)"
+   },
+   {
+    "n": "--salt-actionable-cta-background",
+    "v": "rgb(21, 92, 147)"
+   },
+   {
+    "n": "--salt-actionable-cta-foreground",
+    "v": "rgb(255, 255, 255)"
+   },
+   {
+    "n": "--salt-status-success-foreground",
+    "v": "rgb(48, 156, 90)"
+   },
+   {
+    "n": "--salt-status-error-foreground",
+    "v": "rgb(227, 43, 22)"
+   },
+   {
+    "n": "--salt-status-warning-foreground",
+    "v": "rgb(234, 115, 25)"
+   },
+   {
+    "n": "--salt-focused-outlineColor",
+    "v": "rgb(100, 177, 228)"
+   },
+   {
+    "n": "--salt-palette-neutral-secondary-background",
+    "v": "rgb(47, 49, 54)"
+   },
+   {
+    "n": "--salt-palette-neutral-primary-background",
+    "v": "rgb(36, 37, 38)"
+   },
+   {
+    "n": "--salt-palette-neutral-tertiary-background",
+    "v": "rgb(59, 63, 70)"
+   },
+   {
+    "n": "--salt-palette-neutral-primary-foreground",
+    "v": "rgb(255, 255, 255)"
+   }
+  ],
+  "tokenCount": 56,
+  "colorCount": 37,
+  "interfaceTypes": [
+   "webapp"
+  ],
+  "classificationNote": "摩根大通的开源设计系统 Salt 的默认主题（light / dark 两种模式，medium 密度）；默认主题的圆角是 0，即直角。（暗色）",
+  "origin": {
+   "name": "Salt Design System",
+   "url": "https://www.saltdesignsystem.com/",
+   "license": "Apache-2.0",
+   "attribution": "Copyright JPMorgan Chase & Co."
+  }
+ }
+]

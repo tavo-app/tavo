@@ -1,0 +1,225 @@
+/* 甘特图日程（2026-11-25）。记录 = 实心条（gantt.css 的 .gantt-bar）；日程 = 斜纹条。
+   区分靠「斜纹 / 实心」，不靠颜色：日程条本身保持中性，颜色只给左侧状态小图标（ui/Tag 的 glyph）。
+   2026-12-23 起不再用虚线框（用户选的轨道样式）。 */
+
+.gantt {
+  --gp-line: color-mix(in srgb, var(--fg) 46%, transparent);
+  /* 掺一丝前景色的面板底：要盖得住刻度线和「现在」线，不然竖线会穿过日程的文字 */
+  --gp-fill: color-mix(in srgb, var(--fg) 4%, var(--pane-solid));
+}
+
+/* ── 日程行 ── 比记录行高：条里还要放得下 12px 的字 */
+.gantt-lane.gantt-plan-lane { flex: none; height: var(--sp-9); margin-bottom: var(--sp-1); cursor: crosshair; }
+
+.gantt-plan {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  height: var(--sp-9);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent; /* 只占位：条里内容的宽度按它算（planModel 的 CHROME_PX） */
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(135deg, var(--lift-2) 0 4px, transparent 4px 8px), var(--gp-fill);
+  box-shadow: var(--glass-highlight);
+  color: var(--t-1);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: grab;
+  transition: background-color var(--dur-fast);
+}
+.gantt-plan:hover { background-color: color-mix(in srgb, var(--fg) 10%, var(--pane-solid)); }
+.gantt-plan:focus-visible { background-image: var(--focus-fill), repeating-linear-gradient(135deg, var(--lift-2) 0 4px, transparent 4px 8px); }
+.gantt-plan-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: var(--lh-tight); }
+/* 字底下垫一层，斜纹不穿过笔画 */
+.gantt-plan:not(.is-narrow) .gantt-plan-label { padding: 0 var(--sp-1); border-radius: var(--radius-xs); background: var(--gp-fill); }
+.gantt-plan.is-done .gantt-plan-label { color: var(--t-3); }
+/* 正在编辑 / 新建 / 拖动的那条：没有斜纹的实底 */
+.gantt-plan.is-active, .gantt-plan.is-drag { background: linear-gradient(var(--sel-bg), var(--sel-bg)), var(--gp-fill); }
+.gantt-plan.is-drag { z-index: 5; transition: none; }
+/* 伸出窗口的那一端不收口：看得出还没完 */
+.gantt-plan.cut-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.gantt-plan.cut-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* 短日程：标题画到条外（右边放不下就画左边）。160 = planModel 的 LABEL_MAX_PX，分层时按它算过宽度。
+   带一层和条同色的底：不然刻度线和「现在」线会穿过文字 */
+.gantt-plan.is-narrow { justify-content: center; padding: 0; }
+.gantt-plan.is-narrow .gantt-plan-label {
+  position: absolute;
+  left: calc(100% + var(--sp-2));
+  max-width: calc(var(--sp-10) * 5);
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-xs);
+  background: var(--gp-fill);
+}
+.gantt-plan.is-narrow.is-flip .gantt-plan-label { left: auto; right: calc(100% + var(--sp-2)); }
+
+/* 两端的拖动把手：平时看不见，悬停浮出一根短线 */
+.gantt-plan-rz { position: absolute; top: 0; bottom: 0; width: var(--sp-4); cursor: ew-resize; }
+.gantt-plan-rz.start { left: calc(var(--sp-1) * -1); }
+.gantt-plan-rz.end { right: calc(var(--sp-1) * -1); }
+.gantt-plan-rz::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-2);
+  bottom: var(--sp-2);
+  left: calc(50% - 1px);
+  width: var(--sp-1);
+  border-radius: 999px;
+  background: var(--t-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.gantt-plan:hover .gantt-plan-rz::after { opacity: 0.8; }
+.gantt-plan.is-drag .gantt-plan-rz::after { opacity: 0; }
+
+/* 平移 / 缩放手势中日程条不接鼠标，理由同 gantt.css 的 .gantt-bar */
+.gantt-scroll.dragging .gantt-plan,
+.gantt-scroll.zooming .gantt-plan { pointer-events: none; }
+
+/* 正在拖 / 画日程（data-plan-drag 由 planDrag.ts 标）：别的条都不接鼠标 —— 光标会漂到记录行上，弹出悬停卡等于在手势里
+   重画整张图。**正在拖的那条要接着接**：它也不接的话，光标会穿到底下的日程行变成十字，松手那一下还会补一次 mouseenter */
+.gantt-scroll[data-plan-drag='move'] { cursor: grabbing; }
+.gantt-scroll[data-plan-drag='size'] { cursor: ew-resize; }
+.gantt-scroll[data-plan-drag='draw'] { cursor: crosshair; }
+.gantt-scroll[data-plan-drag] :is(.gantt-plan-lane, .gantt-plan.is-drag, .gantt-plan-rz) { cursor: inherit; }
+.gantt-scroll[data-plan-drag] :is(.gantt-bar, .gantt-band, .gantt-dia, .gantt-plan:not(.is-drag)) { pointer-events: none; }
+
+/* 拖动时跟着鼠标的起止提示（planDrag.ts 直接挂在 body 上）。一两行字、看完即走 → 深色反相，同 .gantt-toast */
+.gantt-plan-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-hint);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-sm);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 跨度超过 3 天（只有含未来时才到得了）：记录条不再靠内边距撑到 12px，按真实时长画，不然一天的活全糊成一块 */
+.gantt-grid.is-long .gantt-bar:not(.wide) { min-width: var(--sp-2); padding: 0; }
+
+/* ── 时间轴含未来时的底 ── */
+/* 往上多盖 1px：行的上边框也要盖住，不然未来那半边被行边框切成一段段 */
+.gantt-future, .gantt-now, .gantt-proj { position: absolute; top: calc(var(--sp-2) * -1 - 1px); bottom: calc(var(--sp-2) * -1); pointer-events: none; }
+.gantt-future { right: 0; background: var(--lift-1); }
+.gantt-now { width: 2px; margin-left: -1px; background: var(--sem-orange); opacity: 0.6; }
+/* 悬停 / 拖动日程时，它的时段投到同一项目的记录行上 */
+.gantt-proj { border: 0 dashed var(--gp-line); border-left-width: 1px; border-right-width: 1px; background: rgba(var(--accent-rgb), 0.085); }
+/* 子行的行距小一档：底色块要跟着收，否则相邻两行叠出一道深缝 */
+.gantt-subrow .gantt-future, .gantt-subrow .gantt-now, .gantt-subrow .gantt-proj { top: calc(var(--sp-1) * -1); bottom: calc(var(--sp-1) * -1); }
+.gantt-tick.day span { color: var(--t-1); white-space: nowrap; }
+.gantt-now-pill {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0 var(--sp-3);
+  border-radius: 999px;
+  background: var(--sem-orange);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--bg);
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* ── 导航带上的日程与「现在」── */
+.gantt-nav-plan { position: absolute; top: var(--sp-2); box-sizing: border-box; height: var(--sp-2); min-width: var(--sp-2); border: 1px solid var(--gp-line); border-radius: 999px; pointer-events: none; }
+.gantt-nav-plan.alt { top: var(--sp-6); }
+.gantt-nav-now { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(var(--accent-rgb), 0.6); pointer-events: none; }
+
+/* ── 顶栏：标题一行、工具一行（2026-11-25）── */
+.gantt-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+.gantt-tools-grow { flex: 1; }
+.gantt-span-toggle button .gantt-layer-mark { display: inline-block; width: var(--sp-6); height: var(--sp-4); margin-right: var(--sp-3); box-sizing: border-box; border-radius: var(--sp-1); }
+.gantt-layer-mark.plans { background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 3px); }
+.gantt-layer-mark.records { background: currentColor; opacity: 0.75; }
+
+/* ── 悬停卡 ── */
+.gantt-plan-acts { flex: none; display: flex; gap: var(--sp-1); margin: calc(var(--sp-1) * -1) calc(var(--sp-1) * -1) 0 0; }
+.gantt-plan-tag { margin-top: var(--sp-3); }
+.gantt-plan-note { margin-top: var(--sp-3); color: var(--fg-dim); font-size: var(--fs-sm); line-height: var(--lh-body); white-space: pre-wrap; word-break: break-word; }
+.gantt-plan-actual { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--glass-border-strong); color: var(--t-2); font-size: var(--fs-xs); }
+
+/* ── 编辑浮层 ── */
+.gantt-plan-anchor { position: absolute; pointer-events: none; }
+.ui-pop.gp-ed { width: calc(var(--sp-10) * 9); gap: var(--sp-5); }
+/* 矮窗口里整张浮层自己滚，不许把标题框、按钮压扁（.ui-pop 是纵向 flex） */
+.ui-pop.gp-ed > * { flex: none; }
+.gp-rows { display: flex; flex-direction: column; gap: var(--sp-1); }
+.gp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: var(--ctl-h-md);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--t-1);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.gp-row:hover, .gp-row[aria-expanded='true'] { background: var(--lift-2); }
+.gp-row:focus-visible { background-image: var(--focus-fill); }
+.gp-row svg { flex: none; color: var(--t-3); }
+.gp-row-label { flex: none; color: var(--t-2); }
+.gp-row-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.gp-sec { padding: var(--sp-2) 0 var(--sp-3); }
+.gp-list { display: flex; flex-direction: column; max-height: calc(var(--ctl-h-lg) * 5); margin-top: var(--sp-2); overflow-y: auto; overscroll-behavior: contain; }
+.gp-list .gctx-item { flex: none; }
+.gp-list .gctx-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gp-none { padding: var(--sp-4); color: var(--t-3); font-size: var(--fs-sm); }
+textarea.ui-input.gp-note { resize: none; }
+.gp-foot { display: flex; align-items: center; gap: var(--sp-2); }
+.gp-grow { flex: 1; }
+.ui-btn.gp-del { --_fg-h: var(--sem-danger); --_bg-h: var(--sem-danger-soft); }
+
+.gp-dt { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gp-dt-head { display: flex; align-items: center; gap: var(--sp-2); }
+.gp-dt-month { flex: 1; text-align: center; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.gp-dt-week, .gp-dt-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-1); }
+.gp-dt-week span { text-align: center; color: var(--t-3); font-size: var(--fs-2xs); }
+.gp-day {
+  height: var(--ctl-h-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--t-1);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.gp-day:hover:not(:disabled) { background: var(--lift-2); }
+.gp-day:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.gp-day:focus-visible { background-image: var(--focus-fill); }
+.gp-day.is-out { color: var(--t-3); }
+.gp-day.is-today { border-color: var(--gp-today); }
+.gp-dt { --gp-today: color-mix(in srgb, var(--fg) 46%, transparent); }
+.gp-day.is-selected { background: var(--sel-bg); color: var(--sel-fg); }
+.gp-dt-time { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.gp-col { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.gp-col-label { color: var(--t-3); font-size: var(--fs-xs); }
+/* 高 5 行（奇数）：选中项滚到正中时上下对称，不会两头各露半行。滚动条藏掉，选中底色才铺得满 */
+.gp-col-list { height: calc(var(--ctl-h-sm) * 5); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border: 1px solid var(--stroke-input); border-radius: var(--radius-sm); background: var(--lift-1); outline: none; }
+.gp-col-list::-webkit-scrollbar { display: none; }
+.gp-col-list:focus-visible { background-image: var(--focus-fill); }
+.gp-opt { display: flex; align-items: center; justify-content: center; height: var(--ctl-h-sm); color: var(--t-1); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; cursor: pointer; }
+.gp-opt.is-selected { background: var(--sel-bg); color: var(--sel-fg); }

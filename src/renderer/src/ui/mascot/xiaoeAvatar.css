@@ -1,0 +1,29 @@
+/* 小E 形象：容器按取景比例撑开（内联 aspect-ratio），宽度由使用处决定。
+   底图与贴片的百分比定位由组件按原图坐标算好写进内联 style，这里只管叠放与淡入淡出。 */
+.xiaoe-av {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.xiaoe-av.round {
+  border-radius: 50%;
+  background: var(--s-2);
+}
+.xiaoe-av-stage {
+  position: absolute;
+}
+.xiaoe-av-stage img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.xiaoe-av-part {
+  transition: opacity calc(var(--dur-fast) / 3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xiaoe-av-part {
+    transition: none;
+  }
+}

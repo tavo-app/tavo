@@ -1,0 +1,6301 @@
+/* ========== 无限画布 · 装饰层 ========== */
+
+/* 画布模式：画板 edge-to-edge 铺满窗口。分屏用的 .body padding/gap（给侧栏留边距）在画布模式
+ * 侧栏已隐藏，会在右/左/下留一条无点阵的死区暗带、让画布边界内收——这里清零。 */
+.app.canvas .body {
+  padding: 0;
+  gap: 0;
+}
+
+/* 点阵分级的细点不透明度（0~1，行内样式由 dotGrid.ts 每帧写）。
+   **必须注册成不继承**：普通自定义属性会继承，挂在 .canvas-viewport 上每帧一改，整棵画布子树都要重算样式。 */
+@property --grid-fade {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+.canvas-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip; /* 不用 hidden：它是个滚动端口，会被浏览器程序性滚动（见 .tab-stack）*/
+  cursor: var(--cursor-default); /* 画板默认箭头，不是手 */
+  background-color: var(--bg);
+  /* 点阵分级（dotGrid.ts）：四层同尺寸，顺序 = 粗格、细格-x、细格-y、细格-xy。
+     粗格常亮，细格按 --grid-fade 淡入淡出 —— 屏幕点距永远 ≥13px、背景平均亮度全程不变，
+     缩得再小也不会糊成一片灰。尺寸与位置都在行内样式（CanvasStage 用 dotGridStyle）。
+     细点颜色**直接写在渐变里**，别抽成中间变量：普通自定义属性会继承，它跟着 --grid-fade 变就又把子树拖进重算。 */
+  background-image:
+    radial-gradient(var(--canvas-dot) 1.4px, transparent 1.4px),
+    radial-gradient(color-mix(in srgb, var(--canvas-dot) calc(var(--grid-fade) * 100%), transparent) 1.4px, transparent 1.4px),
+    radial-gradient(color-mix(in srgb, var(--canvas-dot) calc(var(--grid-fade) * 100%), transparent) 1.4px, transparent 1.4px),
+    radial-gradient(color-mix(in srgb, var(--canvas-dot) calc(var(--grid-fade) * 100%), transparent) 1.4px, transparent 1.4px);
+}
+
+/* 按住空格进入平移手势（空白判定区）才显示抓手 */
+.canvas-viewport.space-pan {
+  cursor: grab;
+}
+
+.canvas-viewport.panning {
+  cursor: grabbing;
+}
+
+.canvas-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* ⛔ **不要加 `will-change: transform`**（2026-10-08 拿掉，「缩放 / 移动底部闪屏」的根因）。
+     Chromium 对带 will-change: transform 的变换节点**不再往下调栅格比例**（为了动画时不重栅格），
+     而世界里的 Frame / 节点合成层都挂在这个变换节点下 —— 于是 1.0 倍时栅格好的层缩到 0.3 倍
+     仍按 1.0 倍栅格（实测 55~77 层「栅格比例 / 屏幕需要」= 3.3~5 倍，图块内存 ×11~25），
+     一缩小就顶满渲染进程 512MB 图块预算，「tile memory limits exceeded」，排不上内存的图块不画：
+     露出底色、点阵消失，按图块（横条 1312×416 等）缺 → 水平分界线；每层按行从上往下排栅格，缺的多是下面几行 → 底部闪。
+     拿掉后栅格比例跟着缩放走：0.3 倍平移图块内存 510MB → 130~160MB，缺图块帧与超限警告归零。
+     层叠上下文由行内 transform 自己建，去掉它不改叠放顺序；平移手感实测不变差（见 docs/verification/canvas-flicker/）。
+     缩放时各层会按新比例重栅格（这是正确的代价），别为了「缩放更顺」把它**常驻**加回来 —— 先看那份度量。
+     唯一的例外是放大手势中的**临时**钉住（features/canvas/zoomPin.ts：只放大时挂、缩小立刻撤、停手 200ms 撤），见 03b 同名一节的 2026-11-02 段。 */
+}
+
+/* 切空间：世界层淡入 180ms，只动 opacity（多画布空间规格 §三）。不挡输入、不延迟状态切换 */
+/* 窗口没焦点时也要播完：停在第一帧就是整块画布透明 */
+.canvas-world.sp-fade { animation: sp-world-in 180ms ease-out; --anim-when-paused: running; }
+@keyframes sp-world-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .canvas-world.sp-fade { animation: none; }
+}
+
+/* 空画布引导。**pointer-events:none 是功能性的不是优化** —— 它正压在双击热区上，
+   能接事件就等于把唯一的入口堵死了。也因此它不挂在 .canvas-world 里：
+   那层跟着缩放平移，这句话会飘出视野、还会被缩小。 */
+.canvas-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  /* 团子 → 一句「双击画布」（2026-11-27 起只教双击，没有按钮）。opacity .55 只给团子：
+     那句话要过 4.5 的对比度，不能一起被压淡 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+/* 团子颜色继承容器（ui/mascot/Dango.tsx） */
+.canvas-empty-dango {
+  color: var(--fg-dim);
+  opacity: 0.55;
+  margin-bottom: var(--sp-1);
+}
+.canvas-empty-title {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  color: var(--t-1);
+}
+/* 首启起步项目没建成时标题下那一句原因（首启 C 期任务 10）：一句、小字、次级色；
+   点击照样穿透到底下的双击热区（继承 .canvas-empty-hint 的 pointer-events:none） */
+.canvas-empty-line {
+  font-size: var(--fs-xs);
+  color: var(--t-2);
+}
+
+/* ---------- Frame 卡片（项目边界） ---------- */
+/* Frame 的一切用色都走 --frame-rgb 这一个变量，而不是直接引 --accent-rgb：
+ * 只改这一个值，边框/标题栏/缩放角/选中高亮就整体跟着变。
+ * 否则改一次配色得追着改七八条规则，漏一条就是「红 Frame 配蓝手柄」。
+ *
+ * **2026-08-31 起它不再被状态色覆盖** —— 框一律主题色。
+ * 看板分类的颜色只进那颗圆点（--dot-rgb，见 .cframe-dot）：
+ * 画布上十几个 Frame 各染各的色，整体就散了，而「属于哪一类」
+ * 是次要信息，一颗 9px 的点足够承载。 */
+.cframe {
+  --frame-rgb: var(--accent-rgb);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-frame);
+  background: rgba(var(--frame-rgb), 0.045);
+  border: 1px dashed rgba(var(--frame-rgb), 0.34);
+  /* Frame 面积很大，宽达 60px 的投影即使只有 7% 黑也会形成灰晕；
+     两种主题都只用短而浅的一档，层级主要靠表面明度。 */
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: var(--blur);
+}
+
+/* 状态配色**不在这里写死**：看板的列是用户自己建的（board.json），
+ * 新建一列不可能顺手来 CSS 里加一条规则。颜色由渲染层内联注入 `--dot-rgb`，
+ * 只有 .cframe-dot 读它；没有状态时那颗点回落到 --frame-rgb（主题色）。 */
+
+.cframe-head {
+  height: 34px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 20px;
+  cursor: move;
+  border-bottom: 1px solid rgba(var(--frame-rgb), 0.2);
+  border-radius: var(--radius-frame) var(--radius-frame) 0 0;
+  background: linear-gradient(180deg, rgba(var(--frame-rgb), 0.14), rgba(var(--frame-rgb), 0.05));
+}
+
+:root[data-theme='light'] .cframe {
+  /* 0.72 而不是实色：**留出透明度，毛玻璃才有东西可模糊**。
+     叠在白画布上视觉仍然是 #e8e8e8 那一档灰（用户要的「再深一点」），
+     但点阵会从底下透上来。 */
+  background: rgba(232, 232, 232, 0.72);
+  /* 虚线在亮色下要压深一点才看得见（白底上浅灰虚线几乎等于没有） */
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='light'] .cframe-head {
+  background: linear-gradient(180deg, rgba(228, 228, 228, 0.96), rgba(211, 211, 211, 0.94));
+  border-bottom-color: rgba(48, 48, 48, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-sm);
+}
+:root[data-theme='light'] .cframe-name {
+  color: #30343b;
+}
+/* 图标与文字跟随浅色标题栏；状态点仍保留其分类色。 */
+:root[data-theme='light'] .cframe-head button:not(.cframe-dot):not(.ui-btn) {
+  color: #626872;
+}
+:root[data-theme='light'] .cframe-head button:not(.cframe-dot):not(.ui-btn):hover {
+  color: #252a32;
+  background: rgba(35, 35, 35, 0.07);
+}
+
+.cframe.collapsed .cframe-head {
+  border-bottom: none;
+  border-radius: var(--radius-frame);
+}
+
+/* 色点 = 状态入口（button）。按钮的默认样式全清掉，看起来还是原来那颗圆点 */
+.cframe-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  /* **只有这颗点吃分类色**。`--dot-rgb` 由 CanvasStage 按项目状态注入，
+     没设时回落 `--frame-rgb`（也就是主题色）—— 也就是「没分类的项目
+     跟框一个颜色」，而不是凭空多一个色。 */
+  background: rgb(var(--dot-rgb, var(--frame-rgb)));
+  box-shadow: 0 0 8px rgba(var(--dot-rgb, var(--frame-rgb)), 0.6);
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease;
+}
+
+.cframe-dot:hover {
+  transform: scale(1.35);
+}
+
+.cframe-name {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+}
+
+.cframe-count {
+  flex: 1;
+  font-size: var(--fs-xs);
+  color: rgb(var(--frame-rgb));
+  white-space: nowrap;
+}
+
+/* 占位自己不白占一道间距（2026-12-19）：它是 flex 子元素，缩到 0 宽时两边仍各算一道 gap，平白多出 8px——
+   窄 Frame 上正好把状态小标挤出省略号。负外边距 = 标题栏的 gap，改 gap 时这里一起改（frameHeadSpacer.test.mjs 钉着） */
+.cframe-spacer {
+  flex: 1;
+  margin-left: -8px;
+}
+
+.cframe-btn {
+  flex: none;
+}
+.cframe-btn:focus-visible, .cframe-start-btn:focus-visible, .cframe-start-term:focus-visible {
+  background-image: var(--focus-fill);
+}
+
+.cframe-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  opacity: 0.6;
+}
+
+/* 空造梦空间里的引导。占满整块、居中 —— 它是这个空间当下唯一的内容。 */
+.cframe-start {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.cframe-start-hd {
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+}
+
+.cframe-start-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.cframe-start-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* 一行放不下时**一起缩**而不是换行。
+     `min-width: 0` 是关键：flex 项默认 `min-width: auto`，
+     会被里面那行字撑住不肯缩，于是又溢出去 —— 换行只是换了种坏法。 */
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 150px;
+  padding: 12px 10px;
+  border: 1px solid var(--stroke-input);
+  /* 用户给定 radius=18 */
+  border-radius: var(--radius-lg);
+  background: var(--lift-1);
+  color: var(--t-1);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.cframe-start-btn:hover:not(:disabled) {
+  background: var(--lift-2);
+  border-color: var(--stroke-input-hover, var(--stroke-input));
+  transform: translateY(-1px);
+}
+.cframe-start-btn:active:not(:disabled) { background: var(--lift-3); transform: translateY(0) scale(var(--press-lg)); }
+
+.cframe-start-btn:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+
+.cframe-start-name {
+  font-weight: var(--fw-semibold);
+  /* 缩到很窄时截断而不是撑破容器。三颗里「原生 Harness」最长，
+     它是第一个会撞到这条的。 */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「点一下装好」「点一下登录」。**弱一档但不能太弱** ——
+   它是这颗按钮点下去会发生什么的唯一说明。 */
+.cframe-start-hint {
+  color: var(--t-3);
+  font-size: var(--fs-2xs);
+}
+
+/* 逃生口：视觉明显弱于上面三颗（无边框、更小），它不是主路。 */
+.cframe-start-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--sp-3); }
+.cframe-start-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.cframe-start-term:hover:not(:disabled) {
+  background: var(--lift-1);
+  color: var(--t-2);
+}
+.cframe-start-term:active:not(:disabled) { background: var(--lift-2); color: var(--t-1); }
+
+/* 「限定技能范围」逃生口：默认收起，视觉同 .cframe-start-term 弱一档 ——
+   同样不是主路，是给想省上下文、只想给这次对话开一小块工具面的人留的开关。 */
+.cframe-start-scope {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cframe-start-scope-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.cframe-start-scope-toggle:hover:not(:disabled) { background: var(--lift-1); color: var(--t-2); }
+.cframe-start-scope-toggle svg { transition: transform var(--dur-fast) ease; }
+.cframe-start-scope-toggle svg.is-open { transform: rotate(180deg); }
+
+.cframe-start-scope-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* 场景包清单：数量不定（默认 + 自定义），横向排不下就折行；折太多行就收进滚动区。
+ *
+ * **这个上限不是随手定的，是真机测出来的**（2026-11-13 复评）：空 Frame 固定在
+ * `EMPTY_FRAME_MIN`（380×264，见 frameSize.ts），`.cframe-start` 不会随展开的内容
+ * 一起长高，而 `.cframe`/`.cframe-start` 都没有 `overflow:hidden`——原来写的
+ * `max-height: 160px` 在这台机器上用真实的 20 个默认场景包实测会让列表底边
+ * 超出 Frame 虚线框 73.5px（CDP 量的 `getBoundingClientRect()`，不是估的）。
+ * 实测这个位置到 Frame 底边只有 ~54.5px 可用（56px 就会再超出 1.5px），
+ * 48px 留了安全余量，折算成令牌是 `--sp-10`（32，控件间距阶梯里最大的一档）
+ * 加 `--sp-7`（16，组与组之间的间距），没有新造裸数字。超过这个高度的部分
+ * 交给下面的 `overflow-y: auto` 滚动，不管以后场景包涨到多少个都不会撑破 Frame。
+ */
+.cframe-start-scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  max-height: calc(var(--sp-10) + var(--sp-7));
+  overflow-y: auto;
+}
+
+.cframe-start-scope-err {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cframe-start-btn, .cframe-start-term, .cframe-start-scope-toggle, .cframe-start-scope-toggle svg { transition: none; }
+  .cframe-start-btn:active:not(:disabled),
+  .cframe-start-btn:hover:not(:disabled) { transform: none; }
+}
+
+.cframe-rz {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 3;
+}
+
+.cframe-rz::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid rgba(var(--frame-rgb), 0.6);
+  border-bottom: 2px solid rgba(var(--frame-rgb), 0.6);
+}
+
+/* ---------- 缩放条 ---------- */
+.canvas-zoombar {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  /* 和工具条同一档：它是画板**之外**的 chrome，得压在标记层(15)之上。
+     原来没写这条，靠 DOM 顺序恰好排在标记之前——标记层降到 15 之后就翻车了
+     （标记会盖住缩放条），实测扫出来的。别删。 */
+  z-index: 20;
+  /* 右侧知识库抽屉展开时整体左移让位（见 .app.wiki-open）。跟抽屉同一条曲线
+     （2026-10-08 抽屉改成不过冲的 --ease-out，这里跟着改；现在抽屉开时它是隐藏而非左移，
+     transform 过渡暂时用不上，留着是为了「跟抽屉同一条」这个约定不被拆开）。
+     opacity 单独给一条短曲线：全屏让位时用（见 .on-max），0.5s 用在淡出上太拖沓 */
+  transition:
+    transform var(--dur-xslow) var(--ease-out),
+    opacity var(--dur-fast) ease;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 6px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 999px;
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
+
+.canvas-zoombar button {
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  min-width: 26px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-md);
+  transition: transform var(--dur-fast);
+}
+
+.canvas-zoombar button:hover {
+  background: var(--lift-3);
+  color: var(--fg);
+}
+/* 按下（2026-11-26，P2）：圆形小钮缩到 --press-sm；悬停已是 --lift-3，不再加深 */
+.canvas-zoombar button:active { transform: scale(var(--press-sm)); }
+
+.canvas-zoombar .zoom-pct {
+  min-width: 46px;
+  font-size: var(--fs-sm);
+  color: var(--fg);
+}
+
+/* ---------- 活内容层在画布模式下的穿透规则（双层对齐） ---------- */
+/* 空白处指针事件穿透到底层 canvas-viewport（平移/缩放），节点自身可交互 */
+.pane-layer.canvas-mode {
+  pointer-events: none;
+  /* 镜头滑行（cameraGlide.ts）在这层挂 FLIP 变换，按左上角为原点算；平时没有 transform，这行不起作用 */
+  transform-origin: 0 0;
+}
+
+.pane-layer.canvas-mode .pane {
+  pointer-events: auto;
+}
+
+/* ---------- 左侧资源抽屉（2026-08-13 从右挪到左，见下面的 left: 8px） ---------- */
+.canvas-drawer {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 238px;
+  /* 必须高过左边缘那三个常驻件：缩略图(41,左下)、运行监视窗(42,左上)、工具条(40,左中)。
+     30 的时候会被它们压出三个洞。两个抽屉都用 45 —— 它们在对侧、永不重叠，
+     统一层级省得以后哪边挪位置又要重算一遍 */
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-1);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-sm);
+  overflow: hidden;
+  /* 不过冲的减速（2026-10-08，原来是末端回弹的 back 曲线）：238 宽、整屏高的面板
+     冲过头再弹回读作「晃」。弹性只留给小控件，见 15 号图纸「动效规矩」。
+     右侧更多抽屉 .wk-shell 与左下缩略图跟它同一条，改要一起改。 */
+  transition:
+    transform var(--dur-xslow) var(--ease-out),
+    opacity var(--dur-slow) ease;
+  will-change: transform;
+}
+.canvas-drawer.closed {
+  transform: translateX(calc(-100% - 20px));
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: none; /* 同 .wiki-drawer.closed：看不见的东西不该占 GPU */
+}
+.canvas-drawer.open {
+  transform: translateX(0);
+}
+
+/* 右缘悬停感应区：辉光条 + 中部左箭头 */
+.cd-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 150px;
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 12px; /* 引导条离画布左边框留白，不贴边 */
+  pointer-events: none; /* 只有可见引导本体接管点击，避免左缘大片隐形区遮挡画布 */
+}
+.cd-edge::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radius-xs);
+  background: rgba(var(--accent-rgb), 0);
+  transition: background var(--dur-fast), box-shadow var(--dur-fast);
+}
+.cd-edge.hot::before {
+  background: rgba(var(--accent-rgb), 0.75);
+  box-shadow: 0 0 20px 4px rgba(var(--accent-rgb), 0.4);
+}
+/* 收起态右缘持久引导：向右长扁箭头 + 竖排「更多信息」标签 */
+.cd-edge-guide {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-dim);
+  opacity: 0.5;
+  transition: opacity var(--dur-med) ease, color var(--dur-fast);
+}
+.cd-edge.hot .cd-edge-guide {
+  opacity: 1;
+  color: var(--accent);
+}
+.cd-edge-label {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.cd-head {
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.cd-drawer-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg-dim);
+  letter-spacing: var(--ls-wide);
+}
+
+.cd-collapse,
+.cd-add {
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.cd-collapse {
+  width: 24px;
+  height: 24px;
+}
+
+.cd-collapse:hover,
+.cd-add:hover {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+
+.cd-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cd-section-grow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cd-resizer {
+  flex: none;
+  height: 6px;
+  cursor: row-resize;
+  transition: background var(--dur-fast);
+}
+
+.cd-resizer:hover {
+  background: rgba(var(--accent-rgb), 0.35);
+}
+
+.cd-section {
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cd-sec-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 12px;
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  color: var(--fg-dim);
+}
+
+.cd-sec-head:hover {
+  color: var(--fg);
+}
+
+.cd-chev {
+  display: flex;
+  transition: transform var(--dur-fast);
+}
+
+.cd-chev.open {
+  transform: rotate(90deg);
+}
+
+.cd-sec-title {
+  flex: 1;
+}
+
+/* 段标题右侧的「当前是谁」。压暗一档：它是注解，不该跟标题抢 */
+.cd-sec-of {
+  flex: none;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--fg-dim);
+  opacity: 0.75;
+}
+
+/* 「文件」这一节右上角的新建按钮组。照 IDE 惯例：平时压得很淡，
+   鼠标进到这一节才亮起来 —— 它们不该跟标题抢注意力，但要伸手就够得着。
+   margin-left:auto 把整组顶到最右，和左边的标题分开 */
+.cd-sec-acts {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cd-sec-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  opacity: 0.45;
+  cursor: pointer;
+  transition:
+    opacity var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+.cd-sec-head:hover .cd-sec-act {
+  opacity: 0.8;
+}
+.cd-sec-act:hover {
+  opacity: 1;
+  color: var(--fg);
+  background: var(--glass-2);
+}
+
+.cd-empty {
+  padding: 10px 12px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
+.cd-add {
+  width: 20px;
+  height: 20px;
+}
+
+.cd-sec-body {
+  padding: 0 6px 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cd-proj {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  cursor: grab;
+  color: var(--fg-dim);
+}
+
+.cd-proj:hover {
+  background: var(--lift-1);
+  color: var(--fg);
+}
+
+.cd-proj.active {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.cd-proj-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg-dim);
+  flex: none;
+}
+
+.cd-proj.active .cd-proj-dot {
+  background: var(--hl-bg);
+}
+
+/* 画布里选中该项目 Frame → 抽屉对应项高亮（accent 描边环，区别于 active 的底色） */
+.cd-proj.framesel {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55);
+}
+.cd-proj.framesel .cd-proj-dot {
+  background: var(--hl-bg);
+}
+
+.cd-proj-name {
+  flex: 1;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-proj-badge {
+  font-size: var(--fs-2xs);
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.cd-files {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* 收起后浮动展开按钮 */
+.drawer-expand {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 31;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--fg-dim);
+  cursor: pointer;
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
+
+.drawer-expand:hover {
+  color: var(--fg);
+}
+
+/* 拖拽 ghost + 落区高亮 */
+.canvas-drag-ghost {
+  position: fixed;
+  z-index: var(--z-system);
+  pointer-events: none;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+}
+
+.canvas-viewport.drop-active {
+  box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.45);
+}
+
+/* ---------- 画布文件预览节点（画布独有，装饰层内） ---------- */
+.cfile-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-module);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
+
+/* 自由节点：不属于任何 Frame，虚线边框跟常规文件节点拉开一眼可辨的区别（不是渲染出 bug 了） */
+.cfile-node-free {
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cfile-head {
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* 同 .cframe-head：圆角放大后两端要让出更多位置 */
+  padding: 0 12px 0 16px;
+  cursor: move;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--lift-1);
+  color: var(--accent);
+  /* 节点整体不再裁剪（见 .cfile-node），上面两个角由这条自己收 */
+  border-radius: var(--radius-module) var(--radius-module) 0 0;
+}
+
+.cfile-title {
+  flex: 1;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+}
+
+.cfile-x {
+  flex: none;
+}
+
+/* 插件面板节点标题栏的「↙ 收回到侧面板」（P2：从对话侧面板移到画布的节点才有，CanvasComponentNode）：标题挤它，它不缩 */
+.ui-btn.cfile-dockback {
+  flex: none;
+}
+
+/* 节点头部小图标按钮（复制绝对/相对路径） */
+.ui-btn.cfile-btn {
+  position: relative;
+  flex: none;
+  opacity: 0;
+}
+
+/* 矢量编辑面板浮在节点上面、接走了悬停，由 VectorSurfaceHost 把 data-vector-hover 打在节点上。别改回 :has() 去槽里找 */
+.cfile-node:is(:hover, [data-vector-hover]) .cfile-btn {
+  opacity: 0.7;
+}
+
+.cfile-btn:hover {
+  opacity: 1;
+}
+/* 同上：节点悬停规则（0,3,0）比 .cfile-btn:hover 强，按钮自己被悬停时要明确回到 1 */
+.cfile-node:is(:hover, [data-vector-hover]) .cfile-btn:hover {
+  opacity: 1;
+}
+
+/* 相对路径按钮右下小圆点区分 */
+.cfile-btn-rel::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--hl-bg);
+}
+
+/* 节点重命名输入 */
+.cfile-rename {
+  flex: 1;
+  min-width: 0;
+  background: var(--lift-2);
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  padding: 0 6px;
+  outline: none;
+}
+
+/* 终端节点（PaneView）画布模式下的名称 / 重命名 */
+/* 弹性宽度，不再固定 130px：上限 260px 初定（真机后调）；标题栏同时是拖拽把手、名字是 cursor:text，**不撑满整行**
+   （10d「画布会话节点类型标题不占满整行」，paneHeading.test.mjs 钉着标题栏标记）。
+   unicode-bidi: plaintext —— 从右往左的名字按自己的方向显示，省略号落在正确的一侧 */
+.pane-node-name {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  cursor: text;
+}
+/* 标题栏里名字以外的东西不被挤：名字才是弹性的那个（徽标 / 按钮已经是 flex:none，类型胶囊补上） */
+.cfile-head > .pane-kind-btn { flex: none; }
+
+.pane-node-name:hover {
+  color: var(--fg);
+}
+
+.pane-node-rename {
+  /* 随内容增长（field-sizing: content），夹在 90–300px 之间；不支持 field-sizing 的退回 auto 宽度 */
+  min-width: 90px;
+  max-width: 300px;
+  width: auto;
+  field-sizing: content;
+  unicode-bidi: plaintext;
+  background: var(--lift-2);
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  padding: 0 6px;
+  outline: none;
+}
+
+.cfile-body {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  /* 节点整体不再裁剪（见 .cfile-node），下面两个角由这条自己收 */
+  border-radius: 0 0 var(--radius-module) var(--radius-module);
+}
+
+/* ---------- 辞典面板（2026-08-31：悬浮球取消，改标题栏触发）----------
+   原来这里还有一个 .cdict-bubble —— 画布上常驻的可拖动小圆钮。
+   它一直压在画布上，而辞典是「随手查一下」的工具，不该常驻占位。
+   现在由标题栏那个按钮叫出面板，样式一并删掉，不留死规则。 */
+.cdict-pop {
+  position: fixed;
+  /* 输入框唤起的全局浮层需压过最大化/浮动 pane（200/400），仍低于普通 dialog。 */
+  z-index: var(--z-popover);
+  width: 360px;
+  height: 464px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-2);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  overflow: hidden;
+}
+.cdict-pop-head {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--glass-border);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+.cdict-pop-head > span {
+  flex: 1;
+}
+.cdict-pop-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* 画布视频预览节点 */
+.cfile-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+
+/* 画布音频节点：图标 + 文件名 + 原生播放条（居中） */
+.cfile-audio {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  color: var(--fg-dim);
+}
+.cfile-audio-name {
+  max-width: 90%;
+  font-size: var(--fs-sm);
+  color: var(--fg);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cfile-audio-player {
+  width: 100%;
+  max-width: 360px;
+}
+.cfile-audio-err {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+/* 画布图片节点：文件夹图集查看器（左右切换 + 宫格） */
+.civ {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; /* 放大后图片超出节点的部分裁掉，不溢出到别的节点上 */
+}
+.civ.zoomed {
+  cursor: grab;
+}
+.civ.zoomed:active {
+  cursor: grabbing;
+}
+.civ-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  transform-origin: center center;
+}
+.civ-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--wash-2);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast), background var(--dur-fast);
+}
+.civ:hover .civ-nav {
+  opacity: 0.75;
+}
+.civ-nav:hover {
+  opacity: 1 !important;
+  background: var(--wash-3);
+}
+.civ-nav.left {
+  left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.civ-nav.right {
+  right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.civ-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.civ:hover .civ-bar {
+  opacity: 1;
+}
+.civ-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--lift-3);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  cursor: pointer;
+}
+.civ-btn:hover {
+  background: var(--lift-3);
+}
+.civ-count {
+  font-size: var(--fs-xs);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  font-variant-numeric: tabular-nums;
+}
+.civ-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.civ-zoom {
+  min-width: 38px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+}
+.civ-name {
+  flex: 1;
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+/* 宫格阵列 */
+.civ-grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #0a0a0a;
+}
+.civ-grid-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-auto-rows: 84px; /* 固定行高 → 缩略图不被自然高度顶开、不纵向重叠；放不下的溢出滚动 */
+  gap: 6px;
+  padding: 8px;
+  align-content: start;
+}
+.civ-cell {
+  width: 100%;
+  height: 84px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--lift-1);
+  cursor: pointer;
+  padding: 0;
+}
+.civ-cell.cur {
+  border-color: var(--accent);
+}
+.civ-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.civ-grid-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--wash-3);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+  cursor: pointer;
+}
+
+.cfile-rz {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+.cfile-rz::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  /* 圆角要和模块**同心**，不是随便给个圆角就算配上了。
+     几何：抓手盒比容器内缩 1px，::after 再内缩 3px —— 外沿距容器边 4px。
+     容器圆角 var(--radius-module)，所以这道弧的半径必须是 (--radius-module - 4px)，
+     两条弧才共用同一个圆心。给别的值（比如照抄 20px、或者图省事写 50%）
+     的表现是「有圆角了但还是不贴」，比直角更难看出问题出在哪。
+     宽高也必须 ≥ 半径：小于半径时浏览器会把圆角按盒子尺寸等比夹小，
+     弧就比容器更弯 —— 这正是它原来 6×6 时看着别扭的另一半原因。 */
+  width: calc(var(--radius-module) - 4px);
+  height: calc(var(--radius-module) - 4px);
+  border-right: 2px solid var(--fg-dim);
+  border-bottom: 2px solid var(--fg-dim);
+  border-bottom-right-radius: calc(var(--radius-module) - 4px);
+  opacity: 0.6;
+  /* 弧线只画不接鼠标：伪元素的命中算在手柄头上，弧随圆角变大（28 → 24×24）后会把贴角的按钮盖住。
+     可抓区域只有上面那个 14px 的盒（resizeHandleHit.test.mjs 钉着）。 */
+  pointer-events: none;
+}
+
+/* 拖文件落区高亮 */
+.cframe.drop-target {
+  border-color: rgb(var(--frame-rgb));
+  box-shadow: 0 0 0 2px rgba(var(--frame-rgb), 0.5), var(--shadow-md);
+}
+
+.pane.drop-target {
+  outline: 2px solid #e0af68;
+  outline-offset: -1px;
+}
+
+/* 画布模式终端节点右下角 resize 手柄 */
+.pane-rz {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 5;
+}
+
+/* 几何同 `.cfile-rz::after`（容器也是 --radius-module），改一个记得改另一个 */
+.pane-rz::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: calc(var(--radius-module) - 4px);
+  height: calc(var(--radius-module) - 4px);
+  border-right: 2px solid var(--fg-dim);
+  border-bottom: 2px solid var(--fg-dim);
+  border-bottom-right-radius: calc(var(--radius-module) - 4px);
+  opacity: 0.5;
+  pointer-events: none; /* 同 .cfile-rz::after：只画不接鼠标 */
+}
+
+/* ---------- 抽屉「组件」分区可拖项 ---------- */
+.cd-comp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  cursor: grab;
+  color: var(--fg-dim);
+}
+
+.cd-comp:hover {
+  background: var(--lift-1);
+  color: var(--fg);
+}
+
+.cd-comp svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.cd-comp-name {
+  flex: 1;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.cd-comp-hint {
+  flex: none;
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  opacity: 0.55;
+}
+
+/* ---------- 左侧图形工具栏 ---------- */
+.canvas-toolbar {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  z-index: 40;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  /* 抽屉化：弹簧滑入/滑出，动效与左侧资源抽屉一致 */
+  transition:
+    transform var(--dur-xslow) cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity var(--dur-slow) ease;
+  will-change: transform;
+}
+.canvas-toolbar.closed {
+  transform: translate(calc(-100% - 22px), -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.canvas-toolbar.open {
+  transform: translate(0, -50%);
+}
+
+/* 左缘悬停感应区：辉光条 + 竖排「基本操作」引导（镜像右侧 .cd-edge/.cd-edge-guide） */
+.ctd-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 150px;
+  z-index: 39;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 12px; /* 引导条离画布左边框留白，不贴边 */
+  pointer-events: none;
+}
+.ctd-edge::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radius-xs);
+  background: rgba(var(--accent-rgb), 0);
+  transition: background var(--dur-fast), box-shadow var(--dur-fast);
+}
+.ctd-edge.hot::before {
+  background: rgba(var(--accent-rgb), 0.75);
+  box-shadow: 0 0 20px 4px rgba(var(--accent-rgb), 0.4);
+}
+.ctd-edge-guide {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: var(--fg-dim);
+  opacity: 0.5;
+  transition: opacity var(--dur-med) ease, color var(--dur-fast);
+}
+.ctd-edge.hot .ctd-edge-guide {
+  opacity: 1;
+  color: var(--accent);
+}
+.ctd-edge-label {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.ctool {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast);
+}
+
+.ctool:hover {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+/* 按下（P2）：工具钮缩到 --press-sm；没选中的底色深一档（选中的保留选中底） */
+.ctool:active:not(:disabled) { transform: scale(var(--press-sm)); }
+.ctool:active:not(:disabled):not(.on) { background: var(--lift-3); }
+
+.ctool.on {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+}
+
+.ctool-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--glass-border);
+}
+
+.canvas-viewport.drawing {
+  cursor: crosshair;
+}
+
+/* ---------- 图形 / 便签 ---------- */
+.cshape {
+  position: absolute;
+}
+
+.cshape-rect {
+  border: 1.6px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb), 0.06);
+  cursor: move;
+}
+
+.cshape-sticky {
+  background: rgba(var(--sem-orange-dim-rgb), 0.16);
+  border: 1px solid rgba(var(--sem-orange-dim-rgb), 0.4);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--sem-path);
+  line-height: var(--lh-snug);
+  box-shadow: var(--shadow-md);
+  cursor: move;
+  overflow: hidden; /* 圆角裁切用；真正滚动的是里面那层 */
+}
+
+/* 文字层。分成两层是因为：便签本体要能拖动，而拖动时鼠标一动
+   要是本体自己可滚，第一下就把内容滚跑了 */
+.cshape-sticky-body {
+  height: 100%;
+  padding: 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* 滚到底不要把画布一起带跑 */
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 便签里的滚动条细一点，别在这么小的块上喧宾夺主 */
+.cshape-sticky-body::-webkit-scrollbar {
+  width: 6px;
+}
+.cshape-sticky-body::-webkit-scrollbar-thumb {
+  background: rgba(240, 217, 173, 0.28);
+  border-radius: var(--radius-xs);
+}
+.cshape-sticky-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cshape-sticky.editing {
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 右下角缩放手柄。和文件节点的 .cfile-rz 是同一套手感，
+   但便签是 shape（世界坐标、不属于 Frame），所以单独一个类 */
+.cshape-rz {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  opacity: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    rgba(240, 217, 173, 0.5) 50%,
+    rgba(240, 217, 173, 0.5) 100%
+  );
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.cshape-sticky:hover .cshape-rz,
+.cshape-sticky.sel .cshape-rz {
+  opacity: 1;
+}
+
+.cshape-arrow {
+  overflow: visible;
+  cursor: move;
+}
+
+/* ---------- 待办清单模块 ---------- */
+/* 视觉上与矩形/箭头/批注同层（渲染在 CanvasShapeLayer），但不是 CanvasShape 的第四种
+   type——数据独立在 canvas.todos，理由见 store/canvas/types.ts 的 TodoBoard 类型注释。
+   外壳借用 .cfile-node/.cfile-head 的玻璃卡片语言，保持和画布其它浮动模块一个体系。 */
+.ctodo-board {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  overflow: hidden;
+}
+
+.ctodo-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  cursor: move;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--lift-1);
+  color: var(--accent);
+}
+
+.ctodo-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.ctodo-rename {
+  flex: 1;
+  min-width: 0;
+  background: var(--lift-2);
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  padding: 0 6px;
+  outline: none;
+}
+
+.ctodo-add {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    transform var(--dur-slow) var(--ease-spring);
+}
+
+.ctodo-add:hover {
+  background: var(--hl-bg);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  transform: scale(1.1);
+}
+
+.ctodo-body {
+  flex: none;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: var(--cursor-default);
+}
+
+.ctodo-empty {
+  padding: 10px 4px 12px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
+/* 高度由内联 style 按「未完成条数 × 行高」算出——绝对定位的卡片撑不开父容器，
+   得手动给容器一个高度，后面的「已完成」折叠行才不会被卡片盖住。 */
+.ctodo-pending {
+  position: relative;
+}
+
+.ctodo-item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background: var(--lift-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    top var(--dur-slow) var(--ease-spring),
+    transform var(--dur-med) var(--ease-spring),
+    background var(--dur-fast),
+    border-color var(--dur-fast),
+    box-shadow var(--dur-med);
+}
+
+/* 已完成区：折叠展开后普通流式排列，不用绝对定位——那一段没有拖拽排序 */
+.ctodo-item.flow {
+  position: static;
+  margin-bottom: 6px;
+}
+
+.ctodo-item.flow:last-child {
+  margin-bottom: 0;
+}
+
+.ctodo-item:hover {
+  transform: scale(1.035);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  box-shadow: var(--shadow-sm);
+  z-index: 3;
+}
+
+/* 拖拽抓起态：必须排在 :hover 后面——鼠标本就按在被拖的卡片上，两条规则同时命中，
+   靠源码顺序让这条覆盖掉 :hover 的放大倍率（两者选择器优先级相同）。 */
+.ctodo-item.dragging {
+  cursor: grabbing;
+  transform: scale(1.045);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.ctodo-item.done {
+  background: var(--lift-1);
+  opacity: 0.72;
+}
+
+.ctodo-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 50%;
+  background: none;
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent); /* 打勾图标的颜色——只在 .done 状态下渲染，这里先备好和填充色搭配的深色 */
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast),
+    transform var(--dur-slow) var(--ease-spring);
+}
+
+.ctodo-check:hover {
+  border-color: var(--accent);
+  transform: scale(1.12);
+}
+
+.ctodo-item.done .ctodo-check {
+  background: var(--hl-bg);
+  border-color: var(--accent);
+}
+
+.ctodo-item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ctodo-item.done .ctodo-item-title {
+  color: var(--fg-dim);
+  text-decoration: line-through;
+}
+
+.ctodo-item-rename {
+  flex: 1;
+  min-width: 0;
+  background: var(--lift-2);
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-family: inherit;
+  padding: 0 6px;
+  outline: none;
+}
+
+.ctodo-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 100%;
+  color: var(--fg-dim);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity var(--dur-fast), color var(--dur-fast);
+}
+
+.ctodo-item:hover .ctodo-handle {
+  opacity: 0.6;
+}
+
+.ctodo-handle:hover {
+  opacity: 1;
+  color: var(--fg);
+}
+
+.ctodo-item.dragging .ctodo-handle {
+  opacity: 1;
+  cursor: grabbing;
+}
+
+.ctodo-item-x {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+
+.ctodo-item:hover .ctodo-item-x {
+  opacity: 0.7;
+}
+
+.ctodo-item-x:hover {
+  opacity: 1;
+  background: var(--sem-danger-soft);
+  color: var(--sem-danger);
+}
+
+.ctodo-done-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.ctodo-done-toggle:hover {
+  color: var(--fg);
+  background: var(--lift-2);
+}
+
+.ctodo-chevron {
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.ctodo-chevron.open {
+  transform: rotate(180deg);
+}
+
+.ctodo-done-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 待办详情灯箱 ---------- */
+/* 点非灯箱区域关闭：整个背景就是那个「非灯箱区域」，onMouseDown 挂在这一层。
+   z-index 沿用 base.css 里 .confirm-overlay 那个 3500 档——同一层浮层，不再另起更高的数字
+   （道理见 base.css 里 .confirm-overlay 上方那段注释）。 */
+.ctodo-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 7, 0);
+  backdrop-filter: blur(0px);
+  transition: background var(--dur-fast) ease, backdrop-filter var(--dur-fast) ease;
+}
+
+.ctodo-lightbox-overlay.open {
+  background: rgba(7, 7, 7, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.ctodo-lightbox {
+  width: min(420px, 86vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  opacity: 0;
+  transform: scale(0.92) translateY(6px);
+  /* 420 宽的对话框属于大面积：不过冲（2026-10-08，原为弹性曲线）。.flb 沿用这一套，改要一起改 */
+  transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out);
+}
+
+.ctodo-lightbox-overlay.open .ctodo-lightbox {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.ctodo-lightbox-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 10px 16px;
+}
+
+.ctodo-lightbox-title {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  padding: 2px 0;
+}
+
+.ctodo-lightbox-title::placeholder {
+  color: var(--fg-dim);
+}
+
+.ctodo-lightbox-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.ctodo-lightbox-x:hover {
+  background: var(--lift-3);
+  color: var(--fg);
+}
+
+.ctodo-lightbox-field {
+  position: relative;
+  /* 底部比顶部（头部内边距 16px）多给一点：原来只剩 9px，整个灯箱头重脚轻 */
+  margin: 0 16px 20px;
+}
+
+.ctodo-lightbox-body {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  max-height: 50vh;
+  margin: 0;
+  /* 右下角给语音钮腾位，否则打字会写到按钮底下 */
+  padding: 10px 12px 36px;
+  resize: vertical;
+  background: var(--lift-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-family: inherit;
+  line-height: var(--lh-body);
+  outline: none;
+}
+
+.ctodo-lightbox-body:focus {
+  background-color: var(--input-bg-focus);
+}
+
+.ctodo-lightbox-body::placeholder {
+  color: var(--fg-dim);
+}
+
+/* 右键菜单（.canvas-ctxmenu / .cctx-*）的样式**已经搬去 styles/base.css**。
+   组件本身在 ui/CanvasContextMenu.tsx —— 它被 6 个 canvas 之外的 feature 用着
+   （agentChat / workspace / terminal / gantt / files / git），样式留在这块地里
+   等于「谁都在用的东西住在别人家」。类名一个没改，理由见 base.css 那段。 */
+
+/* ---------- Frame 状态色板（点标题栏色点弹出） ---------- */
+.cframe-statuspop {
+  position: fixed;
+  z-index: var(--z-menu);
+  min-width: 132px;
+  padding: 6px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+}
+
+.cfs-item {
+  --frame-rgb: var(--accent-rgb);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 色板上那块颜色 = Frame 打上这个标签后的颜色，同一个来源（列定义里的 color），
+ * 由渲染层内联给 --dot。 */
+
+.cfs-item { --slide-bg: rgba(var(--frame-rgb), 0.18); }
+
+.cfs-swatch {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: 50%;
+  /* --dot 由渲染层按列定义注入；没设颜色的列回落主题色 */
+  background: var(--dot, var(--accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dot, var(--accent)) 55%, transparent);
+}
+
+/* 「无标签」用空心圈——填一块灰色的话，看起来像第四种状态而不是「没有状态」 */
+.cfs-clear .cfs-swatch {
+  background: none;
+  box-shadow: none;
+  border: 1.5px solid var(--fg-dim);
+}
+
+.cfs-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* 当前状态：右侧一个对勾，不靠背景色标记——背景色那格已经被 hover 占了 */
+.cfs-item.on .cfs-label::after {
+  content: '✓';
+  float: right;
+  margin-left: 10px;
+  color: rgb(var(--frame-rgb));
+  font-weight: var(--fw-semibold);
+}
+
+.cfs-item:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+
+/* ---------- 双击 Frame 空白 → 插入文件选择器 ---------- */
+.canvas-picker {
+  position: fixed;
+  z-index: var(--z-menu);
+  /* 320 而不是 286：两组分段控件要并排放下（各约 133 ＋ 组间距 8 = 274，
+     内容区 320−5×2−2 = 308，留了余量给最长的中文标签）。顺带列表也更好读。 */
+  width: 320px;
+  padding: 6px;
+  /* 窗口很矮时也不许捅出去。useMenuAnchor 只能**挪位置**，挪不动一个比窗口还高的浮层，
+     所以高度这一头要自己封住：整体限高 + 列表可收缩（.cpk-list 的 min-height: 0）。 */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 16px);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  color: var(--fg);
+  /* 标题行的高度，**JS 也读它**（CanvasFilePicker 切到没有标题行的「模块」视图时，
+     要把浮层顶边补偿同样的高度，胶囊才不会被顶得跑掉）—— 所以标题行的高度必须是它，不能由内容撑 */
+  --cpk-head-h: var(--sp-10);
+}
+
+.cpk-head {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--cpk-head-h);
+  gap: 8px;
+  padding: 0 8px;
+}
+
+/* 「模块」视图里组与组之间的细分隔：组名不再画成小标题，同类仍然挨在一起 */
+.cpk-group + .cpk-group {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--glass-border);
+}
+
+.cpk-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.cpk-scope {
+  font-size: var(--fs-xs);
+  opacity: 0.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpk-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  cursor: pointer;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.cpk-path {
+  padding: 0 10px 6px;
+  font-size: var(--fs-xs);
+  opacity: 0.5;
+  direction: rtl; /* 路径长了从左边省略，保留末级目录名 */
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpk-list {
+  max-height: 312px;
+  /* flex 子项的 min-height 默认是 auto，不写这条它就不肯缩到内容高度以下，
+     外层的 max-height 会被内容顶破 */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cpk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  --slide-bg: var(--sel-bg);
+  transition: color calc(var(--dur-fast) / 3); /* 比滑块快：反相底到位时字已经换完，不出现浅底浅字 */
+}
+
+.cpk-row[data-hl],
+.cpk-row.faint[data-hl],
+.cpk-row.up[data-hl] {
+  color: var(--sel-fg);
+  opacity: 1;
+}
+
+.cpk-row.faint {
+  opacity: 0.5;
+}
+
+.cpk-row.up {
+  opacity: 0.7;
+}
+
+.cpk-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 相对目录前缀：跟在文件名后面的小灰字，用来区分同名文件 */
+.cpk-rel {
+  margin-left: 6px;
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.cpk-time,
+.cpk-arrow {
+  flex: none;
+  font-size: var(--fs-xs);
+  opacity: 0.55;
+}
+
+.cpk-empty {
+  padding: 12px 10px;
+  font-size: var(--fs-sm);
+  opacity: 0.5;
+  text-align: center;
+}
+
+/* ── 插件市场：分区标题 + 发现卡片 + 权限确认框 ─────────────────────── */
+.cpk-sec {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  color: var(--fg-dim);
+}
+.cpk-sec-note {
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
+  font-size: var(--fs-2xs);
+  opacity: 0.7;
+  color: var(--sem-warn);
+}
+.cpk-market {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.cpk-market-err {
+  margin: 2px 10px 4px;
+  padding: 6px 8px;
+  font-size: var(--fs-xs);
+  color: var(--sem-danger);
+  background: var(--sem-danger-wash);
+  border-radius: var(--radius-sm);
+}
+.cpk-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+.cpk-card:hover {
+  background: var(--lift-1);
+}
+.cpk-card-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+.cpk-card-main {
+  flex: 1;
+  min-width: 0;
+}
+.cpk-card-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cpk-card-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpk-card-cat {
+  flex: none;
+  font-size: var(--fs-2xs);
+  opacity: 0.5;
+}
+.cpk-card-desc {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--fg-dim);
+  /* 描述最多两行，超了省略 —— 卡片是「一眼扫」不是「读完」 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cpk-card-act {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+.cpk-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  cursor: pointer;
+}
+.cpk-card-btn.primary {
+  background: var(--accent);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  font-weight: var(--fw-semibold);
+}
+.cpk-card-btn.ghost {
+  background: var(--lift-2);
+  color: var(--fg-dim);
+}
+.cpk-card-btn.ghost:hover {
+  color: var(--sem-danger);
+  background: var(--sem-danger-wash);
+}
+.cpk-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  opacity: 0.75;
+}
+.cpk-card-badge.busy svg {
+  animation: cpk-spin var(--dur-spin) linear infinite;
+}
+@keyframes cpk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 确认框：铺满 picker（position: fixed 铺满视口），压在最上层 */
+.cpk-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--ink-2);
+}
+.cpk-modal {
+  width: 100%;
+  max-width: 300px;
+  padding: 12px 16px 12px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--fg);
+}
+.cpk-modal-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.cpk-modal-sub {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+.cpk-modal-label {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+.cpk-perms {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--fg);
+}
+.cpk-modal-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ── 「更多」抽屉的插件页（CanvasMarketPanel）──────────────────────────── */
+.mk-panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* 只纵向滚：overflow-y:auto 会把 x 也算成 auto，卡片里有一点超宽，整块就能被触控板横着拖走 */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--panel-pad-top) var(--panel-pad-x) var(--panel-pad-bottom);
+  scrollbar-width: thin;
+}
+.mk-search {
+  position: relative;
+  margin: 4px 2px 6px;
+}
+.mk-search input {
+  width: 100%;
+  padding-left: 24px;
+}
+.mk-search .mk-mag {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+}
+.mk-err {
+  margin: 2px 2px 6px;
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
+  color: var(--sem-danger);
+  background: var(--sem-danger-wash);
+  border-radius: var(--radius-sm);
+}
+.mk-sec {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: var(--gap-group) 2px 8px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  color: var(--fg-dim);
+}
+.mk-sec.mk-sub {
+  margin-top: 10px;
+  font-weight: var(--fw-semibold);
+  opacity: 0.8;
+}
+.mk-n {
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
+  font-size: var(--fs-2xs);
+  opacity: 0.85;
+}
+.mk-n.warn {
+  color: var(--sem-warn);
+}
+.mk-empty {
+  padding: 12px 4px;
+  font-size: var(--fs-sm);
+  opacity: 0.5;
+  text-align: center;
+}
+.mk-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mk-card + .mk-card {
+  margin-top: 8px;
+}
+.mk-card:hover {
+  background: var(--lift-2);
+}
+.mk-card.off {
+  opacity: 0.5;
+}
+.mk-card-open { display:flex; align-items:center; gap:12px; flex:1; min-width:0; padding:0; border:0; background:none; color:inherit; text-align:left; font:inherit; cursor:pointer; }
+.mk-card-open:hover .mk-name { color:var(--accent); }
+.mk-card-open:focus-visible { background-image:var(--focus-fill); border-radius:var(--radius-sm); }
+.mk-card-open:disabled { cursor:progress; }
+.mk-body {
+  flex: 1;
+  min-width: 0;
+}
+.mk-card-open .mk-body { display:block; }
+/* 已装卡片的描述是 <span>：行内元素上 ellipsis 不生效，长描述会冲出卡片。不管卡片能不能点都按块排 */
+.mk-body .mk-desc { display:block; }
+/* 2026-09-30 没有面板的插件：卡片可点即开对话，给一行看得见的提示（只用现有令牌色） */
+.mk-card-open { position:relative; }
+/* 2026-10-08 首屏收敛：提示挪到名字那行末尾，平时隐身（位置占着不跳），悬停 / 键盘聚焦卡片时出现；
+   卸载按钮同理——每张卡都常驻一个垃圾桶是噪音，要删的时候手已经在卡上了 */
+.mk-chat-hint { margin-left:auto; padding-left:8px; font-size:var(--fs-xs); color:var(--accent); white-space:nowrap; visibility:hidden; }
+.mk-card:hover .mk-chat-hint, .mk-card:focus-within .mk-chat-hint { visibility:visible; }
+.mk-act .mk-icon { visibility:hidden; }
+.mk-card:hover .mk-act .mk-icon, .mk-card:focus-within .mk-act .mk-icon { visibility:visible; }
+
+/* The drawer popup lives in the native top layer; its iframe keeps the original plugin sandbox. */
+.mk-popup { box-sizing:border-box; max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); margin:auto; padding:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--glass-border-strong); border-radius:var(--radius-lg); background:var(--s-2); color:var(--fg); box-shadow:var(--shadow-xl); }
+.mk-popup:not([open]) { display:none; }
+.mk-popup::backdrop { background:#0009; backdrop-filter:blur(5px); }
+.mk-popup-head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex:none; padding:12px 16px; border-bottom:1px solid var(--glass-border); }
+.mk-popup-head small { color:var(--fg-dim); font-size:var(--fs-2xs); }
+.mk-popup-head h2 { margin:4px 0 0; font-size:var(--fs-lg); font-weight:var(--fw-semibold); }
+/* 视觉由共享 .ui-btn--icon 提供；「×」是文字符号，字号用按钮的局部变量保持原大小 */
+.ui-btn.mk-popup-close { flex:none; --_fs:var(--fs-2xl); line-height:1; }
+.mk-popup-content { flex:1; min-height:0; overflow:hidden; }
+/* 关弹窗时面板报忙（eas/panel.busy）：模态 dialog 在顶层，宿主确认框盖不上去，确认条就出在弹窗里 */
+.mk-popup-busy { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-7); flex:none; padding:var(--sp-5) var(--sp-7); border-bottom:1px solid var(--glass-border); background:var(--sem-danger-soft); }
+.mk-popup-busy p { margin:0; font-size:var(--fs-sm); color:var(--fg); white-space:pre-line; }
+.mk-popup-busy-acts { display:flex; gap:var(--sp-4); flex:none; }
+.mk-popup-select { flex:1; overflow:auto; padding:24px; }
+.mk-popup-select p { color:var(--fg-dim); font-size:var(--fs-sm); }
+.mk-popup-select button { display:flex; justify-content:space-between; gap:16px; width:100%; margin:10px 0; padding:12px 16px; border:1px solid var(--glass-border); border-radius:var(--radius-md); background:var(--lift-1); color:var(--fg); font:inherit; cursor:pointer; }
+.mk-popup-select button:hover { border-color:var(--accent); }
+.mk-popup-select button span { color:var(--accent); }
+.mk-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mk-name {
+  min-width: 0; /* 弹性子项默认不收缩到内容以下，长名字会把旁边的来源标签挤出卡片 */
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-src,
+.mk-cat {
+  flex: none;
+}
+.mk-desc {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-act {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk-spin {
+  display: inline-flex;
+  padding: 6px;
+  color: var(--fg-dim);
+}
+.mk-spin svg {
+  animation: cpk-spin var(--dur-spin) linear infinite;
+}
+/* 开关：同视觉稿，on = accent */
+.mk-sw {
+  position: relative;
+  width: 36px;
+  height: 21px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--lift-3);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  flex: none;
+}
+.mk-sw::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #cdcdcd;
+  transition: left var(--dur-fast);
+}
+.mk-sw.on {
+  background: var(--accent);
+}
+.mk-sw.on::after {
+  left: 17px;
+  background: var(--on-accent);
+}
+.mk-sw:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+.mk-full {
+  width: 100%;
+  margin: var(--gap-group) 0 4px;
+}
+.mk-foot {
+  margin: 10px 2px 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--fg-dim);
+  opacity: 0.85;
+}
+
+/* ── 完整插件市场弹窗（PluginMarketModal）+ 品牌 logo（pluginLogos）─────── */
+.pl-logo {
+  flex: none;
+  display: block;
+  overflow: hidden;
+}
+.pl-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* 单色线条图标按文字颜色上色（PluginLogo 的 isTintableSvg）：跟着主题与悬停高亮的前景色走 */
+.pl-tint {
+  background-color: currentColor;
+}
+/* 自建插件的统一 logo：彩色底板（行内 background）上用 mask 把它的线条图标画成白色 */
+.pl-authored > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--on-media);
+}
+.pl-av {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-lg);
+  text-transform: uppercase;
+}
+.pm-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  /* 近乎不透明的深色遮罩：压住背后右侧的「更多」抽屉，别露边 */
+  background: rgba(7, 7, 7, 0.82);
+  backdrop-filter: blur(4px);
+}
+.pm-modal {
+  width: 100%;
+  max-width: 1000px;
+  height: 100%;
+  max-height: 700px;
+  display: grid;
+  grid-template-columns: 208px 1fr;
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  backdrop-filter: var(--blur);
+  overflow: hidden;
+}
+.pm-side {
+  background: rgba(16, 16, 16, 0.3);
+  border-right: 1px solid var(--glass-border);
+  padding: 20px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pm-title {
+  font-size: var(--fs-xl);
+  letter-spacing: 0.5px;
+  margin: 0 10px 4px;
+}
+.pm-sub {
+  margin: 0 10px 12px;
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+}
+.pm-nav {
+  overflow: auto;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.pm-navg {
+  margin: 12px 10px 4px;
+  color: var(--t-3);
+  font-size: var(--fs-2xs);
+  letter-spacing: 1.3px;
+}
+.pm-navb {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: var(--radius-md);
+  text-align: left;
+  font-size: var(--fs-md);
+  color: var(--fg-dim);
+  margin: 2px 0;
+  cursor: pointer;
+}
+.pm-navb:hover {
+  background: var(--lift-1);
+  color: var(--fg);
+}
+.pm-navb:active:not(.on) { background: var(--lift-2); } /* 按下（P2）：导航项换深一档底色 */
+.pm-navb.on {
+  background: linear-gradient(110deg, var(--lift-3), var(--lift-1));
+  color: var(--fg);
+}
+.pm-ci {
+  width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  opacity: 0.9;
+}
+.pm-cn {
+  flex: 1;
+  min-width: 0;
+}
+.pm-cc {
+  font-size: var(--fs-2xs);
+  color: var(--t-3);
+}
+.pm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pm-head {
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pm-search {
+  position: relative;
+  flex: 1;
+}
+.pm-search input {
+  width: 100%;
+  padding-left: 32px;
+}
+.pm-search .pm-mag {
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+}
+.pm-err {
+  margin: 10px 20px 0;
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
+  color: var(--sem-danger);
+  background: var(--sem-danger-wash);
+  border-radius: var(--radius-sm);
+}
+.pm-body {
+  overflow: auto;
+  flex: 1;
+  padding: 6px 24px 24px;
+  scrollbar-width: thin;
+}
+.pm-sech {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: var(--gap-section) 2px 10px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+.pm-sech.pm-sech-sub {
+  font-size: var(--fs-sm);
+  opacity: 0.8;
+}
+.pm-sech svg {
+  color: var(--fg-dim);
+}
+.pm-n {
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+.pm-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pm-card {
+  height: 96px;
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pm-card:hover {
+  background: var(--lift-2);
+  border-color: var(--glass-border-strong);
+}
+.pm-cb {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+}
+.pm-ct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pm-ct b {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-src {
+  flex: none;
+  font-size: var(--fs-2xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  color: var(--fg-dim);
+}
+.pm-spends {
+  flex: none;
+  font-size: var(--fs-2xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  margin-left: 6px;
+  vertical-align: middle;
+  background: color-mix(in srgb, var(--sem-warn) 16%, transparent);
+  color: var(--sem-warn);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+.pm-ct .pm-spends { margin-left: 0; }
+/* 自建 / 被改过徽标（ui-chip；pluginOrigin.ts）：卡片标题行与详情标题后各一枚 */
+.pm-ct .pm-origin-badge { flex: none; margin-left: var(--sp-3); }
+.pm-detail-hero h2 .pm-origin-badge { margin-left: var(--sp-4); vertical-align: middle; }
+.pm-cd {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-cact {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+/* 视觉由共享 .ui-btn--icon --lg 提供；「安装」是卡片的主入口，静止态保留带框方块、悬停保留强调色填充（都经局部变量）。
+   **选择器必须是 .ui-btn.pm-add**：ui-controls.css 加载在功能 CSS 之后，单类选择器同优先级会被 .ui-btn 自己的变量盖掉 */
+.ui-btn.pm-add { --_bg: var(--lift-2); --_fg: var(--fg); --_bd: var(--glass-border-strong); --_bg-h: var(--accent); --_fg-h: var(--on-accent); --_bd-h: transparent; }
+.pm-done {
+  display: flex;
+  padding: 6px;
+  color: var(--sem-ok);
+}
+.pm-spin {
+  display: flex;
+  padding: 6px;
+  color: var(--fg-dim);
+}
+.pm-spin svg {
+  animation: cpk-spin var(--dur-spin) linear infinite;
+}
+.pm-empty {
+  padding: 34px 4px;
+  text-align: center;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+}
+
+/* Frame 重命名输入 */
+.cframe-rename {
+  background: var(--lift-2);
+  border: 1px solid rgba(var(--frame-rgb), 0.6);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  padding: 2px 6px;
+  outline: none;
+  /* 跟 .cframe-name 同一个道理：宽度是想要的不是硬要的，窄 Frame 里得让它缩，否则改名时按钮又被顶出去。
+     原来固定 150px；现在随内容增长（field-sizing: content），夹在 90–300px 之间 */
+  flex: 0 1 auto;
+  min-width: 90px;
+  max-width: 300px;
+  width: auto;
+  field-sizing: content;
+  unicode-bidi: plaintext;
+}
+
+/* ---------- 多选高亮 + 框选橡皮筋 ---------- */
+:root {
+  --sel-line: 0.32;
+  --sel-ring: 0.18;
+  --sel-shape-line: 0.27;
+  --sel-frame-line: 0.46;
+  --sel-frame-ring: 0.2;
+}
+:root[data-theme='light'] {
+  --sel-line: 0.62;
+  --sel-ring: 0.37;
+  --sel-shape-line: 0.51;
+  --sel-frame-line: 0.58;
+  --sel-frame-ring: 0.3;
+}
+
+.cshape.sel {
+  outline: 1.5px solid rgba(var(--accent-rgb), var(--sel-shape-line));
+  outline-offset: 2px;
+}
+
+.cframe.sel {
+  border-color: rgba(var(--frame-rgb), var(--sel-frame-line));
+  box-shadow: 0 0 0 1px rgba(var(--frame-rgb), var(--sel-frame-ring)), var(--shadow-md);
+}
+
+:root[data-theme='light'] .cframe.sel {
+  /* 亮色 .cframe 自带更高优先级的 border-color，不重申会被它盖住 */
+  border-color: rgba(var(--frame-rgb), var(--sel-frame-line));
+}
+
+.cfile-node.sel {
+  /* --sel-fade：点空白取消选中时松手那一刻的预演（见下面「点模块空白取消选中」那段）把描边 / 外环压到几成；平时没设 = 1，一点不变 */
+  border-color: rgba(var(--accent-rgb), calc(var(--sel-line) * var(--sel-fade, 1)));
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), calc(var(--sel-ring) * var(--sel-fade, 1))), var(--shadow-md);
+}
+
+.cfile-node.sel::before,
+.pane-layer.canvas-mode .pane.sel::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), calc(var(--sel-ring) * 2)), 0 0 22px 2px rgba(var(--accent-rgb), 0.45);
+  pointer-events: none;
+  animation: sel-enter-pop 420ms var(--ease-spring) both, sel-breathe-pulse 3s ease-in-out 420ms infinite;
+}
+@keyframes sel-enter-pop {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes sel-breathe-pulse {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfile-node.sel::before,
+  .pane-layer.canvas-mode .pane.sel::before { animation: none; opacity: 0.6; transform: none; }
+}
+
+.cfile-node.sel {
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.cfile-node.sel::before,
+.pane-layer.canvas-mode .pane.sel::before {
+  transition: filter var(--dur-fast) var(--ease-out);
+}
+.cfile-node.sel[data-deselect-pending],
+.pane-layer.canvas-mode .pane.sel[data-deselect-pending] {
+  /* 只改倍数、不重抄整条阴影：描边与外环的 alpha 都乘它，transition 照常把算出来的 border-color / box-shadow 平滑过去 */
+  --sel-fade: 0.3;
+}
+.cfile-node.sel[data-deselect-pending]::before,
+.pane-layer.canvas-mode .pane.sel[data-deselect-pending]::before {
+  filter: opacity(0);
+}
+
+/* 拖模块悬停在子 Frame 上（计时中）→ 虚线高亮提示「松开将移入」 */
+.cframe-drop-pending {
+  outline: 2px dashed rgba(var(--frame-rgb), 0.85);
+  outline-offset: 3px;
+  background: rgba(var(--frame-rgb), 0.08);
+}
+/* 悬停满 1s 判定进入 → 缩放弹一下作反馈 */
+@keyframes cframe-drop-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* 「弹一下」由关键帧 1 → 1.07 → 1 自己表达；曲线不再叠过冲（2026-10-08）——
+   多关键帧的缓动逐段生效，弹性曲线会让两段各冲一次，整块子 Frame 跟着晃。
+   时长 0.44s 与 subframeDrop.ts 的 POP_MS 成对，改一个要改另一个。 */
+.cframe-drop-pop {
+  animation: cframe-drop-pop 0.44s var(--ease-out);
+  z-index: 6;
+}
+
+/* 浮层终端节点（PaneView）选中高亮 —— 与文件/组件节点视觉一致 */
+.pane-layer.canvas-mode .pane.sel {
+  border-color: rgba(var(--accent-rgb), calc(var(--sel-line) * var(--sel-fade, 1)));
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), calc(var(--sel-ring) * var(--sel-fade, 1))), var(--shadow-md);
+}
+
+.canvas-band {
+  position: absolute;
+  background: var(--accent-soft);
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+}
+
+/* ---------- 项目「需处理」呼吸高亮 ---------- */
+/*
+ * **只动 opacity，不动 box-shadow / background。**（2026-08-30 实测）
+ *
+ * 原来这两个动画直接对 `box-shadow` 和 `background` 做补间 —— 那两个属性
+ * 每一帧都要重新光栅化，而且是 `infinite`：**开着就永远在烧**，
+ * 跟你有没有在操作无关。
+ *
+ * 同一台机器、同一时刻的对照（8 秒静置，20 个呼吸点）：
+ *   box-shadow 呼吸   样式重算 960 次   主线程 0.980s
+ *   opacity  呼吸    样式重算  25 次   主线程 0.019s
+ * 差 50 倍。用户那台连跑 5 天的机器上，表现是 GPU 23% + WindowServer 25%
+ * 常驻，而渲染器只有 12%（不是 JS 在跑，是合成层一直在重画）。
+ *
+ * 改法：把要闪的那层效果**固定画在伪元素上**，动画只改它的 opacity。
+ * 视觉一模一样，但 opacity 是合成属性 —— 不触发重绘，也不触发样式重算。
+ */
+.cd-proj.breathing {
+  position: relative;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+.cd-proj.breathing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* 外发光是 active 态没有的 → 即使叠在当前项目上也能明显区分 */
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.9),
+    0 0 18px 2px rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.18);
+  animation: cd-fade 1.5s ease-in-out infinite;
+}
+
+/** 唯一的动画：淡入淡出。**合成属性，不触发重绘** */
+@keyframes cd-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 点：缩放本来就是合成属性，留着；发光那半同样挪到伪元素上淡入淡出 */
+@keyframes cd-dot-scale {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+}
+
+.cd-proj.breathing .cd-proj-dot {
+  position: relative;
+  background: var(--hl-bg);
+  animation: cd-dot-scale 1.5s ease-in-out infinite;
+}
+.cd-proj.breathing .cd-proj-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 9px 1px rgba(var(--accent-rgb), 0.85);
+  animation: cd-fade 1.5s ease-in-out infinite;
+}
+
+/* ---------- 画布终端 Agent 控制台控制条 ---------- */
+.agentbar-wrap {
+  flex: none;
+}
+.agentbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--lift-1);
+  border-bottom: 1px solid var(--glass-border);
+  font-size: var(--fs-sm);
+}
+
+
+/* ---- 浮层（回溯弹窗 / 模型菜单 / 思考滑块），portal 到 body ---- */
+.ab-pop {
+  position: fixed;
+  z-index: var(--z-popover);
+  min-width: 168px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 8px;
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+}
+/* 入场 / 退场走弹层动效契约（ui/PopExit 补 data-pop），这里不再写私有入场（P4，2026-11-24） */
+
+/* 模型菜单 */
+.ab-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ab-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.ab-menu-item.on {
+  color: var(--accent);
+}
+.ab-menu-item svg {
+  color: var(--accent);
+}
+
+/* ---------- 左下角画布缩略图（小地图） ---------- */
+.canvas-minimap {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  /* 左侧资源抽屉展开时右移让位（见 .app.res-open）。跟着抽屉那条曲线走（2026-10-08 起是
+     --ease-out），不然一个滑一个跳，看着像两个东西。
+     动的是 left（布局属性）—— 已知例外，见 15 号图纸「动效规矩」清单，别顺手改成 transform：
+     收起态 .canvas-minimap-mini 也走同一条 left，两个得一起改 */
+  transition: left var(--dur-xslow) var(--ease-out);
+  z-index: 41;
+  width: 216px;
+  padding: 6px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  user-select: none;
+}
+.canvas-minimap.collapsed {
+  width: auto;
+}
+.cmm-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 6px 4px;
+}
+.cmm-title {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--fg-dim);
+}
+.cmm-hint {
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  opacity: 0.55;
+  white-space: nowrap;
+}
+.cmm-svg {
+  display: block;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: crosshair;
+  background: var(--wash-1);
+}
+.cmm-board {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: var(--glass-border);
+  stroke-width: 1;
+}
+.cmm-frame {
+  fill: rgba(var(--accent-rgb), 0.42);
+  stroke: rgba(var(--accent-rgb), 0.7);
+  stroke-width: 0.8;
+}
+.cmm-frame.sub {
+  fill: rgba(var(--accent-rgb), 0.2);
+  stroke: rgba(var(--accent-rgb), 0.42);
+}
+.cmm-dot {
+  fill: var(--accent);
+  opacity: 0.95;
+  /* **transform-box 不能省**：SVG 的 transform-origin 默认相对整个 viewBox 原点，
+     不加这两行的话 scale 会把点甩到地图左上角外面去，不是原地放大 */
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-fast) ease-out;
+}
+.cmm-dot.sub {
+  fill: var(--fg-dim);
+  opacity: 0.7;
+}
+.cmm-dot.free {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+/* 打了标签的点用列自己的颜色（渲染层内联 fill）。写在 .sub 之后是因为
+   子 Frame 打了标签时，状态色要盖过「子 Frame 灰」 */
+.cmm-dot[data-tint] {
+  opacity: 1;
+}
+/* 悬浮命中：轻微放大 + 提到全不透明。写在 .sub / [data-tint] 之后，
+   否则子 Frame 和打了标签的点的 opacity 会把这里盖掉 */
+.cmm-dot.hot {
+  transform: scale(1.75);
+  opacity: 1;
+}
+/* 判定范围：比可见的点（r=2）大一圈的透明圈。
+   fill 用 transparent 而不是 none —— none 在 visiblePainted 下收不到指针事件，
+   显式写 pointer-events 是为了不依赖这条差异 */
+.cmm-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+/* 跟随鼠标的全称气泡：视觉沿用全局 tooltip（.app-tooltip），不另起一套。
+   只改两处 —— 取消它的水平居中（这里锚点是光标不是元素），文字左对齐。
+   没走 [data-tip] 是因为那套锚定元素包围盒、还带 360ms 延迟，
+   而地图上的点又小又密，扫过去要立刻认出是哪个项目。 */
+.cmm-tip {
+  transform: none;
+  text-align: left;
+}
+.cmm-name {
+  font-size: 7.5px;
+  font-weight: var(--fw-semibold);
+  fill: var(--fg);
+  opacity: 0.95;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.cmm-name.sub {
+  font-weight: var(--fw-semibold);
+  opacity: 0.7;
+}
+.cmm-view {
+  fill: rgba(255, 255, 255, 0.1);
+  stroke: #fff;
+  stroke-width: 1.2;
+  cursor: grab;
+}
+.cmm-empty {
+  font-size: var(--fs-2xs);
+  fill: var(--fg-dim);
+  text-anchor: middle;
+  opacity: 0.6;
+}
+
+/* 缩略图收起态：左下角一个小图标按钮 */
+.canvas-minimap-mini {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  transition: left var(--dur-xslow) var(--ease-out);
+  z-index: 41;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  color: var(--fg-dim);
+  cursor: pointer;
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  /* left 必须和抽屉走同一条曲线：这里原本只有 0.14s 的 color/border 过渡，
+     于是抽屉还在弹的时候缩略图已经瞬移到位了，看着像两个东西各飞各的。
+     展开态的 .canvas-minimap 早就配了，漏的是这个默认渲染的收起态 */
+  transition:
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    transform var(--dur-fast),
+    left var(--dur-xslow) var(--ease-out);
+}
+.canvas-minimap-mini:active { transform: scale(var(--press-sm)); } /* 按下（P2） */
+.canvas-minimap-mini:hover {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+/* 缩略图标题栏：右侧收起按钮（图标，不再用文字提示） */
+.cmm-spacer {
+  flex: 1;
+}
+.cmm-fold {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.cmm-fold:hover {
+  color: var(--accent);
+  background: var(--lift-2);
+}
+
+/* ---------- 抽屉里的角色分区 ---------- */
+.cd-role-group {
+  padding: 6px 10px 4px;
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wider);
+  color: var(--fg-dim);
+  opacity: 0.55;
+}
+.cd-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  font-size: var(--fs-sm);
+  color: var(--fg);
+}
+.cd-role:hover {
+  background: var(--lift-2);
+}
+.cd-role-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+.cd-role-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 角色编辑面板 ---------- */
+.re-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash-3);
+  backdrop-filter: blur(3px);
+}
+.re-panel {
+  width: 560px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  color: var(--fg);
+}
+.re-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+/* 标题栏只是一行标题：名字和头像挪到了内容区最上面的名片里 */
+.re-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--t-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.re-id {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-7);
+  align-items: center;
+  flex: none;
+}
+.re-id-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.re-id-fields .re-name {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+}
+/* 一句话说明：和上面的名字框同一套样子（平时淡底、悬停提一档、键盘焦点换强调色描边），只是字小一号 */
+.re-id-desc {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--lift-1);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  padding: var(--sp-3) var(--sp-5);
+  outline: none;
+}
+.re-id-desc::placeholder { color: var(--t-3); }
+.re-id-desc:hover { background: var(--lift-2); }
+.re-id-desc:focus-visible { background: var(--input-bg-focus); }
+/* 头像位：80 见方。后面那圈很淡的光用的是头像在这套主题下真正显示的颜色（组件把暗 / 亮两个值写在元素自己身上） */
+.re-id-face {
+  --_c: var(--_c-d);
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--sp-10) * 2.5);
+  height: calc(var(--sp-10) * 2.5);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(70% 70% at 50% 60%, color-mix(in srgb, var(--_c) 18%, transparent), transparent 75%), var(--lift-1);
+  color: inherit;
+  appearance: none;
+}
+:root[data-theme='light'] .re-id-face { --_c: var(--_c-l); }
+button.re-id-face {
+  cursor: pointer;
+  transition: border-color var(--dur-fast), transform var(--dur-fast);
+}
+button.re-id-face:hover { border-color: var(--t-3); }
+button.re-id-face:active { transform: scale(var(--press-lg)); }
+button.re-id-face[aria-expanded='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button.re-id-face:focus-visible { background-image: var(--focus-fill); }
+/* 小笔：告诉人这个头像能点。平时淡，悬停 / 浮层开着时反色 */
+.re-id-edit {
+  position: absolute;
+  right: calc(var(--sp-2) * -1);
+  bottom: calc(var(--sp-2) * -1);
+  display: grid;
+  place-items: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  border: 1px solid var(--stroke-input);
+  border-radius: 50%;
+  background: var(--s-3);
+  color: var(--t-2);
+  pointer-events: none;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+button.re-id-face:hover > .re-id-edit,
+button.re-id-face[aria-expanded='true'] > .re-id-edit {
+  --ink-boost: 0px;
+  border-color: transparent;
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  button.re-id-face, .re-id-edit { transition: none; }
+  button.re-id-face:active { transform: none; }
+}
+.re-name {
+  flex: 1;
+  min-width: 0;
+  /* 名字是能改的：平时就带输入框的底和边（原来透明底、透明边，只有悬停才显形，看上去是一行固定标题，
+     用户不知道新角色可以在这里起名，2026-11-26） */
+  background: var(--lift-1);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  padding: var(--sp-2) var(--sp-4);
+  outline: none;
+}
+.re-name::placeholder { color: var(--t-3); font-weight: var(--fw-medium); }
+.re-name:hover { background: var(--lift-2); }
+.re-name:focus-visible { background: var(--input-bg-focus); }
+.re-badge {
+  flex: none;
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--lift-2);
+  color: var(--fg-dim);
+}
+.re-x {
+  flex: none;
+}
+.re-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.re-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* **不许被 flex 压缩**。.re-body 是 flex column + overflow-y:auto，内容超出时
+     本该滚动；默认的 flex-shrink:1 会先去挤各栏，挤出来的内容不会消失、
+     而是原地溢出盖住下一栏 —— 表现成「面板里的字叠成一团」。 */
+  flex: none;
+}
+.re-field.re-grow {
+  /* 空间富余时吃掉剩余高度，**但不够时也不许被压**。
+     原来写的是 `flex: 1` + `min-height: 0`：前者把 basis 归零、后者解除了自动最小尺寸
+     保护，两条合起来让这一栏成了全场唯一可压缩的那个 —— 面板一矮（窗口 665px 时
+     内容 714px 只装得下 473px），它独自承担全部收缩量被压到 0 高度，
+     而里面 251px 的内容照样渲染，直接压在「禁用的工具」和「禁用的 MCP server」上。 */
+  flex: 1 0 auto;
+}
+.re-label {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  letter-spacing: var(--ls-wide);
+}
+.re-field input,
+.re-field select,
+.re-contract {
+  background: var(--lift-2);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-md);
+  padding: 8px 10px;
+  outline: none;
+}
+.re-field input:focus,
+.re-contract:focus {
+  background-color: var(--input-bg-focus);
+}
+.re-contract {
+  min-height: 168px;
+  resize: vertical;
+  line-height: var(--lh-loose);
+}
+.re-hint {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.75;
+  line-height: var(--lh-body);
+}
+.re-hint.warn {
+  color: var(--sem-warn);
+  opacity: 0.9;
+}
+.re-hint code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--lift-2);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+.re-seg {
+  display: flex;
+  gap: 4px;
+}
+.re-seg button {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  cursor: pointer;
+}
+.re-seg button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* 协作栏（P2b）：角色多选会多于一行，按内容宽排、自动换行；预算是一行「标签 + 小输入框」 */
+.re-seg.re-wrap { flex-wrap: wrap; }
+.re-seg.re-wrap button { flex: 0 0 auto; padding: 6px var(--sp-5); }
+.re-inline { display: flex; align-items: center; gap: var(--sp-4); }
+.re-inline input { width: 120px; }
+.re-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.re-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.re-kind.off {
+  opacity: 0.4;
+}
+.re-kind-name {
+  width: 58px;
+  flex: none;
+  font-size: var(--fs-sm);
+}
+.re-kind select {
+  flex: 1;
+  min-width: 0;
+}
+.re-err {
+  margin: 0 16px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--sem-danger-soft);
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+}
+.re-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 12px;
+  border-top: 1px solid var(--glass-border);
+}
+.re-spacer {
+  flex: 1;
+}
+.re-list {
+  min-height: 88px;
+  resize: vertical;
+  line-height: var(--lh-body);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--lift-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  padding: 8px 10px;
+  outline: none;
+}
+.re-list:focus {
+  background-color: var(--input-bg-focus);
+}
+.re-list-sm {
+  min-height: 54px;
+}
+/* 三个能力开关（改文件/跑命令/生图），复用 .re-chip 的底色 —— 只是横排、留点空隙 */
+.re-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.re-cap {
+  padding: 4px 10px;
+}
+/* 三列矩阵：每行一个能力、每列一家 harness，格子内容全部来自 capMatrix（绑定层现算）。
+   颜色全部借用 .re-chip / .re-chip.on / .re-hint.warn 已经在用的 token —— 不新造颜色值。 */
+.re-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  table-layout: fixed;
+}
+.re-matrix th,
+.re-matrix td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px;
+  border-top: 1px solid var(--glass-border);
+  /* table-layout: fixed 下长参数名（mcp__*stable*diffusion* / --disable image_generation）
+     会撑破格子，允许任意位置断行 */
+  overflow-wrap: anywhere;
+}
+.re-matrix thead th {
+  border-top: none;
+  font-weight: var(--fw-medium);
+  color: var(--fg-dim);
+}
+.re-matrix tbody th {
+  width: 88px;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.re-matrix tr.off {
+  opacity: 0.45;
+}
+/* 多出新 agent 的列时（MatrixFrame）：编辑器不变宽，表格自己横着滚，左边「哪一条」钉住。
+   多一列（四列）在编辑器里正好放得下；再多，每列保底宽一点 —— 框边上露出半列，看得出右边还有。
+   table-layout: fixed 只认第一行的宽度，各列之和超过框宽时表格自己变宽，用不着写死总宽 */
+.re-matrix-scroll {
+  --re-col: 104px;
+  margin-top: var(--sp-3);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+.re-matrix-scroll:has(thead th:nth-child(6)) {
+  --re-col: 128px;
+  --re-edge: 1px 0 0 var(--glass-border);
+}
+.re-matrix-scroll:focus-visible {
+  background-image: var(--focus-fill);
+}
+.re-matrix-scroll .re-matrix {
+  margin-top: 0;
+}
+.re-matrix-scroll thead th {
+  width: var(--re-col);
+}
+.re-matrix-scroll tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1; /* 压暗的格子（opacity < 1）自成一层，不写这条会盖到它上面 */
+  width: 88px;
+  white-space: normal;
+  background: var(--card-solid); /* 和编辑器面板一个颜色，看不出是一块 */
+  box-shadow: var(--re-edge, none);
+}
+/* 钉住的那列底下会有字滚过去，不能半透明：压暗改落在别的格子上，它自己只把字压淡 */
+.re-matrix-scroll tr.off {
+  opacity: 1;
+}
+.re-matrix-scroll tr.off > td {
+  opacity: 0.45;
+}
+.re-matrix-scroll tr.off > th {
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.re-lv {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  background: var(--lift-2);
+}
+.re-lv-hard {
+  background: var(--sem-danger-soft);
+}
+.re-lv-degraded,
+.re-lv-unsupported {
+  background: rgba(var(--sem-warn-rgb), 0.16);
+}
+.re-how {
+  color: var(--fg-dim);
+}
+/* 手写框的开关。左边是动作，右边一句话说明现在禁了几项 —— 收起状态下也看得见 */
+.re-raw-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.re-raw-toggle em {
+  font-style: normal;
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+.re-raw-toggle:hover {
+  text-decoration: underline;
+}
+
+.re-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.re-chips-k {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+.re-chip {
+  border: 1px solid var(--glass-border);
+  background: none;
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.re-chip:hover {
+  color: var(--fg);
+}
+.re-chip.on {
+  background: var(--sem-danger-soft);
+  color: var(--sem-danger);
+}
+
+/* ---------- 左侧知识库抽屉（原「基本操作」的位置） ---------- */
+.wk-edge {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 150px;
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  /* 锚在右边缘时必须显式 flex-end：默认的 flex-start 会把引导条推到
+     这个 150px 感应区的左端，也就是离画布右边缘 150px 的空中。
+     左锚点时不需要这一行，所以换边时最容易漏掉它 */
+  justify-content: flex-end;
+  padding-right: 12px;
+  pointer-events: none;
+}
+.wk-edge::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radius-xs);
+  background: rgba(var(--accent-rgb), 0);
+  transition: background var(--dur-fast), box-shadow var(--dur-fast);
+}
+.wk-edge.hot::before {
+  background: rgba(var(--accent-rgb), 0.75);
+  box-shadow: 0 0 20px 4px rgba(var(--accent-rgb), 0.4);
+}
+.wk-edge-guide {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-dim);
+  opacity: 0.5;
+  transition: opacity var(--dur-med) ease, color var(--dur-fast);
+}
+.wk-edge.hot .wk-edge-guide {
+  opacity: 1;
+  color: var(--accent);
+}
+.wk-edge-label {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.wiki-drawer {
+  /* **定位与开合交给外壳 .wk-shell 了**：模式胶囊挂在抽屉左侧，必须和抽屉一起动、
+     一起被判定为"抽屉的一部分"。两个元素各自 transform 的话迟早不同步。
+     这里只保留自己的外观和 overflow:hidden（那条是给圆角裁内容用的，
+     只裁抽屉自己的内容，裁不到壳里的胶囊）。 */
+  position: relative;
+  width: min(426px, calc(100vw - 32px));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--popover-solid);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* 抽屉外壳：模式胶囊 + 抽屉本体。**开合动画挂在这一层** ——
+   胶囊是抽屉的一部分，得跟它一起进出，而不是各算一份位移。
+   和左侧资源抽屉同一条曲线，只是方向取反：
+   两侧抽屉手感不一致的话，会让人觉得是两个不同年代拼起来的软件。
+   2026-10-08 两边一起从末端回弹的 back 曲线换成不过冲的 --ease-out：426 宽的整块面板
+   冲过头再弹回，用户读到的是「晃」（对照交互稿）。弹性只留给小控件，见 15 号图纸「动效规矩」。 */
+.wk-shell {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  /* 右边缘目前没有别的常驻件，45 是跟资源抽屉保持一致（见那边的注释） */
+  z-index: var(--z-drawer);
+  /* 收起时整个壳移出画面右侧。**位移量必须把胶囊突出的那截算进去**：
+     更多抽屉改为 426px，使用自身宽度 + 52px（包含左侧胶囊），避免硬编码位移漂移。
+     只算 270 的话胶囊还露在画面里（实测左边缘停在 1115，窗口宽 1147），
+     而且正好压住右边缘那条展开触发条 —— 点「展开」会点到胶囊上，抽屉再也打不开。 */
+  transform: translateX(calc(100% + 52px));
+  transition: transform var(--dur-xslow) var(--ease-out);
+  will-change: transform;
+  /* 收起时整个壳不接事件：位移之外再加一道保险，免得将来有人调宽度又把它送回画面里 */
+  pointer-events: none;
+}
+.wk-shell.open {
+  pointer-events: auto;
+}
+.wk-shell.open {
+  transform: translateX(0);
+}
+.wiki-drawer.closed {
+  transform: translateX(calc(100% + 20px));
+  opacity: 0;
+  pointer-events: none;
+}
+.wiki-drawer.dropping {
+  border-color: rgba(var(--accent-rgb), 0.8);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35), var(--shadow-sm);
+}
+.wk-head {
+  height: 34px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.wk-title {
+  flex: 1;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg-dim);
+  letter-spacing: var(--ls-wide);
+}
+
+/* 未配置时的一屏引导 */
+.wk-setup {
+  padding: 20px var(--panel-pad-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-item);
+  font-size: var(--fs-sm);
+}
+.wk-setup-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wk-setup b {
+  font-size: var(--fs-md);
+  color: var(--fg);
+}
+.wk-setup p {
+  margin: 0;
+  color: var(--fg-dim);
+  line-height: var(--lh-loose);
+  font-size: var(--fs-sm);
+}
+.wk-dim {
+  color: var(--fg-dim);
+  opacity: 0.72;
+}
+.wk-tiny {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+.wk-primary {
+  margin-top: 4px;
+  padding: 8px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--hl-bg);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+}
+.wk-primary:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+.wk-warn {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--sem-warn);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+/* 分类配置(.eas-wiki.json)读不出来时的提示：主视图里用，不在 .wk-setup 的
+   flex gap 里，需要自己的外边距——写法照 .wk-inbox/.wk-rules 那两个同级块 */
+.wk-warn.wk-taxo-warn {
+  margin: 8px 8px 0;
+}
+
+/* 收件箱：给压力不只给数字 */
+.wk-inbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 8px 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.wk-inbox:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  color: var(--fg);
+}
+.wk-inbox.has {
+  border-style: solid;
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.07);
+}
+.wk-inbox-k {
+  flex: none;
+  font-weight: var(--fw-semibold);
+}
+.wk-inbox-v {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-inbox-v b {
+  color: var(--accent);
+  font-size: var(--fs-md);
+}
+.wk-inbox-v em {
+  font-style: normal;
+  opacity: 0.75;
+  margin-left: 4px;
+}
+.wk-inbox-v.empty {
+  opacity: 0.6;
+}
+
+/* Eas-Term 专属提示：知识库通过 MCP 工具生效，没有「装/过期」状态可言，
+   这里恒定是 .ok（以前还有个 .todo 态给"规则没装"用，工具化之后不再有那种状态了） */
+.wk-rules {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 8px 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.wk-rules.ok {
+  color: var(--sem-ok);
+  background: rgba(16, 185, 129, 0.1);
+}
+.wk-rules span {
+  flex: 1;
+}
+
+/* 同 .wikiv-tree：FileTree 内部是 absolute+inset:0，缺定位祖先就会盖住上面的内容 */
+.wk-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 6px;
+  position: relative;
+}
+.wk-back {
+  flex: none;
+  max-height: 150px;
+  overflow: auto;
+  border-top: 1px solid var(--glass-border);
+  padding: 8px 12px 10px;
+  font-size: var(--fs-xs);
+}
+.wk-back-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-dim);
+  margin-bottom: 6px;
+  font-weight: var(--fw-semibold);
+}
+.wk-back-row {
+  padding: 2px 0;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-busy {
+  flex: none;
+  padding: 6px 12px;
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  border-top: 1px solid var(--glass-border);
+}
+
+/* 左侧资源抽屉展开 → 左下角缩略图右移到抽屉外侧（8 + 238 + 8）。
+   展开态和收起态两个元素都要管——缩略图默认是收起的那个小按钮，
+   只写展开态的话实际用起来根本不动。
+   ⚠️ 触发类和距离是**跟着抽屉在哪一侧走的**，不是跟着抽屉的名字走：
+   2026-08-13 左右抽屉对调时，这两条规则连同下面那条都要改触发类**和数字**
+   （两个抽屉不一样宽：资源 238、知识库 250），只换类不换数字会差 12px。 */
+.app.res-open .canvas-minimap,
+.app.res-open .canvas-minimap-mini {
+  left: 254px;
+}
+
+/* 右侧更多抽屉展开时，底部比例与快捷工具暂时退场，不随抽屉左移。
+   visibility 同时移出键盘焦点序列；关闭后恢复原样，on-max 隐藏仍独立生效。 */
+.app.wiki-open .canvas-zoombar,
+.app.wiki-open .ctoolbar-mini {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app.task-open .canvas-zoombar,
+.app.task-open .ctoolbar-mini {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+/* 右侧任务面板（宽度由 TaskPanel 写在根上的 --task-sheet-w）：快照错误条左移让位，不被面板盖住；团子见 assistant.css。
+   小地图在左下，不受影响。 */
+.app.task-open .csnap-err {
+  /* 窄窗口面板全宽时平移量封顶：条靠右 178px、最宽 280px，位移不超过 100vw - 478px，免得移出屏幕 */
+  transform: translateX(calc(-1 * max(0px, min(var(--task-sheet-w, 0px), calc(100vw - 478px)))));
+}
+
+/* 任务面板是半透明的：下层画布的空态提示 / 团队空态 / 离线条会从面板后透出来（面板里列表顶已有离线提示：Notice 根上带 .tk-offline 钩子，没有同名样式规则），面板开着时让位 */
+.app.task-open .canvas-empty-hint,
+.app.task-open .team-card-empty,
+.app.task-open .team-offline-bar {
+  visibility: hidden;
+}
+
+/* 错误提示仍避让抽屉，不隐藏重要状态。 */
+.app.wiki-open .csnap-err {
+  transform: translateX(calc(-1 * min(426px, calc(100vw - 32px))));
+}
+
+/* 模块「最大化沉浸」时这两条要退场。
+   注意问题不在 z-index —— 全屏 pane 是 z-index:200，压在它们（20 / auto）之上，
+   点击也确实不会穿透。但 pane 的背景是半透明的玻璃，于是这两条从终端底下**透出来**，
+   正好压在输入框那一行，和「写点什么…」「语音」「发送」挤成一团。
+   所以是隐藏，不是调层级。顺带：画布已经被整个盖住了，缩放画布和画布工具本来就没意义。
+   用 opacity 不用 display:none —— 保留淡出，退出沉浸时不会「啪」地闪回来。 */
+.canvas-zoombar.on-max,
+.ctoolbar-mini.on-max {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 基本操作：从整个抽屉收成缩放条左边的一条图标栏 */
+.ctoolbar-mini {
+  position: absolute;
+  right: 178px;
+  bottom: 14px;
+  /* 跟 .canvas-zoombar 同一组（都随更多抽屉让位），曲线同它一起跟抽屉走 */
+  transition:
+    transform var(--dur-xslow) var(--ease-out),
+    opacity var(--dur-fast) ease;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 6px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 999px;
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
+.ctoolbar-mini .ctool {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast);
+}
+.ctoolbar-mini .ctool:hover:not(:disabled) {
+  background: var(--lift-3);
+  color: var(--fg);
+}
+.ctoolbar-mini .ctool.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* 快照按钮没选中工作区时禁用——配色同 .web-nav:disabled（web.css），
+   这颗是 .ctool 家族里第一个会进入 disabled 态的，之前四个（选择/矩形/箭头/便签）
+   永远不带 disabled 属性，所以只加这一条不影响它们。 */
+.ctoolbar-mini .ctool:disabled {
+  opacity: 0.32;
+  cursor: var(--cursor-default);
+}
+
+/* 知识库：搜索 / 设置 / 命中列表 */
+.wk-search {
+  margin: var(--gap-item) var(--panel-pad-x) 0;
+}
+/* 视觉由共享 .ui-btn--icon --sm 提供；「开着」态经局部变量（两类选择器，优先级高于 .ui-btn 自己的变量） */
+.wk-icon.on { --_bg: var(--accent-soft); --_fg: var(--accent); --_bg-h: var(--accent-soft); --_fg-h: var(--accent); }
+.wk-settings {
+  margin: 8px 8px 0;
+  padding: 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wk-set-k {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+.wk-path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  direction: rtl;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-set-btns {
+  display: flex;
+  gap: 6px;
+}
+/* 按钮视觉由共享 .ui-btn --sm 提供；这里只留等分宽度，和「解除绑定」悬停变危险色（走局部变量） */
+.wk-set-btns button { flex: 1; }
+.wk-set-btns .ui-btn.danger { --_fg-h: var(--sem-danger); --_bd-h: var(--sem-danger-edge); }
+.wk-hits {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 6px;
+}
+.wk-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.wk-hit:hover {
+  background: var(--lift-2);
+}
+.wk-hit b {
+  font-size: var(--fs-sm);
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+.wk-hit span {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  opacity: 0.75;
+  line-height: var(--lh-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-pad {
+  padding: 12px;
+}
+/* 「让 agent 整理」按钮 + 历史回滚列表 */
+.wk-tidy {
+  margin: 6px 8px 0;
+  padding: 6px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+}
+.wk-tidy:hover {
+  background: rgba(var(--accent-rgb), 0.28);
+}
+.wk-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  overflow: auto;
+}
+.wk-hist-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border: none;
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  text-align: left;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.wk-hist-row:hover {
+  background: var(--lift-2);
+}
+.wk-hist-row span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-hist-row em {
+  flex: none;
+  font-style: normal;
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+/* 转录队列进度 */
+.wk-tt {
+  margin: 6px 8px 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-rgb), 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wk-tt.fail {
+  background: var(--sem-danger-wash);
+}
+.wk-tt-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--fs-xs);
+}
+.wk-tt-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.wk-tt-row em {
+  flex: none;
+  font-style: normal;
+  color: var(--accent);
+}
+.wk-tt.fail .wk-tt-row em {
+  color: var(--sem-danger);
+}
+
+/* ---------- 角色管理面板 ---------- */
+.rm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash-3);
+  backdrop-filter: blur(3px);
+}
+.rm-panel {
+  width: 560px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  color: var(--fg);
+}
+.rm-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 16px 12px 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.rm-head b {
+  font-size: var(--fs-lg);
+}
+.rm-head span {
+  flex: 1;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+.rm-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+}
+.rm-row.dragging {
+  opacity: 0.4;
+}
+/* 拖到哪一行上面就在那行顶部画一道线，落点一目了然 */
+.rm-row.over {
+  border-top: 2px solid var(--accent);
+}
+.rm-grip {
+  flex: none;
+  color: var(--fg-dim);
+  cursor: grab;
+  font-size: var(--fs-md);
+  line-height: 1;
+  opacity: 0.6;
+}
+.rm-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.rm-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rm-name em {
+  font-style: normal;
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  background: var(--lift-2);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  margin-left: 8px;
+}
+.rm-seg {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.rm-seg button {
+  border: 1px solid var(--glass-border);
+  background: none;
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.rm-seg button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rm-icon {
+  flex: none;
+}
+.rm-err {
+  margin: 0 20px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--sem-danger-soft);
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+}
+.rm-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--glass-border);
+}
+.rm-spacer {
+  flex: 1;
+}
+.rm-note {
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+  opacity: 0.75;
+  max-width: 230px;
+  line-height: var(--lh-snug);
+}
+
+/* ---- Agent 命令条（第二行）----
+   一级命令做成图标按钮组，二级收进「更多」。为什么另起一行而不是并进第一行：
+   440px 的节点里第一行（星星+角色+模型+思考+启动）已经占满约 354px，塞不下六个按钮。
+   完整取舍见 docs/斜杠命令按钮化分析.html */
+.agentbar-stack {
+  /* 边框从 .agentbar 移到这里 —— 两行是一个整体，分隔线该画在整体下面 */
+  border-bottom: 1px solid var(--glass-border);
+}
+.agentbar {
+  border-bottom: none;
+}
+.ab-cmds {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px 6px;
+  background: var(--lift-1);
+}
+.ab-cmd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.ab-cmd:hover:not(:disabled) {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+.ab-cmd:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+/* 「更多」跟前面六个拉开一点，读作「这后面是另一类」 */
+.ab-cmd-more {
+  margin-left: 6px;
+}
+.ab-cmd-item {
+  gap: 12px;
+}
+/* 会弹确认的标一下：点之前就知道这条不是顺手一点 */
+.ab-cmd-warn {
+  font-size: var(--fs-2xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--sem-warn);
+  white-space: nowrap;
+}
+
+/* 分屏里的命令条：直接挂在面板头下面（画布那条挂在 .agentbar-stack 里，边框由它画）。
+   这里要自己画分隔线，否则跟终端内容糊在一起 */
+.pane > .ab-cmds {
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 标记层：铺满画布区、盖在活终端之上。
+   pointer-events 的分配是这一层的命门 —— 容器放行、标记接管。
+   容器不放行的话，这一层会把整个画布和所有终端的点击全吃掉。 */
+.canvas-shape-layer {
+  position: absolute;
+  inset: 0;
+  /* 层级夹在活终端和 chrome 之间，10~20 这一段是特意留给它的：
+       10  PaneLayer（活终端）      ← 标记要压在它之上，这是标记层存在的理由
+       15  本层（矩形/箭头/便签）
+       20  工具条  29 边缘感应条  31 待处理气泡  41 缩略图  42 运行监视  45 两个抽屉与缩放条
+     画板**之外**的一切（抽屉、悬浮 icon）都要压在画板内容之上，标记也是画板内容。
+     别再调回 60 —— 那会让标记盖住抽屉和工具条，而且和词典气泡(60)撞成靠 DOM 顺序分胜负。 */
+  z-index: 15;
+  pointer-events: none;
+  overflow: clip; /* 不用 hidden：它是个滚动端口，会被浏览器程序性滚动（见 .tab-stack）。
+    这层里住着便签编辑态的 <textarea autoFocus>，是唯一会触发这条的可聚焦元素——
+    修复轮 1 之前它一直住在受保护的 .canvas-viewport(clip) 里，搬到这层不能漏改。 */
+}
+.canvas-shape-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.canvas-shape-layer .cshape,
+.canvas-shape-layer .ctodo-board {
+  pointer-events: auto;
+}
+/* 选着绘图工具（非 select）时，已有图形整体让出 pointer-events：mousedown 要能穿透
+   到底下的 .canvas-viewport 触发 onViewportDown 开始画新图形，而不是把已有图形选中
+   拖走（修复轮 1 Important 1）。.drawing 类名和 .canvas-viewport 那条共用同一个判据
+   （tool !== 'select'），两条规则各自的选择器互不相干，不冲突。
+   待办清单模块同一个道理原样照抄——包括 tool==='todo' 本身那一档：
+   点空白处要落新模块时，不能被已有的待办清单模块半路拦掉点击。 */
+.canvas-shape-layer.drawing .cshape,
+.canvas-shape-layer.drawing .ctodo-board {
+  pointer-events: none;
+}
+
+/* 拍快照的那一瞬把所有盖在画布上的浮层藏掉。
+   用 visibility 不用 display:none —— 后者触发重排，抽屉的宽度变化会让画布跟着跳，
+   截出来的构图和用户看到的对不上。也不用 opacity:0：那个仍然参与合成，可能在图里留痕。 */
+.app.snapshotting .canvas-drawer,
+.app.snapshotting .wiki-drawer,
+.app.snapshotting .cd-edge,
+.app.snapshotting .wk-edge,
+.app.snapshotting .canvas-minimap,
+.app.snapshotting .canvas-minimap-mini,
+.app.snapshotting .canvas-toolbar,
+.app.snapshotting .canvas-zoombar,
+.app.snapshotting .ctoolbar-mini,
+/* 团队卡片是别人的内容 + 本机位置，不属于个人画布，不进快照 */
+.app.snapshotting .team-card-layer,
+.app.snapshotting .task-sheet,
+.app.snapshotting .tk-qbar,
+/* body portal 不在 .app 内；隐藏整遮罩，避免截图留下暗底与任务正文。 */
+/* 全局悬停提示同样挂 body，不能在任务条消失后留下「更多任务操作」等残影。 */
+body.eas-snap-hide .app-tooltip,
+body.eas-snap-hide [data-tk-review-overlay],
+body.eas-snap-hide [data-tk-picker-overlay],
+/* 这三个是真机验证读生成的 PNG 才发现漏的（原清单是计划文档里给的，没覆盖到）：
+   词典气泡默认常驻画布（用户没手动隐藏的话每次都在）、它的展开面板、
+   还有屏幕底部常驻的版本水印——三个都不是画布内容，实测两张快照图里都真的拍进去了。 */
+.app.snapshotting .cdict-bubble,
+.app.snapshotting .cdict-pop,
+.app.snapshotting .build-stamp,
+/* 快照失败提示条防御性收进清单：takeSnapshot 开头已经会在拍照前清掉 snapErr，
+   正常路径走不到"提示还在、又在拍"这个状态；这里加上是双保险——
+   万一以后有别的地方也会 setSnapErr 而忘了清，图里也不会露出上一次的错误文案。 */
+.app.snapshotting .csnap-err {
+  visibility: hidden;
+}
+body.eas-snap-hide .tk-qbar-pop,
+body.eas-snap-hide [data-tk-qbar-pop] {
+  /* 菜单定位后根/子菜单有内联 visibility:visible；快照隐私遮蔽必须覆盖它。 */
+  visibility: hidden !important;
+}
+
+/* Local review privacy: only shelf and tool parameter/result subtrees, never a turn. */
+.app.snapshotting [data-room-review-draft],
+.app.snapshotting [data-room-task-private],
+body.eas-snap-hide [data-room-review-draft],
+body.eas-snap-hide [data-room-task-private],
+.app.snapshotting [data-room-review-draft] *,
+.app.snapshotting [data-room-task-private] *,
+body.eas-snap-hide [data-room-review-draft] *,
+body.eas-snap-hide [data-room-task-private] *,
+.app.snapshotting [data-room-task-private]::backdrop,
+body.eas-snap-hide [data-room-task-private]::backdrop {
+  visibility: hidden !important;
+}
+
+/* 快照失败提示：浮在基本操作条上方，点一下消失（配色同 Sidebar 的 .ws-inline-error，
+   这里额外要浮动定位——画布这一层全是绝对定位的悬浮控件，没有能装内联提示的正常文档流）。
+   right 沿用 .ctoolbar-mini 的 178px，跟它对齐；随知识库抽屉展开一起左移，见下面
+   .app.wiki-open 那条——否则抽屉开着时这条提示会被压在抽屉底下，用户看不见。 */
+.csnap-err {
+  position: absolute;
+  right: 178px;
+  bottom: 54px;
+  z-index: 25;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  color: var(--sem-danger);
+  background: var(--sem-danger-soft);
+  border: 1px solid rgba(var(--sem-danger-rgb), 0.3);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  cursor: pointer;
+}
+
+/* 快照确认：保留为次级按钮，清掉复用全局 primary-btn CTA。危险性由文案说明。 */
+.csnap-keep-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.csnap-keep-btn:hover {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+
+/* ---------- Skill 管理面板（这一半：读与显示）---------- */
+/* 知识库抽屉左上角名称：从静态 <span> 换成下拉触发器，视觉上尽量贴近原来的 .wk-title，
+   点击态只加一个 chevron，别让人觉得整个头部风格变了。 */
+.wk-title-dd {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg-dim);
+  letter-spacing: var(--ls-wide);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.wk-title-dd:hover {
+  color: var(--fg);
+}
+/* 通用的可旋转 chevron：分类头 / skill 行 / 两个下拉触发器共用，跟文件树的
+   .tree-arrow.open 同一个手法（transform: rotate），手感统一 */
+.skl-chevron {
+  flex: none;
+  width: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-dim);
+  opacity: 0.75;
+  transition: transform var(--dur-fast);
+}
+.skl-chevron.open {
+  transform: rotate(90deg);
+}
+.wk-title-dd .skl-chevron.open {
+  transform: rotate(180deg); /* 下拉箭头开合是上下翻，不是文件树那种左右展开 */
+}
+
+/* ── 减弱动效（prefers-reduced-motion）───────────────────────────────────
+   系统开了「减弱动态效果」时，画布上的动效停掉。这份文件里的动效之前一条保护
+   都没有（workspace / terminal / status / glow 四份都有，唯独这份漏了）。
+
+   **停什么、不停什么，按「是不是运动」分，不是按「是不是过渡」分。**
+   规范针对的是位移 / 缩放 / 旋转带来的前庭不适，opacity 与颜色的淡入恰恰是它
+   推荐的替代方案 —— 所以这里不碰那些，canvas.css 里大量 opacity/color 过渡原样留着。
+
+   ④ 那一组尤其要小心：抽屉、工具条、灯箱的**展开位置本身就是 transform**
+   （`.wiki-drawer.open { transform: translateX(0) }`），给它们设 `transform: none`
+   会让抽屉永远打不开 —— 停的必须是「滑入过程」（transition），不是终点。
+   同理箭头的 rotate 是**方向信息**不是装饰，终态也得留着。
+
+   用 `none` 而不是把时长压到 0.01ms：已核查过全仓库没有任何逻辑挂在
+   transitionend / animationend 上（2026-08-14）。**将来若有代码要依赖过渡完成事件，
+   这里得改回极短时长，否则那些事件不会触发。** */
+@media (prefers-reduced-motion: reduce) {
+  /* ① 无限循环的呼吸 / 脉冲 —— 必须彻底停，这是这个设置最主要针对的东西 */
+  .cd-proj.breathing,
+  .cd-proj.breathing .cd-proj-dot,
+  /* **伪元素也要列进来**（2026-08-30）：把呼吸效果从 box-shadow 挪到
+     `::after` 的 opacity 之后，动画的宿主变了 —— 只写宿主元素的话，
+     开了「减少动效」的人看到的还是一直在闪。
+     **改动画实现时，这份清单必须跟着改**，它不会自己发现。 */
+  .cd-proj.breathing::after,
+  .cd-proj.breathing .cd-proj-dot::after,
+  /* ② 一次性入场动画 —— 直接到终态，不演过程 */
+  .cframe-drop-pop,
+  .ab-pop {
+    animation: none;
+  }
+
+  /* ③ 纯装饰性的 hover / 拖拽缩放。只去掉放大这一下，
+     元素本身的 hover 反馈（背景、边框、颜色）照旧 —— 不然就没有反馈了 */
+  .cframe-dot:hover,
+  .ctodo-add:hover,
+  .ctodo-item:hover,
+  .ctodo-item.dragging,
+  .ctodo-check:hover,
+  /* 缩略图的点：放大只是「我命中了这个」的装饰性回执，去掉它仍有两层反馈 ——
+     点提到全不透明，以及跟随鼠标的全称气泡（后者才是这个交互真正的目的） */
+  .cmm-dot.hot {
+    transform: none;
+  }
+
+  /* ④ 位置/方向由 transform 表达的那些：**终态留着**，只停滑入过程。
+     2026-10-08 补 .wk-shell（更多抽屉的开合早就挪到外壳上了，这里只列着 .wiki-drawer，
+     开了「减弱动效」的人看到的还是整块滑进来）、左下缩略图（跟资源抽屉同一条 left 位移）。
+     .flb 定义在本块之后，同特异度后写的赢，所以它的那条写在 .flb 自己下面 */
+  .canvas-drawer,
+  .wiki-drawer,
+  .wk-shell,
+  .canvas-toolbar,
+  .ctodo-lightbox,
+  .ctodo-lightbox-overlay,
+  .canvas-minimap,
+  .cd-chev,
+  .ctodo-chevron,
+  .skl-chevron {
+    transition: none;
+  }
+  /* 缩略图收起态的 transition 里还有 hover 的颜色淡入，只去掉 left 那一项；按下缩放也关掉（P2） */
+  .canvas-minimap-mini:active,
+  .canvas-zoombar button:active,
+  .ctool:active:not(:disabled) { transform: none; }
+  .canvas-minimap-mini {
+    transition:
+      color var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+
+  /* ⑤ 待办卡片这三个把运动（top / transform）和颜色写在同一条 transition 里，
+     整条禁掉会连 hover 的背景反馈一起没了。重写成只留非运动的那几项：
+     拖拽排序的位移瞬间到位，颜色/边框/阴影照旧淡入（规范推荐的替代方案）。
+     **改上面那三条 transition 时这里要跟着改** —— 属性列表是手抄过来的。 */
+  .ctodo-item {
+    transition:
+      background var(--dur-fast),
+      border-color var(--dur-fast),
+      box-shadow var(--dur-med);
+  }
+  .ctodo-add {
+    transition:
+      background var(--dur-fast),
+      color var(--dur-fast);
+  }
+  .ctodo-check {
+    transition:
+      background var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+}
+
+/* ---------- 知识资产抽屉：模式切换胶囊 ----------
+   住在 .wk-shell 里、抽屉本体左侧。**因为在壳里，所以它就是抽屉的一部分**：
+   开合跟着壳走（不用自己的 transform）、outside-click 判壳时自然包含它
+   （不用豁免名单）、抽屉的 overflow:hidden 只裁抽屉自己的内容，裁不到它。
+
+   前两版分别栽在这两点上：放抽屉里被裁掉、放外面点了就触发收起。 */
+.wk-seg {
+  position: absolute;
+  left: -32px; /* 抽屉左边缘再往外：胶囊宽 24 + 悬浮的 8 */
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* **收起时不显示。** 壳的位移已经把它带出画面，这里再淡出一层：
+     一是动画过程中不会有个小东西从边上飘过，二是万一以后有人调宽度、
+     位移量算漏了，它也不会突然露在画布上（那正是上一版把展开触发条压住的原因）。 */
+  opacity: 0;
+  transition: opacity var(--dur-med) ease;
+}
+.wk-shell.open .wk-seg {
+  opacity: 1;
+}
+
+.wk-seg-btn {
+  /* 竖排中文。vertical-rl + upright 才是中文竖排的正解 */
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: var(--ls-widest);
+  height: auto;
+  min-height: 44px; /* 二字的自然高度；再短的标签（单字）也不至于缩成一粒 */
+  padding: var(--sp-5) 0;
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 胶囊：两端全圆 */
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--popover-solid); /* 实底，同 .wiki-drawer */
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  /* 悬浮：投影把它从画布上托起来 */
+  box-shadow: var(--shadow-sm);
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+.wk-seg-btn:hover:not(.on) {
+  color: var(--fg);
+  border-color: var(--glass-border-strong);
+}
+/* 按下（P2）：竖排分段只换底、不缩放；实底上叠一层 --lift-2 */
+.wk-seg-btn:active:not(.on) { background: linear-gradient(var(--lift-2), var(--lift-2)), var(--popover-solid); }
+.wk-seg-btn.on {
+  color: var(--fg);
+  /* --accent-soft 本身是半透的：垫一层实底，选中态也不透出背后的字（2026-11-19） */
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--popover-solid);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 收起态由 transform 表达，终态要留着，只停过渡 */
+  .wk-seg,
+  .wk-seg-btn {
+    transition: none;
+  }
+}
+
+
+/* 「插入文件」选择器的过滤三选一。原来是一个只在「最近」模式出现的复选框，
+   现在两种模式都在——插图片进画布是这个选择器最常见的用途之一，
+   却只能靠肉眼在一堆代码文件里找。 */
+/* ---------- 文件灯箱（抽屉里点开文件的默认看法） ----------
+   遮罩/面板/进退场都沿用上面 .ctodo-lightbox 那一套，只有尺寸不同：
+   那个装一条待办，这个要装一整篇 markdown。z-index 同为 3500 档。 */
+.flb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 7, 0);
+  backdrop-filter: blur(0px);
+  transition: background var(--dur-fast) ease, backdrop-filter var(--dur-fast) ease;
+}
+
+.flb-overlay.open {
+  background: rgba(7, 7, 7, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.flb {
+  width: min(880px, 90vw);
+  height: min(720px, 84vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.92) translateY(6px);
+  /* 沿用 .ctodo-lightbox：大面积不过冲（2026-10-08） */
+  transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out);
+}
+
+.flb-overlay.open .flb {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+/* 减弱动效：同 .ctodo-lightbox 那一组（④），终态留着、只停过程。
+   必须写在 .flb 定义之后 —— 上面那个总的减弱动效块在本规则之前，同特异度会被 .flb 盖回去 */
+@media (prefers-reduced-motion: reduce) {
+  .flb,
+  .flb-overlay {
+    transition: none;
+  }
+}
+
+.flb-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.flb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.flb-dirty {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(224, 168, 96, 0.16);
+  color: #e0a860;
+  font-size: var(--fs-2xs);
+}
+
+.flb-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.flb-x:hover {
+  background: var(--glass-2);
+  color: var(--fg);
+}
+
+/* CodeView 自己不设高度，靠容器撑。不给 min-height:0 的话
+   flex 子项会被内容顶开，长文档直接把灯箱撑破而不是内部滚动。
+   **position:relative 是必需的**：CodeMirror 内部是 `absolute; inset:0`，
+   没有定位祖先时它会一路向上找到 position:fixed 的遮罩，于是**铺满整个屏幕**、
+   盖住标题栏 —— 表现是右上角两颗按钮点不动（命中测试打到 .cm-line）。
+   跟 skill-library.css 里 .sl-tree 那条是同一个坑。 */
+.flb-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 双保险：即使内容层再出意外，标题栏也压在它上面 */
+.flb-head {
+  position: relative;
+  z-index: 1;
+}
+
+.flb-body .code-view {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 非文本那四支（2026-11-17）：视频 / 音频 / 3D / 图片 的查看器自己管内部布局，
+   这里只负责给它整块高度，并把底压成不透明深色 —— 灯箱表面是毛玻璃，透明的 PNG
+   或带黑边的视频压在上面会把背后画布透上来，看着像花屏。
+   视频直接用画布节点那个 .cfile-video，不另造一份。 */
+.flb-body[data-view='video'],
+.flb-body[data-view='audio'],
+.flb-body[data-view='model'],
+.flb-body[data-view='image'] {
+  background: #0b0b0b;
+}
+.flb-body[data-view] > :not(.code-view) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- 技能简介编辑弹窗（SkillMetaEditModal） ----------
+   壳子（遮罩 / 面板 / 进退场 / z-index）直接照抄上面 .flb 那一套 —— 同一个目录的两个
+   弹窗，开合不该长两套动效。内容是个小表单，就不需要 .flb-body 那套「给 CodeView 撑高度」
+   的 position:relative 技巧了（没有 CodeMirror，不会有 absolute 定位祖先缺失的坑）。 */
+.skm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 7, 0);
+  backdrop-filter: blur(0px);
+  transition: background var(--dur-fast) ease, backdrop-filter var(--dur-fast) ease;
+}
+
+.skm-overlay.open {
+  background: rgba(7, 7, 7, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.skm {
+  width: min(420px, 90vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.92) translateY(6px);
+  /* 沿用 .flb：大面积不过冲（2026-10-08） */
+  transition: opacity var(--dur-med) ease, transform var(--dur-slow) var(--ease-out);
+}
+
+.skm-overlay.open .skm {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+/* 减弱动效：同 .flb 那一组，终态留着、只停过程。必须写在 .skm 定义之后 ——
+   上面 ctodo-lightbox 那个总的减弱动效块在本规则之前，同特异度会被 .skm 盖回去 */
+@media (prefers-reduced-motion: reduce) {
+  .skm,
+  .skm-overlay {
+    transition: none;
+  }
+}
+
+.skm-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-6) var(--sp-5) var(--sp-7);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.skm-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.skm-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.skm-x:hover {
+  background: var(--glass-2);
+  color: var(--fg);
+}
+
+.skm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-7);
+}
+
+.skm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+/* 待办详情里的语音按钮：**绝对定位在文本框右下角内侧**，不占独立一行 ——
+   灯箱本来就小，多一行按钮会把写字的地方挤掉。
+
+   原来用 margin-top:-34px 把它往上拽，实测落在框外（右 -10px、下 -8px），
+   而且负边距把灯箱底部的留白也吃掉了 —— 文本框底到灯箱底只剩 9px。
+   绝对定位相对 .ctodo-lightbox-field，文本框 resize 时按钮会跟着走。 */
+.ctodo-lightbox-voice {
+  position: absolute;
+  /* **右边要给 resize 抓手让开。** 文本框是 resize:vertical，浏览器会在右下角
+     画一个约 15px 的抓手；按钮贴到 right:9 的话两者重叠，
+     拖按钮右缘会变成拉伸文本框而不是点按钮。 */
+  right: 24px;
+  bottom: 9px;
+}
+
+/* ── 手机碰过的痕迹（2026-08-30）────────────────────────────────────
+   用户实测反馈：「手机新建了会话，我并没在电脑端看到」。
+   查下来节点其实建对了、位置也合理 —— Frame 有一千多像素高，
+   新节点落在中段，**画布上没有任何东西闪一下**，所以你不会注意到。
+
+   清除的判据是**你点过它**，不是「显示过一次」——
+   这功能存在的前提就是「你够不着电脑」，痕迹必须能等你回来。 */
+
+/* 项目已移除 / 找不到文件夹：标题栏只放这一个可点小标（FrameProjectNotice），点开菜单处理。
+   它和名字是标题栏里仅有的两个可压缩项（其余全是 flex:none），窄 Frame 里小标带省略号缩，
+   不能再把右边的图标按钮挤出框。min-width 保证至少看得见几个字 */
+.cframe-pnotice {
+  flex: 0 1 auto;
+  min-width: 44px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.cframe-name:has(+ .cframe-pnotice) {
+  /* 带小标时名字也要留得住几个字（小标自己先缩，缩到 min-width 后名字再让） */
+  min-width: 20px;
+  /* 收缩权重压过小标：先把名字缩到 min-width，还不够小标才开始省略（默认宽度的 Frame 上小标文字完整显示）。
+     flex 按「权重 × 原宽」分摊，权重 100 时小标仍被分走 0.2px、「找不到文件夹」出省略号（2026-12-19 真机量的）；
+     10000 时分到小标头上的不到 0.01px（frameHeadSpacer.test.mjs 钉着） */
+  flex-shrink: 10000;
+}
+/* 没开成的终端占位（找不到文件夹 / 项目已移除）：占住节点原来的位置，一句话说明它会回来 */
+.ui-card.cnode-waiting {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-style: dashed;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+.cframe-pnotice-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 插入弹层的两组按钮：并排 + hover 展开胶囊（2026-08-31）──────────
+   原来是上下两行、每个都摊着文字，六个按钮占掉弹层顶部一大块。
+   现在默认只露 icon，hover 才展开成带文字的胶囊 —— 一行放得下，
+   高度全留给真正要看的文件列表。 */
+.cpk-bar {
+  display: flex;
+  align-items: center;
+  /* 两组之间的距离。分区主要靠各自的凹槽表达，这里只要拉开一点。 */
+  gap: 8px;
+  /* **不换行**：两组是并排的两个维度，换行会让它们看起来像上下级 */
+  flex-wrap: nowrap;
+}
+
+/* 两组是两个维度（看哪儿 / 看什么），要**一眼看出是两个区**。
+   曾经用一条 1px 竖线分隔 —— 太弱，六个圆挨在一起还是像一排平级选项。
+   改成各自一个**凹槽**：底色 ＋ 一圈边框把每组圈起来，这是分段控件的标准形态，
+   分区由「框」表达而不是「线」。按钮在槽里就不再自带边框和投影（双层边框很脏）。 */
+.cpk-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--lift-1);
+  border: 1px solid var(--glass-border);
+}
+
+/* 展开式胶囊：**选中的摊开成胶囊（图标＋文字），没选中的缩成正圆（只剩图标）。**
+   形态对齐知识库抽屉的书签胶囊（`.wk-seg-btn`）—— 那边竖排、这边横排。
+
+   ⚠️ 这里曾经**两代样式并存**：老的 `.cpk-tabs button` / `.cpk-filters button`
+   还在，选择器权重（0,1,1）压过 `.cpk-pill`（0,1,0），把左右 padding 吃成 0、
+   又用 `flex: 1` 把六个按钮拉成平分宽度 —— 于是圆的不圆、胶囊挤成一团，
+   看起来就是「左右太拥挤」。那两块已删。**给这些按钮加样式只用 `.cpk-pill`，
+   别再写 `.cpk-tabs button` 这类后代选择器**，否则又会盖过单类名规则。
+
+   收起态要的是**正圆**：按钮在凹槽里没有自己的边框，所以是
+   图标 12 ＋ 左右 padding 6×2 = 24 = height，正圆。
+   动 padding / gap / max-width 三个量让宽度自然过渡 —— 不给 width 写死值，
+   因为 auto 不可插值、动不了。 */
+.cpk-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 24px;
+  padding: 0 6px;
+  flex: 0 0 auto;
+  /* 凹槽已经有边框和底色，按钮自己不要再来一层 */
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  /* 尾段带一点回弹，像被拉住又松开 */
+  transition:
+    padding var(--dur-slow) cubic-bezier(0.22, 1.2, 0.3, 1),
+    gap var(--dur-slow) cubic-bezier(0.22, 1.2, 0.3, 1),
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+/* 文字默认不占宽。用 max-width 而不是 display:none —— 后者没有中间态，
+   展开会是「啪」地跳出来，而不是拉开。 */
+.cpk-pill .sp-text {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 0;
+  transition: max-width var(--dur-slow) cubic-bezier(0.22, 1.2, 0.3, 1);
+}
+
+.cpk-pill:hover:not(.on) {
+  color: var(--fg);
+  background: var(--lift-2);
+}
+/* 按下（P2）：分段只换深一档底色、不缩放（缩放会和展开时的回弹打架）。要写在悬停后面：两条特异度相同，按住时悬停也成立 */
+.cpk-pill:active:not(.on) { background: var(--lift-3); }
+
+/* 展开态：只有选中的那个。hover 刻意**不**展开 —— 六个按钮挨着，
+   鼠标扫过去会一路把邻居顶来顶去，那正是上一版「怎么看都挤」的一半原因。 */
+.cpk-pill.on {
+  padding: 0 10px;
+  gap: 4px;
+  color: var(--fg);
+  background: var(--accent-soft);
+  box-shadow: 0 1px 4px var(--ink-1);
+}
+
+.cpk-pill.on .sp-text {
+  max-width: 90px;
+}
+
+/* 逐字浮现。只动 transform 和 opacity（合成属性，不触发重绘与样式重算）。 */
+.sp-ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+.cpk-pill.on .sp-ch {
+  animation: sp-in 0.3s cubic-bezier(0.22, 1.2, 0.3, 1) both;
+  /* 递增 delay 由序号算（--i 由 SplitText 注入） */
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+@keyframes sp-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpk-pill,
+  .cpk-pill .sp-text {
+    transition: none;
+  }
+  .cpk-pill.on .sp-ch {
+    animation: none;
+  }
+}
+
+
+/* 辞典面板的展开走弹层动效契约（data-pop，从点的地方长出来），这里只剩收起。**时长必须和 CanvasDictBubble.tsx 的 ANIM_MS 一致** ——
+   对不上的话要么面板提前消失（JS 快）、要么留一帧空白（CSS 快）。 */
+.cdict-pop.closing {
+  animation: cdict-out 0.26s var(--ease-out) both;
+  /* 收起过程中不该还能点里面的东西 */
+  pointer-events: none;
+}
+
+@keyframes cdict-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(-6px);
+  }
+}
+
+/* 顶端那条是拖动把手 —— 光标要说出来，不然没人知道能拖 */
+.cdict-pop-head {
+  cursor: grab;
+  user-select: none;
+}
+.cdict-pop[data-dragging] .cdict-pop-head {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdict-pop.closing {
+    animation: none;
+  }
+}
+
+/* 有节点最大化时，画布世界（Frame 边框 / 头部按钮 / 便签…）整层让开。
+   最大化的面板由 PaneLayer 在另一层渲染，不受这条影响。
+   **用 visibility 不用 display:none** —— 后者会让子树重新布局，
+   而这底下挂着 xterm 和 webview，重新布局的代价比不画大得多。 */
+.canvas-world.hidden-by-max {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.canvas-world.hidden-by-max .cfile-node.is-max {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 双击迸发的画布。铺满视口、**绝不接点击** —— 它正下方就是双击热区，
+   接了等于把「双击创建造梦空间」这个入口堵死（空画布引导踩过同一个坑）。
+   z-index 压在浮层之下、内容之上：它是反馈，不是遮罩。 */
+.click-spark {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* 固定环形裁剪 + 旋转已绘制的光层：保留绕边效果，不逐帧重算渐变。 */
+.cframe-start-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  transition: opacity var(--dur-med) ease;
+  pointer-events: none;
+}
+
+.cframe-start-ring::before {
+  content: '';
+  position: absolute;
+  /* 正方形光层始终覆盖按钮，环形遮罩本身保持不动。 */
+  width: 300%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  background: conic-gradient(
+    transparent 0deg,
+    var(--sweep-hl) 16deg,
+    transparent 34deg,
+    transparent 146deg,
+    var(--sweep-hl-2) 196deg,
+    transparent 214deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: cframe-sweep 5714ms linear infinite;
+}
+
+@keyframes cframe-sweep {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ── hover：高光收掉，换成一道扫光 ──────────────────────────────────────── */
+
+.cframe-start-row:hover .cframe-start-ring::before {
+  animation-play-state: paused;
+}
+
+/* 视口外的 Frame：光环停转（FrameStart 用 IntersectionObserver 打的标）。
+   离屏动画用户看不见，却照样每帧样式重算 —— 2026-09-14 正式版空闲时 9 个全在视口外转。 */
+.cframe-start[data-offscreen] .cframe-start-ring::before {
+  animation-play-state: paused;
+}
+
+/* 最大化时 world 用 visibility:hidden 保持节点身份；IntersectionObserver
+   仍可能认为几何上相交，不能只靠 data-offscreen 停掉这些不可见光环。 */
+.canvas-world.hidden-by-max .cframe-start-ring::before {
+  animation-play-state: paused;
+}
+
+/* 画布移动中冻结（features/canvas/canvasMotion.ts，2026-10-22 LibTV 调研 P1）：镜头在动的这段时间
+   节点 / 面板里的循环动画暂停，停下 200ms 解冻。新加「节点 / 面板里的无限动画」要补进下面这张表（canvasMotion.test.ts 会核对）。
+   ⚠️ 只放「切一次几乎不花钱」的属性：实测 142 节点 / 6 万元素的画布上，body 切类时 animation-play-state 一次 2ms，
+   而 pointer-events:none（LibTV 的做法）一次 180~225ms —— 它是继承属性，整片子树都要重算；
+   手势里这种长帧还会让解冻计时器抢在下一下滚轮之前触发，挂 / 摘来回抖（实测一次捏合切了 50~98 次，0.3 倍渲染 CPU ×5）。
+   只写具体类名，别写 `*`：body 切类时按最右边的类名找要重算的元素，`*` = 整张画布切一次重算一次。 */
+/* 伪元素不能放进 :is()，单列 */
+body.canvas-moving .canvas-world .cframe-start-ring::before,
+body.canvas-moving :is(.canvas-world, .pane-layer) .xl-head-dot::after,
+body.canvas-moving :is(.canvas-world, .pane-layer) .ui-btn[aria-busy='true']::after {
+  animation-play-state: paused;
+}
+body.canvas-moving :is(.canvas-world, .pane-layer) :is(
+  .cpk-card-badge.busy svg,
+  .ac-dot,
+  .ac-tsum-say,
+  .ac-exec-label,
+  .ac-crew-now,
+  .ac-loading-char,
+  .ac-jump,
+  .ac-jump svg,
+  .ac-jump-dot,
+  .ac-plan-chip-busy,
+  .ac-plan-task-ring.is-spinning,
+  .ac-plan-card-check.is-spinning,
+  .ac-spin,
+  .ac-where-dot,
+  .ac-where-dot.is-installing,
+  .cm-setup-busy i,
+  .cm-setup-now i,
+  .ac-setup-bar-run,
+  .ac-omp-dot,
+  .ac-native-spinner,
+  .chat-card-status > i,
+  .cc2-eyebrow i,
+  .plugin-dock-plan-spin,
+  .tm-spin,
+  .web-spin
+) {
+  animation-play-state: paused;
+}
+
+/* 世界层视口裁剪（2026-10-22 P4）：代码 / Markdown / 图片节点的内容区 content-visibility:auto——屏幕外（含浏览器自带的余量）跳过
+   样式、排版、绘制，DOM、编辑器状态、滚动位置全留（不卸载，不会在平移中途重新挂载）。交替对照：0.3 倍平移渲染 CPU −10%、rAF p95 16.5→9.4ms。
+   **网页节点不加**：guest 被跳过绘制等于藏起来，回来露白底（03b「网页节点首帧之前不露白底」）。降级中（[data-lod]）由下面那条 hidden 接管。
+   **重查看器（3D / PDF 的 webview，.fp-heavy）同理不加**（文件预览适配器 Task 8）：它们住 image pane / 升级显示的 code pane，离屏回收归网页节点
+   那套预算（useViewerBudget），不靠跳过绘制。内容区尺寸由 flex 决定（flex:1; min-height:0），尺寸包含不改它的大小。 */
+.canvas-world .cfile-node:is([data-kind='code'], [data-kind='image']) > .cfile-body:not([data-lod]):not(:has(.fp-heavy)) {
+  content-visibility: auto;
+}
+
+/* 低倍缩放内容 LOD（contentLod.ts，2026-10-22 P2）：内容区不排版不绘制（组件全活着），节点外壳里的遮罩盖快照或「色块 + 名字」。
+   content-visibility 不继承，切换不用整片子树重算样式；内容区尺寸由父级 flex 决定（flex:1; min-height:0），尺寸包含不改它的大小，
+   所以终端不会因此重新 fit。遮罩不收指针：点它就是点节点（选中后自动恢复活内容）。 */
+.pane-body[data-lod],
+.cfile-body[data-lod] {
+  content-visibility: hidden;
+}
+.lod-cover {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--pane-solid);
+}
+.lod-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lod-cover[data-mode='tiny'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sp-3) * var(--lod-k, 1));
+  background: var(--lift-2);
+}
+.lod-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--t-2);
+  font-size: calc(var(--fs-md) * var(--lod-k, 1));
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 被 hover 的那颗：高光整个收掉，位置让给下面那道扫光 */
+.cframe-start-btn:hover .cframe-start-ring {
+  opacity: 0;
+}
+
+.cframe-start-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* 一道斜向的窄亮带。宽度给得窄（约 18%），才是「扫过」而不是「整块亮一下」 */
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    var(--sweep-shine) 50%,
+    transparent 60%
+  );
+  /* 起始停在左侧外面。**不用 transform 而用 background-position**：
+     transform 会连着 border-radius 的裁剪一起动，光带会从圆角外面冒出来。 */
+  background-size: 260% 100%;
+  background-position: 140% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cframe-start-btn:hover::after {
+  /* forwards：扫完停在右侧外面，不回弹 —— 回弹会看成「来回擦」 */
+  animation: cframe-shine 620ms ease-out forwards;
+}
+
+@keyframes cframe-shine {
+  0% {
+    background-position: 140% 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    background-position: -40% 0;
+    opacity: 0;
+  }
+}
+
+/* ⚠️ **亮色下要换高光色**（用户给的坑的后半句：「亮色背景上高光看不出来」）。
+   暗色用近白，亮色用近黑 —— 「镜面高光」在浅底上本来就该是暗的那一道。
+   扫光同理。 */
+:root {
+  --sweep-hl: rgba(255, 255, 255, 0.85);
+  --sweep-hl-2: rgba(255, 255, 255, 0.4);
+  --sweep-shine: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='light'] {
+  --sweep-hl: rgba(0, 0, 0, 0.5);
+  --sweep-hl-2: rgba(0, 0, 0, 0.24);
+  --sweep-shine: rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --sweep-hl: rgba(0, 0, 0, 0.5);
+    --sweep-hl-2: rgba(0, 0, 0, 0.24);
+    --sweep-shine: rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* 尊重「减少动效」：高光留住那一圈静态的，转动和扫光都停 */
+@media (prefers-reduced-motion: reduce) {
+  .cframe-start-ring::before {
+    animation: none;
+  }
+  .cframe-start-btn:hover::after {
+    animation: none;
+  }
+}
+
+.cfile-node.is-max > * {
+  zoom: var(--max-counter, 1);
+}
+/* 外框自己的描边和圆角也在世界坐标里，一并抵消：200% 时不变粗、50% 时不变细 */
+.cfile-node.is-max {
+  border-width: calc(1px * var(--max-counter, 1));
+  border-radius: calc(var(--radius-module) * var(--max-counter, 1));
+}
+
+.cfile-node.is-max .cfile-body {
+  /* 捏合比例 × 抵消画布缩放（后者见上面 `.cfile-node.is-max > *` 那条；这里特异度更高，必须把它乘进来，
+     否则会把那条的反向缩放整个盖掉） */
+  zoom: calc(var(--max-scale, 1) * var(--max-counter, 1));
+}
+/* web 节点不乘捏合比例：它那侧已经用 webview 的 setZoomFactor 缩过一次，再叠一层就是双重缩放。
+   但**抵消画布缩放那一层必须保留** —— 以前这里写死 1，地址栏、收藏栏和网页排版都跟着画布比例走 */
+.cfile-node.is-max .cfile-body:has(.web-view) {
+  zoom: var(--max-counter, 1);
+}
+/* 重查看器（3D / PDF，features/preview/HeavyViewer.tsx）同样不乘捏合比例（捏合由 HeavyViewer 换成查看器自己的 zoomBy，文件预览适配器裁定 P10），
+   而且**抵消画布缩放那一层用 transform、不用 zoom**（Task 8「最大化不糊」）：Chromium 把祖先的 CSS zoom 乘进 webview guest 的像素比、却不管
+   transform——画布 2 倍时 zoom 0.5 让 guest 按 1 倍出图、整块再被画布的 scale(2) 放大，发虚（真机截屏：PDF 字边锐度只有画布 1 倍时的 24%，
+   查看器把画布像素加倍也没用，guest 合成出来的就是 1 倍）。所以内容区不缩（zoom 1），.fp-root 按屏幕尺寸排版、scale(--max-counter) 缩回节点：
+   guest 像素比 = 宿主的，叠起来的 transform 是 1:1。捏合豁免这组只在这里（原先 Task 7 在旧 3D 样式处另写过一条，Task 8 并进来）。 */
+.cfile-node.is-max .cfile-body:has(.fp-heavy) {
+  zoom: 1;
+}
+.cfile-node.is-max .cfile-body:has(.fp-heavy) > .fp-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--max-counter, 1));
+  height: calc(100% / var(--max-counter, 1));
+  transform: scale(var(--max-counter, 1));
+  transform-origin: 0 0;
+}
+
+/* ── 插件面板（features/plugins/PluginPanel.tsx）────────────────────────────
+   iframe 铺满节点 body；sandbox 只给 allow-scripts。加载/出错态用节点里已有的弱层级文字。 */
+.plg-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+/* 外部文件拖入（清单 drop，2026-10-12，PanelDropZone.tsx）：只有声明了 drop 的面板外面才有 .plg-drop-host。
+   投放区只在窗口里有文件在拖时渲染；透明盖在 iframe 上接住 drop（iframe 拿不到真实路径）。
+   accent 边 = 「这里能放」的状态（15 号图纸规矩 ②）；提示与进度条走浮层档 --s-3。 */
+.plg-drop-host { position: relative; width: 100%; height: 100%; }
+.plg-drop-zone {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: transparent;
+}
+.plg-drop-zone.is-over {
+  background: var(--lift-1);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.plg-drop-hint {
+  pointer-events: none;
+  max-width: min(420px, calc(100% - 32px));
+  padding: 12px 16px;
+  border-radius: var(--radius-card-compact);
+  background: var(--s-3);
+  box-shadow: var(--card-float-shadow);
+  text-align: center;
+}
+.plg-drop-title { color: var(--t-1); font-size: var(--fs-md); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.plg-drop-sub { margin-top: 4px; color: var(--t-2); font-size: var(--fs-xs); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.plg-drop-status {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--s-3);
+  box-shadow: var(--card-float-shadow);
+  color: var(--t-1);
+  font-size: var(--fs-sm);
+}
+.plg-drop-status.is-warn { color: var(--t-1); box-shadow: var(--card-float-shadow), inset 3px 0 0 var(--sem-danger); }
+.plg-drop-lines { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.plg-drop-status > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plg-drop-fail { color: var(--t-2); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* .plg-drop-status 里的按钮视觉由共享 .ui-btn --sm 提供 */
+.plg-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 16px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.plg-err {
+  color: var(--sem-danger);
+}
+/* picker 里自家插件行右侧的「对话」小按钮 */
+.cpk-plug-chat {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.cpk-plug-chat:hover {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+/* 钉在画板上。
+   没钉住时跟别的头部按钮一样 —— 平时收着，hover 节点才浮出来（.cfile-btn 那条规则）。
+   **钉住之后必须常亮**：那一颗钉子是「这个不会被自动清理」的唯一凭据，
+   藏在 hover 里等于让用户挨个去摸，才知道哪些是安全的。
+   `!important` 是冲着 `.cfile-node:hover .cfile-btn{opacity:.7}` 去的 ——
+   那条规则的选择器权重更高，不压过它，鼠标一进节点钉住的反而变淡。 */
+.cfile-pin.on {
+  --_fg: var(--accent);
+  --_fg-h: var(--accent);
+  opacity: 1 !important;
+}
+
+/* Frame 头上的「内容名额」角标：默认极淡（它只是背景信息），
+   顶到上限才提一档亮度 —— 那一刻它才需要被看见。 */
+.cframe-slots {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding: 0 6px;
+  height: 15px;
+  line-height: 15px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  /* --t-3 = 「退后」那一级（时间戳、行号那类），正是这个角标平时该有的分量。
+     底用 --s-2（卡片面），不描边 —— 规矩②：描边只留给输入框、状态色边和 Frame 那条虚线 */
+  color: var(--t-3);
+  background: var(--s-2);
+  opacity: 0.75;
+}
+/* 顶到上限：换 --sem-warn。这一刻它确实是个警告 ——「下一个开出来就要删东西了」 */
+.cframe-slots.full {
+  color: var(--sem-warn);
+  background: rgba(var(--sem-warn-rgb), 0.14);
+  opacity: 1;
+}
+
+.cfile-badge {
+  flex: none;
+  align-self: flex-start;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  margin-left: -18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  box-shadow: 0 2px 6px var(--ink-2);
+  /* 光效限制在角标边缘，不外溢到标题。 */
+  position: relative;
+  overflow: hidden;
+  /* 抬起与落下用不同的曲线：起要利落（回弹感的 ease-out），落要绵一点。
+     **只动 transform** —— 顺手加个 box-shadow 过渡会让每帧重新绘制阴影，
+     那正是 check-animations.mjs 拦的那类事（这条是 hover 触发不是 infinite，
+     拦不到，但代价一样真实：一屏几十个节点，鼠标扫过去就是几十次重绘）。 */
+  transition: transform var(--dur-med) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 对话已绑定使用者时白框可点：点一下临时换成头像（首字母）+ 一过性气泡（PaneView 的 AgentBadge） */
+.cfile-badge.is-clickable { cursor: pointer; }
+.cfile-badge-av { font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1; }
+.cfile-bound-tip { position: fixed; transform: translateY(-50%); z-index: var(--z-hint); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); border: 1px solid var(--glass-border-strong); background: var(--glass-3); backdrop-filter: var(--blur); box-shadow: var(--shadow-xl); color: var(--t-1); font-size: var(--fs-xs); white-space: nowrap; pointer-events: none; }
+
+.cfile-head > .bot-identity-mark {
+  display: contents;
+}
+.cfile-badge.cfile-badge--bot {
+  padding: var(--sp-1);
+}
+.cfile-head .cfile-badge--bot > .pbot-face {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-sm) - var(--sp-1));
+}
+
+.cfile-node:is(:hover, [data-vector-hover]) .cfile-badge {
+  transition: transform var(--dur-med) var(--ease-spring);
+  transform: translate(-3px, -3px);
+}
+
+.cfile-node.is-max .cfile-badge,
+.pane.pane-max .cfile-badge {
+  margin-top: 0;
+  margin-left: 0;
+  align-self: center;
+}
+.cfile-node.is-max:hover .cfile-badge,
+.pane.pane-max:hover .cfile-badge {
+  transform: none;
+}
+
+/* 一过性的渐变边光：950ms 渐现/渐隐，不循环。
+   固定的圆角环形遮罩镂空中心，只动 opacity；不能旋转/缩放遮罩，
+   否则边光会扫过 Logo 内部。无 DOM 新增、无常驻 will-change。 */
+/* 按模块类型派色相。**这里只写「用哪个令牌」，色相角本身在 base.css** ——
+   加一种新模块类型就在这里加一行，色值仍然只在令牌层改一处。
+   认不出的类型不写规则，落到 :root 的 --smoke-h 兜底。 */
+.cfile-node[data-kind='code'] {
+  --smoke-h: var(--smoke-h-code);
+}
+.cfile-node[data-kind='web'] {
+  --smoke-h: var(--smoke-h-web);
+}
+.cfile-node[data-kind='image'] {
+  --smoke-h: var(--smoke-h-image);
+}
+.cfile-node[data-kind='c-git'] {
+  --smoke-h: var(--smoke-h-git);
+}
+.cfile-node[data-kind='c-design'] {
+  --smoke-h: var(--smoke-h-design);
+}
+.cfile-node[data-kind='c-codegraph'] {
+  --smoke-h: var(--smoke-h-codegraph);
+}
+.cfile-node[data-kind='c-plugin-panel'] {
+  --smoke-h: var(--smoke-h-plugin);
+}
+.canvas-zoom-modifier .cfile-node[data-kind='c-plugin-panel'] .plg-frame,
+.cfile-node[data-kind='c-plugin-panel'] .plg-frame.plg-zoom-modifier {
+  pointer-events: none;
+}
+
+.cfile-badge {
+  --badge-smoke: conic-gradient(
+    from 0deg,
+    hsl(calc(var(--smoke-h) - 15) 88% 64% / 0.92),
+    hsl(calc(var(--smoke-h) - 5) 96% 73% / 0.86),
+    hsl(calc(var(--smoke-h) + 6) 90% 61% / 0.92),
+    hsl(calc(var(--smoke-h) + 15) 80% 54% / 0.9),
+    hsl(calc(var(--smoke-h) - 15) 88% 64% / 0.92)
+  );
+}
+
+.cfile-badge::after {
+  content: '';
+  position: absolute;
+  /* 固定 1.5px 圆角边环，中间完全透明，保留 Logo 原底色。 */
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--badge-smoke);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 图标保持在边光之上，中心由遮罩镂空 ——
+   `::after` 是定位元素，默认就画在静态的 svg 之上，不抬这一手图标会被糊住。 */
+.cfile-badge > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.cfile-node:is(:hover, [data-vector-hover]) .cfile-badge::after {
+  /* **linear，不是 ease 系列。** 多关键帧动画的缓动函数是**逐段**生效的，
+     原来写 cubic-bezier(0.16,1,0.3,1)（easeOutExpo）等于每一段都往前挤，
+     实测 130ms 还在、320ms 已经散完 —— 一过性变成了看不见。
+     节奏改由关键帧的位置表达：~190ms 升起、亮着到 ~620ms、再化开。 */
+  animation: cfile-badge-smoke 950ms linear;
+}
+
+@keyframes cfile-badge-smoke {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  65% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Plugin account controls reuse market tokens in both themes. */
+.pm-auth { margin-top: 10px; }
+.pm-auth .pm-cd { white-space: normal; overflow-wrap: anywhere; }
+.pm-auth-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* .pm-auth-actions 里的按钮视觉由共享 .ui-btn 提供 */
+/* 2026-11-25：目录字段的「已注册知识库」一栏（声明了 registeredBase 才有）；只用令牌，库类型是按钮里的弱化小字 */
+.pm-base-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.pm-base-pick .pm-auth-actions { margin-top: 0; }
+.pm-base-kind { margin-left: 6px; font-style: normal; font-size: var(--fs-xs); opacity: 0.55; }
+
+.pm-config-field { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; font-size: var(--fs-sm); }
+.pm-config-field input, .pm-config-field select { width: 100%; min-width: 0; box-sizing: border-box; color: var(--fg); background: var(--lift-2); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-sm); padding: 6px 8px; }
+
+/* Configuration belongs in the top layer, never in a stretched market grid row. */
+.pm-settings { width: min(520px, calc(100vw - 48px)); max-height: min(760px, calc(100vh - 64px)); margin: auto; padding: 0; overflow: auto; outline: none; color: var(--fg); background: var(--s-2); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.pm-settings::backdrop { background: #0007; backdrop-filter: blur(6px); }
+.pm-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 6px 24px; }
+.pm-settings-head-acts { display: flex; align-items: center; gap: 4px; flex: none; }
+.pm-settings-eyebrow { color: var(--fg-dim); font-size: var(--fs-xs); margin-bottom: 6px; }
+.pm-settings h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+/* 视觉由共享 .ui-btn--icon 提供；「×」「⋯」是文字符号，字号走局部变量；展开态用局部变量表达 */
+.ui-btn.pm-settings-close { flex: none; --_fs: var(--fs-xl); line-height: 1; }
+.pm-settings-close[aria-expanded="true"] { --_bg: var(--lift-2); --_fg: var(--t-1); }
+.pm-settings-body { padding: 12px 24px 20px; }
+.pm-settings-intro { margin: 0 0 20px; color: var(--fg-dim); font-size: var(--fs-sm); line-height: var(--lh-loose); }
+.pm-settings .pm-config-field { margin: 0 0 20px; gap: 8px; font-size: var(--fs-md); }
+.pm-settings .pm-config-field input, .pm-settings .pm-config-field select { padding: 10px 12px; border-radius: var(--radius-md); background: var(--wash-1); border-color: var(--stroke-input); color: var(--t-1); }
+.pm-settings .pm-config-field input:focus, .pm-settings .pm-config-field select:focus { outline: none; background-color: var(--input-bg-focus); }
+.pm-settings-primary { margin: 20px 0 12px; }
+.pm-settings .pm-cd { white-space: normal; font-size: var(--fs-sm); line-height: var(--lh-body); }
+.pm-settings-danger { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--glass-border); }
+/* 2026-10-04 插件配置分级（docs/design/secrets-ui-20261004.html）：
+   同一时刻一个实心按钮；说明进 ⓘ；刷新与断开收进标题栏 ⋯ 菜单 */
+.pm-weak { color: var(--t-3); font-size: var(--fs-sm); line-height: var(--lh-body); white-space: normal; }
+.pm-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pm-field-head small { color: var(--t-3); font-size: var(--fs-xs); }
+.pm-field-head .sreq-info { color: var(--t-3); }
+.pm-settings .pm-config-row .pm-key-help { flex: none; padding: 0; border: 0; background: none; color: var(--t-3); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.pm-settings .pm-config-row .pm-key-help u { text-decoration-color: color-mix(in srgb, var(--t-3) 45%, transparent); text-underline-offset: 2px; }
+.pm-settings .pm-config-row .pm-key-help:hover, .pm-settings .pm-config-row .pm-key-help:focus-visible { background: none; color: var(--t-2); }
+.pm-text-btn { flex: none; }
+/* 对话框里有通用按钮底色规则，文字按钮要压过它，保持「只有一个实心」 */
+.pm-config-field > .pm-text-btn { align-self: flex-start; height: auto; padding: 0; font-size: var(--fs-sm); color: var(--t-3); }
+/* 视觉由共享 .ui-btn--primary --lg 提供，这里只留布局 */
+.pm-primary { flex: none; }
+.pm-cfg-status { min-height: 0; color: var(--t-2); font-size: var(--fs-sm); line-height: var(--lh-body); }
+.pm-cfg-status:empty { display: none; }
+.pm-cfg-status.ok { display: flex; align-items: flex-start; gap: 8px; }
+.pm-cfg-status.ok::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--sem-ok); }
+.pm-cfg-foot { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
+.pm-cfg-foot .pm-weak { min-width: 0; }
+.pm-cfg-sp { flex: 1; }
+.pm-more { position: relative; }
+.pm-more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 3; min-width: 210px; padding: 6px; border-radius: var(--radius-card-compact); background: var(--s-3); border: 1px solid var(--glass-border-strong); box-shadow: var(--shadow-md); }
+.pm-more-menu button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--t-1); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.pm-more-menu button.danger { color: var(--sem-danger); }
+.pm-more-menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--glass-border-strong); }
+.pm-confirm-clear { margin: 4px 0 12px; padding: 12px 12px; border-radius: var(--radius-md); background: var(--sem-danger-wash); }
+.pm-confirm-clear p { margin: 0 0 8px; color: var(--t-1); font-size: var(--fs-sm); line-height: var(--lh-body); }
+.pm-confirm-acts { display: flex; justify-content: flex-end; gap: 4px; }
+.pm-vault-unlock > .pm-weak { margin: 0 0 4px; }
+.pm-settings-danger p { margin: 0 0 10px; color: var(--fg-dim); font-size: var(--fs-xs); line-height: var(--lh-body); }
+.pm-settings-danger button:not(.ui-btn) { color: var(--fg-dim); }
+
+/* Hover reveals a full-height end cap, not a permanently reserved button slot. */
+.pm-card { position: relative; }
+.pm-cact { align-self: stretch; align-items: flex-start; }
+.pm-card-settings { display: contents; }
+.pm-cact > .pm-add, .pm-cact > .pm-spin { position: relative; z-index: 2; }
+.pm-card:has(.pm-cact > .pm-add) .pm-setting-entry { right: 40px; border-radius: 0; }
+.pm-setting-entry { position: absolute; right: 0; top: 0; bottom: 0; width: 112px; display: flex; align-items: center; justify-content: center; border-radius: 0 var(--radius-card-compact) var(--radius-card-compact) 0; background: color-mix(in srgb, var(--s-2) 55%, black); border-left: 1px solid var(--glass-border); opacity: 0; pointer-events: none; z-index: 1; }
+.pm-settings-trigger { display: flex; align-items: center; gap: 6px; padding: 10px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--fg-dim); font-size: var(--fs-xs); cursor: pointer; opacity: 0; pointer-events: none; }
+.pm-card:hover .pm-setting-entry, .pm-card:focus-within .pm-setting-entry,
+.pm-card:hover .pm-settings-trigger, .pm-card:focus-within .pm-settings-trigger { opacity: 1; pointer-events: auto; }
+.pm-card:has(.pm-card-settings):hover .pm-cb, .pm-card:has(.pm-card-settings):focus-within .pm-cb { margin-right: 84px; }
+.pm-card:has(.pm-card-settings):hover .pm-done, .pm-card:has(.pm-card-settings):focus-within .pm-done { opacity: 0; }
+.pm-settings-trigger:hover, .pm-settings-trigger:focus-visible { background: var(--lift-2); color: var(--fg); }
+.pm-setting-tip { position: absolute; right: 0; bottom: calc(100% + 8px); width: 210px; padding: 10px 12px; border: 1px solid var(--glass-border-strong); border-radius: var(--radius-sm); background: var(--s-2); color: var(--fg); box-shadow: var(--shadow-pop); font-size: var(--fs-xs); line-height: var(--lh-body); white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; z-index: 2; }
+.pm-settings-trigger:hover + .pm-setting-tip, .pm-setting-entry:focus-within .pm-setting-tip { opacity: 1; visibility: visible; }
+.pm-vault-unlock { max-width: 480px; margin: 0 auto; }
+.pm-vault-unlock .vault-gate { padding: 12px 0; }
+.pm-vault-unlock > button { margin-top: 8px; }
+.plg-vault-gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(7, 7, 7, .7); backdrop-filter: blur(8px); }
+.plg-vault-gate-inner { width: min(440px, 100%); max-height: min(690px, calc(100vh - 40px)); overflow: auto; padding: var(--pop-pad); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--s-2); box-shadow: var(--shadow-xl); }
+.plg-vault-gate-inner > p { margin: 0 0 12px; color: var(--fg-dim); font-size: var(--fs-sm); }
+.plg-vault-gate-inner > button { margin-top: 12px; border: 0; background: transparent; color: var(--fg-dim); cursor: pointer; }
+[data-theme="light"] .pm-setting-entry { background: color-mix(in srgb, var(--s-2) 90%, black); }
+@media (hover: none) {
+ .pm-setting-entry, .pm-settings-trigger { opacity: 1; pointer-events: auto; }
+ .pm-card:has(.pm-card-settings) .pm-cb { margin-right: 84px; }
+ .pm-card:has(.pm-card-settings) .pm-done { opacity: 0; }
+}
+
+/* Version/migration notices must not inherit the one-line description ellipsis. */
+.pm-update-notice { white-space: normal; overflow-wrap: anywhere; line-height: var(--lh-snug); margin-top: 6px; }
+.pm-update-action { z-index: 2; }
+.pm-card:has(.pm-update-action) .pm-setting-entry { right: 110px; border-radius: 0; }
+
+.pm-sources { display:flex; align-items:center; gap:8px; padding:10px 24px; flex-wrap:wrap; color:var(--fg-dim); font-size:var(--fs-sm); }
+.pm-sources select,.pm-source-form input { color:var(--fg); background:var(--s-2); border:1px solid var(--glass-border); border-radius:var(--radius-sm); padding:8px 10px; }
+.pm-source-form { margin:0 20px 12px; padding:12px; border:1px solid var(--glass-border); border-radius:var(--radius-md); color:var(--fg); font-size:var(--fs-sm); }
+.pm-source-form p { color:var(--fg-dim); line-height:var(--lh-body); }
+.pm-source-form input { display:block; width:100%; margin:8px 0; box-sizing:border-box; }
+
+/* Card content has three fixed slots; expanded notes never participate in row sizing. */
+.pm-card .pm-ct { height: 20px; flex: none; }
+.pm-card-open { display:flex; align-self:stretch; align-items:flex-start; gap:12px; flex:1; min-width:0; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; }
+.pm-card-open:hover .pm-ct b { color:var(--accent); }
+.pm-card-open:focus-visible { background-image:var(--focus-fill); border-radius:var(--radius-xs); }
+.pm-card-open .pm-cb { min-height:0; }
+.pm-card:has(.pm-card-settings):hover .pm-card-open .pm-cb, .pm-card:has(.pm-card-settings):focus-within .pm-card-open .pm-cb { margin-right:84px; }
+.pm-body[hidden] { display:none; }
+.pm-detail { padding:16px 20px 36px; color:var(--fg); }
+.pm-detail-back { border:0; background:none; color:var(--fg-dim); font-size:var(--fs-sm); cursor:pointer; padding:0 0 20px; }
+.pm-detail-back:hover { color:var(--accent); }
+.pm-detail-hero { display:flex; align-items:flex-start; gap:20px; padding:0 0 24px; border-bottom:1px solid var(--glass-border); }
+.pm-detail-hero .plugin-logo { flex:none; }
+.pm-detail-kicker { color:var(--accent); font-size:var(--fs-xs); letter-spacing:var(--ls-wider); }
+.pm-detail-hero h2 { margin:6px 0 10px; font-size:26px; font-weight:var(--fw-semibold); }
+.pm-detail-hero p { margin:0; max-width:62ch; color:var(--fg-dim); font-size:var(--fs-md); line-height:var(--lh-loose); }
+.pm-detail-action { flex:none; margin-left:auto; }
+.pm-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px; padding-top:24px; }
+.pm-detail-grid section { min-width:0; padding:16px; border:1px solid var(--glass-border); border-radius:var(--radius-card-compact); background:var(--lift-1); }
+.pm-detail-grid .pm-detail-wide { grid-column:1 / -1; }
+.pm-detail-grid h3 { margin:0 0 12px; font-size:var(--fs-md); }
+.pm-detail-grid p,.pm-detail-grid li { color:var(--fg-dim); font-size:var(--fs-sm); line-height:var(--lh-loose); overflow-wrap:anywhere; }
+.pm-detail-grid p { margin:8px 0; }
+.pm-detail-grid ul,.pm-detail-grid ol { margin:0; padding-left:20px; }
+.pm-detail-capabilities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pm-detail-capabilities>div { padding:12px; border:1px solid var(--glass-border); border-radius:var(--radius-sm); }
+.pm-detail-capabilities b { font-size:var(--fs-sm); }
+.pm-detail-capabilities span { margin-left:8px; color:var(--accent); font-size:var(--fs-2xs); }
+.pm-detail-capabilities code { color:var(--fg-dim); font-size:var(--fs-2xs); }
+.pm-detail-warning { margin-top:12px; padding:10px 12px; border:1px solid var(--glass-border-strong); border-radius:var(--radius-sm); color:var(--fg-dim); font-size:var(--fs-sm); }
+@media(max-width: 850px) { .pm-detail-grid,.pm-detail-capabilities { grid-template-columns:1fr; } .pm-detail-grid .pm-detail-wide { grid-column:auto; } }
+.pm-card-description { line-height: 16px; height: 16px; flex: none; }
+.pm-card-meta { display: flex; align-items: center; gap: 8px; margin-top: auto; min-width: 0; height: 18px; }
+.pm-card-status { flex: 1; min-width: 0; margin: 0; line-height: 18px; }
+
+.pm-settings .pm-config-row { margin-bottom: 20px; }
+.pm-settings .pm-config-row .pm-config-field { margin-bottom: 8px; }
+.pm-key-help { display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid var(--glass-border-strong); border-radius: var(--radius-sm); background: var(--lift-1); color: var(--fg); font-size: var(--fs-sm); cursor: pointer; }
+/* 2026-09-30 获取步骤与「开始对话」：说明要能完整读到，不能沿用 .pm-cd 的单行截断 */
+.pm-help-steps { white-space:normal; overflow:visible; line-height:var(--lh-body); }
+
+.pm-key-help:hover, .pm-key-help:focus-visible { background: var(--lift-2); }
+
+.pm-settings.pm-settings-browser{width:min(1100px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+.pm-key-browser{height:min(680px,calc(100vh - 180px));min-height:180px;display:flex;flex-direction:column;gap:12px}
+.pm-key-browser>.web-view{flex:1;min-height:0}
+.pm-key-return{align-self:flex-start;padding:8px 12px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--lift-1);color:var(--fg);cursor:pointer}
+
+/* 英文界面下的竖排边签（2026-09-29 英文适配）：upright 是给汉字的，英文会一个字母一行
+   地堆成「F/i/l/e/s」。改成整行旋转（sideways），字距也收回来。<html lang> 由 i18nStore 设置。 */
+html:lang(en) .cd-edge-label,
+html:lang(en) .ctd-edge-label,
+html:lang(en) .wk-edge-label {
+  text-orientation: mixed;
+  letter-spacing: 0.3px;
+}
+/* 「更多」抽屉左侧的模式页签（用量 / 技能库 / 插件 / 知识库）同理（2026-09-30 补）：中文四个字以内正好
+   52px 等高，英文整行旋转后 "Plugins" 这类会比 52px 长——固定高度会把字撑出胶囊、压到画布上，
+   所以英文下高度随文字（至少 52px，与中文等高感一致），内边距给两端留出圆角的余量。
+   verticalLabelsEn.test.mjs 钉着：canvas.css 里每个 upright 竖排块都要有这样一条英文覆盖。 */
+html:lang(en) .wk-seg-btn {
+  text-orientation: mixed;
+  letter-spacing: 0.3px;
+  height: auto;
+  min-height: 52px;
+  padding: 10px 0;
+  white-space: nowrap;
+}
+
+/* 缩放节点期间（见 resizeDrag.ts）：指针滑过 iframe / webview 时宿主会收不到 mousemove/mouseup，
+ * 所以拖动期间让它们不接鼠标。不改插件的常规指针规则（见 10 号图纸「插件鼠标边界 · 现行规则」）。 */
+body.canvas-resizing iframe,
+body.canvas-resizing webview,
+body.canvas-resizing .plg-frame {
+  pointer-events: none !important;
+}
+/* 其余画布拖拽（平移 / 框选 / 拖节点 / 画图形……，见 resizeDrag.ts 的 startCanvasDrag）同理。
+ * 2026-09-29 插件 iframe 改成始终接收指针后，框选划进插件面板就停、松手后选框仍跟着鼠标——这条就是修它的。
+ * 从插件面板正文上按中键平移（PluginPanel 合成 mousedown → beginPan）也靠它让 iframe 让出后续移动；
+ * 若 Chromium 仍按按下时的帧路由，由注入桥的 canvas-pan-move 兜住。 */
+body.canvas-dragging iframe,
+body.canvas-dragging webview,
+body.canvas-dragging .plg-frame {
+  pointer-events: none !important;
+}
+/* 画板正被滚轮 / 触控板带着走（canvasWheel.ts）同理：选中的网页、插件面板滑到指针底下，滚轮进了它们自己的页面，画板就当场停住。
+ * 引用预览（指针扫过引用芯片就弹）、输入框的弹层、@ 候选也算：它们挂在 body 上、每一帧跟着对话走，滑到指针底下滚轮就传不回画板。 */
+body.canvas-wheeling :is(iframe, webview, .ac-reference-preview, .ac-composer-popover, .ac-mentions) {
+  pointer-events: none !important;
+}
+
+/* 发布分屏格子：网页上方的插件头条（2026-10-02） */
+.cfile-web-stack { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.cfile-web-stack > .web-body, .cfile-web-stack > .web-view, .cfile-web-stack > webview { flex: 1; min-height: 0; }
+/* position + z-index 不能删：头条是插件 OOPIF，下面紧挨着 <webview>（另一个跨进程 guest）。画布缩放不是 1 时
+ * （分屏铺满约 0.54），不给头条单独抬一层，Chromium 会把点在头条上的鼠标交给宿主文档而不是头条 iframe ——
+ * 按钮点了没反应（真机验收 2026-10-02 实测：隐藏 webview 或缩放到 1 都正常；加这两行后 0.54 下也正常）。 */
+.cfile-companion { position: relative; z-index: 10; flex: none; height: 44px; overflow: hidden; background: var(--s-2); }
+.cfile-companion .plg-embedded, .cfile-companion iframe { width: 100%; height: 44px; border: 0; }
+.cfile-node.flash .cfile-head { box-shadow: inset 0 0 0 1px var(--accent); transition: box-shadow var(--dur-fast) cubic-bezier(.4,0,.2,1); }
+
+/* ── 2026-10-04 插件市场对齐整理 ──
+   一条左边线：顶栏、来源行、统计行、列表、详情都从 22px 起；
+   顶栏三件（搜索 / 检查更新 / 关闭）同为 36px；卡片右上角动作（+ / 更新 / 已装）同为 32px、同一顶边。 */
+.pm-head { align-items: center; }
+.pm-search .pm-mag { top: 50%; transform: translateY(-50%); line-height: 1; }
+.pm-head > .cpk-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pm-head > .cpk-btn svg { flex: none; }
+.pm-sources { padding: 12px 24px 0; }
+.pm-sources label { display: inline-flex; align-items: center; gap: 8px; color: var(--t-3); }
+.pm-sources select { height: 34px; padding: 0 10px; }
+.pm-reg-summary { padding: 8px 24px 0; color: var(--t-3); font-size: var(--fs-xs); line-height: var(--lh-body); }
+.pm-cact { padding-top: 0; }
+.pm-done { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+.pm-spin { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+.pm-update-action.cpk-btn { gap: 6px; }
+.pm-detail-back { display: inline-flex; align-items: center; height: 28px; padding: 0; margin-bottom: 12px; color: var(--t-3); }
+.pm-detail-back:hover { color: var(--t-1); }
+/* 详情页的安装按钮跟标题同一条中线（左侧是 kicker 11px + 标题 26px） */
+.pm-detail-hero { align-items: flex-start; }
+.pm-detail-action.cpk-btn { margin-top: 20px; }
+.pm-install-modal .cpk-modal-title { line-height: var(--lh-snug); }
+.pm-install-meta { margin-top: 4px; color: var(--t-3); font-size: var(--fs-xs); }
+.pm-install-notes { margin-top: 12px; color: var(--t-2); font-size: var(--fs-sm); line-height: var(--lh-body); }
+.pm-install-notes p { margin: 0; }
+.pm-install-notes p + p { margin-top: 6px; }
+.pm-install-modal .cpk-modal-label { margin-top: 12px; }
+.pm-install-modal .cpk-modal-acts { margin-top: 16px; }
+
+/* 状态行（已安装 v… · 内置副本）在卡片底部；右上角宽按钮（安装独立版 / 更新）只占顶部，状态行可以伸到它下面去，别被截掉 */
+.pm-card:has(.pm-update-action) .pm-card-meta { margin-right: -200px; }
+
+/* 2026-10-08 首屏收敛：知识库树底下的「显示 / 隐藏系统文件」——弱化的文字按钮，不抢树的注意力 */
+.wk-system-toggle {
+  align-self: flex-start;
+  margin: 6px 0 0 4px;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.wk-system-toggle:hover { color: var(--fg); background: var(--lift-1); opacity: 1; }
+.wk-system-toggle:focus-visible { background-image: var(--focus-fill); }
+
+/* 角色编辑 / 管理里的「危险」按钮：悬停变危险色，走按钮局部变量（选择器带 .ui-btn.） */
+.ui-btn.re-ghost.danger { --_fg-h: var(--sem-danger); --_bd-h: var(--sem-danger-edge); }
+.ui-btn.rm-icon.danger { --_fg-h: var(--sem-danger); --_bg-h: var(--sem-danger-soft); }
+
+/* 节点头的「×」是文字符号：字号走局部变量；悬停变危险色（选择器带 .ui-btn.） */
+.ui-btn.cfile-x { flex: none; --_fs: var(--fs-md); line-height: 1; --_fg-h: var(--sem-danger); --_bg-h: var(--sem-danger-soft); }
+
+/* 卡片上的「卸载」图标钮：保留一圈描边，悬停变危险色（局部变量，选择器带 .ui-btn.） */
+.ui-btn.mk-icon { --_bd: var(--glass-border); --_fg-h: var(--sem-danger); --_bd-h: var(--sem-danger-edge); }
+/* ── /地图浏览视图 */
+
+@keyframes edge-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wk-edge.hot .wk-edge-label,
+  .cd-edge.hot .cd-edge-label,
+  .ctd-edge.hot .ctd-edge-label {
+    animation: edge-breathe calc(var(--dur-xslow) * 5) ease-in-out infinite;
+  }
+}
+
+/* Local review shelf follows the existing compact card and control tokens. */
+.ac-review-shelf { flex-shrink: 0; margin: 0 var(--sp-4); max-height: 40%; overflow: auto; color: var(--t-2); font-size: var(--ac-fs-sm); }
+.ac-review-shelf summary { cursor: pointer; font-weight: var(--fw-medium); }
+.ac-review-shelf summary:focus-visible { background-image: var(--focus-fill); }
+.ac-review-local { color: var(--t-3); font-size: var(--ac-fs-xs); }
+.ac-review-draft { padding: var(--sp-4) 0; overflow-wrap: anywhere; }
+.ac-review-draft p { margin: var(--sp-2) 0; white-space: pre-wrap; }
+.ac-review-draft ul { margin: var(--sp-2) 0; padding-left: var(--sp-6); }
+.ac-review-tags, .ac-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.ac-review-actions { margin-top: var(--sp-4); }
+
+/* 左资源抽屉连续性：同一host的::before是唯一运动外框，真实文字/内容不缩放。 */
+button.cd-edge-guide { border: none; background: none; padding: 0; font: inherit; line-height: inherit; text-align: inherit; }
+button.cd-edge-guide:focus-visible { background-image: var(--focus-fill); }
+.cd-edge-label[data-cd-surface] {
+  position: relative; isolation: isolate;
+  background: transparent; border-color: transparent; box-shadow: none;
+  --cd-frame-bg: var(--glass-3); --cd-frame-shadow: var(--glass-highlight); --cd-frame-blur: none;
+}
+.cd-edge-label[data-cd-surface]::before {
+  content: ''; position: absolute; inset: -1px; box-sizing: border-box;
+  border: 1px solid var(--glass-border); border-radius: inherit;
+  background: var(--cd-frame-bg); box-shadow: var(--cd-frame-shadow); backdrop-filter: var(--cd-frame-blur);
+  transform-origin: 0 0; z-index: -1; pointer-events: none;
+}
+.cd-edge-label[data-cd-full] {
+  border-radius: var(--radius-lg); --cd-frame-bg: var(--glass-1);
+  --cd-frame-shadow: var(--glass-highlight), var(--shadow-sm);
+}
+.cd-edge-label[data-cd-floating] { position: absolute; box-sizing: border-box; padding: 0; z-index: -1; pointer-events: none; }
+.canvas-drawer[data-cd-ready] {
+  transform: none; opacity: 1; transition: none;
+  background: transparent; border-color: transparent; box-shadow: none;
+  backdrop-filter: var(--cd-panel-blur, none); overflow: visible;
+}
+.canvas-drawer[data-cd-ready] > .cd-scroll { border-radius: calc(var(--radius-lg) - 1px); }
+.cd-edge[data-cd-moving] { z-index: var(--z-drawer); }
+.cd-edge[data-cd-open]:not([data-cd-moving]) { visibility: hidden; }

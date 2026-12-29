@@ -1,0 +1,550 @@
+/* 团队任务：成员任务窗口卡（画布）+ 右侧半屏面板（todo 清单 / 详情 / 表单）。外观依据 docs/reports/2026-11-02-team-tasks-slim-demo.html（.tk-win .tk-todo .task-sheet）。
+   规矩同 teamCards.css：只引用 base.css 令牌与 ui-controls.css 共享类，零字面值（字号 / 圆角 / 间距 / 动效 / 层级）；成员色复用 teamspace.css 的 .ts-c-*（--ts-mc）；
+   覆盖共享控件一律写成 .ui-btn.xxx / .ui-chip.xxx / .ui-input.xxx；不加 will-change；动效只动 transform / opacity，减弱动效时关掉。
+   层级：窗口卡在 .team-card-layer 里（同 15 档，登记在 15b）；半屏面板与助理面板同档（--z-drawer，右侧面板仲裁点保证同时只开一个）。 */
+
+/* ── 画布上的成员任务窗口卡：材质是共享浮层档 .ui-card--raised（底 / 发丝线 / 投影 / 悬停叠 --lift-1，卡片审计批 2），
+   这里只给布局与顶部成员色带（--_band，叠在投影最上层）；顶内边距多一档让出色带 ── */
+.ui-card.tk-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  --bar: var(--sp-2);
+  --_band: inset 0 var(--bar) 0 0 var(--ts-mc);
+  padding-top: var(--sp-6);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+/* 整卡覆盖按钮：透明，只负责键盘焦点与读屏；焦点环画在卡上 */
+.tk-w-open { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; border-radius: inherit; cursor: inherit; }
+.tk-w-open:focus-visible { background-image: var(--focus-fill); }
+.ui-card.tk-win.is-linked { background-image: var(--focus-fill); }
+.tk-w-top { display: flex; align-items: center; gap: var(--sp-4); --ts-ring: var(--card-float-base); min-width: 0; }
+.tk-grow { flex: 1; }
+.tk-w-nm { display: flex; flex-direction: column; min-width: 0; }
+.tk-w-nm b { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-w-sub { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; margin-top: var(--sp-1); }
+.tk-w-sub .ui-chip { flex: none; }
+.tk-w-cnt { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--t-3); white-space: nowrap; }
+.tk-w-cnt b { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); font-variant-numeric: tabular-nums; }
+.tk-w-cnt .sep { color: var(--lift-3); font-style: normal; }
+/* 「下一条」子块：精简 xs 档 .ui-card--sub.ui-card--xs（6×10 · --radius-sm · --card-sub，卡片审计批 3）；小标签 --t-2：
+   卡悬停时浮层档底上再叠 --lift-1，--t-3 在子块上只剩 4.4:1（批 2 评审），--t-2 静止与悬停都 ≥4.5。
+   没有在途任务（或观众）时不套子块，只留一行弱字 .tk-w-none */
+.tk-w-next { display: flex; flex-direction: column; min-width: 0; }
+.tk-w-next .lb { font-size: var(--fs-2xs); color: var(--t-2); }
+.tk-w-none { font-size: var(--fs-xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-w-next .tt { font-size: var(--fs-sm); color: var(--t-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-w-next .who { font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 卡底标记行（等回复 / 待验收 n）：可换行，不挤名字；relative 让徽标按钮叠在覆盖按钮之上 */
+.tk-c-marks { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+/* 「待验收 n」徽标：独立点击区（D92），不触发整张卡的打开 / 拖动 */
+button.ui-chip.tk-w-rev { position: relative; }
+button.ui-chip.tk-w-rev:focus-visible { background-image: var(--focus-fill); }
+/* 缩小精简：缩到 50% 以下只剩色带 + 名字；字号按 --z（镜头缩放，由 TeamCardLayer 直写）反算，屏幕上仍是 13 */
+.tk-win.is-mini > :not(.tk-w-top):not(.tk-w-open) { display: none; }
+.tk-win.is-mini .tk-w-sub { display: none; }
+.tk-win.is-mini .tk-w-nm b { font-size: calc(var(--fs-md) / var(--z, 1)); }
+.ui-card.tk-win.is-mini { --bar: calc(var(--sp-2) / var(--z, 1)); padding: calc(var(--sp-4) / var(--z, 1)) calc(var(--sp-5) / var(--z, 1)); }
+
+
+/* ── 表单 / 引用 ── */
+.tk-form-f { display: flex; align-items: center; gap: var(--sp-4); }
+/* 房主离线的纯 icon 紧挨提交钮（排在「先不了」与提交钮之间，与提交钮只隔 --sp-2）：它解释的是提交钮为什么灰着（b1 Task 9） */
+.tk-form-f > .ui-btn.ui-note-ic { margin-right: calc(var(--sp-2) - var(--sp-4)); }
+.tk-count { font-size: var(--fs-xs); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.tk-count.is-over { color: var(--sem-danger); }
+.tk-assign { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* 退回 / 交付表单：精简档 .ui-card--sub（卡片审计批 3：内边距 10 → 8×10、底 --card-sub）；字段之间保留 --sp-4（表单字段比卡内文字行要松一档） */
+.ui-card.tk-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.tk-fl { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-xs); color: var(--t-3); }
+.tk-hint { font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--t-3); }
+/* 身份说明：芯片 + 一句短说明 */
+.ui-note.tk-role-note .ui-note-b { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.ui-note.tk-role-note .ui-chip { flex: none; }
+textarea.ui-input.tk-ta { resize: vertical; }
+.tk-field-err { font-size: var(--fs-xs); color: var(--sem-danger); line-height: var(--lh-snug); }
+.tk-links { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tk-link-row { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2) var(--sp-3); align-items: center; }
+.tk-link-row .tk-field-err { grid-column: 1 / -1; }
+.ui-btn.tk-link-add { align-self: flex-start; }
+input.ui-input.tk-mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.tk-pick { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tk-pick-row { display: flex; align-items: center; gap: var(--sp-4); height: var(--ctl-h-lg); padding: 0 var(--sp-4); border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; --ts-ring: var(--glass-1); }
+.tk-pick-row.is-selected { background: var(--sel-bg); color: var(--sel-fg); }
+.tk-pick-row:focus-visible { background-image: var(--focus-fill); }
+.tk-cardrefs { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ui-chip.tk-card-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.ui-chip.tk-card-chip { cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+button.ui-chip.tk-card-chip:hover { background: var(--lift-2); }
+button.ui-chip.tk-card-chip:focus-visible { background-image: var(--focus-fill); }
+.tk-refs { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.tk-ref { display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; }
+.tk-lk { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; min-width: 0; color: var(--t-2); font-size: var(--fs-xs); }
+.tk-lk-h { font-weight: var(--fw-medium); color: var(--t-1); }
+.tk-lk-p { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* 表单分组：发送中整体锁定（fieldset disabled），外观上不当 fieldset 用 */
+.tk-fs { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-input.tk-card-pick { max-width: 100%; text-overflow: ellipsis; }
+
+/* ── 详情 / 时间线 / 动作区 ── */
+/* 区块之间 = 窄面板模板的 --gap-group（16，卡片审计批 4 · D5）：详情头 / 页签 / 时间线 / 动作区 / 评论框各是一组，组内 4–6，组间 16 才分得出组 */
+.tk-detail { display: flex; flex-direction: column; gap: var(--gap-group); }
+.tk-back-row { display: flex; align-items: center; gap: var(--sp-3); margin-left: calc(var(--sp-4) * -1); }
+.ui-chip.tk-lock { gap: var(--sp-2); color: var(--t-3); }
+.tk-d-head { display: flex; flex-direction: column; gap: var(--sp-3); align-items: flex-start; --ts-ring: var(--glass-1); }
+/* 详情头里的提示（「建议当面沟通」）占满整行，不随 align-items:flex-start 缩成文字宽 */
+.tk-d-head > .ui-note { align-self: stretch; }
+.tk-d-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); color: var(--t-1); word-break: break-word; }
+.tk-d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--t-2); }
+.tk-arr { color: var(--t-3); }
+.tk-marks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; }
+.tk-d-marks { margin-top: var(--sp-2); }
+/* 关闭结果块、说明占位块：精简档 .ui-card--sub（卡片审计批 3：内边距 10 / 12×10 → 8×10、底 --card-sub） */
+.tk-res { display: flex; flex-direction: column; }
+.tk-h4 { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--t-3); }
+.tk-res-f { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); padding-top: var(--sp-2); font-size: var(--fs-xs); color: var(--t-3); }
+.tk-res-f > span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tk-redacted { margin: 0; font-size: var(--fs-sm); color: var(--t-3); font-style: italic; }
+.ui-card.tk-ph { margin: 0; color: var(--t-3); text-align: center; }
+.tk-brief { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tk-brief-t { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-body); color: var(--t-1); white-space: pre-wrap; word-break: break-word; }
+/* 页签（时间线 / 说明） */
+.tk-seg { display: flex; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--radius-sm); background: var(--lift-1); }
+.tk-seg button { flex: 1; height: var(--ctl-h-md); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.tk-seg button:hover:not(.is-selected) { background: var(--lift-2); }
+.tk-seg button.is-selected { background: var(--sel-bg); color: var(--sel-fg); }
+.tk-seg button:focus-visible { background-image: var(--focus-fill); }
+
+/* 时间线（2026-11-03 改版：三层权重，设计说明 docs/superpowers/specs/2026-11-03-团队任务-时间线改版-design.md）
+   主层 = 评论卡（20px 头像 + 12/600 名字 + 卡里引文 / 正文 / 确认条）；弱化层 = 事件行（轨线上 8px 节点 + 11 号字，结果类提一档、节点上色）；
+   附属层 = 确认条 / 已解决折叠行 / 已编辑 / 时间（10–11 号 --t-3）。按天分组：日期分隔 li.tk-day。
+   每条 = 20px 轨道列（头像 / 节点）+ 内容列；竖向轨线是轨道列中线上 1px 的伪元素填充（不是描边），在节点上下各留 --sp-1 断开，
+   段首（is-head）没有上半截、段尾（is-tail）没有下半截，所以轨线只在同一天里连续。间距：组内 < 组间（事件行 8，评论 12，日期分隔 16）。 */
+.tk-tl { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.tk-day { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-6) 0 var(--sp-5); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-wide); color: var(--t-3); white-space: nowrap; }
+.tk-day:first-child { padding-top: var(--sp-2); }
+.tk-day::after { content: ''; flex: 1; height: 1px; background: var(--lift-2); }
+.tk-e { --tk-mark: var(--sp-4); --tk-mid: calc(var(--icon-xl) / 2); position: relative; display: grid; grid-template-columns: var(--icon-xl) minmax(0, 1fr); column-gap: var(--sp-4); align-items: start; padding-bottom: var(--sp-4); --ts-ring: var(--glass-1); }
+.tk-e-comment:not(.is-resolved) { --tk-mark: var(--icon-xl); padding-bottom: var(--sp-6); }
+.tk-e::before, .tk-e::after { content: ''; position: absolute; left: var(--tk-mid); width: 1px; transform: translateX(-50%); background: color-mix(in srgb, var(--t-3) 28%, transparent); pointer-events: none; }
+.tk-e::before { top: 0; height: calc(var(--tk-mid) - var(--tk-mark) / 2 - var(--sp-1)); }
+.tk-e::after { top: calc(var(--tk-mid) + var(--tk-mark) / 2 + var(--sp-1)); bottom: 0; }
+.tk-e.is-head::before, .tk-e.is-tail::after { display: none; }
+/* 事件节点：8px 实心点，颜色只表达这一步的结果。最抢眼的只留给验收（--sem-ok）与退回（orange-dim）；交付是中间一步用 --t-2，关闭类 --t-3，
+   进展类 / 撤回是 --t-3 半透明。轨线与进展节点都由 --t-3 混出来（不用 --lift-*）：亮色的 lift 是 3–7% 黑，压在白面板上几乎看不见（15 号图纸第四节：亮色不能照搬暗色的叠白手法） */
+.tk-e-node { justify-self: center; margin-top: calc((var(--icon-xl) - var(--sp-4)) / 2); width: var(--sp-4); height: var(--sp-4); border-radius: 50%; background: color-mix(in srgb, var(--t-3) 55%, transparent); }
+.k-deliver .tk-e-node { background: var(--t-2); }
+.k-reject .tk-e-node { background: var(--sem-orange-dim); }
+.k-accept .tk-e-node { background: var(--sem-ok); }
+.k-cancel .tk-e-node, .k-decline .tk-e-node, .k-abandon .tk-e-node, .k-auto-close .tk-e-node { background: var(--t-3); }
+.tk-e-node.is-ok { background: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.tk-e-main { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.tk-e-h { position: relative; min-height: var(--icon-xl); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); color: var(--t-3); }
+.tk-e-h time { font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tk-e-h .tk-e-pick { margin: 0; }
+.tk-e-who { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); white-space: nowrap; }
+/* 事件行：进展类（派活 / 开始 / 撤回占位）t-3、名字 t-2；结果类 is-outcome（交付 / 退回 / 验收 / 关闭）t-2、名字 t-1 */
+.tk-e-line { min-width: 0; overflow-wrap: anywhere; color: var(--t-3); }
+.tk-e-line b { font-weight: var(--fw-medium); color: var(--t-2); }
+.tk-e-sys.is-outcome .tk-e-line { color: var(--t-2); }
+.tk-e-sys.is-outcome .tk-e-line b { color: var(--t-1); }
+.tk-e-dead .tk-e-line { font-style: italic; }
+.tk-e-dead .tk-e-line .tk-redacted { font-size: inherit; }
+.tk-e-t { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-body); color: var(--t-1); white-space: pre-wrap; word-break: break-word; }
+.tk-e-sys .tk-e-t { color: var(--t-2); }
+/* 评论卡：引文 + 正文 + 确认条收进同一块精简档 .ui-card--sub（--card-sub 底、8×10、--radius-md，卡片审计批 3）。
+   还在等回复的提问（is-open-ask）不再整块染橙（D3）：靠头部的「等回复」Tag（橙色 glyph + 文字）表达；「轮到你」的强调见下方 .is-turn */
+.tk-e-box { display: flex; flex-direction: column; min-width: 0; }
+.tk-edited { font-size: var(--fs-2xs); color: var(--t-3); }
+.tk-edit { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* 头部工具层（批注这条 / 编辑 / 撤回 / 收起）：悬停或键盘聚焦才出现，只用 opacity 隐藏（仍在 Tab 顺序里）；绝对定位贴头部右侧不占行，
+   面板底色（同 sticky 头）+ 左缘渐隐盖住下面的名字行 */
+.tk-e-tools { position: absolute; top: calc((var(--icon-xl) - var(--ctl-h-sm)) / 2); right: 0; display: flex; gap: var(--sp-1); padding-left: var(--sp-4); background: linear-gradient(var(--glass-3), var(--glass-3)), var(--bg-app); -webkit-mask-image: linear-gradient(to right, transparent, black var(--sp-4)); mask-image: linear-gradient(to right, transparent, black var(--sp-4)); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.tk-e:hover .tk-e-tools, .tk-e-tools:focus-within { opacity: 1; }
+.tk-e-tools:focus-within .ui-btn.tk-e-anchor { opacity: 1; }
+.tk-e-tools > .ui-btn { user-select: none; }
+/* 交付条目下的「查看交付」（打开验收弹窗，钉在这一轮；b1v） */
+.tk-e-more { display: flex; padding-top: var(--sp-2); }
+/* 幽灵钮的文字与条目正文左缘对齐：往左退回自己的内边距 + 1px 边（悬停底色伸进轨线与正文之间的间隙里） */
+.tk-e-more > .ui-btn--ghost { margin-inline-start: calc(-1 * var(--_px) - 1px); }
+@media (prefers-reduced-motion: reduce) { .tk-e-tools { transition: none; } }
+
+/* 动作区 / 评论输入 */
+.tk-actions { display: flex; flex-direction: column; gap: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--lift-2); }
+.tk-btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.tk-accept { display: contents; }
+.tk-cbox { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tk-cbox-f { display: flex; align-items: center; gap: var(--sp-4); }
+.tk-ask { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--t-2); cursor: pointer; }
+
+/* ── 右侧半屏面板（Task 9）：z-index 与抽屉同档，开合只动 transform + opacity ── */
+.task-sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--sheet-w, 45%);
+  z-index: var(--z-drawer);
+  display: flex;
+  background: var(--glass-1);
+  backdrop-filter: var(--glass-blur);
+  border-left: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+}
+.task-sheet.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), visibility 0s; }
+.task-sheet:focus { outline: none; }
+.tk-resize { touch-action: none; position: absolute; left: calc(var(--sp-2) * -1); top: 0; bottom: 0; width: var(--sp-4); cursor: col-resize; z-index: 1; }
+.tk-resize:hover { background: var(--lift-2); }
+/* 页边距走窄面板模板 --panel-pad-*（左右 12 / 上 8 / 下 12，卡片审计批 4）：列表页头 .tk-head 与详情页吸顶的返回行同一个上边距 */
+.tk-sheet-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); padding: 0 var(--panel-pad-x) var(--panel-pad-bottom); overflow-y: auto; }
+.tk-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--sp-4); min-height: var(--ctl-h-md); padding-top: var(--panel-pad-top); padding-bottom: var(--sp-2); background: linear-gradient(var(--glass-3), var(--glass-3)), var(--bg-app); --ts-ring: var(--glass-3); }
+.task-sheet .tk-back-row { position: sticky; top: 0; z-index: 1; padding-top: var(--panel-pad-top); padding-bottom: var(--sp-2); background: linear-gradient(var(--glass-3), var(--glass-3)), var(--bg-app); }
+.tk-head-t { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--t-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 任务卡之间的间距（2026-11-12 任务卡改版）：卡片化之后行间要能看出是一张张独立的卡，不是紧挨的列表行 */
+.tk-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tk-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-8) var(--sp-5); font-size: var(--fs-sm); color: var(--t-3); text-align: center; }
+/* margin-top: auto 让内容不够高时也能被 flex 父容器（.tk-sheet-body 本身是 flex 列）推到底部常驻；
+   内容够高、真的要滚动时这条 margin 不起作用（没有多余空间可分配），退回原本的 sticky 贴底（2026-11-12 反馈：任务不多时按钮飘在内容后面，不是贴底） */
+.tk-foot { position: sticky; bottom: 0; margin-top: auto; display: flex; padding-top: var(--sp-3); background: linear-gradient(var(--glass-3), var(--glass-3)), var(--bg-app); }
+/* 月份分组 = 眉标（11 / 600 / --t-3，与团队面板 .ts-eyebrow、验收弹窗 .tk-rv-h 同档）；左缘与列表行文字对齐（行内边距 --sp-5） */
+.tk-grp { padding: var(--sp-5) var(--sp-5) var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--t-3); }
+.ui-btn.tk-more { align-self: center; margin-top: var(--sp-4); }
+
+/* 任务卡（2026-11-12 v2，照用户给的参考卡重做版式）：头像+来源 / 大标题 / 次要标记 / 两栏日期 / 说明，
+   独立的两色底部条放进度条 + 「去验收」。铬边框 / 悬停交给 .ui-card--interactive；.tk-todo-row 内边距清零，
+   实际内边距由内部按钮 .tk-todo 给（主体区）与 .tk-card-foot 自己给（底部条），两者各管一段、不叠两层。 */
+.ui-card.tk-todo-row { position: relative; display: flex; flex-direction: column; padding: 0; overflow: visible; } /* overflow: visible 让浮出角标能探出卡外 */
+.tk-todo { display: flex; flex-direction: column; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; gap: var(--sp-3); padding: var(--sp-5); border-radius: inherit; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.tk-todo:hover { background: var(--lift-2); }
+.tk-todo:focus-visible { background-image: var(--focus-fill); }
+/* 浮出角标：叠在卡片右上角外缘（参考卡的分类标签位置），只放一个最紧急的标记（轮到你 / 等回复） */
+.tk-card-badge { position: absolute; top: calc(-1 * var(--sp-3)); right: var(--sp-5); z-index: 1; pointer-events: none; }
+.tk-card-head { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.tk-card-from { flex: 1; min-width: 0; font-size: var(--fs-xs); color: var(--t-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-card-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); color: var(--t-1); word-break: break-word; }
+.tk-todo.st-done .tk-card-title, .tk-todo.st-closed .tk-card-title { color: var(--t-2); }
+.tk-card-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; }
+/* 两栏日期（创建 / 截止），参考卡的三栏 label-over-value + 竖线分隔；没有截止日期时只剩一栏，不留空列 */
+.tk-card-meta { display: flex; flex-wrap: wrap; gap: var(--sp-5); }
+.tk-card-meta-col { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tk-card-meta-col + .tk-card-meta-col { padding-left: var(--sp-5); border-left: 1px solid var(--glass-border); }
+.tk-card-meta-col .lb { font-size: var(--fs-2xs); color: var(--t-3); }
+.tk-card-meta-col .v { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--t-1); font-variant-numeric: tabular-nums; }
+.tk-card-brief { margin: 0; font-size: var(--fs-xs); line-height: var(--lh-body); color: var(--t-2); word-break: break-word; }
+/* 底部条：新令牌 --card-sunk（15a 已登记），比卡身明显更暗一级，和参考卡的两色底一个方向；
+   半透明黑压在卡身本来的底色上面，不是写死一个颜色，卡身换底不用跟着改 */
+.tk-card-foot { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); background: var(--card-sunk); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.tk-card-foot:empty { display: none; }
+/* 分段进度条（4 态状态机：待开始 / 进行中 / 待验收 / 已完成，不是百分比）：每段同宽；已到达 / 正在的段按状态上色
+   （进行中蓝 run、待验收橙 orange、已完成绿 ok，同 15 号图纸色相），没到的段用 --lift-2 占位。已关闭没有这个概念，组件直接不渲染 */
+.tk-progress { display: flex; align-items: center; gap: var(--sp-1); flex: 1 1 auto; min-width: calc(var(--sp-10) * 2); }
+.tk-progress-seg { flex: 1; height: var(--sp-1); border-radius: 999px; background: var(--lift-2); transition: background-color var(--dur-fast) var(--ease-out); }
+.tk-progress-seg.is-done { background: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); } /* 已经过去的段统一算「达成」，不管原来是哪一态 */
+.tk-progress-seg.is-current.tk-progress-todo { background: var(--t-2); } /* 待开始的中性色（同 MARK_SPEC.todo 的 neutral 色相），不能落回占位灰、否则和「还没到」分不出来 */
+.tk-progress-seg.is-current.tk-progress-doing { background: color-mix(in srgb, var(--sem-run) 72%, var(--t-1)); }
+.tk-progress-seg.is-current.tk-progress-review { background: var(--sem-orange); }
+.tk-progress-seg.is-current.tk-progress-done { background: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.tk-todo-row.is-flash { box-shadow: inset 0 0 0 var(--sp-1) var(--accent); transition: box-shadow var(--dur-med) var(--ease-out); }
+.tk-need { width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--sem-orange); flex: none; }
+/* 未读（b1u）：右簇的 .ui-dot 出场一次；整行一圈 1px 的 accent 边缘微弱呼吸（伪元素只动 opacity，不重绘、不占布局），已读撤类即停。
+   周期 = --dur-xslow × 5 往返（单程 2.5s），峰值透明度 0.7 × 环本身的 accent 0.5 ≈ 0.35，只是「边缘亮一下」 */
+.tk-todo-row.is-unread { position: relative; }
+.tk-todo-row.is-unread::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(var(--sp-1) / 2) rgba(var(--accent-rgb), 0.5);
+  opacity: 0;
+  pointer-events: none;
+  animation: tk-unread-breathe calc(var(--dur-xslow) * 5) var(--ease-out) var(--dur-med) infinite alternate;
+}
+@keyframes tk-unread-breathe { from { opacity: 0; } to { opacity: 0.7; } }
+
+/* 列表卡 → 详情的「钻入」入场（2026-11-12 任务卡改版）：淡入 + 轻微位移，不用缩放：这是同一块面板里换内容，不是弹出一个新窗口
+   （弹层走 15a「弹层动效契约」，从点的地方放大出来：本页的截止时间选择器、验收弹窗都是）。.tk-detail-enter 只在挂载时播一次 */
+.tk-detail-enter { animation: tk-detail-in var(--dur-slow) var(--ease-out); }
+@keyframes tk-detail-in { from { opacity: 0; transform: translateY(var(--sp-3)); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .task-sheet, .task-sheet.open, .tk-todo, .ui-card.tk-todo-row, .tk-todo-row.is-flash { transition: none; }
+  .tk-todo-row.is-unread::after { animation: none; }
+  .tk-detail-enter { animation: none; }
+  .tk-progress-seg { transition: none; }
+}
+
+/* 团队面板里的「任务」一节 */
+.tk-mytodo .sp-row-name { font-weight: var(--fw-semibold); }
+
+/* ── 可点开的引用（第 4 份）；「去验收」是 .ui-btn 变体 + 钩子类 tk-go（列表行的对齐见 .tk-todo-row > .ui-btn.tk-go） ── */
+.tk-go-err { font-size: var(--fs-xs); color: var(--sem-danger); line-height: var(--lh-snug); }
+.ui-btn.tk-lkb { height: auto; padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); max-width: 100%; min-width: 0; color: var(--t-2); font-size: var(--fs-xs); } /* 不叠 .tk-lk：钩子类单类选择器会输给 .ui-btn（check-ui-cascade） */
+
+/* 导出工作记录（关闭房间确认框里） */
+.tk-export { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4) 0; }
+.tk-export-f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+
+/* 2a：交给我的 agent —— 勾选批注工具条、评论勾选框、「已导入」芯片、项目选择器（对话框沿用 .confirm-overlay / .ts-dlg，不新增层级） */
+.tk-import { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.tk-import-n { font-size: var(--fs-xs); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.tk-e-pick { flex: none; margin-top: var(--sp-2); accent-color: var(--accent); }
+.ui-chip.tk-imported { color: var(--t-3); }
+
+
+/* 2a：评论锚点与多方确认 —— 可批注文字（按行渲染，行尾「批注这一行」悬停才出现）、选区「批注这段」、跳转高亮、
+   评论框锚点芯片、引文行（已失效 / 已撤回 / 无权）、确认条、已解决折叠行、过滤芯片、列表行「待你确认 k」 */
+/* body 全局 user-select: none（base.css）：可批注的说明 / 交付摘要必须能选中，否则「批注这段」、三击整行、复制原文全都用不了（2a 真应用验收抓到） */
+.tk-atext { display: flex; flex-direction: column; user-select: text; }
+.tk-aline { position: relative; min-width: 0; }
+.tk-aline-t { white-space: pre-wrap; word-break: break-word; }
+/* 悬停才出现的批注按钮：不可选中（复制多行说明不带出按钮字样，拖选端点也不落进按钮）；opacity 0 但仍在 Tab 顺序里，聚焦时出现 */
+.ui-btn.tk-aline-b, .ui-btn.tk-e-anchor, .ui-btn.tk-ref-anchor { flex: none; opacity: 0; user-select: none; transition: opacity var(--dur-fast) var(--ease-out); }
+/* 行尾按钮绝对定位贴在行的右上角，不占正文宽度（窄面板里正文不被挤窄）；出现时用面板底色盖住下面的字，高度随字不撑高行 */
+.ui-btn.tk-aline-b { position: absolute; inset-block-start: 0; inset-inline-end: 0; --_h: auto; --_bg: var(--bg-app); --_bg-h: var(--bg-app); background-image: linear-gradient(var(--glass-3), var(--glass-3)); }
+.tk-aline:hover .ui-btn.tk-aline-b, .ui-btn.tk-aline-b:focus-visible,
+.tk-e:hover .ui-btn.tk-e-anchor, .ui-btn.tk-e-anchor:focus-visible,
+.tk-ref:hover .ui-btn.tk-ref-anchor, .ui-btn.tk-ref-anchor:focus-visible { opacity: 1; }
+.tk-asel { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-2); }
+.tk-hl { background: var(--accent-soft); color: inherit; border-radius: var(--radius-xs); }
+.tk-e.is-hl > .tk-e-main, .tk-e.is-hl > .tk-resolved, .tk-ref.is-hl { background-image: var(--focus-fill); border-radius: var(--radius-sm); }
+.ui-chip.tk-anchor-chip { max-width: 60%; min-width: 0; gap: var(--sp-1); }
+.tk-anchor-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-aq { display: block; width: 100%; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-xs); background: var(--lift-1); text-align: left; font: inherit; font-size: var(--fs-xs); color: var(--t-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.tk-aq { cursor: pointer; }
+button.tk-aq:hover { color: var(--t-1); }
+button.tk-aq:focus-visible { background-image: var(--focus-fill); }
+.tk-aq.is-stale, .tk-aq.is-gone { color: var(--sem-orange-dim); }
+/* 确认条字阶 10 → 11、字色 --t-3 → --t-2（卡片审计批 4 · D4）：「轮到你」评论卡的 --accent-soft 底上 --t-3 只有 4.24（暗）/ 3.89（亮），--t-2 两套都 ≥4.5；
+   分隔符不再单独压成 --t-3（同一底上一样不够），跟着整条 --t-2 */
+.tk-cf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); color: var(--t-2); }
+/* 确认条 = 卡底一行附属条：左栏计数 + 名单（必要时在左栏里换行），按钮 flex:none 固定在右侧、不独占一行 */
+.tk-cf-info { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); }
+.tk-cf > .ui-btn { flex: none; margin-left: auto; }
+.tk-cf > .tk-field-err { flex-basis: 100%; }
+.tk-cf.is-frozen { color: var(--t-3); }
+.tk-cf-n { color: var(--t-2); font-variant-numeric: tabular-nums; }
+.tk-cf.is-done .tk-cf-n { color: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.tk-cf-g { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.tk-cf-nm { color: var(--t-2); }
+.tk-cf-it { display: inline-flex; align-items: center; }
+.tk-resolved { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; min-height: var(--icon-xl); padding: 0 var(--sp-3); margin-left: calc(var(--sp-3) * -1); border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; font: inherit; font-size: var(--fs-xs); color: var(--t-3); cursor: pointer; }
+.tk-resolved:hover { background: var(--lift-1); color: var(--t-2); }
+.tk-resolved:focus-visible { background-image: var(--focus-fill); }
+.tk-rl-who { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-medium); color: var(--t-2); }
+.tk-rl-x { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 状态紧跟在摘要后面（不推到最右），宽面板里视线不用大跳 */
+.tk-rl-m { flex: none; white-space: nowrap; font-size: var(--fs-2xs); }
+.tk-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ui-chip.tk-filter-c { cursor: pointer; }
+.ui-chip.tk-filter-c:focus-visible { background-image: var(--focus-fill); }
+/* 锚点芯片里的 ×：高度随图标，不比芯片高 */
+.ui-btn.tk-anchor-x { --_h: auto; }
+/* 「仅查看」没有动作区：评论框和上面的时间线 / 说明之间补一条分隔（有动作区时动作区自带上边线） */
+.tk-detail > .tk-cbox:not(.tk-actions + .tk-cbox) { padding-top: var(--sp-4); border-top: 1px solid var(--lift-2); }
+.ui-chip.tk-filter-c.is-on { background: var(--accent-soft); color: var(--t-1); }
+
+/* ── 截止时间选择器（DueTimePicker）：触发钮长得像输入框；弹层挂在 body（面板有 transform），层级 --z-popover（登记在 15b）。
+   宽度封顶 300、窄窗口夹在视口内（420 宽面板不溢出，定位逻辑在 TSX）；高度超出视口时自身滚动。选中只改底色与字重，不改尺寸 ── */
+.ui-input.tk-due-trig { display: flex; align-items: center; gap: var(--sp-3); text-align: left; cursor: pointer; color: var(--t-1); }
+.ui-input.tk-due-trig svg { flex: none; color: var(--t-3); }
+.ui-input.tk-due-trig.is-empty { color: var(--t-3); }
+.ui-input.tk-due-trig:focus-visible { background-color: var(--input-bg-focus); }
+.tk-due-pop {
+  position: fixed;
+  z-index: var(--z-popover);
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - var(--sp-8)));
+  max-height: calc(100vh - var(--sp-8));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  font-size: var(--fs-sm);
+  color: var(--t-1);
+}
+.tk-due-prev { display: flex; align-items: baseline; gap: var(--sp-3); padding: 0 var(--sp-1); }
+.tk-due-prev b { font-size: var(--fs-md); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.tk-due-prev span { font-size: var(--fs-xs); color: var(--sem-orange-dim); }
+.tk-due-mh { display: flex; align-items: center; gap: var(--sp-2); }
+.tk-due-mt { flex: 1; text-align: center; font-weight: var(--fw-semibold); }
+.tk-due-wk, .tk-due-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-1); }
+.tk-due-wk span { text-align: center; font-size: var(--fs-2xs); color: var(--t-3); }
+.tk-due-day {
+  height: var(--ctl-h-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-1);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.tk-due-day:hover { background: var(--lift-2); }
+.tk-due-day:focus-visible { background-image: var(--focus-fill); }
+.tk-due-day.is-out { color: var(--t-3); }
+/* 已过的日子可选，只标灰 + 悬停提示「已过」（读屏念在 aria-label 里） */
+.tk-due-day.is-past { color: var(--t-3); text-decoration: line-through; text-decoration-color: var(--t-3); }
+.tk-due-day.is-today { border-color: var(--accent); }
+.tk-due-day.is-selected { background: var(--sel-bg); color: var(--sel-fg); text-decoration: none; }
+.tk-due-time { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.tk-due-col { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.tk-due-cl { font-size: var(--fs-xs); color: var(--t-3); }
+.tk-due-list {
+  height: calc(var(--ctl-h-sm) * 5);
+  overflow-y: auto;
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  outline: none;
+  overscroll-behavior: contain;
+}
+.tk-due-list:focus-visible { background-image: var(--focus-fill); }
+.tk-due-opt { display: flex; align-items: center; justify-content: center; height: var(--ctl-h-sm); font-variant-numeric: tabular-nums; cursor: pointer; }
+.tk-due-opt.is-selected { background: var(--sel-bg); color: var(--sel-fg); }
+.tk-due-time.is-off .tk-due-list { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.tk-due-time.is-off .tk-due-opt { cursor: var(--cursor-default); }
+.tk-due-foot { display: flex; align-items: center; gap: var(--sp-2); }
+.tk-due-at { color: var(--t-3); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .tk-due-day { transition: none; }
+}
+
+/* ── 轮到我处理（设计说明 §8）：只给轮到当前观看者的那几处加强调，别的条目保持三层权重的弱化不变 ──
+   强调 = accent 竖条（inset 投影，不是描边）+ --accent-soft 淡底 + 「轮到你」芯片 + 主按钮常显；没有动画（减弱动效下一样）。
+   sticky 头 = 返回列表 + 汇总条一起吸顶（.tk-back-row 原有的 sticky 在包裹层里不再起作用，背景由包裹层给） */
+.task-sheet .tk-sticky { position: sticky; top: 0; z-index: 1; display: flex; flex-direction: column; background: linear-gradient(var(--glass-3), var(--glass-3)), var(--bg-app); }
+.tk-turnbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5); border-radius: var(--radius-sm); background: var(--accent-soft); box-shadow: inset calc(var(--sp-1) * 1.5) 0 0 var(--accent); font-size: var(--fs-xs); color: var(--t-1); }
+.tk-turnbar-t { font-weight: var(--fw-semibold); white-space: nowrap; }
+button.ui-chip.tk-turn-c { border: 0; font-family: inherit; cursor: pointer; }
+button.ui-chip.tk-turn-c:focus-visible { background-image: var(--focus-fill); }
+.ui-btn.tk-turn-prev svg { transform: rotate(180deg); }
+.ui-chip.tk-turn-chip { flex: none; }
+/* 待处理评论卡 / 末尾「轮到你」卡（.tk-next-box）：竖条 + 淡 accent 底盖过精简档的 --card-sub（不抹平，卡片审计批 3），头像外一圈 accent */
+.tk-e.is-turn > .tk-e-main > .tk-e-box { background: var(--accent-soft); box-shadow: inset calc(var(--sp-1) * 1.5) 0 0 var(--accent); }
+.tk-e.is-turn > .ts-avt { box-shadow: 0 0 0 var(--sp-1) var(--accent); }
+.tk-cf > .ui-btn + .ui-btn { margin-left: 0; }
+/* 末尾下一步节点：等待别人 = 弱化行；轮到我 = 更大的实心 accent 点带外圈 + 待处理卡；终态 = --t-3 终点 */
+.tk-next { padding-bottom: 0; }
+.tk-next.is-turn { --tk-mark: calc(var(--sp-5) + var(--sp-2) * 2); }
+.tk-e.is-turn > .tk-e-node { width: var(--sp-5); height: var(--sp-5); margin-top: calc((var(--icon-xl) - var(--sp-5)) / 2); background: var(--accent); box-shadow: 0 0 0 var(--sp-2) var(--accent-soft); }
+.tk-next.is-end .tk-e-node { background: var(--t-3); }
+.tk-next-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.tk-next-t { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+/* 列表行：整体轮到我 */
+.tk-todo-row.is-turn { box-shadow: inset calc(var(--sp-1) * 1.5) 0 0 var(--accent); }
+
+/* ── 分两档（2026-11-03 fix2）：确认类是第二档——时间线里不强调（确认条原样、按钮次级），全部折进汇总条「确认 N」的紧凑列表 ──
+   「确认 N」芯片不用强调色；只剩确认时汇总条整条降成低调底（is-quiet：lift-1、无竖条）。列表是汇总条里的折叠区（flex 换行占满一行），
+   行 = 作者 + 首行摘要（省略）+ 确认 + 定位；最多约 6 行高，多了在列表里滚。只有箭头转向有过渡（减弱动效下关掉） */
+.tk-turnbar.is-quiet { background: var(--lift-1); box-shadow: none; color: var(--t-2); }
+.tk-turnbar.is-quiet .tk-turnbar-t { font-weight: var(--fw-medium); }
+button.ui-chip.tk-turn-cf { display: inline-flex; align-items: center; gap: var(--sp-1); }
+button.ui-chip.tk-turn-cf svg { transition: transform var(--dur-fast) var(--ease-out); }
+button.ui-chip.tk-turn-cf[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tk-cl { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.tk-cl[hidden] { display: none; }
+.tk-cl-h { display: flex; align-items: center; gap: var(--sp-3); }
+.tk-cl-t { color: var(--t-2); }
+.tk-cl-note { display: flex; flex-direction: column; gap: var(--sp-1); color: var(--t-2); }
+.tk-cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); max-height: calc(var(--ctl-h-sm) * 6 + var(--sp-4) * 6); overflow-y: auto; overscroll-behavior: contain; }
+/* 确认列表行：保留自有（列表行，紧凑 2×4×2×6，在汇总条里）；只把圆角统一到 xs 档的 --radius-sm（卡片审计批 3） */
+.tk-cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); background: var(--lift-1); }
+.tk-cl-who { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-semibold); color: var(--t-1); }
+.tk-cl-x { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); }
+.tk-cl-row > .ui-btn { flex: none; }
+.tk-cl-row > .tk-field-err { flex-basis: 100%; }
+/* 末尾「只剩确认」：弱化行下的一行低调文字 + ghost 按钮（不是待处理卡） */
+.tk-next-cf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); color: var(--t-3); }
+@media (prefers-reduced-motion: reduce) { button.ui-chip.tk-turn-cf svg { transition: none; } }
+
+/* ── 去验收弹窗（b1v）：挂 body，--z-dialog；压过任务面板 / 截止弹层 / 菜单，低于确认框（--z-dialog-top）与密钥弹窗（--z-secret） ── */
+.tk-rv-mask { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; padding: var(--sp-8); background: var(--dialog-scrim); }
+/* 表面实心（--s-2：暗 #1c1c1c / 亮 #fff，两套都不透明）、不做毛玻璃：玻璃底会透出背后的面板条目，读正文时干扰（b1v 真机截图） */
+.tk-rv { width: min(calc(var(--sp-10) * 17), 100%); max-height: calc(100vh - var(--sp-10) * 3); display: flex; flex-direction: column; min-height: 0; background: var(--s-2); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-lg); box-shadow: var(--glass-highlight), var(--shadow-lg); color: var(--t-1); }
+.tk-rv-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-4); padding: var(--pop-pad) var(--pop-pad) var(--sp-5); }
+.tk-rv-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-tight); overflow-wrap: anywhere; outline: none; }
+.tk-rv-task { grid-column: 1; margin: 0; font-size: var(--fs-sm); color: var(--t-2); overflow-wrap: anywhere; }
+.tk-rv-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--sp-7); padding: 0 var(--pop-pad) var(--sp-7); }
+.tk-rv-meta, .tk-rv-dim { margin: 0; font-size: var(--fs-xs); color: var(--t-3); }
+.tk-rv-sec { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* 小节标题 = 眉标（11 / 600 / --t-3，卡片审计批 4；原 12 / 600 / --t-2） */
+.tk-rv-h { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--t-3); }
+.tk-rv-sum { margin: 0; font-size: var(--fs-md); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.tk-rv-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+/* 条目行：精简 xs 档 .ui-card--sub.ui-card--xs（6×10 · 圆角 --radius-md → --radius-sm · --card-sub，卡片审计批 3）；横排（icon · 链接 · 已看过 · 按钮）保留自己的 gap */
+.ui-card.tk-rv-item { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); }
+.tk-rv-lk { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
+.tk-rv-item > .ui-note { flex-basis: 100%; }
+/* 折叠钮（幽灵）往左退回自己的内边距 + 1px 边，chevron 与正文左缘齐平（同 .tk-e-more） */
+.ui-btn.tk-rv-tog { align-self: flex-start; margin-inline-start: calc(-1 * var(--_px) - 1px); }
+.ui-btn.tk-rv-tog svg { transition: transform var(--dur-fast) var(--ease-out); }
+.ui-btn.tk-rv-tog[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.tk-rv-past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-6); }
+.tk-rv-past[hidden] { display: none; }
+.tk-rv-acts { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5) var(--pop-pad) calc(var(--pop-pad) - var(--sp-2)); border-top: 1px solid var(--glass-border); }
+.tk-rv-acts:empty { display: none; }
+.tk-rv-agent { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); min-width: 0; max-width: 100%; }
+.tk-handoff-text { margin: var(--sp-3) 0 0; color: var(--t-1); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+/* 复制失败时 Notice 里的完整链接：可选中手动复制 */
+.tk-rv-url { display: block; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--t-2); overflow-wrap: anywhere; user-select: text; }
+/* 这一轮的结局（被退回 / 已验收）：Notice 里第二行是理由原文 */
+.tk-rv-reason { display: block; color: var(--t-1); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+@media (prefers-reduced-motion: reduce) { .ui-btn.tk-rv-tog svg { transition: none; } }
+
+/* 对话窗任务按钮条（阶段 1）：徽标条之上，样式只取共享令牌。 */
+.tk-qbar { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; background: var(--lift-1); border: 1px solid var(--glass-border); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.tk-qbar-row { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; min-height: var(--ctl-h-sm); padding: 0 var(--sp-3); }
+.tk-qbar-row > .ui-btn, .tk-qbar-row > .ui-tag, .tk-qbar-row > .ui-note-ic { flex: none; }
+.tk-qbar-ttl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); font-size: var(--fs-sm); }
+.tk-qbar-measure { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: var(--sp-3); width: max-content; padding: 0 var(--sp-3); visibility: hidden; pointer-events: none; }
+.tk-qbar-measure > * { flex: none; }
+.tk-qbar-measure-title { max-width: calc(var(--sp-10) * 3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-sm); }
+.tk-qbar-live { position: absolute; width: var(--sp-1); height: var(--sp-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tk-qbar-pop { width: min(calc(var(--sp-10) * 9), calc(100vw - var(--sp-8))); }
+.tk-qbar-pop-title { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+/* 对话态抵掉 toolbar 的 gap、和输入框接成一个框；空态已经在输入框的外壳里。 */
+.ac-toolbar > .tk-qbar { margin-bottom: calc(-1 * var(--sp-4)); }
+.ac-toolbar:has(> .tk-qbar) .ac-composer-box { border-top-left-radius: 0; border-top-right-radius: 0; }
+/* **承托（.ac-shelf，2026-11-19）在时，这一套全部让开**：中间隔着一条**比输入框窄 26px** 的承托，
+   任务条再硬贴上去，它那圈满宽的描边就会悬空终止在承托外侧——正是当年徽标条那道硬切（用户：「直接切断太丑了」）。
+   所以有承托时：任务条退回成独立的一块（四角都圆、自己画底边、不再用负外边距往下压），
+   输入框的上两角也还回来（压在它上面的是承托，不是任务条）。
+   判据带 `:not([data-empty='1'])`：承托没东西时整条 display:none，那时任务条照旧和输入框接成一个框。 */
+.ac-toolbar:has(.ac-shelf:not([data-empty='1'])) > .tk-qbar {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+.ac-toolbar:has(> .tk-qbar):has(.ac-shelf:not([data-empty='1'])) .ac-composer-box {
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+.ac-input-wrap > .tk-qbar { border: 0; border-radius: 0; margin: 0; padding: var(--sp-3) var(--sp-4) 0; background: transparent; }
+
+/* Manual metadata / local annotation drafts use existing field and surface primitives. */
+.tk-metadata { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.tk-meta-field { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; color: var(--t-2); font-size: var(--fs-sm); }
+.tk-annotation-list { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding-left: var(--sp-6); }
+.tk-annotation-list li { min-width: 0; }
+
+/* Explicit human send: existing dialog surface; complete frozen text stays selectable. */
+.tk-send-dialog { max-height: calc(100vh - var(--sp-8)); overflow-y: auto; }
+.tk-send-text { margin: var(--sp-3) 0; padding: var(--sp-3); max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; color: var(--t-1); background: var(--card-sub); font: inherit; }
+.tk-send-entry { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; padding: 0 var(--sp-3); }
+.tk-send-entry .ui-btn { white-space: normal; overflow-wrap: anywhere; }
+.tk-send-dialog .confirm-actions { flex-wrap: wrap; }

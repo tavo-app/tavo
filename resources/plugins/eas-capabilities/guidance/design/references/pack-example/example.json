@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "pack": {
+    "name": "example",
+    "displayName": "示例内部组件库",
+    "version": "1.0",
+    "platform": "web",
+    "license": "内部使用",
+    "source": "示例：照格式填写的样板，数值不对应任何真实的库"
+  },
+  "presets": {
+    "button": {
+      "sizes": {
+        "sm": { "height": 28, "padX": 12, "fontSize": 13 },
+        "md": { "height": 36, "padX": 16, "fontSize": 14 },
+        "lg": { "height": 44, "padX": 20, "fontSize": 16 }
+      },
+      "shape": { "radius": 8, "weight": 500, "borderWidth": 1 },
+      "variants": {
+        "primary": {
+          "fill": "accent", "text": "on-accent", "border": "none", "shadow": "none",
+          "states": {
+            "hover": { "light": { "fill": "up" }, "dark": { "fill": "up" } },
+            "active": { "light": { "fill": "down" }, "dark": { "fill": "down" } }
+          }
+        },
+        "default": {
+          "fill": "surface-1", "text": "text-1", "border": "border-strong", "shadow": "sm",
+          "states": {
+            "hover": { "light": { "border": "role:accent", "text": "role:accent-text" }, "dark": { "border": "role:accent", "text": "role:accent-text" } },
+            "active": { "light": { "fill": "role:surface-2" }, "dark": { "fill": "role:surface-3" } }
+          }
+        },
+        "outline": {
+          "fill": "transparent", "text": "accent-text", "border": "accent", "shadow": "none",
+          "states": {
+            "hover": { "light": { "fill": "role:accent-soft" }, "dark": { "fill": "role:accent-soft" } },
+            "active": { "light": { "border": "down" }, "dark": { "border": "down" } }
+          }
+        },
+        "text": {
+          "fill": "transparent", "text": "text-1", "border": "none", "shadow": "none",
+          "states": {
+            "hover": { "light": { "fill": "role:surface-2" }, "dark": { "fill": "role:surface-2" } },
+            "active": { "light": { "fill": "role:surface-3" }, "dark": { "fill": "role:surface-3" } }
+          }
+        },
+        "danger": {
+          "fill": "danger", "text": "on-accent", "border": "none", "shadow": "none",
+          "states": {
+            "hover": { "light": { "fill": "up" }, "dark": { "fill": "up" } },
+            "active": { "light": { "fill": "down" }, "dark": { "fill": "down" } }
+          }
+        }
+      },
+      "focus": { "kind": "outline", "width": 2, "offset": 2, "alpha": 0.6 },
+      "disabled": { "kind": "opacity" },
+      "gaps": []
+    },
+    "input": {
+      "sizes": {
+        "sm": { "height": 28, "padX": 10, "fontSize": 13 },
+        "md": { "height": 36, "padX": 12, "fontSize": 14 },
+        "lg": { "height": 44, "padX": 14, "fontSize": 16 }
+      },
+      "shape": { "radius": 8, "borderWidth": 1 },
+      "variants": {
+        "default": {
+          "fill": "surface-1", "text": "text-1", "border": "border-strong", "placeholder": "text-3", "shadow": "none",
+          "states": {
+            "hover": { "light": { "border": "role:accent" }, "dark": { "border": "role:accent" } },
+            "focus": { "light": { "border": "role:accent", "shadow": "shadow:sm" }, "dark": { "border": "role:accent", "shadow": "shadow:none" } }
+          }
+        },
+        "error": { "fill": "surface-1", "text": "text-1", "border": "danger", "placeholder": "text-3", "shadow": "none" },
+        "disabled": { "fill": "surface-2", "text": "text-3", "border": "border", "placeholder": "text-3", "shadow": "none" }
+      },
+      "textarea": { "padY": 8 },
+      "focus": { "kind": "shadow", "width": 3, "offset": 0, "alpha": 0.5 },
+      "disabled": { "kind": "recolor" },
+      "gaps": []
+    },
+    "checkbox": {
+      "sizes": { "md": { "box": 18 } },
+      "shape": { "radius": 4, "borderWidth": 2 },
+      "variants": {
+        "unchecked": { "fill": "surface-1", "border": "border-strong", "mark": "on-accent", "states": { "hover": { "light": { "border": "role:accent" }, "dark": { "border": "role:accent" } } } },
+        "checked": { "fill": "accent", "border": "none", "mark": "on-accent", "states": { "hover": { "light": { "fill": "up" }, "dark": { "fill": "up" } } } },
+        "indeterminate": { "fill": "accent", "border": "none", "mark": "on-accent" }
+      },
+      "focus": { "kind": "outline", "width": 2, "offset": 2, "alpha": 0.6 },
+      "disabled": { "kind": "opacity" },
+      "gaps": []
+    },
+    "radio": {
+      "sizes": { "md": { "box": 18 } },
+      "shape": { "radius": "pill", "borderWidth": 2 },
+      "variants": {
+        "unchecked": { "fill": "surface-1", "border": "border-strong", "mark": "on-accent", "states": { "hover": { "light": { "border": "role:accent" }, "dark": { "border": "role:accent" } } } },
+        "checked": { "fill": "surface-1", "border": "accent", "mark": "accent-text", "states": { "hover": { "light": { "border": "up" }, "dark": { "border": "up" } } } }
+      },
+      "focus": { "kind": "outline", "width": 2, "offset": 2, "alpha": 0.6 },
+      "disabled": { "kind": "opacity" },
+      "gaps": []
+    },
+    "switch": {
+      "sizes": {
+        "sm": { "trackW": 32, "trackH": 18, "knob": 14 },
+        "md": { "trackW": 44, "trackH": 24, "knob": 20 }
+      },
+      "shape": {},
+      "variants": {
+        "off": { "fill": "border-strong", "knob": "surface-1", "knobShadow": "sm", "states": { "hover": { "light": { "fill": "down" }, "dark": { "fill": "up" } } } },
+        "on": { "fill": "accent", "knob": "surface-1", "knobShadow": "sm", "states": { "hover": { "light": { "fill": "up" }, "dark": { "fill": "up" } } } }
+      },
+      "focus": { "kind": "outline", "width": 2, "offset": 2, "alpha": 0.6 },
+      "disabled": { "kind": "opacity" },
+      "gaps": []
+    },
+    "select": {
+      "sizes": {
+        "sm": { "height": 28, "padX": 10, "fontSize": 13 },
+        "md": { "height": 36, "padX": 12, "fontSize": 14 },
+        "lg": { "height": 44, "padX": 14, "fontSize": 16 }
+      },
+      "shape": { "radius": 8, "borderWidth": 1 },
+      "arrow": { "size": 12 },
+      "panel": { "radius": 8, "padY": 4 },
+      "option": { "height": 36, "padX": 12, "fontSize": 14 },
+      "variants": {
+        "default": { "fill": "surface-1", "text": "text-1", "border": "border-strong", "placeholder": "text-3", "shadow": "none", "states": { "hover": { "light": { "border": "role:accent" }, "dark": { "border": "role:accent" } }, "focus": { "light": { "border": "role:accent" }, "dark": { "border": "role:accent" } } } },
+        "disabled": { "fill": "surface-2", "text": "text-3", "border": "border-strong", "placeholder": "text-3", "shadow": "none" },
+        "panel": { "fill": "surface-1", "border": "none", "shadow": "md" },
+        "option": { "fill": "transparent", "text": "text-1", "states": { "hover": { "light": { "fill": "role:surface-2" }, "dark": { "fill": "role:surface-2" } } } },
+        "optionSelected": { "fill": "accent-soft", "text": "text-1" }
+      },
+      "focus": { "kind": "outline", "width": 2, "offset": 2, "alpha": 0.6 },
+      "disabled": { "kind": "recolor" },
+      "gaps": []
+    },
+    "tag": {
+      "sizes": { "md": { "height": 24, "padX": 8, "fontSize": 12 } },
+      "shape": { "radius": 4, "borderWidth": 1 },
+      "close": { "size": 10 },
+      "variants": {
+        "default": { "fill": "surface-2", "text": "text-1", "border": "border" },
+        "success": { "fill": "success-soft", "text": "success", "border": "success" },
+        "warning": { "fill": "warning-soft", "text": "warning", "border": "warning" },
+        "error": { "fill": "danger-soft", "text": "danger", "border": "danger" }
+      },
+      "gaps": []
+    },
+    "card": {
+      "sizes": { "md": { "padX": 20, "headHeight": 48, "headPad": 20, "titleFontSize": 16 } },
+      "shape": { "radius": 8, "borderWidth": 1, "titleWeight": 600 },
+      "variants": {
+        "self": { "fill": "surface-1", "border": "border", "shadow": "none" },
+        "head": { "fill": "transparent", "border": "border" }
+      },
+      "gaps": []
+    },
+    "table": {
+      "sizes": { "md": { "rowHeight": 48, "headHeight": 48, "padX": 16, "fontSize": 14 } },
+      "shape": { "radius": 8, "borderWidth": 1, "headWeight": 600, "columnBorder": 0 },
+      "empty": { "padY": 32 },
+      "variants": {
+        "head": { "fill": "surface-2", "text": "text-1", "border": "border" },
+        "cell": { "fill": "surface-1", "text": "text-1", "border": "border" },
+        "row": { "fill": "surface-1", "states": { "hover": { "light": { "fill": "role:surface-2" }, "dark": { "fill": "role:surface-2" } } } }
+      },
+      "gaps": [{ "path": "variants.row", "reason": "选中行没有量取" }]
+    },
+    "modal": {
+      "sizes": { "md": { "padX": 24, "titleFontSize": 16 } },
+      "shape": { "radius": 12, "borderWidth": 0, "titleWeight": 600 },
+      "close": { "size": 32 }, "footer": { "gap": 8 }, "mask": { "opacity": 0.45 },
+      "variants": {
+        "panel": { "fill": "surface-1", "border": "none", "shadow": "md" },
+        "head": { "text": "text-1", "border": "none" }
+      },
+      "gaps": []
+    }
+  }
+}

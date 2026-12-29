@@ -1,0 +1,68 @@
+{
+  "name": "rigor-guides",
+  "version": "0.2.0",
+  "spends": false,
+  "displayName": "工程纪律",
+  "description": "AI 发现你反复犯的错误时，必须同时落一条真能拦住它的检查——插件会当场把那条检查跑一遍，跑不通就登记不上。面板看这个项目的护栏覆盖到哪了、哪几道已经红了。",
+  "category": "dev",
+  "brandColor": "#B07FD8",
+  "composerIcon": "./ui/icon.svg",
+  "defaultPrompt": "重跑一遍工程纪律里登记的检查：",
+  "useWhen": "同一类错误第二次出现时",
+  "cannotDo": "不自动改代码、不自己打开面板；检查命令只读不改环境，装包/推代码/删文件一律拒跑",
+  "route": {
+    "when": "同一类错误反复出现，要编译成架构/类型/lint·CI/测试这类强制检查，不是再提醒一次",
+    "notFor": "只出现过一次的孤例、需要主观判断没法编码的事"
+  },
+  "guide": "登记必须带 check，插件当场跑、跑不通不收，所以别提前说已登记；按架构>类型>lint·CI>测试选最高一级，复发要更高一级",
+  "i18n": {
+    "en": {
+      "displayName": "Rigor Guides",
+      "description": "When the AI spots a repeated mistake it must also land a check that actually catches it — the plugin runs that check on the spot and refuses to log anything that doesn't pass. The panel shows this project's guardrail coverage and which guardrails have gone red.",
+      "defaultPrompt": "Re-run the checks logged in Rigor Guides: ",
+      "panels": {
+        "main": {
+          "title": "Rigor Guides"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "command": "node",
+    "args": [
+      "./server.mjs"
+    ]
+  },
+  "panels": [
+    {
+      "id": "main",
+      "title": "工程纪律",
+      "entry": "ui://rigor-guides/panel",
+      "defaultSize": {
+        "w": 460,
+        "h": 560
+      }
+    }
+  ],
+  "permissions": {
+    "canvas": [],
+    "project": true
+  },
+  "requirements": {
+    "minHostVersion": "0.4.149",
+    "capabilities": [
+      "mcp.stdio",
+      "context.project"
+    ]
+  },
+  "guides": [
+    { "id": "encode-the-fix", "when": "发现一类错误第二次出现时" },
+    { "id": "verify-scaffold", "when": "项目没有可运行的验证方式时" },
+    { "id": "architect-first", "when": "跨函数/模块边界写代码前" },
+    { "id": "blast-radius", "when": "审查一个看起来小的改动前" },
+    { "id": "core-principles", "when": "写非平凡功能代码前" },
+    { "id": "verification-principles", "when": "下结论、声称测过了之前" },
+    { "id": "idempotent-migration", "when": "做可能重复执行的操作或删旧接口前" },
+    { "id": "delegation", "when": "派发子任务或遇到决策点时" }
+  ]
+}

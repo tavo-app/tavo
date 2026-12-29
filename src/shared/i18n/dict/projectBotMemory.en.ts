@@ -1,0 +1,22 @@
+import type {projectBotMemoryZh} from './projectBotMemory.zh.ts'
+export const projectBotMemoryEn: Record<keyof typeof projectBotMemoryZh,string> = {
+  'projectBotMemory.refresh': 'Reload',
+  'projectBotMemory.scope': 'Applies to',
+  'projectBotMemory.source': 'Delivery source · {date}',
+  'projectBotMemory.conversation': 'Conversation',
+  'projectBotMemory.revision': 'Proposal revision',
+  'projectBotMemory.run': 'Execution',
+  'projectBotMemory.delivery': 'QA delivery',
+  'projectBotMemory.sequence': 'Delivery sequence',
+  'projectBotMemory.acceptedAt': 'Accepted by host',
+  'projectBotMemory.fact': 'Finding',
+  'projectBotMemory.draftLabel': "Local references · not sent with messages",
+  'projectBotMemory.draftChecking': "Checking the source receipt…",
+  'projectBotMemory.draftUnavailable': "This reference expired or could not be verified",
+  'projectBotMemory.draftUnavailableHint': "The finding may have been edited or forgotten, or its source may be unavailable. Remove this reference or choose the latest approved version from Memory.",
+  'projectBotMemory.draftOrigin': 'Source conversation',
+  'projectBotMemory.draftCopy': "Copy text",
+  'projectBotMemory.draftCopied': "Copied. The model receives it only if you paste and send the text yourself.",
+  'projectBotMemory.draftCopyFailed': "Nothing copied. Verify the source and try again.",
+  'projectBotMemory.draftRemove': "Remove reference from draft",
+}

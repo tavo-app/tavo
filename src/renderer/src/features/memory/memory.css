@@ -1,0 +1,63 @@
+/* 「用到 N 条记忆」折叠（MemoryUsedFold.tsx）与记忆页（助理 / Bot）的列表。只引用令牌，不写字面值（15a）。 */
+.mem-used { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
+/* 收起时是一行安静的说明字：幽灵按钮去掉左内边距贴齐正文左缘，字色与「记住了 N 条」同档 */
+.ui-btn.mem-used-toggle { --_fg: var(--t-3); --_fg-h: var(--t-1); --_fs: var(--ac-fs-xs); --_px: var(--sp-2); margin-left: calc(-1 * var(--sp-2)); }
+.mem-used-toggle > svg { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.mem-used-toggle[aria-expanded='true'] > svg { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .mem-used-toggle > svg { transition: none; } }
+.mem-used-list { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0 0 0 var(--sp-6); list-style: none; }
+/* 窄栏（如 320px）里标题放不下时，芯片整体折到标题下一行，标题占满一行再省略；放得下照旧同一行 */
+.mem-used-item { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-1); min-width: 0; }
+.ui-btn.mem-used-open { --_fg: var(--t-2); --_fs: var(--ac-fs-xs); flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; }
+.mem-used-chips { display: flex; flex: none; align-items: center; gap: var(--sp-3); }
+.mem-used-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 记忆页（MemoryPage / EpisodeList）：一条一行，点开原地展开。行左右让出 --sp-4 的内边距，文字和页签左缘对齐 */
+.mem-top { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; }
+.mem-gap { flex: 1; }
+.mem-n { color: var(--t-3); font-size: var(--fs-xs); font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
+.mem-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sem-warn); }
+/* 常驻索引用量：小圆环，数字在悬停里；快满了才变警示色 */
+.mem-use { flex: none; display: grid; place-items: center; width: var(--ctl-h-sm); height: var(--ctl-h-sm); border-radius: var(--radius-sm); }
+.mem-use:hover { background: var(--lift-2); }
+.mem-use:focus-visible { background-image: var(--focus-fill); outline: none; }
+.mem-use > i { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--t-3) var(--mem-pct), var(--lift-3) 0); mask: radial-gradient(circle, transparent 4.2px, #000 4.8px); }
+.mem-use[data-tight] > i { background: conic-gradient(var(--sem-warn) var(--mem-pct), var(--lift-3) 0); }
+.mem-kept { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.mem-list { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.mem-day { min-width: 0; }
+.mem-day + .mem-day { margin-top: var(--sp-4); }
+.mem-day-h { margin: 0; padding: var(--sp-2) var(--sp-4); color: var(--t-3); font-size: var(--fs-xs); font-weight: var(--fw-regular); }
+/* Bot 的浮层是实底，日期可以吸在顶上；助理面板是玻璃底，吸顶会露出一块色差，所以不吸 */
+.pbot-inspector .mem-day-h { position: sticky; top: 0; z-index: 1; background: var(--popover-solid); }
+.mem-item { min-width: 0; border-radius: var(--radius-md); transition: background-color var(--dur-fast) var(--ease-out); }
+.mem-item[data-open] { background: var(--lift-1); }
+.mem-item.is-dim > .mem-row { color: var(--t-3); }
+.mem-row { appearance: none; display: flex; align-items: center; gap: var(--sp-4); width: 100%; min-width: 0; min-height: 36px; padding: var(--sp-2) var(--sp-4); border: 0; border-radius: var(--radius-md); background: none; color: var(--t-1); font: inherit; font-size: var(--fs-md); text-align: start; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.mem-row.is-static { cursor: var(--cursor-default); }
+.mem-item:not([data-open]) > .mem-row:not(.is-static):hover { background: var(--lift-1); }
+.mem-item > .mem-row:not(.is-static):active { background: var(--lift-2); }
+.mem-row:focus-visible { background-image: var(--focus-fill); }
+.mem-ic { flex: none; display: grid; color: var(--t-3); }
+.mem-ic[data-tone='ok'] { color: var(--sem-ok); }
+.mem-ic[data-tone='bad'] { color: var(--sem-warn); }
+.mem-who { flex: none; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-medium); }
+.mem-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); transition: opacity var(--dur-fast) var(--ease-out); }
+.mem-line.is-title { color: inherit; }
+/* 展开后全文在下面，行里那句让开，不重复 */
+.mem-item[data-open] .mem-line:not(.is-title) { opacity: 0; }
+.mem-meta { flex: none; color: var(--t-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.mem-meta.is-warn { color: var(--sem-warn); }
+/* 左缘对齐行里的文字：行内边距 + 14 图标 + 间距 */
+.mem-full { padding: 0 var(--sp-5) var(--sp-5) calc(var(--sp-4) * 2 + 14px); font-size: var(--fs-md); }
+.mem-full p { margin: 0; }
+.mem-text, .mem-episode-text { color: var(--t-1); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mem-full .mem-why, .mem-why { margin: var(--sp-2) 0 0; color: var(--t-3); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.mem-why.is-note { margin: 0; padding: var(--sp-2) var(--sp-4); color: var(--t-2); }
+.mem-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); }
+.mem-act > .ui-btn.ui-btn--ghost:first-child { margin-inline-start: calc(-1 * var(--sp-4)); }
+/* Bot 浮层自己带内边距、自己滚 */
+/* 外面是 grid，不写 min-width 会被最长那句撑宽，时间就挤出面板 */
+.pbot-inspector .asst-memory { min-width: 0; overflow: visible; padding: 0; gap: var(--sp-5); }
+.asst-memory .asst-add { padding: var(--sp-5) var(--sp-4); }
+.mem-full .asst-err { margin-top: var(--sp-4); }

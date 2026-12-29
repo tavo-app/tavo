@@ -1,0 +1,45 @@
+{
+  "name": "computer",
+  "version": "1.0.1",
+  "spends": false,
+  "system": true,
+  "displayName": "电脑视野",
+  "description": "让 AI 看见你的屏幕并代你操作。截图会给敏感窗口打码、落盘不进对话上下文；点击与键盘要你在面板上单独授权，有时限，越界坐标与自家窗口一律拒绝。",
+  "i18n": {
+    "en": {
+      "displayName": "Computer View",
+      "description": "Let the AI see your screen and act on it. Screenshots mask sensitive windows and are saved to disk, never into the chat context; clicks and typing need your separate, time-limited authorization on the panel, and out-of-bounds coordinates and the app’s own windows are always refused.",
+      "panels": {
+        "view": {
+          "title": "Computer View"
+        }
+      }
+    }
+  },
+  "category": "System",
+  "brandColor": "#7dd3fc",
+  "defaultPrompt": "看一下我现在屏幕上是什么。要动鼠标键盘的话先跟我说，我在面板上给你授权。",
+  "mcp": {
+    "command": "node",
+    "args": [
+      "./server.mjs"
+    ]
+  },
+  "panels": [
+    {
+      "id": "view",
+      "title": "电脑视野",
+      "tool": "screen_shot",
+      "entry": "ui://computer/view",
+      "defaultSize": {
+        "w": 560,
+        "h": 420
+      }
+    }
+  ],
+  "permissions": {
+    "canvas": [
+      "canvas_open_file"
+    ]
+  }
+}

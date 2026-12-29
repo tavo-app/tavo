@@ -1,0 +1,69 @@
+/* 对话里的远程 AI 子任务卡（云执行机器库第二期 Task 8，RemoteTaskCard.tsx）。
+   外壳 .ui-card--compact，按钮 .ui-btn，芯片 .ui-chip；这里只排版，字号走对话字阶（--ac-fs-*），其余一律令牌。
+   颜色只给状态图标（.ac-rtask-glyph），状态胶囊与卡底都是中性；动作区单独一条（上沿发丝线），主按钮只一个、在右边。 */
+.ui-card.ac-rtask { display: flex; flex-direction: column; gap: 0; width: 100%; min-width: 0; box-sizing: border-box; padding: 0; overflow: hidden; }
+.ac-rtask-main { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; padding: var(--sp-5) var(--sp-6); }
+
+.ac-rtask-head { display: flex; align-items: flex-start; gap: var(--sp-4); min-width: 0; }
+.ac-rtask-cli { flex: none; display: grid; place-items: center; width: var(--icon-lg); height: var(--icon-lg); margin-top: var(--sp-1); }
+.ac-rtask-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+/* 长标题两行截断，全名在 data-tip */
+.ac-rtask-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  color: var(--t-1); font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug);
+}
+.ac-rtask-sub { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; color: var(--t-3); font-size: var(--ac-fs-xs); }
+.ac-rtask-cliname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 状态胶囊：中性底，宽度跟着字滑（SmoothWidth），图标换状态走 SwapIcon */
+.ui-chip.ac-rtask-status { flex: none; position: relative; overflow: hidden; --_fs: var(--ac-fs-xs); }
+.ac-rtask-glyph { position: relative; display: inline-grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); flex: none; color: var(--t-3); }
+.ac-rtask-glyph svg { display: block; }
+.ac-rtask-status[data-phase='running'] .ac-rtask-glyph { color: color-mix(in srgb, var(--sem-run) 72%, var(--t-1)); }
+.ac-rtask-status[data-phase='completed'] .ac-rtask-glyph,
+.ac-rtask-status[data-phase='pulled'] .ac-rtask-glyph { color: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.ac-rtask-status[data-phase='failed'] .ac-rtask-glyph { color: var(--sem-danger); }
+.ac-rtask-spin { transform-origin: 12px 12px; animation: ui-spin var(--dur-spin) linear infinite; animation-play-state: var(--anim-when-paused, running); }
+
+/* 最后几行输出 / 完整日志：等宽、中性子块 */
+.ac-rtask-tail,
+.ac-rtask-log {
+  margin: 0; padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-sm); background: var(--card-sub);
+  color: var(--t-2); font-family: var(--font-mono); font-size: var(--ac-fs-xs); line-height: var(--lh-snug);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ac-rtask-tail { max-height: calc(var(--ac-fs-xs) * 6); overflow: hidden; }
+.ac-rtask-log { max-height: calc(var(--ctl-h-md) * 10); overflow: auto; }
+
+.ac-rtask-done { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ac-rtask-summary { margin: 0; color: var(--t-1); font-size: var(--ac-fs-md); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-rtask-files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; }
+.ac-rtask-files-n { color: var(--t-3); font-size: var(--ac-fs-xs); margin-right: var(--sp-1); }
+.ui-chip.ac-rtask-file { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); }
+.ac-rtask-note { margin: 0; color: var(--t-2); font-size: var(--ac-fs-sm); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.ac-rtask-refused-files { margin: var(--sp-2) 0 0; padding-left: var(--sp-7); font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* 内容里能点的写成链接样子（不是胶囊按钮） */
+.ac-rtask-link {
+  align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent); font: inherit; font-size: var(--ac-fs-xs); text-align: left; text-decoration: underline; text-underline-offset: var(--sp-1);
+  overflow-wrap: anywhere; transition: color var(--dur-fast) var(--ease-out);
+}
+.ac-rtask-link:hover { color: var(--t-1); }
+.ac-rtask-link:active { color: var(--t-2); }
+/* diff 里正在看的那个文件：选中只换底（15a「选中与聚焦：只靠底色」） */
+.ac-rtask-diff-files .ac-rtask-link { padding: 0 var(--sp-1); border-radius: var(--radius-xs); }
+.ac-rtask-link[aria-pressed='true'] { background: var(--sel-bg); color: var(--sel-fg); text-decoration: none; }
+
+.ac-rtask-diff { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ac-rtask-diff-files { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-family: var(--font-mono); }
+.ac-rtask-diff-view { max-height: calc(var(--ctl-h-md) * 14); overflow: auto; border-radius: var(--radius-sm); background: var(--card-sub); }
+
+/* 动作区：单独一条，上沿发丝线；左边次要、右边一个主按钮 */
+.ac-rtask-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6); border-top: 1px solid var(--glass-border); }
+.ac-rtask-grow { flex: 1; }
+
+/* 转圈传达「正在进行」，减弱动态效果下也不关（同 --dur-spin 的约定）；颜色过渡去掉 */
+@media (prefers-reduced-motion: reduce) {
+  .ac-rtask-link { transition: none; }
+}

@@ -1,0 +1,128 @@
+node_modules/
+out/
+dist/
+/release/
+*.tsbuildinfo
+.DS_Store
+._*
+*.log
+
+# 语音识别模型(sherpa-onnx，~88MB，本地下载/打包时经 extraResources 附带，不入库)
+resources/models/
+smoke-out/
+
+# 仓库根目录不该有构建产物。这里出现过 10 个 —— 是 `asar extract-file` 的参数
+# 被子命令解析成空值、导致解压落到了当前目录。挡一道，免得下次又混进提交。
+/index.js
+/index-*.js
+
+# canvas_snapshot 的产物，随手拍的，不入库
+screenshot/
+
+# agent 审查的中间产物（可由 .plans/css-dup-auditor/parse_css.py 重新生成）
+.plans/*/entries.json
+.plans/*/dups.json
+
+# 写码 agent 的隔离工作树（team_spawn 的 isolation: 'worktree'）。
+# 不忽略的话，一派活用户的 git status 就多出一个 ?? .worktrees/ ——
+# 而那里面是几棵完整的工作树，噪音极大。改动本身在各自的 eas-team/* 分支上，不会丢。
+.worktrees/
+
+# oh-my-pi 的独立二进制（每平台约 130MB，打包时经 extraResources 附带，不入库；
+# 由 scripts/fetch-omp.mjs 按 resources/omp/manifest.json 下载并校 SHA256。
+# manifest.json 与 THIRD-PARTY-NOTICES.txt 保持跟踪）
+resources/omp/mac-*/
+resources/omp/win-*/
+resources/omp/THIRD-PARTY-NOTICES.txt
+
+# Codex CLI 的原生平台包（解包后每平台约 300–450MB，经 extraResources 随包，不入库；
+# 由 scripts/fetch-codex.mjs 按 resources/codex/manifest.json 下载并校 SRI。
+# manifest.json 保持跟踪；LICENSE / NOTICE 由脚本按哈希拉取，同样不入库）
+resources/codex/mac-*/
+resources/codex/win-*/
+resources/codex/LICENSE
+resources/codex/NOTICE
+
+# Private local usage dashboard; regenerate from the owner’s local logs
+/docs/token-dashboard.html
+/docs/token-dashboard.html.tmp
+
+# Private local usage dashboard; regenerate from the owner’s local logs
+/docs/token-dashboard.html
+/docs/token-dashboard.html.tmp
+
+# 原型生成脚本的 Python 缓存
+docs/prototype/2026-09-30-site-home/__pycache__/
+
+# Generated native notification host
+resources/island-native/bin/
+
+release-island-lab/
+
+# 导演台（视频插件）在项目根目录写的工程数据：工程文件、配乐、渲染输出、任务队列。
+# 是运行时数据不是源码，不入库；锚定在根目录，免得误伤别处叫 video 的目录。
+/video/
+
+# 凭证与签名材料：绝不入库（2026-10-11 加）。
+# 已被 git 跟踪的文件不受忽略规则影响；测试夹具里那份公开的自签名证书显式放行。
+.env
+.env.*
+*.p12
+*.pem
+*.key
+*.p8
+*.mobileprovision
+!ios/EasKit/Tests/EasNetTests/Fixtures/*.pem
+
+# 档位验收截图：副本复制真实画布，背景有项目名，只在本地看（scripts/verify-perf-tier.mjs）
+docs/verification/perf-tier/*.png
+# 网页节点预算验收截图：只在本地看（scripts/verify-web-budget.mjs）
+docs/verification/web-budget/
+# 会话预算验收截图：只在本地看（scripts/verify-session-budget.mjs）
+docs/verification/session-budget/
+# 像素滑块低档验收截图：只在本地看（EAS_EFFORT_TIER=low scripts/verify-effort-pixel.mjs）
+docs/verification/effort-pixel-p4/
+# 强度档位名验收截图：只在本地看（EAS_VERIFY_OUTPUT=docs/verification/effort-label-en node scripts/verify-effort-pixel.mjs；不设时脚本默认写 effort-pixel-20261017/）
+docs/verification/effort-label-en/
+# 手机「发送后空白」复现的截图与回包记录：只在本地看（node scripts/repro-phone-blank.mjs，一轮约 70 MB）
+docs/verification/phone-blank-repro/
+# 团队任务验收（scripts/verify-team-tasks.mjs）：每轮整页截图与导出的工作记录只在本地看；只提交 result.json，
+# 关键截图压缩后放 docs/verification/team-tasks/key-shots/（脚本每轮会清空 <lang>/ 目录，所以不放在那里）
+docs/verification/team-tasks/*/*.png
+docs/verification/team-tasks/*/work-record-*.md
+# 2a 交给 agent / 批注验收（scripts/verify-team-handoff.mjs）：同上，只提交 result.json，关键截图压缩后放 docs/verification/team-handoff/key-shots/
+docs/verification/team-handoff/*/*.png
+# 时间线改版验收（scripts/verify-team-timeline.mjs）：同上，只提交 result.json，关键截图压缩后放 docs/verification/team-timeline/key-shots/
+docs/verification/team-timeline/*/*.png
+# 轮到我处理验收（scripts/verify-team-turn.mjs）：只提交 result.json 与 key-shots/
+docs/verification/team-turn/*/*.png
+# 团队任务 UI 第 1 批一致性验收（scripts/verify-team-ui-b1.mjs）：只提交 result.json；关键截图压缩后放 docs/reports/2026-11-03-team-tasks-ui-b1-shots/
+docs/verification/team-ui-b1/*/*.png
+# 甘特图日程验收（scripts/verify-gantt-plans.mjs）：只提交 *.json，关键截图压缩后放 key-shots/
+docs/verification/gantt-plans-20261125/*.png
+
+# ── 验收证据止增（2026-12-07，全仓默认；上面按脚本写的那些规则是它的前身，留着无害）──
+# docs/verification 下新产生的截图 / 录像默认不入库：当时主线检出 2.5 GB 里它们占 2 GB，每开一棵工作树多占 2 GB。
+# 已经入库的不受影响（忽略规则管不到已跟踪的文件）：存量 8479 个已在 2026-12-13 从当前主线删掉（历史里还在），
+# 还留着的 122 张是有人在用的（验收脚本当输入读的、页面 / 文档 / 图纸里引用的），别顺手清掉。result.json / 报告页 / 日志照常提交。
+# 要随仓库走的关键截图：压缩后放进同目录的 key-shots/（下面那条例外），一批控制在几张；确实要破例就 git add -f。
+# 规矩与数字见 scripts/lib/evidenceScan.mjs；docs/architecture/14-验证与调试.md「验收证据放哪」。
+docs/verification/**/*.png
+docs/verification/**/*.jpg
+docs/verification/**/*.jpeg
+docs/verification/**/*.webp
+docs/verification/**/*.gif
+docs/verification/**/*.webm
+docs/verification/**/*.mp4
+docs/verification/**/*.mov
+docs/verification/**/*.PNG
+docs/verification/**/*.JPG
+!docs/verification/**/key-shots/**
+
+# The Kanban plugin stores the current project’s private cards locally.
+/.eas/board.json
+
+# 记忆向量召回的随包模型（multilingual-e5-small int8 + onnxruntime-web WASM，随包合计约 150MB、其中构建时下载约 135MB，打包时经 extraResources 附带，不入库；
+# 由 scripts/fetch-embed-model.mjs 按 resources/embed-model/manifest.json 下载 / 拷贝并校 SHA256。manifest.json 保持跟踪）
+resources/embed-model/*
+!resources/embed-model/manifest.json

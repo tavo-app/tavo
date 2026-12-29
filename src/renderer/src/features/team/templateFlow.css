@@ -1,0 +1,9 @@
+/* 岗位先后小示意图（TemplateFlowSketch.tsx）：画在预览槽 / 行式单选的行头里，颜色全走令牌；坐标由 templateFlow.ts 算 */
+.tm-flow { display: block; width: 100%; height: 100%; border-radius: var(--radius-xs); background: var(--lift-2); }
+.tm-flow svg { display: block; width: 100%; height: 100%; }
+.tm-flow-node { fill: var(--t-3); rx: var(--radius-xs); }
+/* 连线不许调淡（不要 stroke-opacity）：它表达的是「谁等谁」，属于看懂图所必需的图形，要 ≥ 3:1。55% 不透明时真实像素量出来暗 2.23:1、亮 1.98:1，不够；
+   用满色的 --t-3 约 4.1:1（方块也是 --t-3，4.08 / 4.14）。线细（1.5），视觉上仍比方块轻 */
+.tm-flow-edge { fill: none; stroke: var(--t-3); stroke-width: 1.5; stroke-linecap: round; }
+/* 行头的小图：宽高 = 控件高 --ctl-h-lg 的 2.5 倍 × 1.1 倍（34 → 85 × 37.4），和 templateFlow.ts 的 FLOW_ROW_W × FLOW_ROW_H 同一个算式，坐标按这个尺寸重新算（1:1，线是 1.5px） */
+.tm-flow--row { flex: none; width: calc(var(--ctl-h-lg) * 2.5); height: calc(var(--ctl-h-lg) * 1.1); }

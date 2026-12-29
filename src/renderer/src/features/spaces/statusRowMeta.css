@@ -1,0 +1,22 @@
+/* 状态面板对话行标题前的头像、标题后的模型字（ACP 通用化 P2c-1 任务 9）。零字面值；悬停底色归 .sp-srow-wrap，这里不写。
+   · .sp-srow-l1 原本只装标题；现在可能是 头像 · 标题 · 模型，补一个间距（只有标题时没有第二个子元素，间距不起作用）。
+   · .sp-row-face：16 的头像格（尺寸由 AgentAvatar 的 --aa-size 定，这里只防被挤扁）。
+   · .sp-row-model：等宽灰字，不收缩但宽度封顶 18 个等宽字（ch 跟着它自己的字体与字号走），超长 id 由里面的 SmoothWidth 出省略号，悬停是全名。
+     标题（.sp-srow-term）自己有省略号、可收缩，所以模型字出现时是标题让位。 */
+.sp-srow-l1 { gap: var(--sp-4); min-width: 0; }
+.sp-row-face { flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.sp-row-model {
+  flex: none;
+  max-width: 18ch;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-regular);
+  color: var(--t-3);
+  transition: margin-inline-start var(--dur-med) var(--ease-out);
+}
+/* 不知道模型时这一格也常驻（2026-12-09，P2c-1 终审 A-I1：从空串开始换）：0 宽的空格子把它前面那道 --sp-4 抵掉，排版和原来不画一样；
+   模型来了间距和里面 SmoothWidth 的宽度同一个时长与曲线滑出来，走的时候一起滑回去 */
+.sp-row-model[data-empty] {
+  margin-inline-start: calc(var(--sp-4) * -1);
+}

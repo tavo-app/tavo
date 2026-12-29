@@ -1,0 +1,1299 @@
+{
+  "schema": 1,
+  "selectionBasis": {
+    "zh": "按常见对话、内容、生产力、企业、创作与移动任务覆盖选取；不是实际使用频次排名。",
+    "en": "Selected for coverage of common conversation, content, productivity, enterprise, creative and mobile tasks; not a measured usage ranking."
+  },
+  "assessmentNote": {
+    "zh": "官方定位有来源；气质、场景和适配边界是基于本地参考的工程研判，不是官方禁用规则。未覆盖的条目不按品牌名自动补写。",
+    "en": "Official positioning is sourced; character, task fit and adaptation boundaries are engineering interpretations of local references, not official prohibitions. Unreviewed entries are not inferred from brand names."
+  },
+  "profiles": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "slugs": [
+        "chatgpt"
+      ],
+      "officialContext": {
+        "zh": "面向对话、工作任务和代码的 AI 产品。",
+        "en": "An AI product for conversation, work tasks and coding."
+      },
+      "character": {
+        "zh": "对话内容优先，低噪声中性色；输入区与回答区是视觉中心。",
+        "en": "Conversation-first, with low-noise neutral surfaces and focus on input and responses."
+      },
+      "tasks": {
+        "zh": "AI 助手、问答、检索解释、逐步讨论与生成内容审阅。",
+        "en": "AI assistants, Q&A, search explanations, iterative discussion and reviewing generated content."
+      },
+      "boundaries": {
+        "zh": "大量并排数据、复杂表单或强实时监控需重新组织信息密度；不要把品牌名当作整页布局答案。",
+        "en": "Rework density for parallel datasets, complex forms or live monitoring; a brand name is not a complete layout specification."
+      },
+      "reuse": {
+        "zh": "正文可读性、输入层级、次级操作收敛与渐进披露。",
+        "en": "Borrow readable content, input hierarchy, restrained secondary actions and progressive disclosure."
+      },
+      "snapshotNote": {
+        "zh": "本地是收录的 ChatGPT 参考模板，不是官方公开设计系统；摘要主色与源 kit 强调色有差异，取值以所选规范的实际令牌为准，不据此推断当前品牌。",
+        "en": "This is a local ChatGPT reference template, not a public official design system. Summary and source-kit accent values differ: use actual selected-spec tokens, not an inferred current brand color."
+      },
+      "sources": [
+        "https://openai.com/chatgpt/overview/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "slugs": [
+        "claude"
+      ],
+      "officialContext": {
+        "zh": "用于工作任务、讨论与内容产出的 AI 助手。",
+        "en": "An AI assistant for work, discussion and producing content."
+      },
+      "character": {
+        "zh": "本地参考偏暖中性、安静、编辑式阅读；强调色少量点到为止。",
+        "en": "The local reference is warm-neutral, quiet and editorial, with restrained accents."
+      },
+      "tasks": {
+        "zh": "长文阅读、写作协作、知识助理、研究讨论与草稿审阅。",
+        "en": "Long-form reading, writing collaboration, knowledge assistants, research discussion and draft review."
+      },
+      "boundaries": {
+        "zh": "高频短促操作、密集交易或多指标看板需单独设计信息架构；不能仅靠暖底色解决复杂任务。",
+        "en": "Design task architecture separately for rapid actions, dense transactions or metric dashboards; a warm background does not solve workflow complexity."
+      },
+      "reuse": {
+        "zh": "内容留白、阅读节奏、柔和层级与低干扰辅助操作。",
+        "en": "Borrow content spacing, reading rhythm, soft hierarchy and unobtrusive supporting actions."
+      },
+      "snapshotNote": {
+        "zh": "本地为已收录参考模板，不代表 Claude 当前官方 UI 或公开完整设计规范；保留项目字体、品牌与无障碍约束。",
+        "en": "This is a captured reference template, not Claude’s current official UI or a complete public specification; retain project type, brand and accessibility constraints."
+      },
+      "sources": [
+        "https://claude.com/product/overview"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "slugs": [
+        "notion"
+      ],
+      "officialContext": {
+        "zh": "面向团队知识、查找与工作自动化的工作空间。",
+        "en": "A workspace for team knowledge, discovery and work automation."
+      },
+      "character": {
+        "zh": "内容块与文档优先，中性表面、弱分隔与有节奏的层级。",
+        "en": "Block- and document-first, with neutral surfaces, subtle separators and rhythmic hierarchy."
+      },
+      "tasks": {
+        "zh": "知识库、文档编辑、项目笔记、轻量内容管理与团队工作空间。",
+        "en": "Knowledge bases, document editing, project notes, lightweight content management and team workspaces."
+      },
+      "boundaries": {
+        "zh": "强实时监控、专业绘图或重型表格不宜直接套文档画布；本地蓝色强调值不能当作 Notion 全品牌规范。",
+        "en": "Do not directly transplant a document canvas into live monitoring, professional drawing or heavy tables; the local blue accent is not a complete Notion brand standard."
+      },
+      "reuse": {
+        "zh": "内容块组织、标题层级、就近操作与按需呈现辅助功能。",
+        "en": "Borrow block organization, heading hierarchy, contextual actions and on-demand supporting features."
+      },
+      "snapshotNote": {
+        "zh": "本地为 Notion 视觉参考模板，不是 Notion 公开官方设计系统，也不表示已覆盖其数据库、协作和交互细节。",
+        "en": "This is a local Notion visual reference, not a public official design system or complete coverage of its databases, collaboration and interactions."
+      },
+      "sources": [
+        "https://www.notion.com/product"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "ant-design",
+      "name": "Ant Design",
+      "slugs": [
+        "ant-design",
+        "ant-design-dark"
+      ],
+      "officialContext": {
+        "zh": "面向企业级产品的设计体系与 React 组件库。",
+        "en": "A design system and React library for enterprise products."
+      },
+      "character": {
+        "zh": "秩序清楚、表单与数据操作密集；支持专业任务的稳定反馈。",
+        "en": "Structured, form- and data-oriented, with predictable task feedback."
+      },
+      "tasks": {
+        "zh": "管理后台、审批、账户设置、复杂表单与列表。",
+        "en": "Admin consoles, approvals, settings, complex forms and lists."
+      },
+      "boundaries": {
+        "zh": "营销叙事、沉浸阅读或移动端触控需重新设计密度，不能直接套后台布局。",
+        "en": "Rework density for marketing, immersive reading or touch; do not transplant desktop-console layouts."
+      },
+      "reuse": {
+        "zh": "字段分组、校验与状态层级；配色、字体和间距仍用项目令牌。",
+        "en": "Reuse field grouping, validation and state hierarchy; retain project color, type and spacing tokens."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://ant.design/docs/spec/introduce/?locale=en",
+        "https://ant.design/docs/spec/overview/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "github-primer",
+      "name": "GitHub Primer",
+      "slugs": [
+        "github-primer",
+        "github-primer-dark"
+      ],
+      "officialContext": {
+        "zh": "GitHub 的产品设计系统，涵盖表单、导航与常见任务模式。",
+        "en": "GitHub’s product design system covers forms, navigation and recurring task patterns."
+      },
+      "character": {
+        "zh": "内容优先、工具性、紧凑而克制。",
+        "en": "Content-first, utilitarian, compact and restrained."
+      },
+      "tasks": {
+        "zh": "开发者工具、协作列表、详情、搜索筛选与创建编辑流程。",
+        "en": "Developer tools, collaborative lists, details, search/filter and create/edit flows."
+      },
+      "boundaries": {
+        "zh": "不要把 GitHub 特定信息架构或仓库概念套入无关产品。",
+        "en": "Do not import GitHub-specific architecture or repository concepts into unrelated products."
+      },
+      "reuse": {
+        "zh": "列表详情关系、操作优先级、保存反馈；不复制品牌外观。",
+        "en": "Reuse list/detail relationships, action priority and save feedback, not brand identity."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://primer.style/product/getting-started/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "material-3",
+      "name": "Material 3",
+      "slugs": [
+        "material-3",
+        "material-3-dark"
+      ],
+      "officialContext": {
+        "zh": "Google 跨平台设计体系；官方 Android 文档提供 Material 3 主题与组件实现。",
+        "en": "Google’s design system; Android documentation provides Material 3 theming and components."
+      },
+      "character": {
+        "zh": "明确的表面层级、形状语言、触控与自适应。",
+        "en": "Distinct surface hierarchy, shapes, touch interactions and adaptive layouts."
+      },
+      "tasks": {
+        "zh": "移动端任务流、跨尺寸应用、卡片式内容与明确的主要操作。",
+        "en": "Mobile task flows, adaptive apps, card content and clear primary actions."
+      },
+      "boundaries": {
+        "zh": "高密度桌面工具不照搬触控尺寸；在线新版本不自动等同于本地快照版本。",
+        "en": "Do not copy touch sizing into dense desktop tools; current online guidance is not the local snapshot version."
+      },
+      "reuse": {
+        "zh": "语义层级、响应式与反馈原则；不强加动态色或整套形状。",
+        "en": "Reuse semantic hierarchy, adaptation and feedback; do not impose dynamic color or a whole shape system."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://developer.android.com/develop/ui/compose/designsystems/material3"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "fluent-2",
+      "name": "Fluent 2",
+      "slugs": [
+        "fluent-2",
+        "fluent-2-dark"
+      ],
+      "officialContext": {
+        "zh": "Microsoft 的跨平台设计语言，强调清晰、自然与包容。",
+        "en": "Microsoft’s cross-platform design language emphasizing clarity, natural interaction and inclusion."
+      },
+      "character": {
+        "zh": "生产力导向、低噪声、紧凑且清楚的层级。",
+        "en": "Productivity-oriented, low-noise and compact with clear hierarchy."
+      },
+      "tasks": {
+        "zh": "桌面生产力、协作工作台、文件与设置等专业任务。",
+        "en": "Desktop productivity, collaboration, files, settings and professional tasks."
+      },
+      "boundaries": {
+        "zh": "不能仅复制 Windows 视觉；平台惯例、内容密度和项目品牌优先。",
+        "en": "Do not merely copy Windows visuals; respect platform conventions, density and project identity."
+      },
+      "reuse": {
+        "zh": "对齐、邻近分组、响应式与交互反馈；保留宿主表面令牌。",
+        "en": "Reuse alignment, proximity, responsiveness and feedback; preserve host surface tokens."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://fluent2.microsoft.design/design-principles",
+        "https://fluent2.microsoft.design/layout"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "ibm-carbon",
+      "name": "IBM Carbon",
+      "slugs": [
+        "ibm-carbon",
+        "ibm-carbon-g100"
+      ],
+      "officialContext": {
+        "zh": "IBM 开源设计系统；核心基础与特定产品扩展有明确分工。",
+        "en": "IBM’s open-source design system separates core foundations from product-specific extensions."
+      },
+      "character": {
+        "zh": "理性、严谨、网格感与复杂信息表达。",
+        "en": "Rational, precise and grid-based for complex information."
+      },
+      "tasks": {
+        "zh": "企业数据工具、监控、复杂配置、分析与管理流程。",
+        "en": "Enterprise data tools, monitoring, complex configuration, analysis and administration."
+      },
+      "boundaries": {
+        "zh": "本地基础快照不等于 IBM 所有产品扩展；消费型轻应用避免照搬密度。",
+        "en": "The local core snapshot is not every IBM product extension; avoid copying its density into light consumer apps."
+      },
+      "reuse": {
+        "zh": "网格、信息层级与任务结构；字体和配色仍服从项目。",
+        "en": "Reuse grids, information hierarchy and task structure; keep project type and colors."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://www.carbondesignsystem.com/getting-started/about-carbon"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "adobe-spectrum",
+      "name": "Adobe Spectrum",
+      "slugs": [
+        "adobe-spectrum",
+        "adobe-spectrum-dark"
+      ],
+      "officialContext": {
+        "zh": "Adobe 产品的共享设计基础，覆盖多平台体验。",
+        "en": "A shared design foundation for Adobe products across platforms."
+      },
+      "character": {
+        "zh": "创作工具取向、控件丰富、内容画布与操作区分层。",
+        "en": "Creative-tool oriented, with rich controls and separation of canvas and actions."
+      },
+      "tasks": {
+        "zh": "编辑器、素材管理、属性面板与专业创作工作流。",
+        "en": "Editors, asset management, properties panels and professional creative workflows."
+      },
+      "boundaries": {
+        "zh": "Spectrum 2 在线规范不意味着本地旧快照已升级；密集面板需按任务精简。",
+        "en": "Spectrum 2 online guidance does not upgrade the local snapshot; simplify dense panels by task."
+      },
+      "reuse": {
+        "zh": "语义令牌和工具层级；不整包替换画布或宿主主题。",
+        "en": "Reuse semantic tokens and tool hierarchy; do not replace the canvas or host theme wholesale."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://spectrum.adobe.com/getting-started/introduction",
+        "https://spectrum.adobe.com/foundations/design-data"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "atlassian",
+      "name": "Atlassian",
+      "slugs": [
+        "atlassian",
+        "atlassian-dark"
+      ],
+      "officialContext": {
+        "zh": "Atlassian 产品使用的基础、令牌与组件体系。",
+        "en": "Foundations, tokens and components used across Atlassian products."
+      },
+      "character": {
+        "zh": "协作、任务组织、持续反馈与一致性。",
+        "en": "Collaboration, task organization, ongoing feedback and consistency."
+      },
+      "tasks": {
+        "zh": "项目协作、任务详情、团队设置、复杂表单与工作流。",
+        "en": "Project collaboration, task details, team settings, complex forms and workflows."
+      },
+      "boundaries": {
+        "zh": "不把 Jira 的工作流复杂度默认带入轻量产品；品牌插画不是必选项。",
+        "en": "Do not default to Jira-level workflow complexity in lightweight apps; brand illustration is optional."
+      },
+      "reuse": {
+        "zh": "工作流状态、任务层级和表单反馈；沿用项目配色。",
+        "en": "Reuse workflow states, task hierarchy and form feedback; keep project colors."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://atlassian.design/resources/atlassian-design-system-values-principles/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "cloudscape",
+      "name": "Cloudscape",
+      "slugs": [
+        "cloudscape",
+        "cloudscape-dark"
+      ],
+      "officialContext": {
+        "zh": "源自 AWS 的云产品 Web 设计系统，提供资源管理模式。",
+        "en": "A web design system originating at AWS, with resource-management patterns."
+      },
+      "character": {
+        "zh": "资源导向、高信息密度、明确的危险操作和上下文。",
+        "en": "Resource-oriented and information-dense, with clear destructive actions and context."
+      },
+      "tasks": {
+        "zh": "云资源列表、筛选、批量操作、详情与创建配置向导。",
+        "en": "Cloud-resource lists, filtering, bulk actions, details and configuration flows."
+      },
+      "boundaries": {
+        "zh": "内容消费、营销和极轻工具无需照搬云控制台密度；仍应做移动适配。",
+        "en": "Do not copy cloud-console density into content, marketing or very light tools; adapt for mobile."
+      },
+      "reuse": {
+        "zh": "列表筛选、分栏详情、校验与危险操作护栏。",
+        "en": "Reuse filtering, split details, validation and destructive-action safeguards."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://cloudscape.design/",
+        "https://cloudscape.design/patterns/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "radix-themes",
+      "name": "Radix Themes",
+      "slugs": [
+        "radix-themes",
+        "radix-themes-dark"
+      ],
+      "officialContext": {
+        "zh": "带主题与令牌的 React 组件体系；与无样式 Primitives 区分。",
+        "en": "A themed React component system with tokens, distinct from unstyled Primitives."
+      },
+      "character": {
+        "zh": "中性、简洁、由令牌和组件属性控制一致性。",
+        "en": "Neutral and simple, with consistency controlled by tokens and component props."
+      },
+      "tasks": {
+        "zh": "Web SaaS、设置、轻中量表单、工具型产品与原型。",
+        "en": "Web SaaS, settings, light-to-medium forms, utility products and prototypes."
+      },
+      "boundaries": {
+        "zh": "不是特定行业规范；Themes 的封装不等同于 Primitives 可任意拼装样式。",
+        "en": "Not an industry-specific standard; Themes encapsulation is different from freely composing Primitives."
+      },
+      "reuse": {
+        "zh": "主题变量、组件层级与状态；复杂业务流程仍需项目设计。",
+        "en": "Reuse theme variables, component hierarchy and states; design complex business flows within the project."
+      },
+      "snapshotNote": {
+        "zh": "本地为所收录版本的核心令牌与演示，不能视为上游全部规范、最新版本或全部产品模式。",
+        "en": "The local reference contains captured core tokens and a demonstration, not every upstream guideline, latest version or product pattern."
+      },
+      "sources": [
+        "https://www.radix-ui.com/themes/docs/theme/overview",
+        "https://www.radix-ui.com/themes/docs/overview/styling"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "slugs": [
+        "elevenlabs"
+      ],
+      "officialContext": {
+        "zh": "面向语音、音频内容制作与语音智能体的 AI 平台。",
+        "en": "An AI platform for voice, audio production and voice agents."
+      },
+      "character": {
+        "zh": "本地参考以浅中性分层、白色内容卡片和克制绿色点缀组织创作任务。",
+        "en": "The local reference organizes creative tasks with light neutral layers, white content cards and restrained green accents."
+      },
+      "tasks": {
+        "zh": "语音创作工作台、素材列表、生成任务和音频项目管理。",
+        "en": "Voice-creation workspaces, asset lists, generation tasks and audio-project management."
+      },
+      "boundaries": {
+        "zh": "多轨时间线、实时监听和复杂参数需要独立交互设计；浅色卡片不能替代音频工作流。",
+        "en": "Multitrack timelines, live monitoring and complex parameters need separate interaction design; light cards do not define an audio workflow."
+      },
+      "reuse": {
+        "zh": "素材与任务分组、主要行动聚焦、状态反馈与克制表面层级。",
+        "en": "Borrow asset/task grouping, primary-action focus, status feedback and restrained surface hierarchy."
+      },
+      "snapshotNote": {
+        "zh": "本地为已收录的产品参考模板，不是 ElevenLabs 最新官方设计系统；生成能力不等于本地模板已实现生成或音频交互。",
+        "en": "This is a captured product reference, not the latest official ElevenLabs design system; product capabilities do not mean the local template implements generation or audio interaction."
+      },
+      "sources": [
+        "https://elevenlabs.io/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "slugs": [
+        "perplexity"
+      ],
+      "officialContext": {
+        "zh": "提供带来源引用的回答、检索与研究能力的 AI 产品。",
+        "en": "An AI product offering cited answers, search and research."
+      },
+      "character": {
+        "zh": "本地参考偏暖中性、搜索输入居中、来源与回答层级清楚，辅助入口较轻。",
+        "en": "The local reference is warm-neutral, with centered search input, clear source/answer hierarchy and quiet supporting entry points."
+      },
+      "tasks": {
+        "zh": "AI 搜索、知识检索、证据浏览、研究结果与引用审阅。",
+        "en": "AI search, knowledge retrieval, evidence browsing, research results and citation review."
+      },
+      "boundaries": {
+        "zh": "强操作后台或并排编辑器不宜照搬居中搜索首页；视觉层级不能替代来源真实性与可追溯性。",
+        "en": "Do not transplant a centered search home into action-heavy consoles or parallel editors; visual hierarchy does not establish source truth or traceability."
+      },
+      "reuse": {
+        "zh": "搜索与追问节奏、来源邻近呈现、阅读宽度与次级入口收敛。",
+        "en": "Borrow search/follow-up rhythm, nearby source presentation, readable widths and restrained secondary entry points."
+      },
+      "snapshotNote": {
+        "zh": "本地为已收录的 Perplexity 搜索首页参考，不代表其当前全部产品；产品字体与文档壳中文字体要区分，不照搬展示页布局。",
+        "en": "This is a captured Perplexity search-home reference, not all current products; distinguish product type from the Chinese documentation shell and do not copy the presentation-page layout."
+      },
+      "sources": [
+        "https://www.perplexity.ai/hub"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "framer",
+      "name": "Framer Community Feed",
+      "slugs": [
+        "framer"
+      ],
+      "officialContext": {
+        "zh": "Framer 是网站设计与构建平台；此条本地参考具体取其社区内容流。",
+        "en": "Framer is a website design/building platform; this local reference specifically captures its community feed."
+      },
+      "character": {
+        "zh": "本地参考是浅色文档壳里的深色内容流，以作品卡片、图像和清晰的内容分组为主。",
+        "en": "The local reference has a dark content feed inside a light documentation shell, organized around visual work cards and clear content groups."
+      },
+      "tasks": {
+        "zh": "作品社区、模板发现、设计资源浏览与创作内容目录。",
+        "en": "Creative communities, template discovery, design-resource browsing and creative-content catalogs."
+      },
+      "boundaries": {
+        "zh": "不能把社区卡片流当作 Framer 编辑器或所有 Framer 网站；内容图像必须有对应资产，不能靠统一占位图伪装。",
+        "en": "A community card feed is not the Framer editor or every Framer-built site; visual content needs real assets, not identical placeholder images."
+      },
+      "reuse": {
+        "zh": "内容卡片节奏、图像与标题关系、分类与轻量互动层级。",
+        "en": "Borrow card rhythm, image/title relationships, categorization and lightweight interaction hierarchy."
+      },
+      "snapshotNote": {
+        "zh": "摘要中的 #E61E4D 是共用模板默认色，不是此参考的品牌依据；实际源 kit 区分蓝色行动与深色 feed，不能按摘要 light 推断产品全亮色。",
+        "en": "The summary #E61E4D is a shared template default, not brand evidence; the source kit separates blue actions from the dark feed, so summary light does not mean an entirely light product."
+      },
+      "sources": [
+        "https://www.framer.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "slugs": [
+        "supabase"
+      ],
+      "officialContext": {
+        "zh": "为应用提供数据库、认证、存储等能力的开发者平台。",
+        "en": "A developer platform providing database, authentication, storage and other application services."
+      },
+      "character": {
+        "zh": "本地参考以浅中性表面、清楚的资源分组和少量绿色行动色形成开发者控制台气质。",
+        "en": "The local reference uses light neutral surfaces, clear resource grouping and sparse green actions for a developer-console character."
+      },
+      "tasks": {
+        "zh": "开发者控制台、项目与资源管理、配置表单、日志和代码信息。",
+        "en": "Developer consoles, project/resource management, configuration forms, logs and code information."
+      },
+      "boundaries": {
+        "zh": "复杂数据库管理与危险操作要单独验证权限、确认和回退；不能把视觉相似当作完整平台工作流。",
+        "en": "Validate permissions, confirmations and recovery separately for database administration and destructive operations; visual similarity is not a complete platform workflow."
+      },
+      "reuse": {
+        "zh": "资源导航层级、代码与业务信息区分、配置分组与任务状态。",
+        "en": "Borrow resource navigation, separation of code and business information, configuration grouping and task states."
+      },
+      "snapshotNote": {
+        "zh": "本地为 Dashboard 参考模板，不是官方完整设计系统；#E61E4D 属共用模板默认摘要色，应以实际源 kit 的项目令牌映射为准。",
+        "en": "This is a Dashboard reference template, not a complete official design system; #E61E4D is a shared template default in the summary, so map actual source-kit values to project tokens."
+      },
+      "sources": [
+        "https://supabase.com/docs/guides/getting-started"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "mintlify",
+      "name": "Mintlify",
+      "slugs": [
+        "mintlify"
+      ],
+      "officialContext": {
+        "zh": "面向开发者文档与知识内容的文档平台。",
+        "en": "A documentation platform for developer documentation and knowledge content."
+      },
+      "character": {
+        "zh": "本地参考偏文档与配置后台，浅中性层级、细分隔和少量绿色强调支持可读性。",
+        "en": "The local reference combines documentation and configuration-console character, with light neutral layers, fine separators and restrained green emphasis."
+      },
+      "tasks": {
+        "zh": "文档站、帮助中心、知识入口、文档配置与内容管理后台。",
+        "en": "Documentation sites, help centers, knowledge entry points, documentation settings and content administration."
+      },
+      "boundaries": {
+        "zh": "纯文档阅读与管理后台是不同任务，不能把本地 app 模板直接当所有文档页；复杂编辑、权限与检索仍需项目设计。",
+        "en": "Reading documentation and administering it are different tasks; the local app template is not every documentation page, and editing, permissions and search need project-specific design."
+      },
+      "reuse": {
+        "zh": "内容导航、标题与代码层级、阅读节奏、配置分组与辅助入口。",
+        "en": "Borrow content navigation, heading/code hierarchy, reading rhythm, configuration grouping and supporting entry points."
+      },
+      "snapshotNote": {
+        "zh": "本地模板含 docs/dashboard 的混合说明；#E61E4D 为共用模板默认摘要值，不是当前品牌规范，产品字体与文档壳字体也不可混用。",
+        "en": "The local template mixes docs/dashboard guidance; #E61E4D is a shared template default summary value, not current brand guidance, and product type must not be confused with the documentation shell."
+      },
+      "sources": [
+        "https://www.mintlify.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "cal",
+      "name": "Cal.com",
+      "slugs": [
+        "cal"
+      ],
+      "officialContext": {
+        "zh": "提供预约、可用时间和会议安排的软件产品。",
+        "en": "Software for bookings, availability and scheduling meetings."
+      },
+      "character": {
+        "zh": "本地参考以浅中性背景、清晰列表和克制深色行动形成安静的预约管理气质。",
+        "en": "The local reference uses light neutral backgrounds, clear lists and restrained dark actions for quiet booking administration."
+      },
+      "tasks": {
+        "zh": "预约管理、活动类型设置、可用时间配置、会议列表与团队日程。",
+        "en": "Booking administration, event-type settings, availability configuration, meeting lists and team scheduling."
+      },
+      "boundaries": {
+        "zh": "时区、冲突、重复预约和日期计算不在视觉模板保证范围；不能仅靠排版认为日程逻辑正确。",
+        "en": "Time zones, conflicts, recurring bookings and date calculations are not guaranteed by the visual template; layout does not prove scheduling logic."
+      },
+      "reuse": {
+        "zh": "列表与设置结构、状态区分、时间信息层级与清晰的主要行动。",
+        "en": "Borrow list/settings structure, state distinction, time-information hierarchy and clear primary actions."
+      },
+      "snapshotNote": {
+        "zh": "本地具体是 Event Types 后台参考，不是所有预约页；#E61E4D 是模板默认摘要色，源 kit 的深色 CTA 与绿色成功状态不能混为品牌主色。",
+        "en": "This specifically references the Event Types console, not every booking page; #E61E4D is a template default summary color, and source-kit dark CTAs must be distinguished from green success states."
+      },
+      "sources": [
+        "https://cal.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "lemon-squeezy",
+      "name": "Lemon Squeezy",
+      "slugs": [
+        "lemon-squeezy"
+      ],
+      "officialContext": {
+        "zh": "面向软件与数字商品的支付、订阅和销售管理平台。",
+        "en": "A platform for payments, subscriptions and sales management for software and digital products."
+      },
+      "character": {
+        "zh": "本地参考以浅灰底与白卡片组织商业信息，紫色强调行动，标志黄色与产品行动色分开。",
+        "en": "The local reference organizes commerce information with light-gray surfaces and white cards, using purple actions distinct from the yellow mark."
+      },
+      "tasks": {
+        "zh": "数字商品后台、订阅管理、订单列表、销售概览与商店设置。",
+        "en": "Digital-product administration, subscription management, order lists, sales summaries and store settings."
+      },
+      "boundaries": {
+        "zh": "金额、退款、结算与税务状态需要独立业务校验；描述只解释视觉，不提供支付合规或财务正确性的保证。",
+        "en": "Amounts, refunds, settlement and tax states require independent business validation; this describes visuals, not payment compliance or financial correctness."
+      },
+      "reuse": {
+        "zh": "商业信息分组、指标与列表关系、主要行动与业务状态区分。",
+        "en": "Borrow commerce-information grouping, metric/list relationships and separation of primary actions from business states."
+      },
+      "snapshotNote": {
+        "zh": "本地为已收录后台模板，不是官方完整设计系统；摘要紫色、源 kit 行动紫色和标志黄色分层不同，按具体规范取值而不是照搬摘要。",
+        "en": "This is a captured console template, not a complete official design system; summary purple, source-kit action purple and mark yellow have different roles, so use the specific spec rather than copying the summary."
+      },
+      "sources": [
+        "https://www.lemonsqueezy.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "airbab",
+      "name": "Airbnb",
+      "slugs": [
+        "airbab"
+      ],
+      "officialContext": {
+        "zh": "提供住宿、体验与服务发现及预订的旅行平台。",
+        "en": "A travel platform for discovering and booking stays, experiences and services."
+      },
+      "character": {
+        "zh": "本地参考以照片优先的结果卡片、结构化搜索和分类导航形成清爽的发现型体验。",
+        "en": "The local reference is discovery-oriented, with photo-first result cards, structured search and category navigation."
+      },
+      "tasks": {
+        "zh": "住宿与活动发现、商品式内容目录、筛选搜索、详情浏览和收藏。",
+        "en": "Stay/activity discovery, catalog-style content, filtered search, detail browsing and saved items."
+      },
+      "boundaries": {
+        "zh": "无图高密度后台不宜照搬照片卡片；预订、库存和支付流程必须单独设计，不能由首页模板推断。",
+        "en": "Do not transplant photo cards into image-free dense consoles; booking, inventory and payment flows must be designed separately, not inferred from a home-page template."
+      },
+      "reuse": {
+        "zh": "搜索条件组织、图像与信息层级、结果浏览节奏及筛选与详情衔接。",
+        "en": "Borrow search-condition organization, image/information hierarchy, result-browsing rhythm and transitions from filters to details."
+      },
+      "snapshotNote": {
+        "zh": "保留原索引精确 slug airbab，不自动改名为 airbnb；本地是主页产品参考，文档壳与产品规范要区分，也不代表当前官方完整设计系统。",
+        "en": "Preserve the original exact catalog slug airbab rather than silently renaming it airbnb; this is a home-page product reference, distinct from its documentation shell and not a complete current official design system."
+      },
+      "sources": [
+        "https://www.airbnb.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "tally",
+      "name": "Tally Form",
+      "slugs": [
+        "tally"
+      ],
+      "officialContext": {
+        "zh": "无需编程、按文档方式搭建表单的工具。",
+        "en": "A no-code form builder with a document-like editing experience."
+      },
+      "character": {
+        "zh": "本地参考以浅中性画布、文档式表单编辑和轻量侧栏为主，蓝色主行动与紫色升级提示分工。",
+        "en": "The local reference pairs a light-neutral canvas with document-like form editing and a quiet sidebar; blue actions and purple upgrade prompts have separate roles."
+      },
+      "tasks": {
+        "zh": "问卷编辑、报名与反馈表单、内容块配置、表单草稿和发布前审阅。",
+        "en": "Survey editing, registration and feedback forms, content-block configuration, drafts and pre-publication review."
+      },
+      "boundaries": {
+        "zh": "这是编辑器参考，不是所有受访者表单都应套用的品牌；多分支业务规则与复杂数据后台仍需单独设计。",
+        "en": "This is an editor reference, not a mandatory brand for every respondent-facing form; complex branching rules and data-heavy administration still need task-specific design."
+      },
+      "reuse": {
+        "zh": "内容块节奏、就近插入操作、草稿/发布状态和低干扰编辑层级。",
+        "en": "Borrow block rhythm, nearby insertion actions, draft/published states and low-distraction editing hierarchy."
+      },
+      "snapshotNote": {
+        "zh": "本地为Tally表单编辑器参考模板，不是官方完整系统；产品Inter与文档壳PingFang字体分开看，摘要色不替代实际规范，也不自动覆盖用户表单主题。",
+        "en": "This is a local Tally editor template, not a complete official system. Distinguish product Inter from the PingFang document shell; summary colors do not replace actual spec values or override a user’s form theme."
+      },
+      "sources": [
+        "https://tally.so/help"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel Dashboard",
+      "slugs": [
+        "vecel"
+      ],
+      "officialContext": {
+        "zh": "用于构建、部署和管理Web应用的平台。",
+        "en": "A platform for building, deploying and managing web applications."
+      },
+      "character": {
+        "zh": "本地参考是浅中性开发者控制台，细边界和项目卡片组织信息，深色主行动与蓝色链接分工。",
+        "en": "The local reference is a light-neutral developer console organized by subtle borders and project cards, with dark primary actions and blue links serving different roles."
+      },
+      "tasks": {
+        "zh": "项目概览、部署列表、日志入口、团队切换和开发者资源管理。",
+        "en": "Project overviews, deployment lists, log entry points, team switching and developer-resource management."
+      },
+      "boundaries": {
+        "zh": "只借鉴控制台层级，不将营销页、运行时监控或高密度交易台当作同一布局；不因参考而改变项目部署平台。",
+        "en": "Borrow console hierarchy without treating marketing pages, live monitoring or dense trading workspaces as the same layout; this reference does not change a project’s deployment platform."
+      },
+      "reuse": {
+        "zh": "项目分组、状态与元信息层级、克制主行动、侧栏和搜索的协作。",
+        "en": "Borrow project grouping, status/metadata hierarchy, restrained primary actions and coordination between sidebar and search."
+      },
+      "snapshotNote": {
+        "zh": "原目录精确键为vecel；本地为Projects控制台参考模板，不是完整官方Geist系统。摘要#0070f3是蓝色强调，源kit主CTA为深色；Geist产品字体与文档壳字体不可混同。",
+        "en": "The exact existing key is vecel. This Projects-dashboard template is not the full official Geist system. Summary #0070f3 is a blue accent while source-kit primary CTAs are dark; distinguish product Geist from document-shell typography."
+      },
+      "sources": [
+        "https://vercel.com/docs"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "v0",
+      "name": "v0 Builder",
+      "slugs": [
+        "v0-dev"
+      ],
+      "officialContext": {
+        "zh": "通过自然语言创建、修改并迭代界面和应用的AI构建工具。",
+        "en": "An AI builder for creating, refining and iterating interfaces and applications with natural language."
+      },
+      "character": {
+        "zh": "本地参考以灰白构建画布、居中的提示输入和黑色发送行动形成低噪声AI创作入口。",
+        "en": "The local reference creates a quiet AI-building entry point with gray-white surfaces, a prominent prompt composer and a black send action."
+      },
+      "tasks": {
+        "zh": "AI创建入口、提示词编辑、创作项目启动、生成结果审阅与迭代工作区。",
+        "en": "AI creation entry points, prompt editing, project kickoff, generated-result review and iterative workspaces."
+      },
+      "boundaries": {
+        "zh": "参考的是构建器界面，不是用户用v0生成的任意成品；专业编辑器或密集工作台仍需独立信息架构，不自动引入生成或部署服务。",
+        "en": "This references the builder interface, not arbitrary finished outputs generated with v0; professional editors and dense workspaces need separate architecture, with no automatic generation or deployment integration."
+      },
+      "reuse": {
+        "zh": "输入优先级、空态引导、提示与结果的分区，以及克制的辅助入口。",
+        "en": "Borrow composer priority, empty-state guidance, separation of prompts and results, and restrained supporting entry points."
+      },
+      "snapshotNote": {
+        "zh": "本地是v0构建器参考模板，不是完整官方系统或全部生成风格；黑色主CTA与蓝色点缀分开，Geist/Inter产品字体不能从文档壳PingFang摘要反推，精确键仅v0-dev。",
+        "en": "This local v0-builder template is neither a complete official system nor all generated styles. Separate black primary CTAs from blue accents; do not infer product Geist/Inter from the PingFang document shell. The exact key is v0-dev only."
+      },
+      "sources": [
+        "https://v0.app/docs"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "mantine",
+      "name": "Mantine Light",
+      "slugs": [
+        "mantine"
+      ],
+      "officialContext": {
+        "zh": "用于构建Web应用的可定制React组件与Hooks体系。",
+        "en": "A customizable React component and hooks library for building web applications."
+      },
+      "character": {
+        "zh": "本地浅色参考以白色表面、蓝色行动和清晰灰阶构成直接、实用的产品后台气质。",
+        "en": "The local light reference combines white surfaces, blue actions and clear gray hierarchy for a direct, practical product-console character."
+      },
+      "tasks": {
+        "zh": "设置表单、SaaS后台、数据筛选、项目管理和通用业务工作台。",
+        "en": "Settings forms, SaaS administration, data filtering, project management and general business workspaces."
+      },
+      "boundaries": {
+        "zh": "视觉令牌不能代替复杂表格、编辑器或业务交互设计；不因引用就安装Mantine或迁移项目现有组件实现。",
+        "en": "Visual tokens do not replace complex-table, editor or business-interaction design; referencing them does not install Mantine or migrate existing components."
+      },
+      "reuse": {
+        "zh": "语义表面、操作与状态区分、系统字体节奏和一致的表单间距。",
+        "en": "Borrow semantic surfaces, distinctions between actions and states, system-font rhythm and consistent form spacing."
+      },
+      "snapshotNote": {
+        "zh": "本地仅收录@mantine/core@9.6.3的部分核心浅色令牌与通用演示，不代表最新版本或完整组件行为；mantine-dark尚未补描述，不能从本条推断。",
+        "en": "Only selected core light tokens from @mantine/core@9.6.3 and a generic demo are captured, not the latest release or complete component behavior. mantine-dark is still unreviewed and is not inferred from this profile."
+      },
+      "sources": [
+        "https://mantine.dev/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "chakra-ui",
+      "name": "Chakra UI Light",
+      "slugs": [
+        "chakra-ui"
+      ],
+      "officialContext": {
+        "zh": "面向Web应用与设计系统的可定制React组件体系，强调无障碍。",
+        "en": "A customizable React component system for web applications and design systems, with an accessibility focus."
+      },
+      "character": {
+        "zh": "本地浅色参考通过中性语义表面、蓝色行动和清楚的前景层级形成克制、可组合的业务界面气质。",
+        "en": "The local light reference uses neutral semantic surfaces, blue actions and clear foreground hierarchy for a restrained, composable business-interface character."
+      },
+      "tasks": {
+        "zh": "SaaS设置、账户与权限界面、表单流程、业务工具和内部应用。",
+        "en": "SaaS settings, account and permission interfaces, form workflows, business tools and internal applications."
+      },
+      "boundaries": {
+        "zh": "无障碍定位不等于本地演示已通过项目运行时无障碍验收；复杂工作流需独立设计，不自动换成Chakra组件实现。",
+        "en": "An accessibility focus does not certify this local demo’s runtime accessibility in a project; complex workflows need separate design, without automatic migration to Chakra components."
+      },
+      "reuse": {
+        "zh": "背景/前景/边界的语义分层、状态色职责、焦点提示和可复用的尺寸节奏。",
+        "en": "Borrow semantic background/foreground/border hierarchy, state-color roles, focus cues and reusable sizing rhythm."
+      },
+      "snapshotNote": {
+        "zh": "本地仅含@chakra-ui/react@3.37.0的部分核心浅色令牌与通用演示，不是最新完整主题、recipes或交互行为；chakra-ui-dark不在本条覆盖内。",
+        "en": "This captures selected core light tokens from @chakra-ui/react@3.37.0 and a generic demo, not the latest complete theme, recipes or behavior. chakra-ui-dark is outside this profile’s scope."
+      },
+      "sources": [
+        "https://chakra-ui.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "daisyui",
+      "name": "daisyUI Light",
+      "slugs": [
+        "daisyui"
+      ],
+      "officialContext": {
+        "zh": "基于Tailwind CSS类名与主题变量的UI组件体系。",
+        "en": "A UI component library built around Tailwind CSS classes and theme variables."
+      },
+      "character": {
+        "zh": "本地浅色参考以白色分层、紫色主行动、圆角容器和明确反馈色形成轻量、亲和的工具界面。",
+        "en": "The local light reference pairs layered white surfaces, purple primary actions, rounded containers and distinct feedback colors for an approachable lightweight-tool character."
+      },
+      "tasks": {
+        "zh": "轻量Web工具、表单与账户流程、产品原型、内容入口和小型业务界面。",
+        "en": "Lightweight web tools, form/account flows, product prototypes, content entry points and small business interfaces."
+      },
+      "boundaries": {
+        "zh": "light主题不代表全部daisyUI主题，更不保证适合高密度专业控制台；引用令牌不等于选择或安装Tailwind/daisyUI依赖。",
+        "en": "The light theme does not represent every daisyUI theme or automatically fit dense professional consoles; referencing its tokens neither selects nor installs Tailwind/daisyUI dependencies."
+      },
+      "reuse": {
+        "zh": "base/content语义配对、行动与反馈色分工，以及field/selector/box的不同圆角角色。",
+        "en": "Borrow base/content semantic pairing, separate action and feedback roles, and distinct field/selector/box radius roles."
+      },
+      "snapshotNote": {
+        "zh": "本地只收录daisyui@5.7.47的部分light浅色主题令牌和通用演示，不是最新版或全部主题。实际base-100为白色，摘要浅灰可来自次级表面；daisyui-dark仍未补描述。",
+        "en": "Only selected light-theme tokens from daisyui@5.7.47 and a generic demo are captured, not the latest release or all themes. Actual base-100 is white; a light-gray summary can reflect a secondary surface. daisyui-dark remains unreviewed."
+      },
+      "sources": [
+        "https://daisyui.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "ionic",
+      "name": "Ionic iOS Light",
+      "slugs": [
+        "ionic"
+      ],
+      "officialContext": {
+        "zh": "使用HTML、CSS和JavaScript构建移动应用界面的开源工具体系。",
+        "en": "An open-source UI toolkit for building mobile application interfaces with HTML, CSS and JavaScript."
+      },
+      "character": {
+        "zh": "本地iOS浅色参考以白色内容面、浅灰分组、蓝色主行动和系统字体形成熟悉的移动工具气质。",
+        "en": "The local iOS light reference combines white content surfaces, light-gray grouping, blue primary actions and system type for a familiar mobile-utility character."
+      },
+      "tasks": {
+        "zh": "移动工具、设置列表、账户流程、轻量任务表单和以触控为主的应用界面。",
+        "en": "Mobile utilities, settings lists, account flows, lightweight task forms and touch-oriented application interfaces."
+      },
+      "boundaries": {
+        "zh": "不能把iOS参考直接当成Android/Material风格或密集桌面布局；导航手势、原生能力与运行时无障碍需另外验证，不自动安装Ionic。",
+        "en": "Do not treat the iOS reference as Android/Material styling or a dense desktop layout; navigation gestures, native capabilities and runtime accessibility need separate verification, with no automatic Ionic installation."
+      },
+      "reuse": {
+        "zh": "触控分组、工具栏/内容层级、语义反馈和就近完成任务的移动节奏。",
+        "en": "Borrow touch-oriented grouping, toolbar/content hierarchy, semantic feedback and a mobile rhythm that keeps task actions nearby."
+      },
+      "snapshotNote": {
+        "zh": "本地是@ionic/core@9.0.6部分iOS浅色令牌与通用演示；实际页面令牌为#ffffff，摘要#f4f5f8是次级浅色，不应误当主背景。未覆盖完整原生行为、Material模式或ionic-dark描述。",
+        "en": "The snapshot contains selected iOS light tokens from @ionic/core@9.0.6 and a generic demo. The actual page token is #ffffff; summary #f4f5f8 is a secondary light color, not the main background. Full native behavior, Material mode and ionic-dark descriptions are not covered."
+      },
+      "sources": [
+        "https://ionicframework.com/docs"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "weui",
+      "name": "WeUI Light",
+      "slugs": [
+        "weui"
+      ],
+      "officialContext": {
+        "zh": "微信设计团队为微信移动Web体验提供的UI体系。",
+        "en": "A UI system from the WeChat design team for WeChat-oriented mobile web experiences."
+      },
+      "character": {
+        "zh": "本地浅色参考以灰白分组背景、绿色主行动、细分隔和克制反馈形成熟悉的移动服务气质。",
+        "en": "The local light reference uses grouped gray-white backgrounds, green primary actions, subtle dividers and restrained feedback for a familiar mobile-service character."
+      },
+      "tasks": {
+        "zh": "移动服务表单、设置与信息列表、轻量内容页、操作确认和结果反馈。",
+        "en": "Mobile-service forms, settings/information lists, lightweight content pages, action confirmation and result feedback."
+      },
+      "boundaries": {
+        "zh": "本地覆盖移动Web，不等同小程序全平台规范或微信原生能力；不把绿色当作所有业务品牌，不自动换组件实现。",
+        "en": "The local snapshot covers mobile web, not the complete mini-program platform or native WeChat capabilities; green is not a mandatory brand for every service, and components are not automatically replaced."
+      },
+      "reuse": {
+        "zh": "分组列表节奏、主次行动、状态结果页和温和的分隔与反馈。",
+        "en": "Borrow grouped-list rhythm, primary/secondary action hierarchy, result states and gentle separation and feedback."
+      },
+      "snapshotNote": {
+        "zh": "本地仅含weui@2.6.26的部分核心浅色令牌与通用演示，不是当前微信完整设计系统；小程序、企业微信和暗色适配不由本条推断，weui-dark仍未补描述。",
+        "en": "Only selected core light tokens from weui@2.6.26 and a generic demo are captured, not the current complete WeChat system. Mini-program, WeCom and dark-mode adaptations are not inferred; weui-dark remains unreviewed."
+      },
+      "sources": [
+        "https://github.com/Tencent/weui"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "antd-mobile",
+      "name": "Ant Design Mobile",
+      "slugs": [
+        "antd-mobile",
+        "antd-mobile-dark"
+      ],
+      "officialContext": {
+        "zh": "用于构建移动Web应用的React UI体系。",
+        "en": "A React UI library for building mobile web applications."
+      },
+      "character": {
+        "zh": "本地参考以蓝色行动、分组内容和清楚的反馈形成实用移动气质；浅色白底与暗色深灰表面分别分层。",
+        "en": "The local reference has practical mobile character through blue actions, grouped content and clear feedback, with separately layered white light surfaces and dark-gray surfaces."
+      },
+      "tasks": {
+        "zh": "移动业务表单、账户设置、服务列表、筛选与操作确认。",
+        "en": "Mobile business forms, account settings, service lists, filtering and action confirmation."
+      },
+      "boundaries": {
+        "zh": "移动Web不等同桌面Ant Design或原生SDK；密集后台需重新组织信息，不因引用而安装或迁移组件库。",
+        "en": "Mobile web is not desktop Ant Design or a native SDK; reorganize dense administration separately, without installing or migrating components because of a reference."
+      },
+      "reuse": {
+        "zh": "触控分组、主次行动、文本层级、表单状态与就近反馈。",
+        "en": "Borrow touch-oriented grouping, primary/secondary actions, text hierarchy, form states and nearby feedback."
+      },
+      "snapshotNote": {
+        "zh": "本地仅收录antd-mobile@5.43.0的部分核心明暗令牌与通用演示；明暗主蓝及背景值分别取所选CSS，不互换，也不代表最新完整交互行为。",
+        "en": "Only selected core light/dark tokens from antd-mobile@5.43.0 and a generic demo are captured. Use the selected CSS for each theme’s blue and background values; do not swap them or infer the latest complete behavior."
+      },
+      "sources": [
+        "https://mobile.ant.design/",
+        "https://github.com/ant-design/ant-design-mobile"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "vant",
+      "name": "Vant",
+      "slugs": [
+        "vant",
+        "vant-dark"
+      ],
+      "officialContext": {
+        "zh": "面向移动Web应用的轻量可定制Vue UI体系。",
+        "en": "A lightweight, customizable Vue UI library for mobile web applications."
+      },
+      "character": {
+        "zh": "本地参考以紧凑表单、细分隔和蓝色行动组织移动任务；浅色灰白表面与暗色黑底分层容器保持同一业务节奏。",
+        "en": "The local reference organizes mobile tasks with compact forms, fine dividers and blue actions; light gray-white surfaces and dark layered containers retain a consistent task rhythm."
+      },
+      "tasks": {
+        "zh": "移动商城表单、订单与地址列表、轻量服务流程、筛选和结果反馈。",
+        "en": "Mobile commerce forms, order/address lists, lightweight service flows, filtering and result feedback."
+      },
+      "boundaries": {
+        "zh": "复杂运营桌面或专业编辑器不宜直接套移动密度；暗色弱文案须复核实际可读性，不因引用而安装Vant或迁移Vue实现。",
+        "en": "Do not directly transfer mobile density to complex desktop operations or professional editors; recheck dark-theme secondary text readability, without installing Vant or migrating Vue implementations."
+      },
+      "reuse": {
+        "zh": "小步操作、表单分组、明确状态与紧凑但可触达的移动层级。",
+        "en": "Borrow incremental actions, form grouping, distinct states and compact yet touch-reachable mobile hierarchy."
+      },
+      "snapshotNote": {
+        "zh": "本地是vant@4.10.2的选定明暗核心令牌与通用演示，不是最新完整库；浅色背景引用灰阶，暗色有独立表面值，不能只反转颜色，运行时对比度仍需单独验证。",
+        "en": "The snapshot contains selected light/dark core tokens from vant@4.10.2 and a generic demo, not the latest full library. Light backgrounds reference grays while dark surfaces have separate values; simple inversion and assumed runtime contrast are not valid substitutes."
+      },
+      "sources": [
+        "https://vant-ui.github.io/vant/",
+        "https://github.com/youzan/vant"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "tdesign-mobile",
+      "name": "TDesign Mobile",
+      "slugs": [
+        "tdesign-mobile",
+        "tdesign-mobile-dark"
+      ],
+      "officialContext": {
+        "zh": "TDesign体系中用于Vue 3移动Web应用的UI库。",
+        "en": "The TDesign UI library for Vue 3 mobile web applications."
+      },
+      "character": {
+        "zh": "本地参考以蓝色品牌行动、规则化间距和中性容器层级形成清楚的移动业务气质；浅色灰白与暗色深灰分别组织表面。",
+        "en": "The local reference has clear mobile-business character through blue brand actions, regular spacing and neutral container hierarchy, with distinct light gray-white and dark-gray surfaces."
+      },
+      "tasks": {
+        "zh": "移动业务工具、设置与资料编辑、分组列表、流程表单和状态反馈。",
+        "en": "Mobile business tools, settings/profile editing, grouped lists, workflow forms and status feedback."
+      },
+      "boundaries": {
+        "zh": "本地是移动Vue参考，不代表桌面TDesign、React实现或小程序全部规范；不因风格引用而安装或迁移技术栈。",
+        "en": "This mobile Vue reference does not represent desktop TDesign, React implementations or the full mini-program system; a style reference does not install or migrate the technology stack."
+      },
+      "reuse": {
+        "zh": "容器与正文的语义分层、品牌/状态色分工、间距档位与业务表单节奏。",
+        "en": "Borrow semantic container/text hierarchy, separate brand/state color roles, spacing steps and business-form rhythm."
+      },
+      "snapshotNote": {
+        "zh": "仅收录tdesign-mobile-vue@1.16.2的部分核心明暗令牌与通用演示；暗色使用独立灰阶与品牌色层级，以所选CSS为准，不冒充当前完整设计系统。",
+        "en": "Only selected core light/dark tokens from tdesign-mobile-vue@1.16.2 and a generic demo are captured. Dark mode uses separate gray and brand levels; rely on the selected CSS, not an assumed current complete system."
+      },
+      "sources": [
+        "https://tdesign.tencent.com/mobile-vue/",
+        "https://raw.githubusercontent.com/Tencent/tdesign-mobile-vue/develop/README.md"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "varlet",
+      "name": "Varlet",
+      "slugs": [
+        "varlet",
+        "varlet-dark"
+      ],
+      "officialContext": {
+        "zh": "基于Vue 3、借鉴Material Design并支持移动与桌面的UI体系。",
+        "en": "A Vue 3 UI library informed by Material Design, supporting mobile and desktop use."
+      },
+      "character": {
+        "zh": "本地移动参考以蓝色行动、表面/前景配对和明确反馈形成Material式工具气质；浅色白底与暗色深灰使用各自HSL语义值。",
+        "en": "The local mobile reference has Material-like utility character through blue actions, surface/foreground pairing and distinct feedback; white light surfaces and dark-gray surfaces use their own semantic HSL values."
+      },
+      "tasks": {
+        "zh": "触控工具、移动设置、资料表单、分组内容列表与明确反馈的任务流程。",
+        "en": "Touch-oriented tools, mobile settings, profile forms, grouped content lists and task flows with clear feedback."
+      },
+      "boundaries": {
+        "zh": "库支持桌面不表示这份移动快照适合所有桌面工作台；动效和无障碍需实际验证，不自动安装Varlet或迁移现有实现。",
+        "en": "Library-level desktop support does not make this mobile snapshot suitable for every desktop workspace; verify motion and accessibility in context, without automatically installing Varlet or migrating existing implementations."
+      },
+      "reuse": {
+        "zh": "表面与前景的语义配对、行动/反馈职责、触控节奏和可定制色彩层。",
+        "en": "Borrow semantic surface/foreground pairing, action/feedback roles, touch rhythm and customizable color layers."
+      },
+      "snapshotNote": {
+        "zh": "本地仅含@varlet/ui@3.20.6选定明暗令牌和通用演示；库支持MD2和MD3不等于本地收齐两套全部规范，HSL引用按所选主题解析，不猜另一主题。",
+        "en": "Only selected light/dark tokens from @varlet/ui@3.20.6 and a generic demo are captured. Support for MD2 and MD3 does not mean both full systems are locally covered; resolve HSL references for the selected theme rather than guessing another."
+      },
+      "sources": [
+        "https://varletjs.org/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "framework7",
+      "name": "Framework7 iOS",
+      "slugs": [
+        "framework7",
+        "framework7-dark"
+      ],
+      "officialContext": {
+        "zh": "使用Web技术构建具有平台风格的移动、Web与桌面应用的开源框架。",
+        "en": "An open-source framework for building mobile, web and desktop applications with platform-oriented styling using web technologies."
+      },
+      "character": {
+        "zh": "本地iOS参考以分组列表、蓝色行动和系统字体形成熟悉的移动气质；浅色灰白与暗色黑/深灰分别分层，卡片大圆角与按钮小圆角职责不同。",
+        "en": "The local iOS reference feels familiar through grouped lists, blue actions and system type; light gray-white and dark black/gray surfaces have distinct layers, while large card radii and small button radii serve different roles."
+      },
+      "tasks": {
+        "zh": "iOS风格移动工具、设置页、分组列表、账户表单与轻量内容浏览。",
+        "en": "iOS-style mobile utilities, settings, grouped lists, account forms and lightweight content browsing."
+      },
+      "boundaries": {
+        "zh": "不能把这份iOS快照当作Android/Material、桌面或原生能力保证；导航手势需运行验证，不因引用而安装Framework7或迁移框架。",
+        "en": "Do not treat this iOS snapshot as Android/Material, desktop styling or a native-capability guarantee; verify navigation gestures at runtime, without installing Framework7 or migrating frameworks because of a reference."
+      },
+      "reuse": {
+        "zh": "移动分组、工具栏与内容分层、列表辅助信息，以及按角色区分圆角。",
+        "en": "Borrow mobile grouping, toolbar/content hierarchy, secondary list information and role-specific radius choices."
+      },
+      "snapshotNote": {
+        "zh": "本地仅收录framework7@9.2.0的部分iOS明暗令牌与通用演示，不代表最新平台样式或完整交互；卡片24px与按钮4px来自不同角色，不能合并成统一圆角。",
+        "en": "Only selected iOS light/dark tokens from framework7@9.2.0 and a generic demo are captured, not the latest platform styling or full behavior. Card 24px and button 4px values have different roles and are not one universal radius."
+      },
+      "sources": [
+        "https://framework7.io/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "arco-mobile",
+      "name": "Arco Design Mobile",
+      "slugs": [
+        "arco-mobile",
+        "arco-mobile-dark"
+      ],
+      "officialContext": {
+        "zh": "基于Arco Design的React移动UI体系。",
+        "en": "A React mobile UI library based on Arco Design."
+      },
+      "character": {
+        "zh": "本地参考以蓝色行动、清楚文本层级和细分隔形成利落的移动业务气质；浅色白面与暗色深灰容器各有状态层级。",
+        "en": "The local reference has crisp mobile-business character through blue actions, clear text hierarchy and fine dividers, with separate light-white and dark-gray container/state layers."
+      },
+      "tasks": {
+        "zh": "移动业务表单、账户资料、服务列表、筛选面板和提交结果反馈。",
+        "en": "Mobile business forms, account/profile pages, service lists, filter panels and submission-result feedback."
+      },
+      "boundaries": {
+        "zh": "移动React参考不能替代桌面Arco体系或原生SDK规范；复杂后台需重排密度，不因引用而安装或迁移组件库。",
+        "en": "A mobile React reference does not replace desktop Arco or native SDK specifications; rework dense administration separately, without installing or migrating component libraries."
+      },
+      "reuse": {
+        "zh": "正文/次级信息层级、卡片与页面区分、主行动与警示反馈的职责。",
+        "en": "Borrow primary/secondary text hierarchy, card/page distinction and separate primary-action and warning-feedback roles."
+      },
+      "snapshotNote": {
+        "zh": "本地仅含@arco-design/mobile-react@2.39.1的部分明暗令牌与通用演示；两个主题分别取已收录值，不推断桌面、Vue或小程序变体，也不是当前完整规范。",
+        "en": "Only selected light/dark tokens from @arco-design/mobile-react@2.39.1 and a generic demo are captured. Use each captured theme’s values without inferring desktop, Vue or mini-program variants or a current complete specification."
+      },
+      "sources": [
+        "https://arco.design/mobile/react",
+        "https://github.com/arco-design/arco-design-mobile"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "heroui",
+      "name": "HeroUI",
+      "slugs": [
+        "heroui",
+        "heroui-dark"
+      ],
+      "officialContext": {
+        "zh": "用于构建可定制产品界面的开源UI体系，包含React Web库。",
+        "en": "An open-source UI ecosystem for customizable product interfaces, including a React web library."
+      },
+      "character": {
+        "zh": "本地参考以圆角内容层、蓝色主行动与清楚前景配对形成亲和的产品工具气质；浅色白灰与暗色黑/灰表面分别配对。",
+        "en": "The local reference has approachable product-tool character through rounded content layers, blue primary actions and clear foreground pairing, with distinct light white/gray and dark black/gray surfaces."
+      },
+      "tasks": {
+        "zh": "产品后台、账户设置、卡片式内容管理、SaaS工具和轻量业务面板。",
+        "en": "Product administration, account settings, card-based content management, SaaS tools and lightweight business panels."
+      },
+      "boundaries": {
+        "zh": "圆润气质不意味着密集专业工作台也应增大所有圆角；需保留项目品牌与密度，不自动安装HeroUI或替换现有组件。",
+        "en": "An approachable character does not mean increasing every radius in dense professional workspaces; retain project brand and density without automatically installing HeroUI or replacing existing components."
+      },
+      "reuse": {
+        "zh": "内容层与前景配对、圆角角色、主行动/焦点提示和卡片组织。",
+        "en": "Borrow content/foreground pairing, radius roles, primary-action/focus cues and card organization."
+      },
+      "snapshotNote": {
+        "zh": "本地是@heroui/theme@2.4.26的v2部分核心明暗令牌与通用演示，不是官网当前v3体系或React Native规范；按所选CSS取值，不能套用新版API或主题结构。",
+        "en": "This captures selected v2 core light/dark tokens from @heroui/theme@2.4.26 and a generic demo, not the website’s current v3 system or React Native specification. Use selected CSS without assuming newer APIs or theme structure."
+      },
+      "sources": [
+        "https://www.heroui.com/"
+      ],
+      "checkedAt": "2026-11-05"
+    },
+    {
+      "id": "patternfly",
+      "name": "PatternFly",
+      "slugs": [
+        "patternfly",
+        "patternfly-dark"
+      ],
+      "officialContext": {
+        "zh": "面向企业应用的开源设计系统，提供设计指导、模式与实现资源。",
+        "en": "An open-source design system for enterprise applications, offering design guidance, patterns and implementation resources."
+      },
+      "character": {
+        "zh": "本地参考以语义表面、链接行动和密集信息分组形成稳健企业控制台气质；浅色白灰与暗色深灰令牌链分别组织层级。",
+        "en": "The local reference has robust enterprise-console character through semantic surfaces, link actions and dense information grouping, with separate token chains for light white/gray and dark-gray hierarchy."
+      },
+      "tasks": {
+        "zh": "企业控制台、资源管理、运营工作台、配置表单、状态列表与多步骤任务。",
+        "en": "Enterprise consoles, resource management, operations workspaces, configuration forms, status lists and multistep tasks."
+      },
+      "boundaries": {
+        "zh": "企业定位不等于任何密集数据页都能直接套用，也不表示已验证项目无障碍；品牌宣传页需另定内容策略，不自动安装或迁移PatternFly。",
+        "en": "Enterprise positioning does not make it a ready-made answer for every dense data page or certify project accessibility; marketing pages need their own content strategy, with no automatic PatternFly installation or migration."
+      },
+      "reuse": {
+        "zh": "语义令牌链、信息分组、状态严重度、导航与任务层级的协作。",
+        "en": "Borrow semantic token chains, information grouping, status severity and coordination between navigation and task hierarchy."
+      },
+      "snapshotNote": {
+        "zh": "本地仅含@patternfly/patternfly@6.6.1的部分核心明暗令牌和通用演示，不代表最新完整React组件、图表或交互模式；暗色经独立dark令牌链取值，不是简单反色。",
+        "en": "Only selected core light/dark tokens from @patternfly/patternfly@6.6.1 and a generic demo are captured, not the latest complete React components, charts or interaction patterns. Dark mode follows a separate dark token chain, not simple color inversion."
+      },
+      "sources": [
+        "https://www.patternfly.org/about-us/"
+      ],
+      "checkedAt": "2026-11-05"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+/* Shared expert cards for the legacy collaboration tree and Bot workflow drafts. */
+.tm-lib { flex: none; width: 188px; display: flex; flex-direction: column; gap: var(--sp-4); min-height: 0; overflow: auto; padding: var(--sp-6) var(--sp-5); border-right: 1px solid var(--glass-border-strong); background: var(--lift-1); }
+.tm-lib-h { display: flex; align-items: center; gap: var(--sp-3); color: var(--t-1); font-weight: var(--fw-medium); }
+.tm-info { display: inline-flex; color: var(--t-3); cursor: help; border-radius: var(--radius-xs); }
+.tm-info:hover, .tm-info:focus-visible { color: var(--t-1); }
+.tm-info:focus-visible { background-image: var(--focus-fill); }
+.tm-lib-list { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.ui-card.tm-lib-card { cursor: grab; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-5); }
+.ui-card.tm-lib-card:focus-visible { background-image: var(--focus-fill); }
+.tm-lib-top { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; color: var(--t-1); }
+/* 头像 + 岗位名 + 紧跟着的「默认用哪家」小图标（没指定哪家就没有）+ 插件标签。名字不撑满：图标要紧跟在名字后面，标签靠右 */
+.tm-lib-top b { flex: 0 1 auto; min-width: 0; font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-lib-top > svg:not(.role-face) { flex: none; color: var(--t-3); }
+.tm-lib-top .tm-lib-from { margin-left: auto; }
+.ui-chip.tm-lib-from { flex: none; }
+
+.tm-lib-card[data-role-picker] { padding: 0; }
+.tm-lib-card[data-role-picker] button { width: 100%; box-sizing: border-box; padding: var(--sp-3); border: 0; border-radius: inherit; color: inherit; background: transparent; font: inherit; text-align: start; cursor: grab; }
+.tm-lib-card[data-role-picker] button:hover { background: var(--lift-2); }
+.tm-lib-card[data-role-picker] button:focus-visible { background-image: var(--focus-fill); }
+.tm-lib-card[data-role-picker][aria-disabled=true] { opacity: var(--op-disabled); cursor: not-allowed; }
+.tm-lib-card[data-role-picker] button[aria-disabled=true] { cursor: not-allowed; }

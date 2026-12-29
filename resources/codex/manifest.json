@@ -1,0 +1,40 @@
+{
+  "_": "Codex CLI（OpenAI，Apache-2.0）随包分发的原生平台包。版本钉死在这里，升级是一次显式改这份文件 + 跑回归集的动作。二进制不入库（解包后每平台约 300–450MB），由 scripts/fetch-codex.mjs 按这份清单从 npm 官方仓库下载、校 SRI（sha512）后只取 vendor/<triple>/ 并去掉 codex-resources/voice（GStreamer 等 LGPL 库，Eas-Term 用不到语音，去掉也不增加许可义务）。登录由用户自己走 Codex 官方流程，Eas-Term 不收集、不保存、不中转 ChatGPT 凭证。",
+  "version": "0.162.1",
+  "package": "@openai/codex",
+  "exclude": [
+    "codex-resources/voice"
+  ],
+  "assets": {
+    "mac-arm64": {
+      "triple": "aarch64-apple-darwin",
+      "bin": "bin/codex",
+      "tarball": "https://registry.npmjs.org/@openai/codex/-/codex-0.162.1-darwin-arm64.tgz",
+      "integrity": "sha512-YVXpg57itBuQxjofay3KDF5UbnZF4Y1ZmNFzUCz0ZQiQN+DndxOjN5V87rnXvPaC4qCPO2El74DzewoBP8JyPQ=="
+    },
+    "mac-x64": {
+      "triple": "x86_64-apple-darwin",
+      "bin": "bin/codex",
+      "tarball": "https://registry.npmjs.org/@openai/codex/-/codex-0.162.1-darwin-x64.tgz",
+      "integrity": "sha512-0/WHRhbUnM1wAjfyCO54Q8s4vQRxLVBbqW6XuQf7rZTEMTYPKRIQU9aPeRgjG653ZCSjtBrslWQ+G9urY9CksQ=="
+    },
+    "win-x64": {
+      "triple": "x86_64-pc-windows-msvc",
+      "bin": "bin/codex.exe",
+      "tarball": "https://registry.npmjs.org/@openai/codex/-/codex-0.162.1-win32-x64.tgz",
+      "integrity": "sha512-dfl4MhHuEi0ARKyNmrTxk+RQmsWNCQAoVLUtrYq+yrW1C8P2sg5ziwgHUUACHjYLKuACV7ARH5Nq5pnCz3GlaQ=="
+    }
+  },
+  "notices": [
+    {
+      "file": "LICENSE",
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.162.1/LICENSE"
+    },
+    {
+      "file": "NOTICE",
+      "sha256": "9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.162.1/NOTICE"
+    }
+  ]
+}

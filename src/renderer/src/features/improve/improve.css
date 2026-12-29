@@ -1,0 +1,15 @@
+/* 改进计划的同意说明（ImproveDetails.tsx / ImproveAsk.tsx）。两颗按钮等宽并排：拒绝不缩小、不变灰、不进二级 */
+.improve-more { display: flex; flex-direction: column; align-items: flex-start; font-size: var(--fs-md); line-height: var(--lh-body); color: var(--t-2); }
+.improve-more > .motion-disclosure { align-self: stretch; }
+.improve-more-tg { display: inline-flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border: 0; background: none; font: inherit; font-weight: var(--fw-medium); color: var(--t-1); cursor: pointer; }
+.improve-more-tg svg { color: var(--t-3); transition: transform var(--dur-fast) var(--ease-out); }
+.improve-more-tg[aria-expanded='true'] svg { transform: rotate(90deg); }
+.improve-more-tg:focus-visible, .improve-link:focus-visible { outline: none; background-image: var(--focus-fill); border-radius: var(--radius-xs); }
+.improve-list { display: flex; flex-direction: column; gap: var(--sp-4); margin: var(--sp-3) 0 0; list-style: none; }
+.improve-list li { display: flex; gap: var(--sp-4); color: var(--t-1); }
+.improve-list svg { flex: none; margin-top: var(--sp-1); color: var(--t-3); }
+.improve-fine { margin: var(--sp-4) 0 0; }
+.improve-link { padding: 0; border: 0; background: none; font: inherit; color: var(--t-1); text-decoration: underline; text-underline-offset: var(--sp-1); cursor: pointer; }
+.improve-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.cliupd-notice .improve-lead { margin: var(--sp-4) 0 var(--sp-3); font-size: var(--fs-md); line-height: var(--lh-body); color: var(--t-2); }
+.cliupd-notice .improve-pair { margin-top: var(--sp-6); }

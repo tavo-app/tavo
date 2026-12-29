@@ -1,0 +1,101 @@
+/* 设置 › 运行与资源。视觉稿 docs/prototype/2026-09-14-runtime-center.html 提案 02。
+   只用 base.css 令牌；分区折叠、卡片、芯片、弹出面板。
+   `rs-pulse` 这条 keyframes 定义在 workspace.css（标题栏 TitlebarAlert 也用，设置没打开过时本文件未加载）。 */
+.rs-page { display: flex; flex-direction: column; }
+.rs-modebar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: var(--fs-sm); color: var(--t-3); }
+.rs-page > .rs-modebar + .rs-modebar { margin-top: 10px; }
+/* 本机档位一行下面的一句提示（导出成功 / 失败、改档失败），PerfTierRow.tsx */
+.rs-tier-note { margin: var(--sp-3) 0 0; font-size: var(--fs-xs); color: var(--t-3); display: flex; align-items: center; gap: var(--sp-2); }
+.rs-page > .rs-tier-note + .rs-modebar { margin-top: 10px; }
+/* 顶部「后台闲置整理内存」的勾选框：框与字之间留出间距，不贴在一起 */
+.rs-modebar label { display: inline-flex; align-items: center; gap: 6px; color: var(--t-2); cursor: pointer; }
+.rs-modebar label input[type='checkbox'] { margin: 0; }
+.rs-dim { color: var(--t-3); }
+/* 留着的工作副本（WorkingCopiesRow.tsx）：可能有几十份，自己滚，不把下面的读数顶走 */
+.rs-copies { margin-top: var(--sp-3); }
+.rs-copies-list { max-height: 300px; overflow-y: auto; }
+/* 分段选择 2026-11-19 起走共享的 .ui-seg（ui-controls.css）；.rs-seg 只剩本页的版式钩子与档位后面那个小百分比。 */
+.rs-seg small { font-size: var(--fs-2xs); opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+/* 长说明的点开面板（「怎么定的」「包含什么」）：内容十几行，不进「?」的悬停浮层（15d「说明多长算长」），所以保留原生 details。
+   设置页别处不许再用 details（check-settings-contract 拦），这里是登记的例外。 */
+.rs-note { position: relative; font-size: var(--fs-xs); color: var(--t-3); }
+.rs-note-right { margin-left: auto; }
+.rs-note summary { cursor: pointer; list-style: none; user-select: none; }
+.rs-note summary::-webkit-details-marker { display: none; }
+.rs-note summary:hover { color: var(--t-2); }
+.rs-note p { margin: 6px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--glass-3); backdrop-filter: var(--blur); border: 1px solid var(--glass-border-strong); color: var(--t-3); font-size: var(--fs-xs); line-height: var(--lh-loose); position: absolute; right: 0; top: 100%; width: min(460px, 70vw); z-index: 3; box-shadow: var(--shadow-lg); }
+.rs-kpis { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.rs-tile { padding: 12px 12px; border-radius: var(--radius-md); background: var(--lift-1); }
+.rs-lab { font-size: var(--fs-xs); color: var(--t-3); display: flex; justify-content: space-between; align-items: baseline; }
+.rs-lab em { font-style: normal; font-size: var(--fs-2xs); }
+/* 读数块标签前的 12px 图标（2026-11-02 设置页图标第二批）：认「哪一项」，颜色跟标签走 */
+.rs-lab-t { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.rs-val { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: -.2px; color: var(--t-1); line-height: var(--lh-tight); margin-top: 2px; }
+.rs-val small { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--t-3); margin-left: 6px; letter-spacing: 0; }
+.rs-val.warn { color: var(--sem-warn); }
+.rs-meter { position: relative; height: 4px; border-radius: var(--radius-xs); background: var(--lift-2); margin-top: 10px; }
+.rs-meter i { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--accent); transition: width var(--dur-slow); }
+.rs-meter.warn i { background: var(--sem-warn); }
+.rs-meter.danger i { background: var(--sem-danger); }
+.rs-meter b { position: absolute; top: -4px; width: 1px; height: 12px; background: var(--t-2); }
+.rs-meter b::after { content: attr(data-l); position: absolute; top: 13px; left: -10px; font-size: var(--fs-2xs); font-weight: var(--fw-regular); color: var(--t-3); white-space: nowrap; }
+.rs-kpi-note { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--fs-xs); color: var(--t-3); }
+.rs-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sem-ok); box-shadow: 0 0 0 3px rgba(var(--sem-ok-rgb), .15); }
+.rs-tools { display: flex; align-items: center; gap: 8px; margin: 16px 0 2px; }
+.rs-tools select, .rs-modebar select { height: 28px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--stroke-input); background: var(--lift-1); font: inherit; font-size: var(--fs-sm); color: var(--t-1); max-width: 260px; }
+.rs-tools .rs-seg { margin-left: auto; }
+.rs-sec { margin-top: 16px; position: relative; }
+.rs-sec-hd { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; padding: 0 2px; }
+.rs-sec-hd h4 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+.rs-tg { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); cursor: pointer; }
+.rs-tg svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--t-3); transition: transform var(--dur-fast); }
+.rs-tg[aria-expanded='true'] svg { transform: rotate(90deg); }
+.rs-n { font-size: var(--fs-xs); color: var(--t-3); padding: 2px 6px; border-radius: var(--radius-xs); background: var(--lift-1); font-variant-numeric: tabular-nums; }
+.rs-sec-hd .rs-note { margin-left: auto; }
+.rs-list { border-radius: var(--radius-md); background: var(--lift-1); overflow: hidden; }
+.rs-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 44px; }
+.rs-row + .rs-row { border-top: 1px solid var(--glass-border); }
+.rs-row-main { flex: 1; min-width: 0; }
+.rs-row-name { font-size: var(--fs-md); color: var(--t-1); display: flex; align-items: center; gap: 8px; }
+.rs-row-name > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-row-meta { font-size: var(--fs-xs); color: var(--t-3); margin-top: 1px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.rs-row-recent { min-height: 38px; }
+.rs-st { display: inline-flex; align-items: center; gap: 6px; }
+.rs-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--t-3); }
+.rs-st.ok::before { background: var(--sem-ok); }
+.rs-st.warn::before { background: var(--sem-warn); }
+.rs-st.bad::before { background: var(--sem-danger); }
+.rs-st.off::before { opacity: .6; }
+.rs-st.pulse::before { animation: rs-pulse 1.6s ease-in-out infinite; }
+.rs-pill { font-size: var(--fs-2xs); padding: 0 6px; height: 16px; line-height: 16px; border-radius: var(--radius-xs); background: var(--lift-2); color: var(--t-2); white-space: nowrap; }
+.rs-empty { padding: 20px 12px; text-align: center; color: var(--t-3); font-size: var(--fs-sm); border-radius: var(--radius-md); background: var(--lift-1); }
+.rs-sum { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: var(--lift-1); font: inherit; font-size: var(--fs-xs); color: var(--t-2); cursor: pointer; align-items: center; text-align: left; }
+.rs-sum:hover { background: var(--lift-2); }
+.rs-k { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.rs-k b { font-weight: var(--fw-medium); color: var(--t-1); }
+.rs-att { margin-left: auto; color: var(--sem-warn); }
+.rs-more { margin-left: auto; color: var(--t-3); }
+.rs-att + .rs-more { margin-left: 0; }
+.rs-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rs-card { padding: 10px 12px 12px; border-radius: var(--radius-md); background: var(--lift-1); min-width: 0; }
+.rs-card-hd { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--t-2); }
+.rs-card-hd > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-card-hd .rs-n { margin-left: auto; font-weight: var(--fw-regular); }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-chip { height: 24px; padding: 0 8px 0 8px; border: 0; border-radius: var(--radius-sm); background: var(--lift-2); color: var(--t-1); display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-xs); max-width: 100%; cursor: pointer; }
+.rs-chip svg, .rs-pop-t svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; flex: none; }
+.rs-chip em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-chip .rs-st::before { width: 5px; height: 5px; }
+.rs-chip:hover { background: var(--lift-3); }
+.rs-chip[aria-expanded='true'] { background: var(--sel-bg); color: var(--sel-fg); }
+/* 设置弹窗 .cset-overlay 是 1200，面板要压过它 */
+.rs-pop { position: fixed; z-index: 1300; width: 250px; padding: 12px 12px 10px; border-radius: var(--radius-md); background: var(--glass-3); backdrop-filter: var(--blur); border: 1px solid var(--glass-border-strong); box-shadow: var(--glass-highlight), var(--shadow-lg); color: var(--fg); }
+.rs-pop-t { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); display: flex; align-items: center; gap: 6px; }
+.rs-pop-m { font-size: var(--fs-xs); color: var(--t-3); margin-top: 4px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rs-pop-a { display: flex; gap: 6px; margin-top: 10px; }
+.rs-pop-a .cset-btn { flex: 1; }
+.rs-pop-hint { font-size: var(--fs-xs); color: var(--t-3); margin-top: 6px; }
+.rs-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--glass-border); font-size: var(--fs-xs); color: var(--t-3); display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 720px) { .rs-kpis { grid-template-columns: 1fr 1fr; } .rs-cards { grid-template-columns: 1fr; } .rs-tools { flex-wrap: wrap; } }
+
+@media (prefers-reduced-motion: reduce) { .rs-st.pulse::before { animation: none; } }

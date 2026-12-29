@@ -1,0 +1,196 @@
+
+.chat-card {
+  --card-rim: linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 48%, var(--card-rim-c));
+  --card-surface: var(--card-base);
+  container: chat-card / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background:
+    var(--card-tint) padding-box,
+    linear-gradient(var(--card-surface), var(--card-surface)) padding-box,
+    var(--card-rim) border-box;
+  box-shadow: var(--card-sheen), var(--card-shadow);
+  color: var(--t-2);
+  font-size: var(--ac-fs-md);
+  line-height: var(--lh-body);
+}
+/* 语义色调：配方必须声明在卡片元素上 —— var() 在声明处替换，写在 :root 会被烤成同一种颜色（15 号图纸 ⑤ 那条坑） */
+.chat-card[data-tone] {
+  --card-rim: linear-gradient(145deg, rgba(var(--card-tone-rgb), var(--card-tone-a)), rgba(var(--card-tone-rgb), var(--card-tone-b)) 42%, var(--card-rim-c));
+}
+.chat-card[data-tone='warn'] { --card-tone-rgb: var(--sem-orange-rgb); }
+.chat-card[data-tone='caution'] { --card-tone-rgb: var(--sem-warn-rgb); }
+.chat-card[data-tone='danger'] { --card-tone-rgb: var(--sem-danger-rgb); }
+.chat-card[data-tone='run'] { --card-tone-rgb: var(--sem-run-rgb); }
+.chat-card[data-tone='ok'] { --card-tone-rgb: var(--sem-ok-rgb); }
+/* 安静档：工具调用组。它是伴奏不是主旋律 —— 无投影、发丝线只取淡的两段 */
+.chat-card.is-quiet {
+  --card-rim: linear-gradient(145deg, var(--card-rim-b), var(--card-rim-c));
+  box-shadow: none;
+}
+:root[data-theme='light'] .chat-card.is-quiet { --card-tint: linear-gradient(transparent, transparent); }
+.chat-card.is-compact { border-radius: var(--radius-card-compact); }
+/* 浮层档：停靠清单、清单详情弹窗。仍不模糊，只换更实的底 + 浮层投影 */
+.chat-card.is-float {
+  --card-surface: var(--card-float-base);
+  box-shadow: var(--card-sheen), var(--card-float-shadow);
+}
+
+/* ── 卡内结构：眉标 → 标题 → 正文 → 行动（4px 节奏）── */
+.chat-card-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.chat-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 20px; }
+.chat-card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-tight);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--t-2);
+}
+.chat-card-eyebrow > svg { flex: none; }
+.chat-card[data-tone] .chat-card-eyebrow > svg { color: rgb(var(--card-tone-rgb)); }
+.chat-card-eyebrow-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-card-title { margin: 0; font-size: var(--ac-fs-md); line-height: var(--lh-snug); font-weight: var(--fw-semibold); color: var(--t-1); overflow-wrap: anywhere; }
+.chat-card-title.is-mono { font: 600 calc(12.5px * var(--ac-fs))/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.chat-card-text { margin: 0; color: var(--t-2); overflow-wrap: anywhere; }
+.chat-card-foot { margin: 0; font-size: var(--ac-fs-sm); color: var(--card-t-weak); overflow-wrap: anywhere; }
+
+/* 状态点胶囊：颜色只在那颗点上 */
+.chat-card-status {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 8px 0 8px;
+  border-radius: 999px;
+  background: var(--card-pill);
+  color: var(--t-2);
+  font-size: var(--ac-fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+.chat-card-status > i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: rgb(var(--card-status-rgb, var(--sem-run-rgb))); }
+.chat-card-status[data-status='warn'] { --card-status-rgb: var(--sem-orange-rgb); }
+.chat-card-status[data-status='caution'] { --card-status-rgb: var(--sem-warn-rgb); }
+.chat-card-status[data-status='danger'] { --card-status-rgb: var(--sem-danger-rgb); }
+.chat-card-status[data-status='run'] { --card-status-rgb: var(--sem-run-rgb); }
+.chat-card-status[data-status='ok'] { --card-status-rgb: var(--sem-ok-rgb); }
+.chat-card-status[data-status='hollow'] > i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--t-2); }
+/* 「进行中」的点呼吸：只动 opacity（check-animations 的闸），减少动效时停 */
+.chat-card-status[data-status='run'] > i { animation: chat-card-breathe 1.6s ease-in-out infinite; }
+@keyframes chat-card-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* 键值：默认堆叠（360–519）；≥520 两列 */
+.chat-card-kv { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.chat-card-kv > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chat-card-kv dt { font-size: var(--ac-fs-xs); line-height: var(--lh-snug); color: var(--t-2); }
+.chat-card-kv dd { margin: 0; min-width: 0; font-size: var(--ac-fs-sm); line-height: var(--lh-snug); color: var(--t-1); overflow-wrap: anywhere; }
+.chat-card-kv dd.is-mono { font: calc(11.5px * var(--ac-fs))/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* 卡内子表面：代码块、原始报错 */
+.chat-card-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--card-sub);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  font: calc(11px * var(--ac-fs))/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--t-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+}
+
+/* 卡内展开：复用 ui/motion/MotionDisclosure（grid-template-rows 0fr→1fr，已登记的例外）。
+   打开换成减速曲线 0.28s；收起仍走它自己的 180ms —— 它在 180ms 后卸载内容，收起动画不能比它长 */
+.chat-card .motion-disclosure[data-open='true'] {
+  transition: grid-template-rows var(--dur-slow) var(--ease-out, cubic-bezier(0.32, 0.72, 0, 1)), opacity var(--dur-med) ease;
+}
+/* 卡片是 flex 列（gap = --card-gap）时，收起的披露区不该留一道空 gap：把 gap 收进它自己的内容里，随 0fr 一起折掉 */
+.chat-card > .motion-disclosure { margin-top: calc(-1 * var(--card-gap, 12px)); }
+.chat-card > .motion-disclosure > .motion-disclosure-inner > :first-child { margin-top: var(--card-gap, 12px); }
+.chat-card-chevron { flex: none; transition: transform var(--dur-med) var(--ease-out, cubic-bezier(0.32, 0.72, 0, 1)); }
+[aria-expanded='true'] > .chat-card-chevron { transform: rotate(180deg); }
+
+.chat-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.chat-card-grow { flex: 1 1 auto; }
+.chat-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--ac-fs-md);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    filter var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+.chat-card-btn > svg { flex: none; }
+.chat-card-btn-label { overflow: hidden; text-overflow: ellipsis; }
+/* 主要：实心卡片强调色 + CTA 同形渐变（15 号图纸 §五，按比例收弱）+ 内高光。前景必须成对用 --card-on-accent */
+.chat-card-btn.is-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03) 46%, rgba(0, 0, 0, 0.1)), var(--card-accent);
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--card-on-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.chat-card-btn.is-primary:hover:not(:disabled) { filter: brightness(1.07); }
+.chat-card-btn.is-secondary { background: var(--lift-2); color: var(--t-1); box-shadow: inset 0 0 0 1px var(--glass-border-strong); }
+.chat-card-btn.is-secondary:hover:not(:disabled) { background: var(--lift-3); }
+.chat-card-btn.is-secondary.is-danger { color: var(--sem-danger); }
+.chat-card-btn.is-ghost { background: transparent; color: var(--t-2); }
+.chat-card-btn.is-ghost:hover:not(:disabled) { background: var(--lift-2); color: var(--t-1); }
+.chat-card-btn:active:not(:disabled) { transform: scale(var(--press-lg)); }
+.chat-card-btn:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.chat-card-btn.is-sm { height: 24px; padding: 0 10px; font-size: var(--ac-fs-sm); }
+.chat-card-btn.is-icon { width: 28px; padding: 0; }
+.chat-card-btn.is-sm.is-icon { width: 24px; }
+.chat-card-btn:focus-visible { background-image: var(--focus-fill); }
+
+@container chat-card (max-width: 359.98px) {
+  .chat-card-eyebrow-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .chat-card-btn[data-shrink] { width: 28px; padding: 0; }
+  .chat-card-btn[data-shrink] .chat-card-btn-label,
+  .chat-card-btn[data-shrink] .chat-card-chevron { display: none; }
+  .chat-card-actions > .chat-card-btn.is-primary:not(.is-sm),
+  .chat-card-actions > .chat-card-btn.is-secondary:not([data-shrink]):not(.is-icon):not(.is-sm) { flex: 1 1 auto; }
+}
+/* 宽档（卡宽 ≥ 520）：键值两列 */
+@container chat-card (min-width: 520px) {
+  .chat-card-kv > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; column-gap: 12px; }
+}
+
+/* 新出现的审批卡淡入一下（只这一张：历史里的卡一次挂几十张，全都淡入就是「对话一直在动」） */
+@keyframes chat-card-enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-card-btn,
+  .chat-card-chevron,
+  .chat-card .motion-disclosure,
+  .chat-card .motion-disclosure[data-open='true'] { transition: none; }
+  .chat-card-btn:active:not(:disabled) { transform: none; }
+  .chat-card-status > i,
+  .chat-card-status[data-status='run'] > i { animation: none; }
+}

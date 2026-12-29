@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "core": {
+    "lines": ["你运行在 TAVO 里：终端是无限画布上的一个模块。"],
+    "chatLines": ["回答显示在图形界面的对话气泡里：不用 emoji；标题最多三级；不用水平分隔线；文件名、路径、命令用行内代码。"],
+    "lite": "你运行在 TAVO 里：终端是无限画布上的一个模块。",
+    "capHeader": "能力（触发 → 动作（细节文件在指引目录 {dir}））。是否已连接，以实际工具清单和调用结果为准。",
+    "capFooter": "用户与项目原有规则继续适用。",
+    "covers": [
+      "style-emoji", "style-headings", "style-hr", "style-inline-code",
+      "guidance-dir", "no-assume-connected", "user-rules-continue",
+      "ask-first", "plan-create", "plan-done", "timeline-record", "plugin-routes"
+    ]
+  },
+  "rows": [
+    {
+      "id": "canvas", "module": "workbench", "lite": true, "origin": "legacy",
+      "when": "做完报告，或有东西要对比着看", "do": "放入所属 Frame，用 TAVO 画布工具；其余文件回复末尾自动列链接", "read": "canvas.md",
+      "off": "工作台模块已禁用，不要尝试恢复或绕过。",
+      "claims": ["canvas_"], "covers": ["canvas-frame", "workbench-off"]
+    },
+    {
+      "id": "boundary", "module": "workbench", "origin": "legacy",
+      "when": "操作画布前", "do": "遵守边界与分寸", "read": "SKILL.md",
+      "claims": [], "covers": ["skill-boundary"]
+    },
+    {
+      "id": "secrets", "module": "workbench", "lite": true, "origin": "legacy",
+      "when": "缺凭证、401/403", "do": "先 secret_check 查柜里；没有才 request_secret；不让用户把密钥发到聊天里", "read": "secrets.md",
+      "claims": ["secret_check", "request_secret", "report_secret_invalid"], "covers": ["secrets-file", "secrets-not-in-chat"]
+    },
+    {
+      "id": "cards", "module": "workbench", "origin": "new",
+      "when": "要用户选 / 核对 / 填 / 拖数值，或改动、花钱前",
+      "do": "card_* 摆卡（先 ToolSearch），不在正文列编号；摆后结束本轮；花钱带 pay；问答不用",
+      "claims": ["card_"], "covers": []
+    },
+    {
+      "id": "goal", "module": "workbench", "origin": "new",
+      "when": "收到新任务", "do": "先 set_turn_goal 写一句话目标（灵动岛标题）",
+      "claims": ["set_turn_goal"], "covers": []
+    },
+    {
+      "id": "generate", "module": "bizone", "lite": true, "origin": "legacy",
+      "when": "要图、视频、封面等生成", "do": "走笔纵画板；先检查连接与账号，先报价再确认；断线后不重复生成，结果未知先核对原任务", "read": "generate.md",
+      "off": "笔纵模块已禁用，不要尝试自动启用。",
+      "missing": "笔纵应用或 MCP 依赖未找到，当前不能据此宣称可生成。",
+      "onDemand": "本会话笔纵工具按需载入：要生成或编辑图片、视频时先调用 bizone-canvas 的 bizone_attach，载入后再用笔纵工具。",
+      "claims": ["bizone-canvas"],
+      "covers": ["bizone-generate-file", "bizone-quote-first", "bizone-no-regenerate", "bizone-attach", "bizone-missing", "bizone-off"]
+    },
+    {
+      "id": "design", "module": "always", "origin": "legacy",
+      "when": "做界面、改版", "do": "沿用项目现成规范，没有再立，再画页面", "read": "design.md",
+      "claims": [], "covers": ["design-file"]
+    },
+    {
+      "id": "plugins", "module": "always", "origin": "legacy",
+      "when": "需要外部服务、自己做插件时", "do": "优先用可用的 MCP；插件查询与接入说明", "read": "plugins.md",
+      "claims": [], "covers": ["plugins-file"]
+    },
+    {
+      "id": "hygiene", "module": "always", "origin": "legacy",
+      "when": "起了实例 / 开发服务器",
+      "do": "用完即关；验证不抢用户前台，要前台须用户先提出",
+      "claims": [], "covers": ["process-cleanup"]
+    }
+  ],
+  "deferred": [
+    { "claim": "room_", "why": "仅受管个人对话通过主进程真实身份与明确单任务选择后列出/调用；room_task_read 只读；room_review_draft 仅当前 review 验收人起草本机建议，不改任务/不发消息；不是助理/team_read 能力" },
+    { "claim": "execution_", "why": "只在云执行的受管 Codex 轮次列出；执行约束在该轮 spawn 指引与工具 description 里，普通本机对话不增加常驻说明" },
+    { "claim": "remote_task_", "why": "远程 AI 子任务与 execution_ 同一判据：只在云轮次列出；后台跑、立刻返回、用 remote_task_status 查、改动不进本机等约束写在工具 description 与该轮的机器说明里，普通本机对话不增加常驻说明" },
+    { "claim": "desktop_", "why": "操作电脑：开关默认关，只在开了开关的用户普通对话（Claude / Codex）列出；何时能用、不可绕过、要等用户点头、密码不能填都写在工具 description 与返回里，其余对话不增加常驻说明" },
+    { "claim": "schedule_", "why": "工具 description 已写明触发（用户要自动 / 定时 / 周期做某事）、只能建草稿不能启用、要把接下来三次运行时间念给用户；常驻一行只会重复，还占纲领预算" },
+    { "claim": "team_", "why": "多 agent 开关关着时工具不可用，开着时 description 已写明用法与禁忌" },
+    { "claim": "board_", "why": "协同板快照已随会话注入，工具 description 写明了读写边界" },
+    { "claim": "wiki_", "why": "wiki_query 自己的说明已写全触发条件（问方法、提到人名、问过去的决定、写个人风格文案）；没建知识库的用户不加常驻行；连了库才多一句库名目录（由 capabilityGuidance 与 build.ts 按需追加，不是登记表的行），用法只在 wiki_list 的说明里写一处" },
+    { "claim": "todo_list", "why": "工具 description 已写明只读本 Frame 的待办" },
+    { "claim": "dict_add", "why": "工具 description 已写明词条格式与拒收条件" },
+    { "claim": "merge_preflight", "why": "只给集成工程师（merger）用，description 已写明" },
+    { "claim": "repo_impact", "why": "工具 description 已写明用途（依赖波及，只读）" },
+    { "claim": "notify", "why": "工具 description 已写明触发时机" },
+    { "claim": "plugin_", "why": "工具 description 已写明触发（用户提到插件 / 面板时先 plugin_list），常驻一行只会重复" },
+    { "claim": "browser_routes", "why": "只读查询收藏路由，description 已写明" },
+    { "claim": "memory_", "why": "只在个人助理会话里列出，普通会话看不到；工具 description 已写明触发（以后每次都该知道的事）、记下即生效（外部来源 / 敏感内容要用户看一眼）、不记密钥，常驻一行只会重复且占纲领预算" },
+    { "claim": "assistant_", "why": "只在个人助理会话里列出（assistant_save_file 产出文件），助理系统提示已写明何时用，常驻一行只会重复" }
+  ]
+}

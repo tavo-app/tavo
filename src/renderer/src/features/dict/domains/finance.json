@@ -1,0 +1,1293 @@
+{
+ "id": "finance",
+ "scenes": [
+  {
+   "id": "kline",
+   "zh": "行情画面",
+   "en": "Chart screen",
+   "zones": [
+    {
+     "id": "candle",
+     "zh": "K 线",
+     "en": "Candles",
+     "boxes": [
+      [
+       148,
+       38,
+       56,
+       42
+      ]
+     ],
+     "terms": [
+      "candlestick",
+      "bull-bear-candle",
+      "wick",
+      "doji",
+      "hammer",
+      "engulfing",
+      "morning-star",
+      "three-soldiers",
+      "dark-cloud",
+      "heikin-ashi",
+      "renko"
+     ]
+    },
+    {
+     "id": "trend",
+     "zh": "均线与趋势",
+     "en": "Averages & trend",
+     "boxes": [
+      [
+       16,
+       92,
+       88,
+       22
+      ]
+     ],
+     "terms": [
+      "moving-average",
+      "bullish-alignment",
+      "trendline",
+      "fibonacci"
+     ]
+    },
+    {
+     "id": "level",
+     "zh": "支撑与突破",
+     "en": "Levels & breakouts",
+     "boxes": [
+      [
+       14,
+       115,
+       192,
+       13
+      ],
+      [
+       106,
+       73,
+       36,
+       19
+      ]
+     ],
+     "terms": [
+      "support-resistance",
+      "gap",
+      "gap-fill",
+      "breakout",
+      "bull-bear-trap"
+     ]
+    },
+    {
+     "id": "volume",
+     "zh": "成交量",
+     "en": "Volume",
+     "boxes": [
+      [
+       14,
+       150,
+       192,
+       42
+      ],
+      [
+       218,
+       42,
+       33,
+       106
+      ]
+     ],
+     "terms": [
+      "volume-change",
+      "divergence",
+      "volume-ratio",
+      "turnover",
+      "volume-profile"
+     ]
+    },
+    {
+     "id": "book",
+     "zh": "盘口",
+     "en": "Order book",
+     "boxes": [
+      [
+       253,
+       14,
+       62,
+       176
+      ]
+     ],
+     "terms": [
+      "order-book",
+      "inner-outer-volume",
+      "order-imbalance"
+     ]
+    },
+    {
+     "id": "pattern",
+     "zh": "图形形态",
+     "en": "Chart patterns",
+     "terms": [
+      "head-shoulders",
+      "neckline",
+      "double-top",
+      "triangle",
+      "flag",
+      "cup-handle"
+     ]
+    },
+    {
+     "id": "view",
+     "zh": "看盘方式",
+     "en": "Ways to view",
+     "terms": [
+      "intraday",
+      "intraday-average",
+      "adjusted-price",
+      "log-scale",
+      "market-heatmap"
+     ]
+    }
+   ]
+  }
+ ],
+ "terms": [
+  {
+   "id": "candlestick",
+   "zh": "K线图",
+   "en": "Candlestick chart",
+   "alias": [
+    "蜡烛图",
+    "阴阳线"
+   ],
+   "plain": "一根根红绿小柱子的股价图",
+   "say": {
+    "zh": "一天的涨跌，收成一根柱子",
+    "en": "A whole day of moves folded into one candle"
+   },
+   "def": {
+    "zh": "每根柱子记录一段时间的开盘、收盘、最高、最低价：中间粗的是开盘到收盘，上下细线是最高和最低。周期可以是一分钟、一天或一周。",
+    "en": "Each candle records open, close, high and low for a period: the thick body spans open to close, the thin lines reach the high and low. The period can be a minute, a day or a week."
+   },
+   "src": "https://www.futunn.com/learn/what-is-the-k-diagram",
+   "spot": [
+    153,
+    50,
+    17,
+    28
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "bull-bear-candle",
+   "zh": "阳线阴线",
+   "en": "Bullish / bearish candle",
+   "alias": [
+    "阳烛",
+    "阴烛"
+   ],
+   "plain": "红柱子和绿柱子",
+   "say": {
+    "zh": "同一段行情，两边的红绿正好相反",
+    "en": "Same prices, opposite colours in the two markets"
+   },
+   "def": {
+    "zh": "收盘高于开盘是阳线，低于开盘是阴线。中国大陆习惯红涨绿跌，欧美多为绿涨红跌；做界面时按用户所在市场，并允许切换。",
+    "en": "A bullish candle closes above its open, a bearish one below. Mainland China uses red for up and green for down, most Western markets the opposite; follow the user’s market and allow switching."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/261122.html",
+   "spot": [
+    171,
+    42,
+    31,
+    30
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "wick",
+   "zh": "上下影线",
+   "en": "Shadow / Wick",
+   "alias": [
+    "上影线",
+    "下影线",
+    "引线"
+   ],
+   "plain": "柱子上下伸出的细线",
+   "say": {
+    "zh": "价格到过那里，又被拉了回来",
+    "en": "Price went there, then came back"
+   },
+   "def": {
+    "zh": "实体上下的细线，表示这段时间里价格到过的最高和最低。上影线长说明冲高后回落，下影线长说明跌下去又被拉回。",
+    "en": "The thin lines above and below the body mark the highest and lowest prices reached. A long upper wick means a rise was pushed back; a long lower wick means a fall was bought back."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/261122.html",
+   "scene": "kline"
+  },
+  {
+   "id": "doji",
+   "zh": "十字星",
+   "en": "Doji",
+   "alias": [
+    "十字线"
+   ],
+   "plain": "开盘收盘差不多的一根线",
+   "say": {
+    "zh": "开盘和收盘几乎一样，谁也没赢",
+    "en": "Open and close nearly equal: nobody won"
+   },
+   "def": {
+    "zh": "开盘价和收盘价几乎相等，实体压成一条横线，表示买卖双方拉锯。单独一根说明不了方向，要看前后走势。",
+    "en": "Open and close are almost equal, so the body is a flat line: buyers and sellers are balanced. One doji alone gives no direction; read it with what surrounds it."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/261122.html",
+   "scene": "kline"
+  },
+  {
+   "id": "hammer",
+   "zh": "锤子线",
+   "en": "Hammer",
+   "alias": [
+    "上吊线",
+    "Hanging man"
+   ],
+   "plain": "下面拖长尾巴的小柱子",
+   "say": {
+    "zh": "同样的形状，在低位和高位意思相反",
+    "en": "Same shape, opposite meaning at a low or a high"
+   },
+   "def": {
+    "zh": "小实体配一根很长的下影线。出现在下跌后的低位叫锤子线，出现在上涨后的高位叫上吊线，含义不同，都需要后续走势确认。",
+    "en": "A small body with a long lower wick. After a fall it is a hammer, after a rise a hanging man; the meanings differ and both need confirmation."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/261122.html",
+   "scene": "kline"
+  },
+  {
+   "id": "engulfing",
+   "zh": "吞没形态",
+   "en": "Engulfing pattern",
+   "alias": [
+    "阳包阴",
+    "阴包阳"
+   ],
+   "plain": "后一根大柱子把前一根整个盖住",
+   "say": {
+    "zh": "后一根把前一根整个包住",
+    "en": "The second body fully covers the first"
+   },
+   "def": {
+    "zh": "后一根K线的实体完全盖住前一根方向相反的实体，常被看作可能转向的信号。看的是实体，不含影线。",
+    "en": "The second candle’s body fully covers the previous opposite body, often read as a possible reversal. Compare bodies, not wicks."
+   },
+   "src": "https://bitsgap.com/zh/xueyuan/jishu-zhibiao/tunmo-xingtai",
+   "scene": "kline"
+  },
+  {
+   "id": "morning-star",
+   "zh": "早晨之星",
+   "en": "Morning star",
+   "alias": [
+    "启明星",
+    "黄昏之星",
+    "Evening star"
+   ],
+   "plain": "三根线组成的见底样子",
+   "say": {
+    "zh": "一大跌、一小顿、一大涨；反过来是黄昏之星",
+    "en": "Big fall, small pause, big rise; reversed, an evening star"
+   },
+   "def": {
+    "zh": "三根K线的组合：大阴线、很小的实体、大阳线，常出现在下跌末端。方向反过来、出现在上涨末端的叫黄昏之星。",
+    "en": "Three candles: a large fall, a very small body, a large rise, often at the end of a decline. The mirrored version at the end of a rise is the evening star."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/272390.html",
+   "scene": "kline"
+  },
+  {
+   "id": "three-soldiers",
+   "zh": "红三兵",
+   "en": "Three white soldiers",
+   "alias": [
+    "白色三兵",
+    "黑三兵",
+    "三只乌鸦"
+   ],
+   "plain": "连着三根往上的阳线",
+   "say": {
+    "zh": "连着三根往上走；往下就是黑三兵",
+    "en": "Three in a row upward; downward, three black crows"
+   },
+   "def": {
+    "zh": "连续三根收盘逐级抬高的阳线，每根都在前一根实体内开盘。连续三根走低的阴线叫黑三兵，也叫三只乌鸦。",
+    "en": "Three rising candles in a row, each opening inside the previous body and closing higher. Three falling ones are three black crows."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/272390.html",
+   "scene": "kline"
+  },
+  {
+   "id": "dark-cloud",
+   "zh": "乌云盖顶",
+   "en": "Dark cloud cover",
+   "alias": [],
+   "plain": "涨着突然一根大阴线压下来",
+   "say": {
+    "zh": "涨得正好，一根大跌压过前一根的一半",
+    "en": "A big drop closes past the middle of the last rise"
+   },
+   "def": {
+    "zh": "上涨之后先出一根长阳线，下一根高开低走，收盘跌到前一根阳线实体的中点以下，常被看作见顶信号。",
+    "en": "After a rise and a long bullish candle, the next opens higher but closes below the midpoint of that body. Often read as a topping signal."
+   },
+   "src": "https://www.moomoo.com/us/hans/learn/how-to-identify-a-dark-cloud-cover",
+   "scene": "kline"
+  },
+  {
+   "id": "moving-average",
+   "zh": "均线",
+   "en": "Moving average (MA)",
+   "alias": [
+    "移动平均线",
+    "MA5",
+    "MA20"
+   ],
+   "plain": "跟着股价走的平滑曲线",
+   "say": {
+    "zh": "把起伏抹平，只看大方向",
+    "en": "Smooths the bumps so the direction shows"
+   },
+   "def": {
+    "zh": "把最近一段时间的收盘价取平均，连成一条线，用来看趋势。周期越短贴得越紧，周期越长越平缓；同屏最好不超过四条。",
+    "en": "The average of recent closes joined into a line to show the trend. Short periods hug the price, long ones are smoother; keep no more than about four on screen."
+   },
+   "src": "https://www.ebc.com/zh-cn/jinrong/274093.html",
+   "spot": [
+    62,
+    104,
+    50,
+    14
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "bullish-alignment",
+   "zh": "多头排列",
+   "en": "Bullish alignment",
+   "alias": [
+    "均线多头排列"
+   ],
+   "plain": "几条均线整齐往上散开",
+   "say": {
+    "zh": "短的在上、长的在下，一起往上",
+    "en": "Short on top, long below, all rising"
+   },
+   "def": {
+    "zh": "短期均线在上、长期均线在下，并且都向上，叫多头排列；顺序反过来并向下叫空头排列。描述的是已经形成的趋势。",
+    "en": "Short-term averages above long-term ones, all rising. The reverse order, all falling, is a bearish alignment. It describes a trend already in place."
+   },
+   "src": "https://finance.ifeng.com/c/7gAGNCKznmL",
+   "scene": "kline"
+  },
+  {
+   "id": "support-resistance",
+   "zh": "支撑位压力位",
+   "en": "Support / Resistance",
+   "alias": [
+    "阻力位",
+    "支撑线",
+    "压力线"
+   ],
+   "plain": "跌到这就弹、涨到这就回的价位",
+   "say": {
+    "zh": "跌到下面就弹起，涨到上面就回落",
+    "en": "Bounces at the bottom, turns back at the top"
+   },
+   "def": {
+    "zh": "价格多次在某个位置止跌叫支撑，多次涨到某处过不去叫压力。更像一个区间而不是精确的线，画的时候可以用带状。",
+    "en": "Support is where price has repeatedly stopped falling, resistance where it has repeatedly failed to rise. It is a zone more than an exact line, so draw it as a band."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_2.html",
+   "spot": [
+    116,
+    115,
+    90,
+    13
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "trendline",
+   "zh": "趋势线",
+   "en": "Trendline",
+   "alias": [
+    "通道线",
+    "上升通道"
+   ],
+   "plain": "沿着高点低点画的斜线",
+   "say": {
+    "zh": "把一串低点连起来，看它往哪走",
+    "en": "Join the lows and see where it is heading"
+   },
+   "def": {
+    "zh": "连接一串逐步抬高的低点或逐步降低的高点得到的直线。两条平行线夹住走势就构成通道。至少要两个点，三个点更可信。",
+    "en": "A line joining rising lows or falling highs. Two parallel lines form a channel. Two points make a line; a third makes it more credible."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_2.html",
+   "scene": "kline"
+  },
+  {
+   "id": "neckline",
+   "zh": "颈线",
+   "en": "Neckline",
+   "alias": [],
+   "plain": "形态里那条关键横线",
+   "say": {
+    "zh": "过了这条线，形态才算成立",
+    "en": "The pattern counts only after this line breaks"
+   },
+   "def": {
+    "zh": "头肩、双底等形态里，连接中间转折点的那条线。价格越过它，形态才算完成，在此之前都只是「像」。",
+    "en": "In head-and-shoulders or double-bottom patterns, the line through the middle turning points. The pattern is complete only when price crosses it."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/reversal-chart-patterns",
+   "scene": "kline"
+  },
+  {
+   "id": "head-shoulders",
+   "zh": "头肩顶",
+   "en": "Head and shoulders",
+   "alias": [
+    "头肩底"
+   ],
+   "plain": "中间高两边低的三座山",
+   "say": {
+    "zh": "三座山，中间最高；跌破底线多半看跌",
+    "en": "Three peaks, the middle highest; watch the line below"
+   },
+   "def": {
+    "zh": "三个高点里中间最高、两边差不多高，跌破连接低点的颈线后，常被看作转跌信号。上下颠倒的叫头肩底。",
+    "en": "Three peaks with the middle one highest. A break below the neckline is often read as a turn downward. Upside down it is an inverse head and shoulders."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/reversal-chart-patterns",
+   "scene": "kline"
+  },
+  {
+   "id": "double-top",
+   "zh": "双顶双底",
+   "en": "Double top / bottom",
+   "alias": [
+    "M头",
+    "W底"
+   ],
+   "plain": "像字母M或W的走势",
+   "say": {
+    "zh": "两次冲不上去像 M，两次跌不下去像 W",
+    "en": "Fails twice at the top: M. Holds twice at the bottom: W"
+   },
+   "def": {
+    "zh": "价格两次摸到相近的高点后回落叫双顶，两次探到相近的低点后回升叫双底。收盘越过中间的颈线才算确认。",
+    "en": "Two similar highs followed by a fall make a double top; two similar lows followed by a rise make a double bottom. A close past the neckline confirms it."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/double-top-and-double-bottom-chart-pattern",
+   "scene": "kline"
+  },
+  {
+   "id": "triangle",
+   "zh": "三角形整理",
+   "en": "Triangle pattern",
+   "alias": [
+    "收敛三角形"
+   ],
+   "plain": "波动越来越窄收成尖角",
+   "say": {
+    "zh": "波动越收越窄，最后选一个方向冲出去",
+    "en": "The swings narrow, then price picks a side"
+   },
+   "def": {
+    "zh": "高点逐步降低、低点逐步抬高，走势被两条线夹成三角，最后选一个方向突破。突破前方向并不确定。",
+    "en": "Highs fall and lows rise until two lines squeeze price into a triangle, and it then breaks one way. The direction is unknown before the break."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/continuation-pattern",
+   "scene": "kline"
+  },
+  {
+   "id": "flag",
+   "zh": "旗形",
+   "en": "Flag pattern",
+   "alias": [
+    "旗杆",
+    "旗面"
+   ],
+   "plain": "急涨后斜着歇一会儿的小旗子",
+   "say": {
+    "zh": "先猛涨，斜着歇一会儿，再继续",
+    "en": "A sharp rise, a slanted rest, then onward"
+   },
+   "def": {
+    "zh": "急涨或急跌之后，出现一小段方向相反的平行整理，像旗杆挂着旗面。多被看作原趋势中途的休息。",
+    "en": "After a sharp move, a short parallel drift the other way, like a flag on a pole. Usually read as a pause within the trend."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/continuation-pattern",
+   "scene": "kline"
+  },
+  {
+   "id": "cup-handle",
+   "zh": "杯柄形态",
+   "en": "Cup and handle",
+   "alias": [
+    "杯柄"
+   ],
+   "plain": "像茶杯带个把手的走势",
+   "say": {
+    "zh": "先画一个圆底的杯子，再带一个小把手",
+    "en": "A round cup, then a small handle"
+   },
+   "def": {
+    "zh": "先走出圆弧形的底部，回到杯口附近后小幅回落形成「把手」，之后越过杯口才算突破。",
+    "en": "A rounded base returns near the rim, dips slightly to form the handle, and breaks out when it passes the rim."
+   },
+   "src": "https://www.tmgm.com/zh-hans/academy/trading-academy/continuation-pattern",
+   "scene": "kline"
+  },
+  {
+   "id": "gap",
+   "zh": "跳空缺口",
+   "en": "Price gap",
+   "alias": [
+    "缺口",
+    "跳空"
+   ],
+   "plain": "两根线中间空了一截",
+   "say": {
+    "zh": "两根柱子中间空了一截，没人在那里成交",
+    "en": "An empty stretch where nobody traded"
+   },
+   "def": {
+    "zh": "相邻两根K线的价格区间没有重叠，中间留出没有成交的空白。常见于休市期间出了消息，开盘直接跳到新价位。",
+    "en": "The price ranges of two neighbouring candles do not overlap, leaving an untraded space. Often caused by news while the market is closed."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_3.html",
+   "spot": [
+    106,
+    75,
+    34,
+    17
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "gap-fill",
+   "zh": "回补缺口",
+   "en": "Gap fill",
+   "alias": [
+    "补缺",
+    "回补"
+   ],
+   "plain": "后来又跌回去把空档填上",
+   "say": {
+    "zh": "后来又走回去，把空档填上",
+    "en": "Price comes back and fills the empty space"
+   },
+   "def": {
+    "zh": "价格之后重新走回缺口的区间，把空白走了一遍。完全走完叫完全回补。缺口并不一定会被回补。",
+    "en": "Price later returns through the gap’s range. Covering all of it is a full fill. Not every gap gets filled."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_3.html",
+   "scene": "kline"
+  },
+  {
+   "id": "breakout",
+   "zh": "突破",
+   "en": "Breakout",
+   "alias": [
+    "放量突破",
+    "假突破"
+   ],
+   "plain": "冲过了原来过不去的价位",
+   "say": {
+    "zh": "冲过一直过不去的价位，还要站得住",
+    "en": "It must cross the line and stay there"
+   },
+   "def": {
+    "zh": "价格越过盘整区间或压力位并站稳。很快又跌回来的叫假突破。判断时常看收盘价和成交量，而不是只看瞬间越过。",
+    "en": "Price passes a range or resistance and holds. If it soon falls back it is a false breakout. Look at the close and the volume, not just a brief crossing."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_3.html",
+   "scene": "kline"
+  },
+  {
+   "id": "bull-bear-trap",
+   "zh": "诱多诱空",
+   "en": "Bull trap / Bear trap",
+   "alias": [
+    "多头陷阱",
+    "空头陷阱"
+   ],
+   "plain": "假装要涨结果掉头",
+   "say": {
+    "zh": "骗你追进去，马上掉头",
+    "en": "Lures you in, then turns around"
+   },
+   "def": {
+    "zh": "价格短暂越过关键位置，引人跟进后迅速反向：骗人追涨叫诱多，骗人割肉叫诱空。通常事后才能确认。",
+    "en": "Price briefly crosses a key level, draws people in and reverses: a bull trap lures buyers, a bear trap scares holders out. Usually clear only afterwards."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_3.html",
+   "scene": "kline"
+  },
+  {
+   "id": "volume-change",
+   "zh": "放量缩量",
+   "en": "Volume surge / contraction",
+   "alias": [
+    "放量",
+    "缩量",
+    "地量",
+    "天量"
+   ],
+   "plain": "下面的成交柱忽高忽低",
+   "say": {
+    "zh": "柱子突然变高是放量，矮下去是缩量",
+    "en": "Taller bars mean more trading, shorter ones less"
+   },
+   "def": {
+    "zh": "成交量比前一段时间明显放大叫放量，明显萎缩叫缩量。要和价格一起看，单看柱子高低没有意义。",
+    "en": "Volume clearly above the recent level is a surge; clearly below it is a contraction. Read it together with price."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_3.html",
+   "spot": [
+    14,
+    152,
+    190,
+    40
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "divergence",
+   "zh": "量价背离",
+   "en": "Volume-price divergence",
+   "alias": [
+    "价涨量缩"
+   ],
+   "plain": "股价涨了买卖却变少",
+   "say": {
+    "zh": "价格往上走，成交却越来越少",
+    "en": "Price climbs while trading dries up"
+   },
+   "def": {
+    "zh": "价格和成交量的走向不一致，比如价格创新高而成交量减少，常被看作原有走势动力减弱。只是提示，不代表马上反转。",
+    "en": "Price and volume move in different directions, such as new highs on shrinking volume. Often read as fading strength; a hint, not an immediate reversal."
+   },
+   "src": "https://licai.cofool.com/ask/qa_7426219.html",
+   "scene": "kline"
+  },
+  {
+   "id": "order-book",
+   "zh": "盘口",
+   "en": "Order book (Level 1/2)",
+   "alias": [
+    "五档",
+    "十档",
+    "Level-2",
+    "订单簿"
+   ],
+   "plain": "买一卖一那两排数字",
+   "say": {
+    "zh": "上面排队卖，下面排队买，中间最近",
+    "en": "Sellers queue above, buyers below, closest in the middle"
+   },
+   "def": {
+    "zh": "实时显示各档买卖报价和挂单数量的列表，最靠近中间的是买一和卖一。数字跳动快，要用等宽数字，变化处轻闪一下。",
+    "en": "A live list of bid and ask prices with order sizes; the best bid and ask sit nearest the middle. Use tabular figures and a light flash on change."
+   },
+   "src": "https://guba.eastmoney.com/news,cfhpl,1092541679.html",
+   "spot": [
+    254,
+    14,
+    60,
+    176
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "inner-outer-volume",
+   "zh": "内盘外盘",
+   "en": "Active sell / active buy volume",
+   "alias": [
+    "内盘",
+    "外盘"
+   ],
+   "plain": "绿色和红色的两个成交数",
+   "say": {
+    "zh": "主动买的多，还是主动卖的多",
+    "en": "More active buying or active selling?"
+   },
+   "def": {
+    "zh": "外盘是按卖价主动买入成交的量，内盘是按买价主动卖出成交的量。两者对比看哪边更着急成交。",
+    "en": "Active buy volume trades at the ask; active sell volume trades at the bid. The comparison shows which side is more eager."
+   },
+   "src": "https://guba.eastmoney.com/news,cfhpl,1092541679.html",
+   "scene": "kline"
+  },
+  {
+   "id": "volume-ratio",
+   "zh": "量比",
+   "en": "Volume ratio",
+   "alias": [],
+   "plain": "今天比平时热闹多少",
+   "say": {
+    "zh": "今天的热闹程度，是平时的几倍",
+    "en": "How many times busier than usual today is"
+   },
+   "def": {
+    "zh": "当日开市后平均每分钟的成交量，除以过去 5 个交易日的每分钟平均成交量。大于 1 表示比平时活跃。",
+    "en": "Today’s average volume per minute divided by the per-minute average of the past 5 trading days. Above 1 means busier than usual."
+   },
+   "src": "https://guba.eastmoney.com/news,cfhpl,1092541679.html",
+   "scene": "kline"
+  },
+  {
+   "id": "turnover",
+   "zh": "换手率",
+   "en": "Turnover rate",
+   "alias": [],
+   "plain": "股票一天倒手了多少",
+   "say": {
+    "zh": "能买卖的股票里，今天有多少换了主人",
+    "en": "The share of tradable stock that changed hands"
+   },
+   "def": {
+    "zh": "一段时间内的成交股数占流通股本的比例，越高说明交易越活跃。不同规模的公司差别很大，适合和自己的历史比。",
+    "en": "Shares traded in a period divided by tradable shares. Higher means more active. It varies with company size, so compare with its own history."
+   },
+   "src": "https://guba.eastmoney.com/news,cfhpl,1092541679.html",
+   "scene": "kline"
+  },
+  {
+   "id": "order-imbalance",
+   "zh": "委比",
+   "en": "Order imbalance ratio",
+   "alias": [
+    "委差"
+   ],
+   "plain": "挂买单多还是卖单多",
+   "say": {
+    "zh": "排队买的多还是排队卖的多，像拔河",
+    "en": "Queued buyers versus queued sellers, a tug of war"
+   },
+   "def": {
+    "zh": "买卖各档挂单量之差，除以两边之和，范围在 −100% 到 +100%。正值表示挂买的更多。挂单可以随时撤，只反映当下。",
+    "en": "The difference between queued bids and asks divided by their sum, from −100% to +100%. Positive means more bids. Orders can be cancelled, so it only reflects the moment."
+   },
+   "src": "https://www.qianzhan.com/investment/detail/483/150604-f5004e93_4.html",
+   "scene": "kline"
+  },
+  {
+   "id": "intraday",
+   "zh": "分时图",
+   "en": "Intraday chart",
+   "alias": [
+    "分时走势"
+   ],
+   "plain": "当天一分钟一分钟的价格线",
+   "say": {
+    "zh": "今天从开盘到现在，每分钟的价格",
+    "en": "Today’s price, minute by minute"
+   },
+   "def": {
+    "zh": "按分钟画出当天价格变化的折线，下面配每分钟成交量。昨收价画一条基准线，左右两侧标价格和涨跌幅。",
+    "en": "A line of today’s price by the minute with per-minute volume below. Draw yesterday’s close as the baseline and label price and percent change."
+   },
+   "src": "https://licai.cofool.com/ask/qa_2435.html",
+   "scene": "kline"
+  },
+  {
+   "id": "intraday-average",
+   "zh": "分时均价线",
+   "en": "Intraday average price line",
+   "alias": [
+    "均价线",
+    "黄线"
+   ],
+   "plain": "分时图里那条黄色的线",
+   "say": {
+    "zh": "黄线是今天大家平均的成交价",
+    "en": "The yellow line is today’s average trade price"
+   },
+   "def": {
+    "zh": "当天累计成交额除以累计成交量得到的线，在分时图上多为黄色。价格在它上方，说明现价高于当天平均成本。",
+    "en": "Cumulative turnover divided by cumulative volume, usually yellow on the intraday chart. Price above it means trading above today’s average cost."
+   },
+   "src": "https://licai.cofool.com/ask/qa_2435.html",
+   "scene": "kline"
+  },
+  {
+   "id": "adjusted-price",
+   "zh": "复权",
+   "en": "Adjusted price",
+   "alias": [
+    "前复权",
+    "后复权"
+   ],
+   "plain": "分红送股后K线不再突然掉一截",
+   "say": {
+    "zh": "把分红造成的断崖抹平，走势才连得上",
+    "en": "Removes the false cliff left by dividends"
+   },
+   "def": {
+    "zh": "分红送股会让价格出现断层，复权就是把它调平。前复权以现在的价格为准，后复权以上市时的价格为准；图上要写明用的是哪种。",
+    "en": "Dividends and splits leave a break in the price; adjusting smooths it. Forward adjustment keeps today’s price, backward adjustment keeps the listing price. State which one is used."
+   },
+   "src": "https://www.moomoo.com/us/hans/support/topic3_965",
+   "scene": "kline"
+  },
+  {
+   "id": "volume-profile",
+   "zh": "筹码分布",
+   "en": "Cost distribution / Volume profile",
+   "alias": [
+    "筹码峰",
+    "成交密集区"
+   ],
+   "plain": "侧边横着的一排柱子",
+   "say": {
+    "zh": "大家的买入价，都扎堆在哪一段",
+    "en": "Where most people’s entry prices cluster"
+   },
+   "def": {
+    "zh": "按价位统计持仓成本或成交量的横向柱图，柱子越长，扎堆的人越多。持仓成本多为估算值，不是真实持仓数据。",
+    "en": "Horizontal bars of holding cost or volume by price; longer means more people clustered there. Holding cost is usually an estimate, not real position data."
+   },
+   "src": "https://finance.ifeng.com/c/7cyWBfgwVId",
+   "spot": [
+    219,
+    42,
+    31,
+    106
+   ],
+   "scene": "kline"
+  },
+  {
+   "id": "heikin-ashi",
+   "zh": "平均K线",
+   "en": "Heikin-Ashi",
+   "alias": [
+    "平均足"
+   ],
+   "plain": "看起来特别顺滑的蜡烛图",
+   "say": {
+    "zh": "去掉杂乱的小起伏，趋势更清楚",
+    "en": "Removes the small noise so the trend is clear"
+   },
+   "def": {
+    "zh": "用均值重新计算每根蜡烛，过滤小幅波动，趋势更连贯。显示的价格不是真实成交价，下单界面要另外标出现价。",
+    "en": "Candles recalculated from averages to filter small swings. The prices shown are not real trades, so show the current price separately on order screens."
+   },
+   "src": "https://tradingview.com/support/folders/43000547460-i-d-like-to-learn-more-about-various-chart-types",
+   "scene": "kline"
+  },
+  {
+   "id": "renko",
+   "zh": "砖形图",
+   "en": "Renko",
+   "alias": [
+    "砖型图"
+   ],
+   "plain": "不看时间只看涨跌的小方砖",
+   "say": {
+    "zh": "涨够一格才画一块砖，不管过了多久",
+    "en": "One brick per fixed move, however long it takes"
+   },
+   "def": {
+    "zh": "价格每变动一个固定幅度才画一块砖，不考虑时间和成交量，小波动会被忽略。砖的大小决定灵敏度。",
+    "en": "A brick is drawn only when price moves a fixed amount; time and volume are ignored, and so are small swings. Brick size sets the sensitivity."
+   },
+   "src": "https://tradingview.com/support/folders/43000547460-i-d-like-to-learn-more-about-various-chart-types",
+   "scene": "kline"
+  },
+  {
+   "id": "log-scale",
+   "zh": "对数坐标",
+   "en": "Logarithmic scale",
+   "alias": [
+    "对数轴"
+   ],
+   "plain": "纵轴按百分比拉开",
+   "say": {
+    "zh": "从 1 涨到 10，和从 10 涨到 100 画得一样高",
+    "en": "1 to 10 looks as tall as 10 to 100"
+   },
+   "def": {
+    "zh": "纵轴上相等的距离代表相等的涨跌比例。看多年走势或涨幅很大的品种时更不失真；短周期用普通坐标即可。",
+    "en": "Equal distance on the axis means equal percent change. Better for long histories or very large gains; a linear axis is fine for short periods."
+   },
+   "src": "https://www.mitrade.com/cn/insights/beginner-course/Technical-Analysis/linear-vs-log-price-charts",
+   "scene": "kline"
+  },
+  {
+   "id": "fibonacci",
+   "zh": "斐波那契回撤",
+   "en": "Fibonacci retracement",
+   "alias": [
+    "黄金分割回撤"
+   ],
+   "plain": "图上几条按比例画的横线",
+   "say": {
+    "zh": "涨了一波后，看它回落到第几条线",
+    "en": "After a rise, see which line the pullback reaches"
+   },
+   "def": {
+    "zh": "在一段涨跌的起点和终点之间，按 38.2%、50%、61.8% 等比例画参考线，看价格回调到哪里。是参考位置，不保证会停在线上。",
+    "en": "Reference lines at 38.2%, 50%, 61.8% and so on between the start and end of a move, to see how far price pulls back. A reference, not a guarantee."
+   },
+   "src": "https://www.moomoo.com/us/hans/learn/what-are-fibonacci-retracements",
+   "scene": "kline"
+  },
+  {
+   "id": "market-heatmap",
+   "zh": "市场热力图",
+   "en": "Heatmap / Treemap",
+   "alias": [
+    "板块热力图",
+    "大盘云图"
+   ],
+   "plain": "一块块红绿方格的全市场图",
+   "say": {
+    "zh": "块越大公司越大，颜色越深涨跌越多",
+    "en": "Bigger block, bigger company; deeper colour, bigger move"
+   },
+   "def": {
+    "zh": "用方块面积表示市值，用颜色深浅表示涨跌幅，一眼看出哪些板块强、哪些弱。颜色要有图例，块太小就不写字。",
+    "en": "Block area shows market value and colour depth shows the change, so strong and weak sectors stand out. Add a legend and drop labels on tiny blocks."
+   },
+   "src": "https://www.moomoo.com/us/hans/support/topic3_522",
+   "scene": "kline"
+  }
+ ],
+ "labels": {
+  "open": [
+   "开盘",
+   "Open"
+  ],
+  "low": [
+   "最低",
+   "Low"
+  ],
+  "highP": [
+   "最高",
+   "High"
+  ],
+  "close": [
+   "收盘",
+   "Close"
+  ],
+  "dayPath": [
+   "一天的走势",
+   "The day"
+  ],
+  "oneCandle": [
+   "收成一根",
+   "One candle"
+  ],
+  "cnMarket": [
+   "中国大陆",
+   "China"
+  ],
+  "usMarket": [
+   "欧美",
+   "US / EU"
+  ],
+  "upperWick": [
+   "上影线",
+   "Upper wick"
+  ],
+  "lowerWick": [
+   "下影线",
+   "Lower wick"
+  ],
+  "body": [
+   "实体",
+   "Body"
+  ],
+  "openIsClose": [
+   "开盘 ≈ 收盘",
+   "Open ≈ close"
+  ],
+  "hammerLow": [
+   "低位 锤子线",
+   "Hammer"
+  ],
+  "hangingHigh": [
+   "高位 上吊线",
+   "Hanging man"
+  ],
+  "covered": [
+   "整个盖住",
+   "Covered"
+  ],
+  "morningStar": [
+   "早晨之星",
+   "Morning star"
+  ],
+  "eveningStar": [
+   "黄昏之星",
+   "Evening star"
+  ],
+  "threeUp": [
+   "红三兵",
+   "Soldiers"
+  ],
+  "threeDown": [
+   "黑三兵",
+   "Crows"
+  ],
+  "midLine": [
+   "前一根的一半",
+   "Midpoint"
+  ],
+  "pastHalf": [
+   "跌过一半",
+   "Past half"
+  ],
+  "bullAlign": [
+   "多头排列",
+   "Bullish"
+  ],
+  "bearAlign": [
+   "空头排列",
+   "Bearish"
+  ],
+  "resistance": [
+   "压力位",
+   "Resistance"
+  ],
+  "support": [
+   "支撑位",
+   "Support"
+  ],
+  "lowLine": [
+   "趋势线",
+   "Trendline"
+  ],
+  "neck": [
+   "颈线",
+   "Neckline"
+  ],
+  "leftShoulder": [
+   "左肩",
+   "Left"
+  ],
+  "head": [
+   "头",
+   "Head"
+  ],
+  "rightShoulder": [
+   "右肩",
+   "Right"
+  ],
+  "doubleTop": [
+   "双顶 M",
+   "Double top"
+  ],
+  "doubleBottom": [
+   "双底 W",
+   "Double bottom"
+  ],
+  "pole": [
+   "旗杆",
+   "Pole"
+  ],
+  "flagFace": [
+   "旗面",
+   "Flag"
+  ],
+  "breakout": [
+   "突破",
+   "Breakout"
+  ],
+  "cup": [
+   "杯身",
+   "Cup"
+  ],
+  "handle": [
+   "把手",
+   "Handle"
+  ],
+  "gapNoTrade": [
+   "这一段没有成交",
+   "No trades here"
+  ],
+  "filled": [
+   "填上了",
+   "Filled"
+  ],
+  "held": [
+   "站住了",
+   "Held"
+  ],
+  "fellBack": [
+   "又掉回来",
+   "Fell back"
+  ],
+  "realBreak": [
+   "真突破",
+   "Real"
+  ],
+  "fakeBreak": [
+   "假突破",
+   "False"
+  ],
+  "chaseIn": [
+   "追进去",
+   "Buy in"
+  ],
+  "scaredOut": [
+   "吓得卖掉",
+   "Sell off"
+  ],
+  "bullTrap": [
+   "诱多",
+   "Bull trap"
+  ],
+  "bearTrap": [
+   "诱空",
+   "Bear trap"
+  ],
+  "volUp": [
+   "放量",
+   "Surge"
+  ],
+  "volDown": [
+   "缩量",
+   "Shrink"
+  ],
+  "price": [
+   "价格",
+   "Price"
+  ],
+  "volume": [
+   "成交量",
+   "Volume"
+  ],
+  "ask": [
+   "卖",
+   "Ask "
+  ],
+  "bid": [
+   "买",
+   "Bid "
+  ],
+  "outer": [
+   "外盘 主动买",
+   "Active buy"
+  ],
+  "inner": [
+   "内盘 主动卖",
+   "Active sell"
+  ],
+  "past5": [
+   "过去 5 天",
+   "Past 5 days"
+  ],
+  "avg5": [
+   "5 日平均",
+   "5-day average"
+  ],
+  "today": [
+   "今天",
+   "Today"
+  ],
+  "floatShares": [
+   "流通股",
+   "Tradable"
+  ],
+  "changedHands": [
+   "今天换手",
+   "Changed hands"
+  ],
+  "bidOrders": [
+   "挂买单",
+   "Bids"
+  ],
+  "askOrders": [
+   "挂卖单",
+   "Asks"
+  ],
+  "closeTime": [
+   "15:00",
+   "16:00"
+  ],
+  "priceNow": [
+   "价格",
+   "Price"
+  ],
+  "avgPrice": [
+   "均价",
+   "Average"
+  ],
+  "dividendDay": [
+   "分红日",
+   "Dividend"
+  ],
+  "unadjusted": [
+   "不复权",
+   "Raw"
+  ],
+  "adjusted": [
+   "复权后",
+   "Adjusted"
+  ],
+  "crowded": [
+   "扎堆",
+   "Crowded"
+  ],
+  "normalK": [
+   "普通K线",
+   "Regular"
+  ],
+  "averageK": [
+   "平均K线",
+   "Heikin-Ashi"
+  ],
+  "linear": [
+   "普通坐标",
+   "Linear"
+  ],
+  "log": [
+   "对数坐标",
+   "Log"
+  ],
+  "bank": [
+   "银行",
+   "Banks"
+  ],
+  "energy": [
+   "能源",
+   "Energy"
+  ],
+  "chip": [
+   "半导体",
+   "Chips"
+  ],
+  "drug": [
+   "医药",
+   "Pharma"
+  ],
+  "auto": [
+   "汽车",
+   "Autos"
+  ],
+  "liquor": [
+   "食品饮料",
+   "Food"
+  ],
+  "soft": [
+   "软件",
+   "Software"
+  ],
+  "power": [
+   "电力",
+   "Power"
+  ]
+ }
+}

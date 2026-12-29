@@ -1,0 +1,84 @@
+/* 设计模块节点：入口卡片（Step 2；点「打开设计」全屏挂 DesignerView） */
+.design-node {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--glass-1);
+}
+.design-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--fg-dim);
+  cursor: pointer;
+  padding: 16px;
+}
+.design-card-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+.design-card-sub {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  text-align: center;
+}
+.design-card .design-btn {
+  margin-top: 6px;
+}
+.design-preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+}
+.design-preview canvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  background: #0e0e0e;
+}
+.design-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--glass-border);
+}
+.design-hint {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+.design-spacer {
+  flex: 1;
+}
+.design-msg {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  border-top: 1px solid var(--glass-border);
+}
+.design-msg.ok {
+  color: var(--sem-ok);
+}
+.design-msg.err {
+  color: var(--sem-danger);
+}
+/* 全屏编辑器的入场是内容，不是装饰（2026-12-15，J32）：DesignNode 用 PopExit 包着编辑器，根节点（设计 .uc / 动效 .ua）挂 data-pop="panel"，
+   整块从点击处放大。窗口没焦点时 backgroundVisuals.css 把动画停在第 0 毫秒，起点帧 opacity 0 ——
+   编辑器已经挂上、fullscreenOverlay 也置了，却整块透明，还盖住画布吞掉点击（静默验收实例里「打开设计没反应」就是这个）。
+   按元素豁免（--anim-when-paused 不继承），只管根节点自己；它身上没有循环动画，别往上加。
+   见 03b「内容的入场动画别被后台暂停卡在透明帧」。 */
+.uc[data-pop],
+.ua[data-pop] {
+  --anim-when-paused: running;
+}

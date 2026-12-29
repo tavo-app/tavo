@@ -1,0 +1,22 @@
+{
+  "_说明": "渲染层里还带着写死中文、暂时不查的存量文件（2026-12-13 把 check-i18n 翻成「渲染层默认全查」那天的 18 个）。只减不增：新文件别往里加——改用 t('键')，确需保留中文的行在行尾写 // i18n-allow: 原因。某个文件迁干净后 npm run check 会要求把它从这里删掉。规则在 scripts/lib/i18nScan.mjs",
+  "files": [
+    "src/renderer/src/features/canvas/openArtifact.ts",
+    "src/renderer/src/features/canvas/pluginLogos.tsx",
+    "src/renderer/src/features/codegraph/forceLayout.ts",
+    "src/renderer/src/features/dict/designRetrieval.ts",
+    "src/renderer/src/features/dict/designSearchLexicon.ts",
+    "src/renderer/src/features/notify/voice.ts",
+    "src/renderer/src/features/plugins/PluginPanel.tsx",
+    "src/renderer/src/features/plugins/appsProtocol.ts",
+    "src/renderer/src/features/plugins/uiMessage.ts",
+    "src/renderer/src/features/schedule/scheduleFormat.ts",
+    "src/renderer/src/features/team/batchRequest.ts",
+    "src/renderer/src/features/team/batchSpec.ts",
+    "src/renderer/src/features/team/brief.ts",
+    "src/renderer/src/features/terminal/approvalParse.ts",
+    "src/renderer/src/features/workspace/secretRequest.ts",
+    "src/renderer/src/mcpHandler.ts",
+    "src/renderer/src/store/liveStore.ts"
+  ]
+}

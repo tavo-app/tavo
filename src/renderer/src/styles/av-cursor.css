@@ -1,0 +1,75 @@
+:where(:root) {
+  --cursor-default: default;
+}
+
+@media (pointer: fine) and (forced-colors: none) {
+  :where(:root[data-av-cursor='on']) {
+    --cursor-default: url('../assets/cursor/tavo-av.svg') 2 2, default;
+  }
+
+  :where(:root[data-av-cursor='on'] body) {
+    cursor: var(--cursor-default);
+  }
+
+  :where(:root[data-av-cursor='on']) :where(
+    input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='image'], [type='hidden']),
+    textarea,
+    [contenteditable]:not([contenteditable='false']),
+    .ac-turn-text,
+    .ac-md,
+    .ac-exec-pre,
+    .ac-notice-text,
+    .ac-stats-pop,
+    .ac-login-code-v,
+    .ac-acp-detail,
+    .ac-setup-cmd,
+    .ac-setup-out,
+    .ac-send-preview pre,
+    .ac-reference-preview pre,
+    .ac-composer-popover pre,
+    .ac-user-ref,
+    .ac-mention-chip,
+    .ac-pchip,
+    .chat-msg-body,
+    .code-view .cm-content,
+    .code-view .md-view,
+    .code-view .md-fm,
+    .code-view .pane-status,
+    .code-view .pv-msg,
+    .diff-view-host,
+    .jev-material,
+    .pbot-memory-source dd,
+    .pbot-draft-fact,
+    .pbot-code-full,
+    .pbot-native-command,
+    .pbot-member-pane,
+    .pbot-final-item,
+    .pbot-reading > .pbot-reading-raw,
+    .tk-atext,
+    .tk-rv-sum,
+    .tk-handoff-text,
+    .tk-rv-url,
+    .tk-rv-reason,
+    .tk-send-text,
+    .terminal-host .xterm,
+    .cs-term-host .xterm,
+    .crash-pre,
+    .sec-bk-path,
+    .cm-setup code
+  ) {
+    cursor: auto;
+  }
+
+  /* 浏览器自带样式写了 default 的控件（名单由 av-cursor.browser.test.mjs 拿真浏览器核对）。
+     排在恢复名单后面：禁用的、选日期的输入框不该是 I 形 */
+  :where(:root[data-av-cursor='on']) :where(
+    button,
+    select,
+    label,
+    input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='date'], [type='time'], [type='month'], [type='week'], [type='datetime-local']),
+    input:disabled,
+    textarea:disabled
+  ) {
+    cursor: var(--cursor-default);
+  }
+}

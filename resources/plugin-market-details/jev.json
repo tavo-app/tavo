@@ -1,0 +1,75 @@
+{
+  "name": "jev",
+  "version": "0.3.0",
+  "sha256": "4abbbed5ea68c1710c858c969b7efa827500e2bc3bc5687ea7150201f134d9b2",
+  "detail": {
+    "summary": "对明确的材料和问题给出结构化判断（分类、评分、是非概率），每次发送前由你在系统确认框里看过全文再放行。在终端或 AI 回复里选中文字，右键「用 Jev 判断…」就地判断；AI 对话按你打开的能力调用。连接与开关跨重启恢复，自动化单独授权。界面支持中文与英文。",
+    "scenarios": [
+      "选中一段终端输出或 AI 回复，就地判断它是报错、完成还是需要你处理",
+      "让 AI 对话在分类、证据核对、结果评审时调用 Jev",
+      "独立授权的时间线里程碑与项目建议"
+    ],
+    "steps": [
+      "在安全设置保存 TypeSafe API 密钥，在 Jev 面板验证连接并开启判断",
+      "在「AI 对话能力」页打开需要的能力（五项，可分别开关）",
+      "选中文字右键「用 Jev 判断…」，或在 AI 对话里让它调用；每次发送前确认内容"
+    ],
+    "capabilities": [
+      {
+        "title": "就地判断",
+        "description": "终端与 AI 回复选中文字后右键「用 Jev 判断…」：浮层里选模板、改题目，确认后显示结果；材料超长不会被静默截断，疑似密钥必须先删掉。需要新版 TAVO。",
+        "kind": "panel"
+      },
+      {
+        "title": "Jev 面板",
+        "description": "三页：AI 对话能力（五项开关）、自动化、连接与用量。",
+        "kind": "tool",
+        "tool": "jev_show"
+      },
+      {
+        "title": "结构化判断",
+        "description": "AI 对话按已打开的能力调用；每次预览并确认材料，返回分类、评分或概率，不执行后续操作。",
+        "kind": "tool",
+        "tool": "jev_decide"
+      }
+    ],
+    "dataUse": "只发送你逐次确认过的材料，或已授权项目新候选的标题与摘要。密钥加密保存在宿主，不发送给对话模型。",
+    "limitations": "需要宿主支持 jev.decisions.v2；右键就地判断需要比 0.4.129 更新的 TAVO，旧版本里面板照常可用、不显示就地判断提示。真实中文效果尚未评估。费用为估算而非账单。",
+    "changelog": "0.3.0：取消判断台，改为终端 / AI 回复右键「用 Jev 判断…」就地判断；面板改为「AI 对话能力 / 自动化 / 连接与用量」三页，五项能力分别开关；插件名统一为「Jev 判断」；面板与市场详情支持英文。0.2.0：连接与原开关持久恢复、按次材料确认、受限自动化与真实调用记录。"
+  },
+  "detailEn": {
+    "summary": "Structured judgments (classification, scores, yes/no probabilities) on clear material and questions; you see the full text in a system dialog and approve every send. Select text in a terminal or an AI reply and right-click “Judge with Jev…” to judge it in place; AI chats call it through the capabilities you turn on. Connection and switches survive restarts, and automation is authorized separately. Available in Chinese and English.",
+    "scenarios": [
+      "Select terminal output or an AI reply and judge in place whether it is an error, done, or needs you",
+      "Let AI chats call Jev for triage, evidence checks and result reviews",
+      "Separately authorized Timeline milestones and project suggestions"
+    ],
+    "steps": [
+      "Save your TypeSafe API key in secure settings, then verify the connection and turn on judging in the Jev panel",
+      "Turn on the capabilities you need on the AI chat capabilities page (five, each with its own switch)",
+      "Right-click selected text and choose “Judge with Jev…”, or ask an AI chat to call it; confirm the content before every send"
+    ],
+    "capabilities": [
+      {
+        "title": "Judge in place",
+        "description": "Right-click selected text in a terminal or AI reply and choose “Judge with Jev…”: pick a template, edit the questions, and see the result after you confirm. Long material is never cut silently, and possible secrets must be removed first. Requires a newer TAVO.",
+        "kind": "panel"
+      },
+      {
+        "title": "Jev panel",
+        "description": "Three pages: AI chat capabilities (five switches), Automation, and Connection & usage.",
+        "kind": "tool",
+        "tool": "jev_show"
+      },
+      {
+        "title": "Structured judgment",
+        "description": "AI chats call it through the capabilities you turned on; every call previews the material for confirmation and returns classes, scores or probabilities without taking any action.",
+        "kind": "tool",
+        "tool": "jev_decide"
+      }
+    ],
+    "dataUse": "Sends only material you confirm each time, or the title and summary of new candidates in authorized projects. The key is stored encrypted by the host and never sent to chat models.",
+    "limitations": "Requires a host with jev.decisions.v2. Judging in place needs a TAVO newer than 0.4.129; on older versions the panel works as before without the in-place hints. Quality on Chinese text has not been evaluated. Costs are estimates, not a bill.",
+    "changelog": "0.3.0: the judging desk is gone, replaced by right-click “Judge with Jev…” in terminals and AI replies; the panel now has three pages (AI chat capabilities / Automation / Connection & usage) with five separate capability switches; the plugin is now called Jev Judge; the panel and marketplace details are available in English. 0.2.0: persistent connection and switch recovery, per-call material confirmation, limited automation and real call records."
+  }
+}

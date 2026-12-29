@@ -1,0 +1,55 @@
+/* 设置 ·「机器」页（机器库第一期，2026-12-16）。卡片 / 按钮 / 芯片 / 输入框只用 ui-controls.css 的共享类，这里只管版式；
+   视觉对照 docs/design/2026-12-16-云执行机器库-演示.html 面板 ①。令牌一律来自 base.css。 */
+.cloud-machines .cset-card { display: flex; flex-direction: column; gap: var(--sp-5); }
+.ui-btn.cloud-machines-add { margin-left: auto; }
+.cloud-machines-empty { color: var(--t-3); }
+.cloud-machines-note { margin: 0; font-size: var(--fs-xs); color: var(--t-2); }
+
+/* 一台机器：上面一行（图标块 · 名字与副行 · 动作），下面它的「机器详情」展开区 */
+.cloud-machine { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cloud-machine + .cloud-machine { padding-top: var(--sp-5); border-top: 1px solid var(--border); }
+.cloud-machine-row { display: flex; align-items: flex-start; gap: var(--sp-5); }
+.cloud-machine-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.cloud-machine-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.cloud-machine-title { min-width: 0; overflow-wrap: anywhere; }
+.cloud-machine-meta { font-size: var(--fs-xs); color: var(--t-3); overflow-wrap: anywhere; }
+.cloud-machine-why { margin-top: var(--sp-1); font-size: var(--fs-xs); line-height: var(--lh-body); color: var(--t-2); }
+.cloud-machine-act { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
+/* 第二期：远程 CLI 小芯片（已登录 / 没登录 / 没装）与 runner 旧的提示（一句 + 「重新生成安装脚本」） */
+.cloud-machine-clis { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-1); }
+.cloud-machine-ai-hint { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.cloud-machine-ai-hint > span { min-width: 0; flex: 1 1 auto; }
+
+/* 机器详情（展开区里的子卡）：项目文件夹对应表 · 同意开关 · 额外同步文件 */
+.cloud-machine-detail { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.cloud-machine-sub-h { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+.cloud-machine-sub-h:not(:first-child) { margin-top: var(--sp-3); }
+.cloud-machine-empty { font-size: var(--fs-sm); color: var(--t-3); }
+.cloud-machine-proj-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); min-height: var(--ctl-h-md); font-size: var(--fs-sm); }
+.cloud-machine-proj-name { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); }
+.cloud-machine-proj-path { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--t-2); overflow-wrap: anywhere; }
+.ui-input.cloud-machine-path-input { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-xs); }
+.cloud-machine-proj-act { display: flex; gap: var(--sp-1); flex: none; margin-left: auto; }
+.cloud-machine-proj .ui-input-msg { margin-top: 0; }
+.ui-input.cloud-machine-files { width: 100%; min-width: 0; box-sizing: border-box; height: auto; resize: vertical; font-family: var(--font-mono); font-size: var(--fs-xs); }
+.cloud-machine-files-act { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-4); }
+.cloud-machine-conflict { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.cloud-machine-saved { font-size: var(--fs-xs); color: var(--t-3); }
+
+/* 添加 / 编辑向导摆在页面里时：字号按设置页的档（弹层里用对话的 --ac-fs-*） */
+.cloud-machines .ac-cloud-wizard { padding: 0; min-width: 0; }
+.cloud-machines .cm-setup { max-width: 520px; padding: 0 var(--sp-1) var(--sp-4); }
+.cloud-machines .ac-cloud-wizard-step .lede { font-size: var(--fs-md); }
+.cloud-machines .ac-cloud-wizard-field,
+.cloud-machines .ac-cloud-wizard-consent { font-size: var(--fs-sm); }
+.cloud-machines .ac-cloud-wizard-step .sub,
+.cloud-machines .ac-cloud-wizard-error { font-size: var(--fs-xs); }
+
+/* 机器详情 ›「远程 AI 子任务」：父拨杆 + 开着才出现的两项（权限两档、单个子任务时长） */
+.cloud-machine-ai { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.cloud-machine-ai .cloud-machine-sub-h { margin-top: var(--sp-3); }
+.cloud-machine-ai-sub { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.cloud-machine-ai-sub .cset-row { flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.cloud-machine-ai-sub .cset-warning { margin: 0; }
+.cloud-machine-minutes { display: inline-flex; align-items: center; gap: var(--sp-2); flex: none; font-size: var(--fs-sm); color: var(--t-2); }
+.ui-input.cloud-machine-minutes-input { width: calc(var(--ctl-h-md) * 2.5); text-align: right; }

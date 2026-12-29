@@ -1,0 +1,424 @@
+/* ========== 图片预览 ========== */
+/* ---------- 图片预览 ---------- */
+.image-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.image-body {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--lift-2);
+  border-radius: var(--radius-md);
+}
+
+.segmented button {
+  border: none;
+  background: transparent;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+
+.segmented button.active {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+}
+
+.segmented button:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+
+/* ========== 笔纵画板生图历史 ========== */
+/* ---------- 笔纵画板生图历史 ---------- */
+.bizone-history {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.bizone-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.bizone-count {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.project-select-name {
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.glass-menu-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  min-width: 210px;
+}
+
+.glass-menu-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.glass-menu-meta {
+  font-size: var(--fs-xs);
+  opacity: 0.55;
+}
+
+.gallery {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* 显式行高：不依赖 aspect-ratio 推导，行永不塌陷、卡片之间不会互相遮挡 */
+  grid-auto-rows: 160px;
+  gap: 10px;
+  padding: 12px;
+  align-content: start;
+}
+
+.gallery-item {
+  position: relative;
+  height: 160px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--lift-1);
+  border: 1px solid var(--glass-border);
+  transition: border-color var(--dur-fast);
+}
+
+.gallery-item:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.gallery-item img,
+.gallery-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--wash-3);
+  backdrop-filter: blur(8px);
+  --ink-boost: 0px; /* 深底白字：不做字重补偿 */
+  color: var(--on-media);
+}
+
+.gallery-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 8px 6px;
+  font-size: var(--fs-2xs);
+  color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.gallery-item:hover .gallery-caption {
+  opacity: 1;
+}
+
+.gallery-pager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 0 8px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.gallery-pager-info {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  min-width: 86px;
+  text-align: center;
+}
+
+.gallery-pager .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: var(--cursor-default);
+}
+
+/* 放大预览覆盖层（占满整个面板） */
+.viewer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 9, 9, 0.78);
+  backdrop-filter: blur(18px);
+}
+
+/* 灯箱里压在深色遮罩上的圆形关闭钮：刻意的特殊形态（30px 圆），登记为共享控件的例外，
+   不再依赖 .icon-btn（那个类的视觉已迁到 .ui-btn--icon）——自己带全套基础属性 */
+.viewer-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 51;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--lift-2);
+  color: var(--fg-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast);
+}
+.viewer-close:hover {
+  background: var(--lift-3);
+  color: var(--fg);
+}
+.viewer-close:focus-visible { background-image: var(--focus-fill); }
+
+.viewer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 96%;
+  max-height: 94%;
+}
+
+.viewer-content img,
+.viewer-content video {
+  max-width: 100%;
+  max-height: calc(100% - 44px);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+}
+
+.viewer-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+.viewer-model {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+}
+
+.viewer-prompt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 380px;
+}
+
+.viewer-meta {
+  flex: none;
+}
+
+/* 未安装提示 */
+.bizone-install {
+  gap: 12px;
+}
+
+.bizone-install-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* .ghost-btn 的基础规则在 styles/base.css（挨着 .primary-btn）。打包后 base.css 排在本文件**后面**，
+   所以叠在它上面的这一层得比它高一级才压得住，不能靠「写在后面」（2026-12-13 挪规则时真机量出来的：
+   只写 .bizone-recheck 的话边框和底色会回来）。悬停时底色照 .ghost-btn:hover 走，「不要底」只管没悬停的时候。 */
+.ghost-btn.bizone-recheck {
+  border: none;
+  font-size: var(--fs-sm);
+}
+
+.ghost-btn.bizone-recheck:not(:hover) {
+  background: none;
+}
+
+.pane-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+.image-stage img {
+  max-width: 94%;
+  max-height: 94%;
+  object-fit: contain;
+  cursor: zoom-in;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.image-stage.actual {
+  display: block;
+}
+
+.image-stage.actual img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+  margin: 12px;
+}
+
+.image-info {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  border-top: 1px solid var(--glass-border);
+  background: var(--lift-1);
+}
+
+/* ========== 空图片窗口的粘贴区 ========== */
+.img-paste {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  outline: none;
+  cursor: pointer;
+  color: var(--fg-dim);
+  /* 聚焦后才吃 ⌘V，给个明确的「已选中」反馈 */
+  border: 1px dashed transparent;
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.img-paste:hover {
+  border-color: var(--glass-border);
+}
+.img-paste:focus {
+  background: var(--input-bg-focus);
+}
+.img-paste-icon {
+  opacity: 0.4;
+  margin-bottom: 2px;
+}
+.img-paste-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+.img-paste-hint {
+  font-size: var(--fs-sm);
+}
+.img-paste-hint b {
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+.img-paste-btn {
+  margin-top: 4px;
+}
+.img-paste-path {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  opacity: 0.7;
+}
+.img-paste-path code {
+  font-size: var(--fs-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+}
+.img-paste-err {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: #e58c8c;
+}

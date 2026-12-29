@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的示例</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #1d1d1f; --mut: #6e6e73; --line: #d2d2d7; --accent: #0a64d6 }
+  :root[data-theme="dark"] { --bg: #1c1c1e; --fg: #f5f5f7; --mut: #98989d; --line: #3a3a3c; --accent: #4c9bff }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 14px; font: 13px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg) }
+  body.dock .head { display: none } /* 停靠在对话旁时宿主已有标题栏，隐藏自带标题 */
+  .head { margin-bottom: 10px } .head b { font-size: 15px } .head div { color: var(--mut) }
+  ul { list-style: none; margin: 0; padding: 0 } li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line) }
+  li span { flex: 1; overflow-wrap: anywhere }
+  button { font: inherit; color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+  .empty, .error { color: var(--mut); padding: 16px 0 } .error { color: #c0392b }
+</style>
+</head>
+<body>
+<div class="head"><b data-i18n="title"></b><div data-i18n="tagline"></div></div>
+<div id="list"></div>
+<script>
+// 中英两套键必须一致；英文里不能有中文。语言跟宿主握手给的 hostContext.locale 走。
+const L = {
+  zh: { title: '我的示例', tagline: 'AI 在对话里存，你在这里处理', empty: '还没有条目。在对话里让 AI 记一条试试。', remove: '删除', connecting: '正在连接…', failed: '出错了：{msg}' },
+  en: { title: 'My Example', tagline: 'The AI saves items in chat; you handle them here', empty: 'Nothing here yet. Ask the AI to save one in chat.', remove: 'Delete', connecting: 'Connecting…', failed: 'Something went wrong: {msg}' }
+}
+let lang = (navigator.language || 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh'
+let items = [], error = ''
+const pending = new Map(); let seq = 0
+const t = (k, v) => { let s = L[lang]?.[k] ?? L.zh[k] ?? k; for (const [n, x] of Object.entries(v || {})) s = s.split('{' + n + '}').join(String(x)); return s }
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+function applyStatic() { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'; document.title = t('title'); document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n) }) }
+function applyContext(hc) {
+  if (!hc) return
+  if (hc.theme) document.documentElement.dataset.theme = hc.theme // 跟着宿主切亮暗
+  if (typeof hc.locale === 'string' && hc.locale) { const n = hc.locale.toLowerCase().startsWith('en') ? 'en' : 'zh'; if (n !== lang) { lang = n; applyStatic(); render() } }
+  document.body.classList.toggle('dock', hc._meta?.eas?.context?.params?.dock === true)
+}
+// 和宿主说话：parent.postMessage + JSON-RPC 2.0。握手完成前宿主只认 ui/initialize 和 ping。
+function rpc(method, params = {}) {
+  return new Promise((resolve, reject) => {
+    const id = ++seq; pending.set(id, { resolve, reject })
+    parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*')
+    setTimeout(() => { if (pending.delete(id)) reject(new Error('timeout ' + method)) }, 30000)
+  })
+}
+async function panelCall(method, params = {}) { const r = await rpc(method, params); if (!r || r.ok !== true) throw new Error(r?.message || 'error'); return r.data }
+window.addEventListener('message', (e) => {
+  if (e.source !== parent) return
+  const m = e.data; if (!m || m.jsonrpc !== '2.0') return
+  if (m.id !== undefined && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result); return }
+  if (m.method === 'notifications/resources/updated') refresh() // 靠通知刷新，不轮询
+  if (m.method === 'ui/notifications/host-context-changed') applyContext(m.params)
+})
+async function refresh() { try { items = (await panelCall('panel/state')).items || []; error = '' } catch (err) { error = t('failed', { msg: err.message }) } render() }
+function render() {
+  const box = document.getElementById('list')
+  if (error) { box.innerHTML = '<div class="error" role="alert">' + esc(error) + '</div>'; return }
+  if (!items.length) { box.innerHTML = '<div class="empty">' + esc(t('empty')) + '</div>'; return }
+  box.innerHTML = '<ul>' + items.map((x) => '<li><span>' + esc(x.title) + '</span><button type="button" data-remove="' + esc(x.id) + '">' + esc(t('remove')) + '</button></li>').join('') + '</ul>'
+}
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('button[data-remove]'); if (!el) return
+  // 没有 confirm()（沙箱里静默返回 false）；这个示例的删除可接受直接做，真有破坏性的动作要自己做「再点一次确认」
+  try { await panelCall('panel/grant', { action: 'remove', id: el.dataset.remove }) } catch (err) { error = t('failed', { msg: err.message }); render() }
+})
+applyStatic(); document.getElementById('list').innerHTML = '<div class="empty">' + esc(t('connecting')) + '</div>'
+;(async () => {
+  try {
+    const hello = await rpc('ui/initialize', { appInfo: { name: 'my-example', version: '0.1.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+    parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, '*')
+    applyContext(hello?.hostContext); await refresh()
+  } catch (err) { error = t('failed', { msg: err.message }); render() }
+})()
+</script>
+</body>
+</html>

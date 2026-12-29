@@ -1,0 +1,38 @@
+// English strings for the app area. Type forces every key of app.zh.ts to exist.
+import type { appZh } from './app.zh.ts'
+
+export const appEn: Record<keyof typeof appZh, string> = {
+  'menu.about': 'About TAVO',
+  'menu.settings': 'Settings…',
+  'menu.hide': 'Hide TAVO',
+  'menu.hideOthers': 'Hide Others',
+  'menu.unhide': 'Show All',
+  'menu.quit': 'Quit TAVO',
+  'menu.edit': 'Edit',
+  'menu.undo': 'Undo',
+  'menu.redo': 'Redo',
+  'menu.cut': 'Cut',
+  'menu.copy': 'Copy',
+  'menu.paste': 'Paste',
+  'menu.selectAll': 'Select All',
+  'menu.view': 'View',
+  'menu.reload': 'Reload',
+  'menu.devTools': 'Developer Tools',
+  'menu.fullscreen': 'Toggle Full Screen',
+  'menu.window': 'Window',
+  'menu.minimize': 'Minimize',
+  'menu.zoom': 'Zoom',
+  'menu.help': 'Help',
+  'menu.manual': 'User Manual',
+  'focusGuard.restored': 'Focus guard: a program brought another app to the front, switched back to TAVO',
+  'focusGuard.paused': 'Focus guard: took focus back {n} times in a minute, pausing for now (switching yourself is unaffected)',
+  'menu.changelog': 'Changelog',
+  'dock.awaitingApproval': 'Awaiting approval',
+  'dock.done': 'Done',
+  'dock.bgRunning': 'Running in background',
+  'dock.bgRunningTask': 'Running in background · {task}',
+  'dock.runningFor': 'running {dur}',
+  'dock.nothingRunning': 'Nothing running',
+  'dock.showIsland': 'Show Island',
+  'dock.openIslandLog': 'Open Island Error Log'
+}

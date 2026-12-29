@@ -1,0 +1,225 @@
+/* 看板（泳道）、右侧对话窗、待办条、收起来的文件夹。结构见 BoardStage.tsx。
+   颜色 / 圆角 / 间距只引用 base.css 的令牌；选中与落点高亮只换底色（15a「选中与聚焦：只靠底色」）。 */
+
+:root { --board-drawer: clamp(420px, 40vw, 680px); }
+.board {
+  position: absolute;
+  inset: 0;
+  /* 自成一层：真对话在后面的 .pane-layer 里，对话窗外壳的 z-index 漏出去就把它盖住了 */
+  isolation: isolate;
+  overflow: hidden;
+  /* 左边多留一截：文件信息抽屉的把手贴在那里 */
+  padding: var(--sp-3) var(--sp-7) var(--sp-7) 48px;
+}
+.board-main {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  transition: margin-right var(--dur-slow) var(--ease-out);
+}
+[data-board-stage][data-wins]:not([data-closing]) .board-main { margin-right: calc(var(--board-drawer) + var(--sp-6)); }
+.board-scopes { align-self: flex-start; flex: none; }
+.board-swim {
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lift-3) transparent;
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  padding: 0 var(--sp-3) var(--sp-3);
+  /* 项目名与列头钉在边上，滚到眼前的卡别躲在它们底下 */
+  scroll-padding: 48px 40px 0 216px;
+}
+.board-row { display: grid; gap: var(--sp-4); min-width: min-content; padding: 0 var(--sp-3); }
+.board-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--t-3); }
+.board-n { flex: none; font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.board-chev { flex: none; color: var(--t-3); transition: transform var(--dur-fast) var(--ease-out); }
+[aria-expanded='true'] > .board-chev { transform: rotate(90deg); }
+.board-none { padding: var(--sp-10); text-align: center; color: var(--t-3); }
+
+/* ── 列头 ── */
+.board-head { position: sticky; top: 0; z-index: 4; align-items: center; background: var(--bg); padding-block: var(--sp-1); }
+.board-colh {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--ctl-h-lg);
+  min-width: 0;
+  padding: 0 var(--sp-2) 0 var(--sp-5);
+  border-radius: var(--radius-md);
+  touch-action: none;
+  cursor: grab;
+  transition: background-color var(--dur-fast);
+}
+.board-colh[data-col=''] { cursor: var(--cursor-default); }
+.board-colh-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.ui-input.board-colh-input { flex: 1; min-width: 0; font-size: var(--fs-md); }
+.board-colh-acts { display: flex; margin-left: auto; opacity: 0; transition: opacity var(--dur-fast); }
+.board-colh:hover .board-colh-acts,
+.board-colh:focus-within .board-colh-acts { opacity: 1; }
+
+/* ── 空间 › 项目 ── */
+.board-space-hd { position: sticky; left: 0; display: flex; align-items: center; gap: var(--sp-4); width: max-content; height: var(--ctl-h-lg); padding-right: var(--sp-4); border-radius: var(--radius-md); transition: background-color var(--dur-fast); }
+.board-space-name { display: flex; align-items: center; gap: var(--sp-4); height: 100%; padding: 0 var(--sp-2) 0 var(--sp-5); border: 0; background: none; font: inherit; font-size: var(--fs-xs); color: var(--t-2); cursor: pointer; }
+.board-space-name:hover,
+.board-space-name:focus-visible { color: var(--t-1); }
+.board-space-name:active { color: var(--t-2); }
+.board-space-name b { font-weight: var(--fw-medium); }
+.board-band { margin-bottom: var(--sp-3); padding-block: var(--sp-3); border-radius: var(--radius-card); background: var(--s-1); }
+.board-pname {
+  position: sticky;
+  left: var(--sp-3);
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--s-1);
+  touch-action: none;
+  cursor: pointer;
+}
+/* 钉住时左右两条缝也要盖住，不然横滚过去的卡会从缝里露出来 */
+.board-pname::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(var(--sp-4) * -1) 0 calc(var(--sp-3) * -2); background: var(--s-1); }
+.board-pname:hover,
+.board-pname:focus-visible { background: linear-gradient(var(--lift-1), var(--lift-1)) var(--s-1); }
+.board-pname:active { background: linear-gradient(var(--lift-2), var(--lift-2)) var(--s-1); }
+.board-pname-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.board-pname .board-pname-act { margin-left: auto; opacity: 0; }
+.board-pname:hover .board-pname-act,
+.board-pname:focus-within .board-pname-act { opacity: 1; }
+
+/* ── 格子与对话 ── */
+.board-cell { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; min-height: 40px; border-radius: var(--radius-card-compact); transition: background-color var(--dur-fast); }
+.board-chat {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  min-width: 0;
+  padding: 0 var(--sp-4) 0 var(--sp-5);
+  border-radius: var(--radius-card-compact);
+  background: var(--s-3);
+  box-shadow: var(--glass-highlight);
+  font-size: var(--fs-md);
+  color: var(--t-1);
+  touch-action: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), opacity var(--dur-fast);
+}
+.board-chat:hover { background: linear-gradient(var(--lift-1), var(--lift-1)) var(--s-3); }
+.board-chat:active { background: linear-gradient(var(--lift-2), var(--lift-2)) var(--s-3); }
+.board-chat:focus-visible { background: var(--focus-fill) var(--s-3); }
+.board-chat[aria-pressed='true'] { background: linear-gradient(var(--sel-bg), var(--sel-bg)) var(--s-1); }
+.board-chat[data-lift],
+.board-pname[data-lift],
+.board-todo[data-lift] { opacity: 0.4; }
+.board-chat .conv-row-title { flex: 1; }
+/* 状态贴右边：没状态的卡标题也对得齐 */
+.board-chat .conv-row-status { order: 1; }
+.board-from { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--t-3); }
+/* 共用行的行尾默认悬停才出；这里的「派出去几段」和窗上的按钮要一直在 */
+.board-chat .conv-row-trail,
+.board-win-hd .conv-row-trail { visibility: visible; }
+/* 悬停才出，且排在「N 段」前面：出现时那颗不挪位 */
+.board-chat .board-beside { display: none; }
+.board-chat:hover .board-beside,
+.board-chat:focus-within .board-beside { display: inline-flex; }
+.board-kids { flex: none; display: inline-flex; align-items: center; gap: var(--sp-1); height: 20px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 0; border-radius: var(--radius-sm); background: var(--lift-2); font: inherit; font-size: var(--fs-xs); color: var(--t-2); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.board-kids:hover,
+.board-kids:focus-visible { background: var(--lift-3); color: var(--t-1); }
+.board-kids:active { background: var(--lift-2); }
+.board-kids svg { transition: transform var(--dur-fast) var(--ease-out); }
+.board-kids[data-open] svg { transform: rotate(90deg); }
+.board-kidlist { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding-left: var(--sp-8); --anim-when-paused: running; animation: board-kids-in var(--dur-med) var(--ease-out); }
+@keyframes board-kids-in { from { opacity: 0; transform: translateY(-6px); } }
+/* 父子连线：一条竖线 + 每张子卡一小截横线 */
+.board-kidlist::before { content: ''; position: absolute; left: 16px; top: calc(var(--sp-2) * -1); bottom: 16px; width: 1px; background: var(--lift-3); }
+.board-kidlist > .board-chat { height: var(--ctl-h-lg); border-radius: var(--radius-md); font-size: var(--fs-sm); }
+.board-kidlist > .board-chat::before { content: ''; position: absolute; left: -4px; top: 50%; width: 4px; height: 1px; background: var(--lift-3); }
+.board-mini { display: flex; align-items: center; gap: var(--sp-4); height: 40px; padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-card-compact); background: none; font: inherit; color: var(--t-2); cursor: pointer; transition: background-color var(--dur-fast); }
+.board-mini:hover,
+.board-mini:focus-visible { background: var(--lift-1); }
+
+.board-mini:active { background: var(--lift-2); }
+
+/* ── 底部：收起来的列 + 待办 ── */
+.board-foot { flex: none; display: flex; flex-direction: column; gap: var(--sp-2); }
+.board-tray { display: flex; align-items: flex-end; gap: var(--sp-7); height: 102px; padding: 0 var(--sp-3) var(--sp-3); animation: board-tray-in var(--dur-slow) var(--ease-out); }
+@keyframes board-tray-in { from { height: 0; } }
+.board-folder { position: relative; flex: 0 1 190px; min-width: 120px; height: 84px; padding: 0; border: 0; background: none; font: inherit; color: var(--t-1); perspective: 420px; cursor: pointer; }
+.board-folder.is-leaving { z-index: var(--z-drawer); pointer-events: none; }
+.board-folder-back { position: absolute; inset: 14px 0 0; border-radius: var(--radius-xs) var(--radius-card) var(--radius-card) var(--radius-card); background: var(--s-1); box-shadow: var(--glass-highlight); }
+.board-folder-back::before { content: ''; position: absolute; left: 0; top: -8px; width: 72px; height: 18px; border-radius: var(--radius-md) var(--radius-md) 0 0; background: inherit; }
+.board-folder-paper { --i: 0; position: absolute; left: calc(10px + var(--i) * 6px); right: calc(10px + var(--i) * 6px); top: calc(24px - var(--i) * 6px); height: 40px; border-radius: var(--radius-sm); background: linear-gradient(var(--lift-3), var(--lift-3)) var(--s-3); box-shadow: var(--glass-highlight); transition: transform var(--dur-med) var(--ease-pop); }
+.board-folder-paper[data-i='1'] { --i: 1; z-index: -1; }
+.board-folder-paper[data-i='2'] { --i: 2; z-index: -2; }
+.board-folder { isolation: isolate; }
+.board-folder-back { z-index: -3; }
+.board-folder-lid { position: absolute; inset: 36px 0 0; z-index: 1; display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-6); border-radius: var(--radius-card-compact) var(--radius-card-compact) var(--radius-card) var(--radius-card); background: var(--s-3); box-shadow: var(--glass-highlight), var(--shadow-pop); transform-origin: 50% 100%; transition: transform var(--dur-med) var(--ease-pop), background-color var(--dur-fast); }
+.board-folder-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.board-folder-lid .board-n { margin-left: auto; }
+.board-folder:hover .board-folder-paper,
+.board-folder:focus-visible .board-folder-paper { transform: translateY(-4px); }
+.board-folder:hover .board-folder-lid,
+.board-folder:focus-visible .board-folder-lid { transform: rotateX(-10deg); }
+.board-folder:active .board-folder-lid { transform: rotateX(-4deg); }
+.board-folder[data-hot] .board-folder-paper { transform: translateY(-8px); }
+.board-folder[data-hot] .board-folder-lid,
+.board-folder[data-open] .board-folder-lid { transform: rotateX(-28deg); }
+/* 过场里飞的克隆：夹在纸和前盖之间 */
+.board-fly { position: absolute; left: 0; top: 0; z-index: 0; margin: 0; pointer-events: none; will-change: transform; }
+.board-folder-namefx { position: absolute; left: 0; top: 0; z-index: 2; font-size: var(--fs-md); font-weight: var(--fw-semibold); white-space: nowrap; }
+
+.board-dock { flex: none; display: flex; align-items: center; gap: var(--sp-4); height: 44px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.board-dock-add { flex: none; display: flex; align-items: center; gap: var(--sp-3); width: 200px; padding-left: var(--sp-4); color: var(--t-3); }
+.board-dock-add .ui-input { flex: 1; min-width: 0; }
+.board-todo { flex: none; display: flex; align-items: center; max-width: 240px; height: var(--ctl-h-md); padding: 0 var(--sp-6); border-radius: var(--radius-md); background: var(--s-3); box-shadow: var(--glass-highlight); color: var(--t-1); touch-action: none; cursor: grab; transition: background-color var(--dur-fast), opacity var(--dur-fast); }
+.board-todo:hover { background: linear-gradient(var(--lift-1), var(--lift-1)) var(--s-3); }
+.board-todo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 右侧对话窗（看板与时间线共用）── */
+.board-drawer { position: absolute; top: var(--sp-3); right: var(--sp-7); bottom: var(--sp-7); width: var(--board-drawer); display: flex; flex-direction: column; gap: var(--sp-6); z-index: 6; }
+.board-drawer[data-n='0'] { pointer-events: none; visibility: hidden; }
+.board-drawer[data-wide] { width: auto; left: 48px; }
+.board-win { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: var(--radius-lg); background: var(--s-2); overflow: hidden; }
+.board-win-hd { flex: none; display: flex; align-items: center; height: 44px; padding: 0 var(--sp-5) 0 var(--sp-7); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); touch-action: none; cursor: grab; }
+.board-win-hd .conv-row-title { flex: 1; gap: var(--sp-4); }
+.board-win-path { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--t-3); }
+/* **保持空的**：PaneLayer 量它的位置把真对话浮上来，加内边距或内容都会错位 */
+.board-slot { flex: 1; min-height: 0; }
+.pane-layer.board-mode .pane { border: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: none; }
+.pane-layer.board-mode .pane-header,
+.pane-layer.board-mode .pane-rz { display: none; }
+
+/* ── 拖拽 ── */
+.board-open { position: absolute; left: 50%; bottom: 72px; z-index: 7; display: none; place-items: center; width: 300px; height: 56px; margin-left: -150px; border-radius: var(--radius-lg); background: var(--popover-solid); box-shadow: var(--shadow-pop); color: var(--t-2); }
+html[data-board-drag='chat'] .board-open { display: grid; --anim-when-paused: running; animation: board-open-in var(--dur-med) var(--ease-pop); }
+@keyframes board-open-in { from { opacity: 0; transform: translateY(12px); } }
+.board-open[data-hot] { background: linear-gradient(var(--sel-bg), var(--sel-bg)) var(--popover-solid); color: var(--t-1); }
+.board-cell[data-hot],
+.board-colh[data-hot],
+.board-space-hd[data-hot] { background: var(--sel-bg); }
+.board-pname[data-hot] { background: linear-gradient(var(--sel-bg), var(--sel-bg)) var(--s-1); }
+.board-chat[data-hot] { background: linear-gradient(var(--sel-bg), var(--sel-bg)) var(--s-3); }
+.board-ghost { position: fixed; left: 0; top: 0; z-index: var(--z-hint); max-width: 260px; padding: var(--sp-4) var(--sp-6); border-radius: var(--radius-card-compact); background: var(--popover-solid); box-shadow: var(--shadow-pop); pointer-events: none; }
+.board-ghost-t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--fs-md); color: var(--t-1); }
+.board-ghost-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--t-3); }
+.board-zone { position: fixed; z-index: var(--z-menu); display: none; place-items: center; border-radius: var(--radius-card); background: linear-gradient(var(--sel-bg), var(--sel-bg)) var(--wash-2); --ink-boost: 0px; color: var(--on-media); font-size: var(--fs-md); pointer-events: none; }
+.board-zone[data-on] { display: grid; }
+html[data-board-drag],
+html[data-board-drag] * { cursor: grabbing !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .board-main, .board-folder-lid, .board-folder-paper { transition: none; }
+  .board-kidlist, .board-tray, .board-open { animation: none; }
+}

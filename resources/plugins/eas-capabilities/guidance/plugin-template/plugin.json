@@ -1,0 +1,22 @@
+{
+  "name": "my-example",
+  "version": "0.1.0",
+  "spends": false,
+  "displayName": "我的示例",
+  "description": "示例：AI 在对话里存条目，用户在面板里查看和删除",
+  "defaultPrompt": "用我的示例记下：",
+  "useWhen": "用户要把想法或待办记下来、回头在面板里处理时",
+  "cannotDo": "不联网、不提醒、不同步；只存文字条目",
+  "i18n": {
+    "en": {
+      "displayName": "My Example",
+      "description": "Example: the AI saves items in chat; you view and delete them in the panel",
+      "defaultPrompt": "Save this to My Example: ",
+      "panels": { "main": { "title": "My Example" } }
+    }
+  },
+  "mcp": { "command": "node", "args": ["./server.mjs"] },
+  "panels": [
+    { "id": "main", "title": "我的示例", "tool": "example_show", "entry": "ui://my-example/panel", "defaultSize": { "w": 420, "h": 520 } }
+  ]
+}

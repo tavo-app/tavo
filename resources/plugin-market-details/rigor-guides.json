@@ -1,0 +1,101 @@
+{
+  "name": "rigor-guides",
+  "version": "0.2.0",
+  "sha256": "f544ba05e08945e2217442b9c338107c9d4b31e98f5cbf2aa25f656372c6fdf3",
+  "detail": {
+    "summary": "把「agent 老犯同一个错」这件事编译进环境，而不是靠反复提醒。AI 登记一类重复错误时，**必须同时交一条能跑的检查命令，插件会当场把它跑一遍——跑不通就登记不上**，所以规则表里每一条都是真跑通过的护栏，不是 AI 的自述。8 条工程指引（改编自 Lauren Tan 的方法论与开源 skill 库 pstack）覆盖重复错误、行为验证、跨边界设计、影响范围排查等场合，Claude、Codex、OMP 接上同一份内容。面板只给你看护栏覆盖到哪了、哪几道已经红了，不会被 AI 自己弹出来打断你。",
+    "scenarios": [
+      "同一个 bug 改过一次又复发，想让下次不再靠人提醒",
+      "AI 说「已经加了测试」，你想要一条你自己也能复跑的证据",
+      "接手别人的项目，想知道那些写在文档里的约定现在还有几条真的生效",
+      "一个看起来很小的改动，想知道它可能在别处炸出什么"
+    ],
+    "steps": [
+      "把这个插件接到对话里（对话会提示@它，或你自己从插件列表选）",
+      "正常描述你的任务；AI 在命中对应场合时会自己去读相应的指引",
+      "同一类错误第二次发生时，AI 会先查规则表、再把修复做成一条能跑的检查交给插件；插件当场跑，跑通才登记",
+      "想看这个项目的护栏覆盖情况，自己从 Frame 右键 → 插件里打开面板（AI 不会替你打开）"
+    ],
+    "capabilities": [
+      {
+        "title": "登记一类重复错误（插件当场验）",
+        "description": "登记时必须带一条检查命令，插件用你的项目目录真跑一遍：跑通了才记，证据（命令、退出码、耗时、时间戳、真实输出）由插件自己填，AI 写不了；跑不通直接登记失败并把真实输出带回去，规则表里一条记录都不留。装包、推代码、删文件这类命令连子进程都不起。",
+        "kind": "tool",
+        "tool": "rigor_log"
+      },
+      {
+        "title": "重跑全部护栏",
+        "description": "把登记过的检查全部重跑一遍，告诉你哪几道已经红了。接手别人的项目、或久违回到一个项目时先跑它——文档会过期，这个不会。",
+        "kind": "tool",
+        "tool": "rigor_recheck"
+      },
+      {
+        "title": "查规则表",
+        "description": "按强制等级筛选查看已登记的错误类别，决定这次该不该升级、升到哪一级。",
+        "kind": "tool",
+        "tool": "rigor_list"
+      },
+      {
+        "title": "护栏覆盖率面板",
+        "description": "按等级分类展示规则表，每条显示它靠哪条命令把关、最近一次是跑通还是跑红；没有可执行检查的「仅文档」条目会被如实标红（它拦不住任何东西），可以删除记错或过时的条目。面板没有任何工具能把它自动打开——只有你自己打开才会看见，AI 不会用它打断你。",
+        "kind": "panel"
+      },
+      {
+        "title": "8 条工程指引",
+        "description": "发现重复错误、搭建验证能力、跨边界设计接口、排查改动影响范围，以及核心工程原则、验证判断、幂等与迁移、委派决策八个场合各一条，AI 命中场合时自己去读，不常驻占用上下文。",
+        "kind": "suggestion"
+      }
+    ],
+    "dataUse": "不联网，不花钱。数据只存在当前项目的本地目录里，不同项目的规则表互相独立。不改项目代码——只记录「这类错误该用什么强制手段」这件事，真正的修复仍由 AI 当场在代码里完成。登记和重跑时，插件会在你的项目目录里**执行 AI 交来的那条检查命令**（120 秒超时、输出截断、装包/推代码/删文件等会改动环境的命令一律拒跑）；检查命令本身是你在面板上看得到的。",
+    "limitations": "需要 TAVO 0.4.149 或更高版本。检查命令由 AI 挑，插件保证「它真的跑过、而且跑通了」，但不判断它严不严——理论上一条 echo ok 也能过闸。实测下来 AI 挑得比这严得多（自己写 lint、自己先把修复改回有 bug 的样子验一遍拦不拦得住），所以这不是个常犯的毛病；面板上每条都写着它靠哪条命令把关，那是你最后一道人工把关，扫一眼就够。指引的实际触发率和所选 CLI、上下文长度有关，不是每次命中场合都 100% 会读到（评测方法与数据见插件 README）；core-principles / verification-principles / idempotent-migration / delegation 四条指引的触发率目前明显低于另外四条，已知但未调参。omp 端的触发率这次没能跑完自动化评测，有待后续真实对话核实。",
+    "changelog": "0.2.0：登记改成硬判据——除「仅文档」外必须同时交一条检查命令，插件当场实跑，跑不通就登记不上，证据由插件自己填。新增 rigor_recheck（重跑全部护栏、报告哪几道红了）；面板显示每条的检查命令与最近一次跑通/跑红。数据文件改为 rules-v2.json，不影响已装的 0.1.0。\n0.1.0：首发。两个 AI 工具（记错误类别、查规则表）、一个只读面板、8 条工程指引，方法论改编自 Lauren Tan 的演讲与开源 skill 库 pstack（MIT License）。"
+  },
+  "detailEn": {
+    "summary": "Compiles \"the agent keeps making the same mistake\" into the environment instead of relying on repeated reminders. When the AI logs a repeated mistake it **must hand over a runnable check command — the plugin runs it on the spot and refuses to log anything that doesn't pass**, so every row in the rule table is a guardrail that actually ran green, not something the AI claimed. Eight engineering guides — adapted from Lauren Tan's methodology and her open-source skill library pstack — cover repeated mistakes, runtime verification, cross-boundary design, blast-radius review and more, available identically whether the session is Claude, Codex, or OMP. The panel only shows you coverage and which guardrails have gone red; it never pops itself open.",
+    "scenarios": [
+      "The same bug was fixed once and came back — you want it to stop needing a human reminder",
+      "The AI says \"I added a test\" and you want evidence you can re-run yourself",
+      "You inherited someone's project and want to know how many of its documented conventions still actually hold",
+      "A small-looking change — you want to know what it could break elsewhere"
+    ],
+    "steps": [
+      "Attach the plugin to a conversation (the composer will suggest it, or pick it from the plugin list)",
+      "Describe your task normally; the AI reads the matching guide on its own when a scenario hits",
+      "When a mistake class repeats, the AI checks the rule table, then turns the fix into a runnable check and hands it to the plugin; the plugin runs it on the spot and only logs it if it passes",
+      "To see this project's guardrail coverage, open the panel yourself from the Frame's right-click menu → Plugins (the AI never opens it for you)"
+    ],
+    "capabilities": [
+      {
+        "title": "Log a repeated mistake (verified on the spot)",
+        "description": "Logging requires a check command, which the plugin actually runs in your project directory: it only records the entry if the check passes, and the evidence (command, exit code, duration, timestamp, real output) is filled in by the plugin — the AI cannot write those fields. A failing check fails the logging call and returns the real output; nothing is recorded. Commands that install packages, push code, or delete files never get a subprocess at all.",
+        "kind": "tool",
+        "tool": "rigor_log"
+      },
+      {
+        "title": "Re-run every guardrail",
+        "description": "Re-runs every logged check and tells you which ones have gone red. Run it first when you inherit someone's project or come back to one after a long gap — documentation goes stale, this doesn't.",
+        "kind": "tool",
+        "tool": "rigor_recheck"
+      },
+      {
+        "title": "Query the rule table",
+        "description": "Filter logged mistake classes by enforcement level to decide whether and how far to escalate this time.",
+        "kind": "tool",
+        "tool": "rigor_list"
+      },
+      {
+        "title": "Guardrail coverage panel",
+        "description": "Shows the rule table by level, each row with the command that enforces it and whether its last run passed or failed; docs-only entries, which have no executable check, are flagged red for what they are (they stop nothing). Lets you delete wrong or stale entries. No tool can open this panel automatically — only you opening it yourself makes it appear; the AI never interrupts you with it.",
+        "kind": "panel"
+      },
+      {
+        "title": "Eight engineering guides",
+        "description": "One guide each for repeated mistakes, building verification scaffolding, designing across boundaries, blast-radius review, core engineering principles, verification judgment calls, idempotency/migration, and delegation/decision points — read by the AI on demand, not kept resident in context.",
+        "kind": "suggestion"
+      }
+    ],
+    "dataUse": "Works offline, free. Data lives only in the current project's local directory; rule tables are independent per project. Does not modify the project's code — it only records \"what enforcement this mistake class needs\"; the actual fix is still made by the AI directly in the code. When logging or re-checking, the plugin **executes the check command the AI handed it** inside your project directory (120s timeout, truncated output, and anything that changes the environment — installing packages, pushing code, deleting files — is refused outright). The command itself is visible to you in the panel.",
+    "limitations": "Requires TAVO 0.4.149 or later. The AI picks the check command; the plugin guarantees it really ran and really passed, but does not judge how strict it is — in principle `echo ok` would clear the gate. In testing the AI picked far stricter checks (writing its own lint, and reverting the fix to the buggy version first to confirm the check catches it), so this is not a common failure; each panel entry shows the command enforcing it, and that is your last line of human review. How often a guide actually gets read depends on which CLI and how long the context already is — a matching scenario does not guarantee a read every time (method and numbers in the plugin README). The core-principles / verification-principles / idempotent-migration / delegation guides read noticeably less often than the other four in testing so far; known, not yet tuned. OMP's read rate could not be measured by automation this round and still needs a real-conversation check.",
+    "changelog": "0.2.0: Logging now has a hard gate — every entry except docs-only must come with a check command, which the plugin runs on the spot; a check that doesn't pass can't be logged, and the evidence is filled in by the plugin. Adds rigor_recheck (re-run every guardrail and report which have gone red); the panel now shows each entry's check command and whether its last run passed. Data file moved to rules-v2.json, leaving installed 0.1.0 untouched.\n0.1.0: First release. Two AI tools (log a mistake class, query the rule table), one read-only panel, eight engineering guides. Methodology adapted from Lauren Tan's talk and her open-source skill library pstack (MIT License)."
+  }
+}

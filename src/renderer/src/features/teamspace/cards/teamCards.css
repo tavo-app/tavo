@@ -1,0 +1,99 @@
+/* 团队卡片层：画布旁边的独立覆盖层。外观依据 docs/reports/2026-11-02-team-content-demo.html（.tc-card）。
+   规矩同 teamspace.css：只引用 base.css 令牌与 ui-controls.css 共享类，零字面值；成员色复用 teamspace.css 的 .ts-c-*（--ts-mc）；
+   覆盖共享控件一律写成 .ui-btn.xxx；层级与 .canvas-shape-layer 同档（15，压在活终端之上，登记在 15b）。 */
+
+.team-card-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.team-card-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+
+/* 便签 / 引用卡与草稿卡：材质是共享浮层档 .ui-card--raised（底 / 发丝线 / 投影 / 悬停叠 --lift-1，卡片审计批 2 · D2），
+   这里只给布局与左侧成员色带（--_band，叠在投影最上层）；选中边用成员色（不是 --accent） */
+.ui-card.team-card {
+  --bar: var(--sp-2);
+  --_band: inset var(--bar) 0 0 0 var(--ts-mc);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  user-select: none;
+}
+.ui-card.team-card.is-selected { border-color: var(--ts-mc); }
+
+.team-card-top { display: flex; align-items: center; gap: var(--sp-3); height: var(--ctl-h-sm); min-width: 0; cursor: grab; --ts-ring: var(--card-float-base); }
+.team-card-top:active { cursor: grabbing; }
+.team-card-grow { flex: 1; }
+.team-card-who { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--t-2); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* 作者名过长时收成省略号，别把时间 / ⋯ 钮挤出卡片（验收 14 抓到） */
+.team-card-time { font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ui-btn.team-card-menu { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.team-card:hover .ui-btn.team-card-menu,
+.team-card:focus-within .ui-btn.team-card-menu { opacity: 1; }
+
+.team-card-title { font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); color: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-card-meta { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 正文 13（卡片审计批 4：与对话卡正文 .chat-card 的 --ac-fs-md 同档、15a「卡片 正文 13 · 说明 11」；原 12） */
+.team-card-body {
+  font-size: var(--fs-md); line-height: var(--lh-body); color: var(--t-2);
+  white-space: pre-wrap; word-break: break-word; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6;
+}
+/* 展开后取消 6 行截断（此前只切了按钮文字，正文从没真展开过） */
+.team-card-body.is-expanded { display: block; -webkit-line-clamp: unset; }
+/* 「展开 / 收起」：.ui-btn 幽灵小钮，只在这里收紧内边距并让它贴着正文（局部变量，选择器带 .ui-btn 才压得过 ui-controls.css） */
+.ui-btn.team-card-more { --_px: var(--sp-2); --_fg: var(--t-3); align-self: flex-start; margin-top: calc(var(--sp-3) * -1); }
+.team-card-foot { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; padding-top: var(--sp-4); border-top: 1px solid var(--lift-2); font-size: var(--fs-xs); color: var(--t-3); }
+.team-card-git { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-card-src { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 缩小精简：缩到 50% 以下只剩色条 + 标题；标题按 --z（镜头缩放，由 TeamCardLayer 直写）反算字号，屏幕上仍是 13 */
+.team-card.is-mini > :not(.team-card-title) { display: none; }
+.ui-card.team-card.is-mini {
+  --bar: calc(var(--sp-2) / var(--z, 1));
+  padding: calc(var(--sp-4) / var(--z, 1)) calc(var(--sp-5) / var(--z, 1)) calc(var(--sp-4) / var(--z, 1)) calc(var(--sp-6) / var(--z, 1));
+}
+.team-card.is-mini .team-card-title {
+  font-size: calc(var(--fs-md) / var(--z, 1));
+  white-space: normal;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+
+/* 新卡出生：淡入 + 上移，外圈一过性高亮只动 opacity */
+.team-card.is-born { animation: team-card-in var(--dur-med) var(--ease-out) both; }
+.team-card.is-born::after { content: ''; position: absolute; inset: calc(var(--sp-2) * -1); border: var(--sp-1) solid var(--ts-mc); border-radius: calc(var(--radius-card-compact) + var(--sp-2)); pointer-events: none; animation: team-card-ring calc(var(--dur-xslow) * 3) var(--ease-out) both; }
+@keyframes team-card-in { 0% { opacity: 0; transform: translateY(var(--sp-4)); } 100% { opacity: 1; transform: none; } }
+@keyframes team-card-ring { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+.team-card-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: calc(var(--sp-10) * 10); text-align: center; font-size: var(--fs-sm); color: var(--t-3); pointer-events: none; }
+.team-offline-bar { position: absolute; left: 50%; top: var(--sp-4); transform: translateX(-50%); pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .team-card.is-born, .team-card.is-born::after { animation: none; }
+}
+
+/* ── 草稿卡（画布空白处右键放便签）：与 .team-card 同款浮层档，按屏幕尺寸恒定显示（缩放由内联 transform 1/镜头缩放反算） ── */
+.ui-card.team-card.team-draft { z-index: 1; transform-origin: 0 0; user-select: auto; } /* 不能挂入场动画：动画终态的 transform:none 会盖掉内联的反缩放 */
+.team-draft-top, .team-draft-top:active { cursor: var(--cursor-default); }
+textarea.ui-input.team-draft-ta { resize: none; }
+.team-draft-hint { font-size: var(--fs-xs); color: var(--t-3); } /* 10 → 11（卡片审计批 4 · D4：要读的提示，不是元信息） */
+.team-card.is-flash::after { content: ''; position: absolute; inset: calc(var(--sp-2) * -1); border: var(--sp-1) solid var(--ts-mc); border-radius: calc(var(--radius-card-compact) + var(--sp-2)); pointer-events: none; animation: team-card-ring calc(var(--dur-xslow) * 3) var(--ease-out) both; }
+
+/* ── 发布 / 编辑弹层（与 .sp-pop 同材质；宽度同 teamspace.css 的面板写法有意用字面值：base.css 没有浮层宽度令牌） ── */
+.sp-pop.team-comp { left: 0; right: 0; margin: 0 auto; top: calc(var(--sp-10) * 2); width: 420px; max-width: calc(100vw - var(--sp-10)); max-height: calc(100vh - var(--sp-10) * 3); padding: 0; display: flex; flex-direction: column; }
+.team-comp-h { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-6); }
+.team-comp-t { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.team-comp-b { display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-2) var(--sp-6) var(--sp-5); overflow: auto; }
+.team-comp-f { display: flex; flex-direction: column; gap: var(--sp-2); }
+.team-comp-fl { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--t-3); }
+.team-comp-count.is-over { color: var(--sem-danger); }
+textarea.ui-input.team-comp-ta { resize: vertical; }
+.team-comp-ft { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); border-top: 1px solid var(--lift-2); }
+.team-comp-hint { flex: 1; font-size: var(--fs-xs); color: var(--t-3); }
+/* 选项目 / 选对话的列表、git 信息盒（外观依据 demo 的 .pick / .gitbox） */
+.team-comp-pick { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0 calc(var(--sp-3) * -1); max-height: calc(var(--sp-10) * 4); overflow: auto; }
+.team-comp-pick .sp-row-sub, .team-comp-ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-comp-empty { padding: var(--sp-4) var(--sp-5); font-size: var(--fs-sm); color: var(--t-3); }
+/* 仓库信息键值格：精简档 .ui-card--sub（卡片审计批 3：圆角 --radius-sm → --radius-md、底 --card-sub）；两列网格与 --fs-xs 说明字由这里给 */
+.ui-card.team-comp-git { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2) var(--sp-5); font-size: var(--fs-xs); color: var(--t-3); }
+.team-comp-git code { font-family: var(--font-mono); color: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .team-card.is-flash::after, .sp-pop.team-comp { animation: none; } }
+
+.ts-content-h { align-items: center; }
+.ts-content-more { padding: var(--sp-2) var(--sp-5); font-size: var(--fs-xs); color: var(--t-3); }

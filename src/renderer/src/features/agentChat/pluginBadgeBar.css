@@ -1,0 +1,96 @@
+
+/* 一枚徽标：描边容器 + 主体按钮 + ⋯ */
+.plug-badge {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--lift-2);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+}
+/* 面板关着（或移到画布、画布上的节点已被关掉）：变淡。
+   「这家 agent 接不了插件」的不淡：它是在告诉用户一件事，叠上半透明字就看不清了 */
+.plug-badge[data-faded='1']:not([data-unsupported]) { opacity: var(--op-disabled); }
+/* 坏插件（已卸载 / 已停用 / 名称冲突 / 配置无效）：红描边 + 红点 */
+.plug-badge[data-broken='1'] { box-shadow: inset 0 0 0 1px var(--sem-danger-edge); }
+
+/* 共享按钮的微调只改局部变量，选择器带 .ui-btn.（ui-controls.css 加载在后，单类会被盖掉） */
+.ui-btn.plug-badge-main {
+  --_px: var(--sp-3);
+  --_fg: var(--t-1);
+  --_fs: var(--ac-fs-xs);
+  --_bg-h: var(--lift-3); /* 容器底已是 --lift-2，悬停再亮一档才看得出 */
+  --_bg-a: var(--lift-3);
+  gap: var(--sp-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.ui-btn.plug-badge-more {
+  --_fs: var(--ac-fs-xs);
+  --_bg-h: var(--lift-3);
+  --_bg-a: var(--lift-3);
+}
+/* 坏插件 / 只接工具的：主体点了没有动作（悬停说明原因），不给可点的样子。
+   例外：这家 agent 接不了插件（data-unsupported）——标红同坏插件，但面板照常能用、点了照样打开，所以留着可点的样子 */
+.plug-badge:is([data-broken='1']:not([data-unsupported]), [data-panel='none']) .ui-btn.plug-badge-main {
+  --_bg-h: transparent;
+  --_bg-a: transparent;
+  cursor: var(--cursor-default);
+}
+
+/* 品牌色块：清单 brandColor 经 brandVars() 给的 --b-rgb；没有品牌色退回强调色 */
+.plug-badge-brand {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border-radius: var(--radius-xs);
+  background-color: rgb(var(--b-rgb, var(--accent-rgb)));
+}
+/* 画插件自己的 logo 时：logo 自带底板，色块让位；大一号才认得出图形 */
+.plug-badge-brand[data-logo] { width: var(--icon-md); height: var(--icon-md); background-color: transparent; line-height: 0; }
+.plug-badge-brand[data-logo] svg { display: block; width: 100%; height: 100%; border-radius: var(--radius-xs); }
+.plug-badge-name {
+  min-width: 0;
+  max-width: calc(var(--sp-10) * 4); /* 128px：英文长名截断，悬停看全名 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 状态点：正常绿；插件正被调用（tone=run）强调色；出错红 */
+.plug-badge-dot {
+  flex: none;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: 50%;
+  background-color: var(--sem-ok);
+}
+.plug-badge[data-tone='run'] .plug-badge-dot { background-color: var(--accent); }
+.plug-badge[data-tone='error'] .plug-badge-dot { background-color: var(--sem-danger); }
+/* 移到了画布 */
+.plug-badge-moved {
+  flex: none;
+  color: var(--t-2);
+}
+
+/* 一行人话（没接上 / 已移除 / 这一轮还没结束…，PluginNoteLine）：不挂在徽标条里——移除最后一个插件时徽标条整条消失，这行还得看得见。
+   对话态在底栏 .ac-toolbar-context 里随其它小字排；空态在 .ac-ctxbar 里独占一行。
+   成功类 5 秒自收；失败类（data-fail=1）红字、不自动收，带 × */
+.plug-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--t-2);
+  font-size: var(--ac-fs-xs);
+}
+.plug-note-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plug-note[data-fail='1'] { color: var(--sem-danger); }
+.ui-btn.plug-note-x { flex: none; }
+.ac-ctxbar > .plug-note {
+  flex-basis: 100%;
+  padding: 0 var(--sp-3);
+}

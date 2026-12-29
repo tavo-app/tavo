@@ -1,0 +1,163 @@
+{
+ "name": "publish-desk",
+ "version": "0.5.0",
+ "sha256": "1dd5c5f81a00c40ad7526e53f357c058f4f6bfe4d009abc12fbe78b6956e82f4",
+ "detail": {
+  "summary": "自媒体助手：把一次宣发按平台拆成卡片（AI 按各平台字数和规则写文案，你一键复制、在画布里打开发布页粘贴，最后由你本人点发布），并帮你管选题、看热点、存洞察、复盘账号数据。可只读连接你自己的自媒体知识库。插件不联网，不替你登录、发帖或改你的文件。",
+  "scenarios": [
+   "同一条内容要发到小红书、抖音、视频号、知乎、B 站、X、Reddit 等多个平台，发之前先查违禁词和平台规则",
+   "把一周的选题攒进清单：AI 提议、你拍板采纳或放弃，再逐步推进到找参考、拆解、写作",
+   "用你自己的搜索工具找到热点后存进来，按来源数量和你的关注方向分出「必看 / 浏览」",
+   "把平台导出的账号数据整理成周快照，看漏斗和趋势，写下复盘与下周动作",
+   "把要发布的图片、视频、文档放进素材库，让 AI 在宣发卡片里直接引用，需要时一键复制素材路径或文件链接"
+  ],
+  "steps": [
+   "让 AI「把这次宣发做成一个批次」，它会按平台各写一张卡片；也可以在面板里手动建选题",
+   "在面板点「复制」，再点「打开发布页」（可分屏同时开多个平台），在画布里登录一次就会记住；每个格子顶上还能复制视频地址、封面地址",
+   "自己检查后点发布，回来把卡片标成「已发布」；需要的话在设置里连接知识库目录，或指定一个导出目录保存备份"
+  ],
+  "capabilities": [
+   {
+    "title": "平台与批次",
+    "description": "14 个平台的发布页地址、字数上限（标明是否官方核实）与注意事项；一次宣发建一个批次，每个平台一张卡片，可改文案、标记草稿 / 待发 / 已发布 / 不发、归档。",
+    "kind": "tool",
+    "tool": "desk_add_batch"
+   },
+   {
+    "title": "素材库",
+    "description": "授权一个素材文件夹后，AI 可把你的图片、视频、文档复制进去并登记标签与备注；卡片里用 asset:编号 引用。面板「素材库」页签可看缩略图、复制本地路径 / 文件链接、改标签备注；移出只删登记，文件留在文件夹里。AI 只能放入和查看，不能删除。",
+    "kind": "tool",
+    "tool": "desk_asset"
+   },
+   {
+    "title": "违禁词与平台规则检查",
+    "description": "本地检查绝对化用语、承诺保证、站外引流、他平台名、外部链接和你记下的词；每条命中附依据与建议写法，只提示、不替你删改。",
+    "kind": "tool",
+    "tool": "desk_check"
+   },
+   {
+    "title": "个人词库",
+    "description": "记下让你被限流的词，以后自动提醒；内置词库可查看，只能删除你自己记的。",
+    "kind": "tool",
+    "tool": "desk_lexicon"
+   },
+   {
+    "title": "只读知识库",
+    "description": "可选：授权一个自媒体知识库目录（自动识别选题池、排期、候选、指标、画像，也可用 assistant.config.json 指定），AI 只能读和搜，不能写。在 TAVO 里注册过的知识库，在插件设置里点一下库名就能授权，第一次使用有一步步的配置引导（0.5.1 起，需要 TAVO 0.7.0）。",
+    "kind": "tool",
+    "tool": "desk_kb"
+   },
+   {
+    "title": "选题清单",
+    "description": "AI 提议的选题一律先进「待你拍板」，采纳或放弃只能你在面板里点；采纳后每推进一步都会发给 AI：它把参考、拆解要点、草稿作为候选写回面板，你勾选后带着选择进入下一阶段；也可追加对标链接、从知识库候选文件导入。",
+    "kind": "tool",
+    "tool": "desk_topic"
+   },
+   {
+    "title": "热点分层",
+    "description": "热点由你用自己的工具找到再存入，必须带来源链接；插件按规则分层（必看 = 至少 2 个独立来源站点且命中你的关注域），14 天没更新的自动消失。",
+    "kind": "tool",
+    "tool": "desk_hot"
+   },
+   {
+    "title": "洞察存档",
+    "description": "把 AI 整理好的风向、选题、自由笔记存起来，正文必须脱敏（不含 @昵称、作者主页、头像和图片）；可在知识库配置里声明自定义类型。删除只有你能做。",
+    "kind": "tool",
+    "tool": "desk_insight"
+   },
+   {
+    "title": "账号数据与复盘",
+    "description": "把平台官方导出的数据整理成周快照导入（缺失写 null 而不是 0，不合格整份拒绝）；复盘只摆数据：北极星变化、漏斗各段对目标的状态、近几周趋势、作品比率，不下结论。",
+    "kind": "tool",
+    "tool": "desk_metrics"
+   },
+   {
+    "title": "面板与分屏",
+    "description": "主面板含发布、选题、资料、素材库四个页签；分屏打开多个平台发布页，每格顶上一条操作条：复制标题 / 正文 / 标签 / 视频地址 / 封面地址、标记已发布。",
+    "kind": "panel"
+   }
+  ],
+  "dataUse": "插件不联网。批次、卡片、选题、热点、洞察、账号数据和你记下的词只存在本机的插件数据目录，不按项目分。知识库目录只在你授权后只读访问；「保存 / 归档为文件」和备份只在你另外授权的导出目录里新建文件，不覆盖、不修改已有文件。素材库只在你授权的素材文件夹里新建文件（复制你指定的素材，原文件不动），不删除、不覆盖任何文件。打开的发布页是你自己在画布浏览器里登录的平台网页，插件不注入网页、不点发布。",
+  "limitations": "需要 TAVO 0.4.135 或更高版本（更早的版本请用软件内置的发布台）。平台字数上限部分没有官方说法，以发布页为准；违禁词命中是提示，不代表平台一定会处理；热点、洞察、账号数据都靠 AI 用你自己的工具获取或你自己导出，插件本身不抓取。Windows 上未实测。选题阶段的「自动发给 AI」需要 0.4.145 或更高版本，更早的版本会把消息放进输入框，由你按发送。",
+  "changelog": "0.5.1：可以连接 TAVO 里注册过的知识库（在插件设置里点一下库名授权），第一次使用有一步步的配置引导；需要 TAVO 0.7.0 或更高版本，更早的版本在市场里会提示先更新软件。 0.5.0：选题阶段与 AI 联动——点「采纳」「开始找参考」「进入拆解」「开始写作」，这一步会自动发给 AI；AI 把候选写回面板，你勾选后带着自己的选择进入下一阶段（AI 只能写候选，勾选和推进阶段只有你能做）。自动发给 AI 需要 TAVO 0.4.145 或更高版本，更早的版本会把消息放进对话输入框，由你按发送。 0.4.1：素材库收的 heic、webm 不再被素材检查误报「认不出的格式」。0.4.0：新增素材库（AI 把素材复制进你授权的文件夹，面板可看缩略图、复制路径 / 文件链接）；抖音、视频号等无标题平台的卡片也能复制标题。0.3.0：改名自媒体助手；新增选题清单、热点分层、洞察存档、账号数据与复盘、可选只读知识库、归档为文件与备份导出；面板分为发布 / 选题 / 资料三页签。0.1.4：分屏格子顶上加「复制视频地址 / 复制封面地址」。0.1.3 及以前：14 个平台卡片、一键复制与画布内打开发布页、本地违禁词检查与个人词库、配图检查、分屏打开。"
+ },
+ "detailEn": {
+  "summary": "Social Media Assistant: split one campaign into per-platform cards (the AI drafts copy to each platform's length and rules; you copy it in one click, open the publishing page on the canvas, paste, and press publish yourself), and also manage topics, spot hot picks, keep insights and review account data. Can read your own social-media knowledge base (read-only). The plugin makes no network requests and never logs in, posts or edits your files for you.",
+  "scenarios": [
+   "Send one piece of content to Xiaohongshu, Douyin, Channels, Zhihu, Bilibili, X, Reddit and more, checking banned words and platform rules first",
+   "Build a week of topics: the AI proposes, you accept or drop them, then move them through finding references, breakdown and writing",
+   "Find hot items with your own search tools, save them here, and get a Must-read / Browse split by source count and your focus areas",
+   "Turn platform-exported account data into weekly snapshots, look at the funnel and trends, and write the review and next week's actions",
+   "Keep the images, videos and documents you publish in the asset library, let the AI reference them in campaign cards, and copy an asset path or file link in one click"
+  ],
+  "steps": [
+   "Ask the AI to turn this campaign into a batch and it writes one card per platform; you can also add topics by hand in the panel",
+   "Click Copy in the panel, then Open publishing page (open several platforms side by side); log in once on the canvas and it is remembered; each cell's top bar can also copy the video path and the cover path",
+   "Check it yourself, press publish, and mark the card Published; in settings you can connect a knowledge-base folder or pick an export folder for backups"
+  ],
+  "capabilities": [
+   {
+    "title": "Platforms and batches",
+    "description": "Publishing page links, length limits (marked official or not) and notes for 14 platforms; one batch per campaign with one card per platform; edit copy, mark draft / ready / published / skipped, archive.",
+    "kind": "tool",
+    "tool": "desk_add_batch"
+   },
+   {
+    "title": "Asset library",
+    "description": "Once you authorize an asset folder, the AI can copy your images, videos and documents into it with tags and notes; cards reference them as asset:id. The Assets tab shows thumbnails, copies the local path or file link, and edits tags and notes; removing only deletes the registration and leaves the file in the folder. The AI can add and view but never delete.",
+    "kind": "tool",
+    "tool": "desk_asset"
+   },
+   {
+    "title": "Banned-word and rule check",
+    "description": "Checks locally for absolute claims, guarantees, off-site traffic, other platforms' names, external links and words you noted; every hit comes with the source and a suggested rewrite. It only flags, never edits for you.",
+    "kind": "tool",
+    "tool": "desk_check"
+   },
+   {
+    "title": "Personal word list",
+    "description": "Note words that got you throttled and get reminded later; the built-in list is viewable and you can only remove words you added.",
+    "kind": "tool",
+    "tool": "desk_lexicon"
+   },
+   {
+    "title": "Read-only knowledge base",
+    "description": "Optional: authorize a social-media knowledge-base folder (topic pool, schedule, candidates, metrics and profile are auto-detected, or set them in assistant.config.json); the AI can read and search but never write. A wiki you registered in TAVO can be authorized by clicking its name in the plugin settings, with step-by-step setup on first use (from 0.5.1; needs TAVO 0.7.0).",
+    "kind": "tool",
+    "tool": "desk_kb"
+   },
+   {
+    "title": "Topic list",
+    "description": "Topics the AI proposes always land in To decide; only you can accept or drop them in the panel. After that every step is sent to the AI, which writes references, breakdown points and drafts back as candidates; you tick what to carry into the next stage. Benchmark links and knowledge-base candidate import still work.",
+    "kind": "tool",
+    "tool": "desk_topic"
+   },
+   {
+    "title": "Layered hot picks",
+    "description": "You find hot items with your own tools and save them with source links; the plugin layers them by rule (Must-read = at least 2 independent source sites and a match with your focus areas); items untouched for 14 days disappear.",
+    "kind": "tool",
+    "tool": "desk_hot"
+   },
+   {
+    "title": "Insight archive",
+    "description": "Save the AI's tidied trends, topics and free notes. The body must be anonymized (no @handles, author pages, avatars or images); custom types can be declared in the knowledge-base config. Only you can delete.",
+    "kind": "tool",
+    "tool": "desk_insight"
+   },
+   {
+    "title": "Account data and review",
+    "description": "Import platform-exported data as weekly snapshots (missing values are null, not 0; a bad file is rejected whole); the review only lays out data: north-star change, funnel stages vs targets, recent trends and post ratios, with no verdicts.",
+    "kind": "tool",
+    "tool": "desk_metrics"
+   },
+   {
+    "title": "Panel and split view",
+    "description": "The main panel has Publish, Topics, Library and Assets tabs; split view opens several platforms' publishing pages, each with a top bar to copy title / body / tags / video path / cover path and mark Published.",
+    "kind": "panel"
+   }
+  ],
+  "dataUse": "The plugin makes no network requests. Batches, cards, topics, hot items, insights, account data and your noted words live only in the plugin data folder on this machine, not per project. The knowledge-base folder is read-only and only after you authorize it; Save / Archive as file and backups only create new files in a separate export folder you authorize, never overwriting or modifying existing files. The asset library only creates new files in the asset folder you authorize (copies of the files you point to; originals untouched) and never deletes or overwrites anything. The publishing pages are platform sites you log in to yourself in the canvas browser; the plugin injects nothing into them and never presses publish.",
+  "limitations": "Requires TAVO 0.4.135 or newer (older versions should use the built-in Publish Desk). Some platform length limits have no official statement, so the publishing page is the final word; a banned-word hit is a hint, not a guarantee the platform will act; hot items, insights and account data come from the AI's own tools or your own exports, as the plugin itself does not fetch anything. Not tested on Windows. The automatic send to the AI on topic stages needs 0.4.145 or newer; older versions put the message into the input for you to press send.",
+  "changelog": "0.5.1: connect a wiki you registered in TAVO (click its name in the plugin settings to authorize), with step-by-step setup on first use; needs TAVO 0.7.0 or newer. 0.5.0: topic stages talk to the AI. Adopt, Start finding refs, Move to breakdown and Start writing each send that step to the AI; it writes candidates back and you tick what carries into the next stage (ticking and moving stages are yours). Automatic sending needs TAVO 0.4.145+; older versions put the message in the chat input. 0.4.1: heic and webm assets are no longer flagged as an unrecognized format. 0.4.0: added the asset library (copy paths / file links, thumbnails); no-title platforms can copy the title too. 0.3.0: renamed Social Media Assistant; added topics, hot picks, insight archive, account data and review, optional read-only knowledge base, archive and backup export. 0.1.4 and earlier: platform cards, copy and open publishing pages, banned-word check, split view."
+ }
+}

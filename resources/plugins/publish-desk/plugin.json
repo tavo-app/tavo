@@ -1,0 +1,73 @@
+{
+  "name": "publish-desk",
+  "version": "0.5.1",
+  "spends": false,
+  "displayName": "自媒体助手",
+  "description": "一次宣发按平台分成卡片，素材库收纳成品素材（AI 放入，复制进你选的素材文件夹）：一键复制文案、在画布里打开各平台发布页（登录一次记住），最后由你本人点发布；另有选题清单、热点分层、洞察存档、账号数据复盘，内置违禁词与平台规则检查，可只读连接你的自媒体知识库。插件不联网。",
+  "category": "自媒体",
+  "brandColor": "#A2B9E0",
+  "composerIcon": "./ui/icon.svg",
+  "useWhen": "做自媒体宣发、选题、复盘时用",
+  "cannotDo": "不替用户发布、采纳选题或关联帖子",
+  "route": { "when": "用户要做自媒体宣发：一次发布拆成各平台文案并查违禁词，或管理素材库、选题、整理热点、存档洞察、复盘账号数据", "notFor": "替用户点发布、登录或操作平台账号、生成图片视频" },
+  "guide": "写发布卡片前必须先 desk_guide read check-loop 并照做；宣发 desk_add_batch，素材 desk_asset",
+  "i18n": {
+    "en": {
+      "displayName": "Social Media Assistant",
+      "description": "Turn one campaign into per-platform cards: copy each post in one click, open each platform's publishing page on the canvas (log in once), and publish yourself. Also an asset library for your finished media (the AI adds it), topics, hot picks, insights and account-data review. Built-in banned-word and platform-rule checks; read-only knowledge base access. The plugin makes no network requests.",
+      "panels": { "main": { "title": "Social Media Assistant" }, "cell": { "title": "Social Media Assistant · Cell" } },
+      "toolTitles": {
+        "desk_platforms": "Check platform rules", "desk_add_batch": "New campaign", "desk_update_card": "Edit a platform card",
+        "desk_list": "List campaigns", "desk_mark": "Update card status", "desk_check": "Check banned words",
+        "desk_lexicon": "Manage the word list", "desk_kb": "Read the knowledge base", "desk_topic": "Manage topics",
+        "desk_hot": "Manage hot picks", "desk_insight": "Save an insight", "desk_metrics": "Manage account data",
+        "desk_review": "Review account data", "desk_archive": "Archive a campaign", "desk_asset": "Manage the asset library",
+        "desk_guide": "Read a guide"
+      }
+    }
+  },
+  "toolTitles": {
+    "desk_platforms": "查看平台规则", "desk_add_batch": "新建宣发批次", "desk_update_card": "修改平台文案",
+    "desk_list": "查看宣发批次", "desk_mark": "更新卡片状态", "desk_check": "检查违禁词",
+    "desk_lexicon": "管理词库", "desk_kb": "查阅知识库", "desk_topic": "管理选题",
+    "desk_hot": "整理热点", "desk_insight": "存档洞察", "desk_metrics": "管理账号数据",
+    "desk_review": "复盘账号数据", "desk_archive": "归档宣发批次", "desk_asset": "管理素材库",
+    "desk_guide": "查阅方法说明"
+  },
+  "mcp": { "command": "node", "args": ["./server.mjs"] },
+  "config": {
+    "fields": [
+      {
+        "id": "kb",
+        "type": "directory",
+        "label": "自媒体知识库目录 · Knowledge base folder",
+        "purpose": "只读：选题池、本周排期、周候选与指标、画像。插件不会写入这个目录，也不会上传其中任何内容。 Read-only: topic pool, weekly schedule, weekly candidates and metrics, profile. The plugin never writes to this folder or uploads anything from it.",
+        "required": false,
+        "access": "read",
+        "registeredBase": true
+      },
+      {
+        "id": "export",
+        "type": "directory",
+        "label": "导出文件夹 · Export folder",
+        "purpose": "可选：把选题、热点、洞察导出到这里（Markdown + 可再导入的 JSON），用来备份和换电脑。插件只会在里面新建「自媒体助手-导出-…」子文件夹，不会改动或删除其他文件。 Optional: export topics, hot topics and insights here (Markdown + re-importable JSON) for backup or moving to another computer. The plugin only creates \"自媒体助手-导出-…\" subfolders and never changes or deletes other files.",
+        "required": false,
+        "access": "read-write"
+      },
+      {
+        "id": "assets",
+        "type": "directory",
+        "label": "素材文件夹 · Asset folder",
+        "purpose": "对话里的 AI 放进素材库的文件，会被复制到这个文件夹里的「自媒体助手-素材」下，按月份存放，你在访达里能看到、能备份。插件只在里面新建文件，不覆盖、不修改、不删除任何已有文件。 Files the AI puts into the asset library are copied into a \"自媒体助手-素材\" subfolder here, grouped by month, visible and back-up-able in Finder. The plugin only creates files; it never overwrites, edits or deletes existing ones.",
+        "required": false,
+        "access": "read-write"
+      }
+    ]
+  },
+  "panels": [
+    { "id": "main", "title": "自媒体助手", "tool": "desk_list", "entry": "ui://publish-desk/panel", "defaultSize": { "w": 520, "h": 680 } },
+    { "id": "cell", "title": "自媒体助手 · 格子", "tool": "desk_list", "entry": "ui://publish-desk/cell", "defaultSize": { "w": 420, "h": 44 }, "hidden": true }
+  ],
+  "permissions": { "canvas": [], "split": true, "chatSend": true },
+  "requirements": { "minHostVersion": "0.7.0", "capabilities": ["mcp.stdio", "config.fields"] }
+}

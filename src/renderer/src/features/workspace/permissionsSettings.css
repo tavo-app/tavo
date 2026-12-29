@@ -1,0 +1,53 @@
+/* 设置 › 系统管理 › 权限与安全（2026-11-18，组件 PermissionsSettings.tsx）。
+   只引用令牌（新文件零字面值，check-design-tokens）。分段控件是共享的 .ui-seg、开关是 .ui-switch（ui-controls.css）；
+   风险行、行名沿用 settingsHierarchy.css 的 .cset-warning / .cset-row / .cset-rowname；逐项细节收在 SettingFold 里（15d）。
+   档位是三张选项瓷片（ui/OptionTiles，契约 15e，2026-11-19 第 1 期 b 换掉原来的三张按钮卡）：
+   排版、选中、键盘、窄窗口退回成行都是组件的，这里不再有卡片样式。窄窗口不写断点（新文件不许写 media 宽度字面值）。 */
+
+/* 外壳 div.perm-tiers 留着：挂住应用后接焦点要用的引用，和验收脚本认的 data-perm-tiers。
+   只改一样 —— 每张瓷片带两行说明，每列至少要 --pick-min-wide 宽才放得下（组件量宽度时读 --pick-min，这里按外壳覆盖） */
+.perm-tiers { --pick-min: var(--pick-min-wide); }
+
+/* 档位卡下面的三样都在卡片里往下排：风险一行（收起时）→「调整细节」展开区 → 钥匙串一句（收起且会新打开额度时）→ 应用栏。
+   子选项默认收起（2026-11-19 设置页整理，契约 15d）：行的版式走设置页通用的 .cset-row（名字在左、紧凑分段 / 拨杆贴右），
+   这里只留这一页自己的间距。 */
+.perm-tiers + .cset-warning.perm-risk { margin: var(--sp-5) 0 0; }
+.perm-tiers ~ .cset-fold { margin-top: var(--sp-4); }
+.perm-row { display: flex; flex-direction: column; }
+.perm-row + .perm-row { margin-top: var(--sp-2); }
+.perm-row .cset-warning { margin: 0 0 var(--sp-3); }
+.perm-row > .cset-sub { margin-bottom: var(--sp-2); }
+/* 分段放不下时掉到名字下面，不横向溢出（窄窗口、英文长标签） */
+.perm-row > .cset-row { flex-wrap: wrap; row-gap: var(--sp-2); }
+.perm-quota-line { margin-top: var(--sp-3); }
+/* 「自定义」芯片：没有哪张档位卡亮着时说明现在是自定义。它是 SettingFold 的 badge（展开收起都在），位置由 settingsHierarchy.css 的
+   `.cset-fold-head > .ui-chip` 管，这里不用再写 —— 留这条注释是因为验收脚本用 .perm-custom / [data-perm-custom] 认它 */
+
+/* 「原：…」：这一项这次会被改；只用弱字色，不染色（色彩只给 icon）。跟在名字后面，不再顶到最右（右边现在是控件） */
+.perm-was {
+  margin-left: var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--t-3);
+  white-space: nowrap;
+}
+
+/* 应用栏：只在有改动 / 读取中 / 出错时出现 */
+.perm-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--glass-border);
+}
+.perm-bar-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--t-2);
+}
+.perm-bar-acts { display: inline-flex; gap: var(--sp-3); margin-left: auto; }
+
+/* 不随档位变 / 在别处管的：行的版式是设置页通用的 SettingLinkRow（.cset-linkrow：名字 · 只读状态 · 「前往 X ›」），这里不再自写 */

@@ -1,0 +1,72 @@
+{
+  "name": "timeline",
+  "displayName": "时间线",
+  "description": "AI 记录项目里程碑；月度热力图、弧形拨轮与成果详情。项目内保存，按成果去重。",
+  "category": "Productivity",
+  "brandColor": "#B7D2C5",
+  "composerIcon": "./ui/icon.svg",
+  "defaultPrompt": "请在完成独立成果后调用时间线记录；同一成果沿用 taskKey 更新，并附上用户发起该成果的原始问题。先推进当前任务，不要扫描全部历史。",
+  "toolTitles": {
+    "timeline_show": "打开时间线",
+    "timeline_list": "查看里程碑",
+    "timeline_get": "读取成果详情",
+    "timeline_record": "记录成果",
+    "timeline_review": "确认已检查",
+    "timeline_candidates": "查看待确认候选",
+    "timeline_global_list": "查看全部项目成果",
+    "timeline_global_get": "读取项目成果"
+  },
+  "i18n": {
+    "en": {
+      "displayName": "Timeline",
+      "description": "The AI records project milestones; a monthly heatmap, an arc dial and milestone details. Saved inside the project, deduplicated by milestone.",
+      "defaultPrompt": "After finishing a standalone milestone, record it on the timeline; update the same milestone under the same taskKey and include the user's original request for it. Keep moving the current task forward — don't scan the whole history.",
+      "panels": { "main": { "title": "Timeline" } },
+      "toolTitles": {
+        "timeline_show": "Open the timeline",
+        "timeline_list": "List milestones",
+        "timeline_get": "Read a milestone",
+        "timeline_record": "Record a milestone",
+        "timeline_review": "Confirm the check",
+        "timeline_candidates": "List pending candidates",
+        "timeline_global_list": "List milestones across projects",
+        "timeline_global_get": "Read a project milestone"
+      }
+    }
+  },
+  "mcp": {
+    "command": "node",
+    "args": [
+      "./server.mjs"
+    ]
+  },
+  "panels": [
+    {
+      "id": "main",
+      "title": "时间线",
+      "tool": "timeline_show",
+      "entry": "ui://timeline/panel",
+      "defaultSize": {
+        "w": 850,
+        "h": 720
+      },
+      "customTheme": true
+    }
+  ],
+  "permissions": {
+    "canvas": [],
+    "events": [
+      "agent.turn.completed"
+    ]
+  },
+  "version": "1.1.0",
+  "spends": false,
+  "requirements": {
+    "minHostVersion": "0.4.135",
+    "capabilities": [
+      "mcp.stdio",
+      "events.agent-turn-completed",
+      "events.agent-plan-milestone"
+    ]
+  }
+}

@@ -1,0 +1,329 @@
+/* 终端模式下的知识库面板：左树右正文 */
+/* 父级 .pane-body 是 display:block —— 在块级容器里 flex:1 是无效的，
+   子元素会按内容高度收缩（实测只撑到 150px，图谱挤成一条）。
+   所以这里必须用 height:100% 顶满，不能指望 flex。 */
+.wikiv {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+}
+.wikiv-empty {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  padding: 0 24px;
+}
+.wikiv-empty b {
+  font-size: var(--fs-md);
+  color: var(--fg);
+}
+.wikiv-side {
+  width: 230px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--glass-border);
+  min-height: 0;
+}
+.wikiv-side-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex: none;
+  padding: 0 6px 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--glass-border);
+}
+.wikiv-side-h em {
+  font-style: normal;
+  color: var(--accent);
+}
+.wikiv-side-h button {
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  display: flex;
+}
+.wikiv-side-h button:hover {
+  background: var(--lift-2);
+  color: var(--fg);
+}
+/* 必须 position:relative —— FileTree 内部的 .filetree-body 是 absolute+inset:0，
+   没有定位祖先它会贴到更外层的容器上，直接盖住上面的标题栏和标签页（实测就是这个重叠）。 */
+.wikiv-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+.wikiv-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* **必须有定位上下文**：没选笔记时这里渲染的是 .pane-placeholder，而那个类是
+     `position:absolute; inset:0`。少了这一行，它就往上找到 .pane（整个面板）去贴边，
+     结果把左边的笔记树一起盖住 —— 表现是知识库里一篇笔记都点不开（sel 是组件内 state，
+     每次挂载都是 null，必然触发）。2026-08-10 用 elementFromPoint 实测确认：
+     笔记名所在的点，命中的是 .pane-placeholder。 */
+  position: relative;
+}
+.wikiv-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex: none;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--glass-border);
+  font-size: var(--fs-sm);
+}
+.wikiv-name {
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+.wikiv-bar button {
+  border: 1px solid var(--glass-border);
+  background: none;
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.wikiv-bar button:hover {
+  color: var(--fg);
+}
+.wikiv-md,
+.wikiv-raw {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+}
+.wikiv-raw {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-loose);
+  color: var(--fg-dim);
+  white-space: pre-wrap;
+}
+.wikiv-back {
+  flex: none;
+  max-height: 160px;
+  overflow: auto;
+  border-top: 1px solid var(--glass-border);
+  padding: 8px 12px 12px;
+  font-size: var(--fs-sm);
+}
+.wikiv-back > b {
+  display: block;
+  color: var(--fg-dim);
+  margin-bottom: 6px;
+  font-weight: var(--fw-semibold);
+}
+.wikiv-back-row {
+  padding: 4px 0;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.wikiv-back-row:hover {
+  color: var(--accent);
+}
+.wikiv-back-row em {
+  flex: 1;
+  min-width: 0;
+  font-style: normal;
+  color: var(--fg-dim);
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* front-matter 剥出来做成顶部一行：summary 是「这篇一句话是什么」，比藏在源码里有用 */
+.wikiv-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.wikiv-sum {
+  flex: 1;
+  min-width: 200px;
+  font-size: var(--fs-md);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+.wikiv-tag {
+  flex: none;
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+}
+
+/* 树 / 图谱 / 体检 三视图切换 */
+.wikiv-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 6px;
+  flex: none;
+  border-bottom: 1px solid var(--glass-border);
+}
+.wikiv-tabs button {
+  flex: 1;
+  padding: 4px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--lift-2);
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  font-family: inherit;
+  cursor: pointer;
+}
+.wikiv-tabs button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.wikiv-lint {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 0;
+}
+.wikiv-lint-h,
+.wikiv-lint-ok {
+  padding: 6px 12px;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+.wikiv-lint-ok {
+  color: var(--sem-ok);
+}
+.wikiv-lint-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 12px 6px 12px;
+  border: none;
+  border-left: 2px solid transparent;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.wikiv-lint-row:hover {
+  background: var(--lift-2);
+}
+.wikiv-lint-row b {
+  font-size: var(--fs-sm);
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+.wikiv-lint-row span {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+/* 死链最该先修：它是「本该有页却还没写」的信号 */
+.wikiv-lint-row.k-deadlink {
+  border-left-color: var(--sem-danger);
+}
+.wikiv-lint-row.k-orphan {
+  border-left-color: var(--sem-warn);
+}
+.wikiv-lint-row.k-noindex {
+  border-left-color: #7dd3fc;
+}
+.wikiv-lint-foot {
+  padding: 10px 12px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  color: var(--fg-dim);
+  opacity: 0.8;
+}
+.wikiv-lint-foot code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+.wikiv-stats {
+  flex: none;
+  padding: 6px 12px;
+  border-top: 1px solid var(--glass-border);
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wikiv-stats.warn {
+  color: var(--sem-warn);
+}
+.wikiv-stats em {
+  font-style: normal;
+  opacity: 0.9;
+}
+
+/* 图谱 */
+.wg {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.wg canvas {
+  display: block;
+  cursor: pointer;
+}
+.wg-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.wg-legend em {
+  font-style: normal;
+  color: var(--sem-warn);
+}
+.wg-legend span {
+  opacity: 0.6;
+}
+.wg-tip {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border);
+  font-size: var(--fs-sm);
+  color: var(--fg);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  pointer-events: none;
+}
+.wg-tip em {
+  font-style: normal;
+  font-size: var(--fs-2xs);
+  color: var(--fg-dim);
+}

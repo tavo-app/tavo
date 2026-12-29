@@ -1,0 +1,85 @@
+
+.ac-shelf {
+  align-self: center;
+  /* 比输入框每边窄 13px —— 和原来的托盘同一个数（2026-11-12 实测 narrower: 26） */
+  width: calc(100% - 26px);
+  box-sizing: border-box;
+  z-index: -1;
+  /* 只压掉 1px（两条边框并成一条）。**别加大**：输入框底色是半透明的 --lift-2，
+     压进去多少就在框顶透出多宽的一条亮带（托盘那轮踩过） */
+  margin-bottom: -1px;
+  padding: var(--sp-3) var(--sp-5) var(--sp-4);
+  border-radius: var(--radius-card-compact) var(--radius-card-compact) 0 0;
+  background: var(--lift-2);
+  border: 1px solid var(--glass-border);
+  border-bottom: 0;
+  /* 一行：不换行，溢出交给各段自己滚。外层 hidden 保证圆角裁得住 */
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  overflow: hidden;
+}
+/* 空会话态的输入区里：左右留白与那边对齐（同原托盘的 .in-empty） */
+.ac-shelf.in-empty { width: calc(100% - 32px); }
+/* 两段都没东西：整条不占地方（输入框位置一点不动，和以前没附件时一样）。
+   组件不 return null 是故意的——那样两段会卸载重挂，插件清单缓存与悬停预览都要重来、挂第一张图时会闪 */
+.ac-shelf[data-empty='1'] { display: none; }
+/* 空的那一段也不占位（flex 的 gap 只算看得见的项） */
+.ac-shelf-seg-wrap[data-empty='1'] { display: none; }
+
+/* 一段 = 滚动区 + 贴在尾巴上的数字。数字不跟着滚，所以要包一层 */
+.ac-shelf-seg-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+.ac-shelf-seg-wrap[data-shelf-seg='plugins'] { flex: 0 1 auto; max-width: 46%; }
+.ac-shelf-seg-wrap[data-shelf-seg='files'] { flex: 1 1 auto; }
+
+.ac-shelf-seg {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  overflow-x: auto;
+  /* 滚到尽头不要把滚动传给对话列表（也顺带关掉 macOS 的橡皮筋） */
+  overscroll-behavior-x: contain;
+  /* 不出滚动条：靠渐隐 + 那个数字表示「还有」，滚动条会在这条 32px 高的带子里显得很脏 */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ac-shelf-seg::-webkit-scrollbar { display: none; }
+/* 段里的东西一律不压缩、不换行：它们各自有自己的截断规则（徽标名、芯片名） */
+.ac-shelf-seg > * { flex: none; }
+
+/* 溢出那一侧渐隐 —— 这是「这边还有」的被动提示，和那个数字一起用，别单独去掉哪一个。
+   22px 的淡出宽度：够看出来是「被切掉了」，又不会糊掉半枚芯片 */
+.ac-shelf-seg[data-r='1']:not([data-l='1']) { mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
+.ac-shelf-seg[data-l='1']:not([data-r='1']) { mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent); }
+.ac-shelf-seg[data-l='1'][data-r='1'] { mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+
+/* 按钮**始终在 DOM 里**（结构固定、只改 data-*，见组件头那段为什么），没溢出时不画 */
+.ac-shelf-seg-wrap[data-over='0'] .ac-shelf-count { display: none; }
+.ui-btn.ac-shelf-count {
+  --_px: var(--sp-3);
+  --_fs: var(--ac-fs-2xs);
+  --_bg: var(--lift-3);
+  --_bg-h: var(--lift-3);
+  --_bd: transparent;
+  --_bd-h: var(--glass-border-strong);
+  flex: none;
+  min-width: var(--ctl-h-sm);
+  margin-left: var(--sp-1);
+  /* 圆的：它是个计数，不是普通按钮（15a「胶囊是一种语汇」——这里要的就是胶囊语汇） */
+  border-radius: 999px;
+  /* 等宽数字：从 9 跳到 10 时这颗胶囊不抖 */
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-shelf-sep[data-hidden='1'] { display: none; }
+.ac-shelf-sep {
+  flex: none;
+  width: 1px;
+  align-self: stretch;
+  margin: var(--sp-1) var(--sp-2);
+  background: var(--glass-border);
+}

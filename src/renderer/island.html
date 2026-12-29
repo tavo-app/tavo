@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 灵动岛不联网、不加载任何外部资源，CSP 比主窗口更紧。img 的 data: 是拖进来那个文件的缩略图（主进程做好发来，2026-12-21） -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:"
+    />
+    <!-- 不带语言的产品名：首帧（脚本还没跑）不出中文；跑起来后 island/main.tsx 按界面语言换成「TAVO 状态 / TAVO Status」（读屏、
+         Windows 的窗口列表念的是它）。别写回中文，也别写成 Eas-Term（验收脚本按 title === 'Eas-Term' 认主窗口） -->
+    <title>TAVO</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/island/main.tsx"></script>
+  </body>
+</html>

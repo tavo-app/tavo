@@ -1,0 +1,58 @@
+{
+  "_": "记忆向量召回随包分发的本地模型（multilingual-e5-small，int8 量化 ONNX）与 onnxruntime-web 的 WASM。版本钉死在这里，升级是一次显式改这份文件 + 跑向量回归的动作。文件本身不入库（约 135MB），由 scripts/fetch-embed-model.mjs 按这份清单下载 / 拷贝并校 SHA256；运行时只读这个目录，零出站。",
+  "model": {
+    "repo": "Xenova/multilingual-e5-small",
+    "upstream": "intfloat/multilingual-e5-small",
+    "license": "MIT",
+    "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+    "dir": "multilingual-e5-small",
+    "dims": 384,
+    "files": [
+      {
+        "path": "config.json",
+        "size": 658,
+        "sha256": "cb99455288675345e1a4f411438d5d0adbba5fbd3a67ea4fb03c015433b996c1"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 17082730,
+        "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "size": 443,
+        "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "size": 167,
+        "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+      },
+      {
+        "path": "onnx/model_quantized.onnx",
+        "size": 118308185,
+        "sha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+      }
+    ]
+  },
+  "wasm": {
+    "package": "onnxruntime-web",
+    "version": "1.31.0-dev.20260914-8d85527a0",
+    "license": "MIT",
+    "dir": "ort",
+    "files": [
+      {
+        "name": "ort-wasm-simd-threaded.mjs",
+        "from": "dist/ort-wasm-simd-threaded.mjs",
+        "size": 24381,
+        "sha256": "c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f"
+      },
+      {
+        "name": "ort-wasm-simd-threaded.wasm",
+        "from": "dist/ort-wasm-simd-threaded.wasm",
+        "size": 14264838,
+        "sha256": "06ba057753da3847e4c24f02d91ab133455b0817c69a44993a9a53a2146df9e3"
+      }
+    ]
+  }
+}

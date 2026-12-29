@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'" />
+    <title>TAVO</title>
+  </head>
+  <body aria-hidden="true">
+    <div id="back"></div>
+    <svg id="stage" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round">
+      <defs><clipPath id="clip"><rect id="wipe" x="60" y="0" width="0" height="100" /></clipPath></defs>
+      <g id="word">
+        <g id="outer"><path id="outerLine" class="light" /><path id="outerFill" class="dark" /></g>
+        <g id="inner"><path id="innerLine" class="light" /><path id="innerFill" class="dark" /></g>
+        <g id="rest"><g clip-path="url(#clip)"><path id="letters" fill="#fafafa" stroke="#fafafa" stroke-width="1.9" /></g></g>
+        <path id="tee" /><path id="cur" />
+      </g>
+      <g id="morph" visibility="hidden">
+        <g id="fade" fill="#fafafa" stroke="#fafafa" stroke-width="1.9"><path id="fadeT" /><g id="fadeEnd"><path id="fadeO" /><path id="fadeCur" stroke="none" /></g></g>
+        <g id="glyph" stroke-width="1.9"><path id="head" /><path id="fin" /></g>
+      </g>
+    </svg>
+    <svg id="fly" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" visibility="hidden"><g id="arrow">
+      <path class="edge" data-a /><path class="ice" data-a /><path class="edge" data-v /><path class="blue" data-v />
+    </g></svg>
+    <script type="module" src="/intro/main.ts"></script>
+  </body>
+</html>

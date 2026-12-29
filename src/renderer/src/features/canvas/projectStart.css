@@ -1,0 +1,191 @@
+/* Scoped to opt-in project landing, not to arbitrary empty panes or existing project roots. */
+.project-start-shell {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  flex: 1;
+  padding: var(--sp-6);
+  box-sizing: border-box;
+}
+.cframe .project-start-shell {
+  min-height: 0;
+  overflow: hidden;
+  container: ps-frame / size;
+  align-items: safe center;
+}
+@container ps-frame (max-height: 270px) {
+  .ps-welcome h2 {
+    display: none;
+  }
+  .ps-crumb {
+    margin-bottom: var(--sp-6);
+  }
+}
+@container ps-frame (max-height: 210px) {
+  .ps-hint {
+    display: none;
+  }
+}
+.project-start-host {
+  width: min(100%, 460px);
+  min-width: 0;
+}
+.empty-card:has(> .project-start-shell) {
+  width: min(100%, 460px);
+  max-width: none;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.empty-card > .project-start-shell {
+  align-self: stretch;
+  padding: 0;
+}
+.empty-card:has(> .project-start-shell) > .empty-hint {
+  display: none;
+}
+.ps-welcome {
+  /* 2026-12-15 B「像对话一样开始」：不再是框里的一张卡片，直接摆在画框 / 分屏空态的底色上 */
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--t-1);
+}
+.ps-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 100%;
+  margin: 0;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+.ps-crumb svg {
+  flex: none;
+}
+.ps-crumb span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-welcome h2 {
+  margin: var(--sp-4) 0 var(--sp-8);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--lh-snug);
+}
+/* 主入口：长得像对话输入框（同 --radius-composer），右边一颗和输入框发送键同样的实心圆 */
+.project-start-choice.ps-compose {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: 52px;
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-8);
+  border: 1px solid var(--lift-3);
+  border-radius: var(--radius-composer);
+  background: var(--lift-1);
+  color: var(--t-3);
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: start;
+  cursor: text;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.ps-compose-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-compose-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+}
+.project-start-choice.ps-compose:not(:disabled):hover {
+  background: var(--lift-2);
+  color: var(--t-2);
+}
+.project-start-choice.ps-compose:not(:disabled):active {
+  transform: scale(var(--press-lg));
+}
+/* 下面一排胶囊：Bot 协作 / 打开终端 / 快捷操作 */
+.ps-support {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-top: var(--sp-6);
+}
+.ps-support .project-start-choice,
+.ps-terminal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--ctl-h-md);
+  padding: 0 var(--sp-6);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--t-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.ps-support .project-start-choice:not(:disabled):hover,
+.ps-terminal:not(:disabled):hover {
+  color: var(--t-1);
+  background: var(--lift-2);
+}
+.ps-support .project-start-choice:disabled,
+.ps-terminal:disabled,
+.project-start-choice.ps-compose:disabled {
+  cursor: var(--cursor-default);
+  opacity: var(--op-disabled);
+}
+.project-start-choice:focus-visible,
+.ps-terminal:focus-visible {
+  background-image: var(--focus-fill);
+}
+.ps-hint {
+  margin: var(--sp-6) 0 0;
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+}
+.ps-welcome [role='alert'] {
+  margin: var(--sp-6) 0 0;
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-start-choice,
+  .ps-terminal {
+    transition: none;
+  }
+  .project-start-choice.ps-compose:not(:disabled):active {
+    transform: none;
+  }
+}

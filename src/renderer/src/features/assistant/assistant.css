@@ -1,0 +1,609 @@
+/* 个人助理面板（右侧）。几何与「更多」抽屉一致（canvas.css 的 .wk-shell / .wiki-drawer）：同一块右侧区域，两者互斥。
+   只用 base.css 令牌与 ui-controls.css 的共享控件类（15a 设计系统规范）。 */
+/* 各视图的团子下边距：画布在缩放条正上方（14 + 32 + 12），甘特让开 36px 的导航带，其余贴 16（dangoState.ts 写同一组数，dangoWiring.test.mjs 钉着）。对话框与团子共用。 */
+.app { --dango-bottom: 16px; }
+.app[data-view='canvas'] { --dango-bottom: 58px; }
+.app[data-view='gantt'] { --dango-bottom: 72px; }
+.asst-shell {
+  position: absolute;
+  right: var(--sp-7);
+  /* 团子（56）上方再留 12：对话框从团子处长出来 */
+  bottom: calc(var(--dango-bottom) + 56px + var(--sp-6));
+  width: min(400px, calc(100vw - 32px));
+  /* 夹在团子上方的可用空间里：矮窗口时跟着缩，不顶出标题栏 */
+  height: min(600px, calc(100% - var(--dango-bottom) - 56px - var(--sp-6) - var(--sp-7)));
+  z-index: var(--z-drawer);
+  transform-origin: 100% 100%;
+  /* 只动 translate + opacity（大面积不过冲：--ease-out）。尺寸不变 —— 对话窗格由 PaneLayer 量这里的槽位坐标，尺寸一变终端就重排 */
+  translate: 0 var(--sp-7);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: translate var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+}
+.asst-shell.open {
+  translate: 0 0;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: translate var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), visibility 0s;
+}
+.asst-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-1);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  overflow: hidden;
+}
+.asst-panel { position: relative; }
+.asst-unread-toast {
+  position: absolute;
+  top: 52px;
+  right: var(--sp-4);
+  z-index: 2;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.asst-unread-toast:focus-visible { background-image: var(--focus-fill); }
+.asst-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-6);
+  border-bottom: 1px solid var(--glass-border);
+}
+.asst-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--t-1);
+}
+.asst-spacer { flex: 1; }
+/* 无痕开关（X5，同交互稿）：文字 + 开关是一个 label，点字也能切；开关的样子同定时任务那个 */
+.asst-incog {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-right: var(--sp-2);
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.asst-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lift-3);
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.asst-switch > i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--t-2);
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast);
+}
+.asst-switch.on { background: var(--hl-bg); }
+.asst-switch.on > i { transform: translateX(14px); background: var(--hl-fg); }
+.asst-switch:focus-visible { background-image: var(--focus-fill); }
+/* 页签（X6）：15a 分段 / 导航项 —— 12 · 高 32 · 圆角 7；当前页签强选中（--sel-*），只加粗、提亮 */
+.asst-tabs {
+  flex: none;
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--panel-pad-top) var(--panel-pad-x);
+  border-bottom: 1px solid var(--glass-border);
+}
+.asst-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 32px;
+  padding: 0 var(--sp-6);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--t-3);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.asst-tab:hover { background: var(--lift-2); color: var(--t-1); }
+.asst-tab:active { background: var(--lift-3); }
+.asst-tab[aria-selected='true'] { background: var(--sel-bg); color: var(--sel-fg); }
+.asst-tab:focus-visible { background-image: var(--focus-fill); }
+/* 预留加粗后的字宽：选中只改字重，不改尺寸（隐藏的一份粗体占住宽度、高度为 0） */
+.asst-lbl { display: inline-flex; flex-direction: column; }
+.asst-lbl::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: var(--fw-semibold); }
+.asst-badge {
+  min-width: var(--sp-7);
+  padding: 0 var(--sp-2);
+  border-radius: 999px;
+  background: var(--sem-danger);
+  color: var(--bg);
+  font-size: var(--fs-2xs);
+  line-height: var(--sp-7);
+  text-align: center;
+}
+.asst-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 对话槽位：窗格层量它的坐标把对话窗格浮上来（窗格自己 z-index 在上），这里只占位、画提示 */
+.asst-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.asst-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-8);
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* ───────── 记忆页（X6：15a 窄面板版式 —— 页边距 --panel-pad-*、区块之间 --gap-group、条目之间 --gap-item）───────── */
+.asst-memory {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--panel-pad-top) var(--panel-pad-x) var(--panel-pad-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-group);
+}
+.asst-list { display: flex; flex-direction: column; gap: var(--gap-item); }
+/* 助理面板里的卡都是对话卡片材质（卡片视觉 v2，见下面「卡片视觉 v2」那段）；字号跟面板走（15a），不跟对话字号三档 */
+.asst-memory .chat-card { color: var(--t-1); font-size: var(--fs-md); }
+/* 行 = 安静档紧凑对话卡片（10×12 · 圆角 12），整行可点（15c 第五类），汇报页在用 */
+.chat-card.asst-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-5) var(--sp-6);
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--t-1);
+  text-align: left;
+  cursor: pointer;
+}
+/* 悬停 / 展开：提亮层加一档、发丝线回到亮的那段。要压过安静档（亮色主题那条 :root[data-theme] .chat-card.is-quiet 是 0,4,0），
+   两份样式表谁先加载不一定，所以这里写到 0,5,0 */
+.asst-memory .chat-card.is-quiet.asst-row:hover,
+.asst-memory .chat-card.is-quiet.asst-row.is-sel {
+  --card-tint: linear-gradient(180deg, var(--lift-2), var(--lift-1));
+  --card-rim: linear-gradient(145deg, var(--card-rim-a), var(--card-rim-c));
+}
+.chat-card.asst-row:focus-visible { background-image: var(--focus-fill); }
+.asst-row-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); font-weight: var(--fw-semibold); }
+.asst-row-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-3); font-size: var(--fs-xs); }
+.asst-row-sub { flex: none; color: var(--t-3); font-size: var(--fs-xs); white-space: nowrap; }
+.asst-detail { margin-top: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-4); }
+.chat-card.asst-detail { padding: var(--sp-5) var(--sp-6); }
+/* 一段：段头一行小字，右边是条数（定时任务汇报页在用；记忆页 2026-12-24 起是一条一行，样式在 memory.css） */
+.asst-sec { display: flex; flex-direction: column; gap: var(--gap-item); }
+.asst-sec-h { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--fs-xs); color: var(--t-3); }
+.asst-body-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--t-1); }
+.asst-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+/* 编辑框 / 新增：输入框一列，动作行左取消、右保存 */
+.asst-edit { display: flex; flex-direction: column; gap: var(--sp-3); }
+.asst-add { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ui-input.asst-input { width: 100%; }
+.ui-input.asst-textarea { width: 100%; height: auto; min-height: var(--sp-10); resize: vertical; padding: var(--sp-3) var(--sp-4); font: inherit; }
+.asst-err {
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-sm);
+  background: var(--sem-danger-soft);
+  color: var(--sem-danger);
+  font-size: var(--fs-xs);
+}
+.asst-empty { padding: var(--sp-9) var(--sp-5); color: var(--t-3); font-size: var(--fs-sm); text-align: center; }
+
+/* 回复末尾的轻标记「● 记住了 N 条」（MemoryMark，v2 D15A，取代 X4 的小条）：一行小字不抢正文；绿点 = 记住了、黄点 = 有要你看一眼的、灰 = 全撤了 */
+.asst-mark { display: inline-flex; align-items: center; gap: var(--sp-3); align-self: flex-start; padding: 0; border: 0; background: none; color: var(--t-3); font: inherit; font-size: var(--ac-fs-xs); cursor: pointer; }
+.asst-mark:hover:not(:disabled) { color: var(--t-1); }
+.asst-mark:disabled { cursor: var(--cursor-default); }
+.asst-mark:focus-visible { background-image: var(--focus-fill); border-radius: var(--radius-xs); }
+.asst-mark-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sem-ok); }
+.asst-mark[data-tone='wait'] .asst-mark-dot { background: var(--sem-warn); }
+.asst-mark[data-tone='done'] .asst-mark-dot { background: var(--t-3); }
+/* 点开的弹层（挂在 body 上、固定定位，位置由 useMenuAnchor 夹回可视区）：浮层档对话卡片（卡片视觉 v2）。
+   .chat-card 自带 position: relative，两份样式表谁先加载不一定，所以这里写成两类 */
+.chat-card.asst-mark-pop { position: fixed; z-index: var(--z-popover); width: min(300px, calc(100vw - 16px)); padding: var(--sp-6); color: var(--t-2); font-size: var(--ac-fs-xs); }
+.asst-mark-count { margin-left: auto; color: var(--t-3); font-variant-numeric: tabular-nums; }
+/* 列表是滚动区：左右各让出一个按钮内边距，贴边「撤销」往外让的那 10px 落在内边距里，不出横向滚动条 */
+.asst-mark-list { max-height: 280px; margin: var(--sp-4) calc(-1 * var(--sp-5)) 0; padding: 0 var(--sp-5); overflow: auto; list-style: none; }
+.asst-mark-list > li { padding: var(--sp-4) 0; }
+.asst-mark-list > li + li { border-top: 1px solid var(--glass-border-strong); }
+.asst-mark-list > li:last-child { padding-bottom: 0; }
+/* 标题可以折两行（弹层是看「记了什么」的唯一地方，不截断），类型芯片贴第一行 */
+.asst-mark-list .asst-line:first-child { align-items: flex-start; }
+.asst-mark-title { min-width: 0; color: var(--t-1); font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.asst-mark-note { color: var(--t-3); }
+.asst-mark-err { color: var(--sem-danger); }
+
+/* ── 助理对话的专属外观（v2，D13A，交互稿 docs/reports/2026-10-22-personal-assistant-v2-prototype.html）──
+   只在 .agent-chat-view.is-assistant 下生效（AgentChatView 的助理分支加这个类），普通画板对话一条都不碰。
+   你的话是右侧气泡、助理是左侧正文；一行输入 + 语音 + 发送；没有吸顶路标、提问导航、底栏。字号走对话三档（--ac-fs-*）。 */
+.agent-chat-view.is-assistant .ac-messages { padding: var(--sp-7) var(--sp-6) var(--sp-6); }
+.agent-chat-view.is-assistant .ac-turn-text { font-size: var(--ac-fs-md); }
+.agent-chat-view.is-assistant .ac-turn-assistant .ac-turn-text { max-width: 100%; }
+.agent-chat-view.is-assistant .ac-turn-user { align-items: flex-end; }
+.agent-chat-view.is-assistant .ac-turn-user .ac-turn-text {
+  align-self: flex-end;
+  max-width: 86%;
+  width: fit-content;
+  padding: var(--sp-4) var(--sp-6);
+  border: 0;
+  border-radius: var(--radius-card-compact) var(--radius-card-compact) var(--radius-xs) var(--radius-card-compact);
+  background: var(--lift-2);
+  color: var(--t-1);
+  line-height: var(--lh-body);
+}
+
+/* 输入区：一行（自动长高）+ 语音 + 发送 / 停止，圆形按钮（交互稿）。附件 / 芯片行在上面占整行 */
+.agent-chat-view.is-assistant .ac-toolbar { padding: var(--sp-2) var(--sp-6) var(--sp-6); }
+.agent-chat-view.is-assistant .ac-composer-box,
+.agent-chat-view.is-assistant .ac-input-wrap {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-6);
+  border-radius: var(--radius-card);
+}
+.agent-chat-view.is-assistant .ac-composer-box > *,
+.agent-chat-view.is-assistant .ac-input-wrap > * { flex-basis: 100%; }
+/* 输入框是 ComposerInput：外层 .ac-rich-input 占这一行剩下的宽，里面 CodeMirror 的 .cm-content 才是一行高的那块 */
+.agent-chat-view.is-assistant .ac-composer-box > .ac-rich-input,
+.agent-chat-view.is-assistant .ac-input-wrap > .ac-rich-input { flex: 1 1 0; width: auto; min-width: 0; }
+.agent-chat-view.is-assistant .ac-rich-input .cm-content.ac-composer,
+.agent-chat-view.is-assistant .ac-rich-input .cm-content.ac-input {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: var(--sp-4) 0;
+  font-size: var(--ac-fs-md);
+}
+.agent-chat-view.is-assistant .ac-composer-box > .ac-composer-bar,
+.agent-chat-view.is-assistant .ac-input-wrap > .ac-input-bar { flex: none; padding: 0; }
+/* 「↑ 回到上一条」的键位提示：一行高的框里它要么占一行、要么压在发送键上，助理里不摆（↑ 照样能用） */
+.agent-chat-view.is-assistant .ac-composer-recall-hint { display: none; }
+.agent-chat-view.is-assistant .ac-message-actions { gap: var(--sp-2); }
+.agent-chat-view.is-assistant .ac-message-actions .voice-ctl.inline .voice-btn {
+  --voice-size: 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--t-2);
+}
+.agent-chat-view.is-assistant .ac-message-actions .voice-ctl.inline .voice-btn:hover { background: var(--lift-2); color: var(--t-1); }
+.agent-chat-view.is-assistant .ac-message-actions .voice-ctl.inline .voice-btn.rec { width: calc(var(--voice-size) * 2 + 52px); border-radius: 999px; background: var(--lift-3); color: var(--t-1); }
+.agent-chat-view.is-assistant .ac-bar-send,
+.agent-chat-view.is-assistant .ac-input-send,
+.agent-chat-view.is-assistant .ac-message-actions .ac-icon-button { border-radius: 50%; }
+
+/* 空白时：开场句 + 起手气泡靠上（交互稿），输入框贴底；不在空白区里垂直居中。有上次的记录时照旧摆记录 */
+.agent-chat-view.is-assistant .ac-empty { align-items: stretch; justify-content: flex-end; gap: var(--sp-4); padding: 0 var(--sp-6) var(--sp-6); }
+.agent-chat-view.is-assistant .ac-empty:has(.ac-restored) { padding: 0; gap: 0; }
+.agent-chat-view.is-assistant .ac-input-wrap.resumed { width: auto; margin: var(--sp-4) var(--sp-6) var(--sp-6); }
+.asst-start { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: var(--sp-7); padding: var(--sp-9) var(--sp-4); }
+.asst-hello { font-size: var(--ac-fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--t-1); text-wrap: balance; }
+/* 起手气泡（胶囊形、高 34）是共享件 agentChat/StarterChips.tsx，样式在 agentChat/starterChips.css（.starter-chips / .ui-btn.starter-chip，首启 C 期任务 11 挪过去） */
+
+
+/* ── 助理产出的文件（AssistantFiles.tsx，v2 D17A）：回复里的文件卡（共享紧凑卡、整张可点）+ 盖住整个窗口的预览弹窗 ── */
+.asst-file { display: flex; align-items: center; gap: var(--sp-5); width: 100%; font: inherit; text-align: left; }
+/* 类型小方块：颜色按类型取语义色，底是同色的淡一档（两个主题都跟着变） */
+.asst-file-icon { flex: none; display: grid; place-items: center; width: 36px; height: 40px; border-radius: var(--radius-sm); background: color-mix(in srgb, currentColor 14%, transparent); color: var(--t-2); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); }
+.asst-file-icon[data-kind='md'] { color: var(--sem-run); }
+.asst-file-icon[data-kind='html'] { color: var(--sem-warn); }
+.asst-file-icon[data-kind='csv'] { color: var(--sem-ok); }
+.asst-file-icon[data-kind='json'] { color: var(--accent); }
+.asst-file-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.asst-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); font-size: var(--ac-fs-md); font-weight: var(--fw-semibold); }
+.asst-file-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-3); font-size: var(--ac-fs-xs); }
+.asst-file-open { flex: none; color: var(--t-3); font-size: var(--ac-fs-xs); }
+.asst-file:hover .asst-file-open { color: var(--t-1); }
+.asst-fv-wrap { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; background: rgba(7, 7, 7, 0.55); }
+.asst-fv { display: flex; flex-direction: column; width: min(780px, 92vw); height: min(580px, 90vh); overflow: hidden; background: var(--popover-solid); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); outline: none; }
+.asst-fv-head { flex: none; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-7); border-bottom: 1px solid var(--glass-border); }
+.asst-fv-title { flex: 1; min-width: 0; }
+.asst-fv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.asst-fv-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-3); font-size: var(--fs-xs); }
+.asst-fv-body { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-8) var(--sp-9); color: var(--t-1); font-size: var(--fs-md); line-height: var(--lh-body); }
+.asst-fv-body.is-frame { padding: 0; overflow: hidden; }
+/* Markdown 借 .md-view 的排版，但它在画布节点里自带的黑底、内边距、满高滚动在弹窗里不要（弹窗正文自己滚、自己留白） */
+.asst-fv-md.md-view { height: auto; overflow: visible; padding: 0; background: none; }
+.asst-fv-webhost { width: 100%; height: 100%; }
+.asst-fv-web { display: flex; width: 100%; height: 100%; border: 0; }
+.asst-fv-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-sm); }
+.asst-fv-table { overflow: auto; }
+.asst-fv-table table { border-collapse: collapse; font-size: var(--fs-sm); }
+.asst-fv-table th, .asst-fv-table td { padding: var(--sp-2) var(--sp-4); border: 1px solid var(--glass-border); text-align: left; vertical-align: top; white-space: pre-wrap; }
+.asst-fv-table th { position: sticky; top: 0; background: var(--popover-solid); font-weight: var(--fw-semibold); }
+.asst-fv-note { color: var(--t-3); font-size: var(--fs-sm); }
+.asst-fv-foot { flex: none; display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-7); border-top: 1px solid var(--glass-border); color: var(--t-3); font-size: var(--fs-xs); }
+.asst-fv-safe { flex: none; color: var(--sem-ok); }
+.asst-fv-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 卡片视觉 v2（2026-10-23，demo docs/prototypes/2026-10-23-assistant-cards.html）：提醒卡、记忆页三种卡、「记住了」浮层
+   都用对话卡片材质（agentChat/chatCard.css 的 .chat-card：不透明底 + 上亮下暗提亮层 + 145° 渐变发丝线 + 内高光 + 一档投影），
+   版式「方正」：第一行左「是什么」右「什么状态」，动作行左边收回 / 否定、右边继续 / 肯定，贴边的幽灵按钮文字和上面的内容对齐。
+   卡底 = 所在面板的实际底色（同 --card-base 的定义）：助理对话页底是 --s-1 叠一档 --lift-1，暗色下照着改；亮色卡底照旧白。 */
+:root:not([data-theme='light']) .agent-chat-view.is-assistant { --card-base: color-mix(in srgb, var(--s-1), white 3.5%); }
+/* 对话卡片的窄档（卡宽 < 360，chatCard.css）会把眉标文字藏起来只留图标。助理面板约 380 宽，卡内容区正好落进窄档；
+   这里的眉标是唯一说「这是什么」的字（弹层的眉标连图标都没有），留着 */
+.asst-remind .chat-card-eyebrow-text,
+.asst-setup .chat-card-eyebrow-text,
+.asst-send .chat-card-eyebrow-text,
+.asst-mark-pop .chat-card-eyebrow-text { position: static; width: auto; height: auto; clip-path: none; }
+/* 动作行：左收回、右继续。光学对齐：贴边的幽灵按钮往外让出自己的内边距 */
+.asst-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-6); }
+.asst-foot.is-end { justify-content: flex-end; }
+.asst-foot-r { display: flex; align-items: center; gap: var(--sp-4); margin-left: auto; }
+.asst-foot > .chat-card-btn.is-ghost:first-child { padding: 0 var(--sp-5); margin-left: calc(-1 * var(--sp-5)); }
+.asst-foot > .ui-btn.ui-btn--ghost:first-child { --_px: var(--sp-4); margin-left: calc(-1 * var(--sp-4)); }
+.asst-foot.is-end > .chat-card-btn.is-ghost:last-child { margin-right: calc(-1 * var(--sp-5)); }
+/* 两行的轻卡：每一行都左右落位 */
+.asst-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-width: 0; min-height: 20px; }
+.asst-line + .asst-line { margin-top: var(--sp-3); }
+.asst-line > .chat-card-btn.is-ghost:last-child { margin-right: calc(-1 * var(--sp-5)); }
+/* 状态胶囊在卡头是靠右的（自带 margin-left: auto）；放在两行轻卡的第二行时它在左边 */
+.asst-line > .chat-card-status:first-child { margin-left: 0; }
+.asst-line > .ui-btn.ui-btn--ghost:last-child { --_px: var(--sp-4); margin-right: calc(-1 * var(--sp-4)); }
+
+/* ── 提醒卡（AssistantReminder.tsx，v2 V4）：眉标「提醒」+ 状态胶囊 → 名字 → 卡内子块「标签 · 值」→ 动作行 ── */
+.chat-card.asst-remind { display: flex; flex-direction: column; padding: var(--sp-6) var(--sp-7); color: var(--t-1); }
+/* .chat-card-title 自带 margin: 0，两份样式表谁先加载不一定，这里写成两类 */
+.asst-remind > .asst-remind-name { margin-top: var(--sp-4); }
+.asst-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-3) var(--sp-6);
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-md);
+  background: var(--card-sub);
+}
+.asst-fact { display: contents; }
+.asst-facts dt { color: var(--t-2); font-size: var(--ac-fs-xs); }
+.asst-facts dd { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; margin: 0; color: var(--t-1); font-size: var(--ac-fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* 偏离安全默认（可改文件 / 联网）：颜色只在一颗点上（同状态胶囊） */
+.asst-fact[data-warn] > dd::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sem-warn); }
+.asst-fact-pre { flex: none; color: var(--t-2); }
+.ui-input.asst-remind-input { flex: 1 1 auto; width: 100%; min-width: 0; }
+.asst-remind-hint { margin: var(--sp-4) 0 0; color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-snug); }
+.asst-remind > .asst-err { margin-top: var(--sp-4); }
+.asst-remind-gone { margin: var(--sp-4) 0 0; color: var(--t-2); font-size: var(--ac-fs-sm); }
+
+/* ── 代发确认卡（AssistantSendCard.tsx，第 3 份）：沿用提醒卡的卡头 / 子块 / 动作行；原文常驻只读，改一下才变输入框 ── */
+.chat-card.asst-send { display: flex; flex-direction: column; padding: var(--sp-6) var(--sp-7); color: var(--t-1); }
+.asst-send > .asst-remind-name { margin-top: var(--sp-4); }
+.asst-send > .asst-err { margin-top: var(--sp-4); }
+/* 原文整段摊开、不限高不滚动（审查 I1）：原来限高 9em（约 5–6 行，上限却是 4000 字），又是 align-items:center 的 flex，
+   超出的上半截滚不到——空几十行再写一行命令，用户只看得见第一行。dd 改成块级；结算后的卡才收成两行 */
+.asst-send-text { white-space: pre-wrap; }
+.asst-facts dd.asst-send-text { display: block; }
+.asst-facts dd.asst-send-text.is-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ui-input.asst-send-edit { width: 100%; field-sizing: content; resize: vertical; }
+
+/* ───────── 团子：右下角的助理入口（AssistantDango.tsx）─────────
+   形象取自定稿的团子双层涟漪，墨底珠灰、纸底墨色，脚下一块软影；
+   动效守 15 号：只动 transform / opacity、静置零成本（无 infinite、无 will-change）、轻弹只给小控件。 */
+.asst-dango {
+  position: absolute;
+  right: var(--sp-7);
+  bottom: var(--dango-bottom);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--t-1);
+  cursor: pointer;
+  z-index: calc(var(--z-drawer) - 1);
+  translate: 0 0;
+  /* 「更多」抽屉打开时随抽屉左移：同曲线同时长（跟随件跟着主件走） */
+  transition: translate var(--dur-xslow) var(--ease-out), opacity var(--dur-med) var(--ease-out);
+}
+/* 让位量 = 抽屉宽 + 左侧竖排页签突出的 32（宽 24 + 悬浮 8，.wk-seg 的 left:-32px）：只让 426 的话团子会压在页签上（真机截图抓到） */
+.app.wiki-open .asst-dango { translate: calc(-1 * (min(426px, calc(100vw - 32px)) + 32px)) 0; }
+/* 窄窗口面板全宽时平移量封顶（留 120px 不移出屏幕） */
+.app.task-open .asst-dango { translate: calc(-1 * max(0px, min(var(--task-sheet-w, 0px), calc(100vw - 120px)))) 0; }
+.asst-dango:focus-visible { background-image: var(--focus-fill); }
+/* 恒定 56px 命中区；绘图区横向留给两圈涟漪，不再用底盘托深色位图。 */
+.asst-dango-body {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: 5px;
+  height: 48px;
+  transition: transform var(--dur-med) var(--ease-spring);
+}
+/* 表情叠放：同一个身体、几张表情图靠 opacity 切换（统一 72×48 的 SVG 画框与底线，叠放时身体不漂） */
+.asst-dango-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.asst-dango-face.is-idle { opacity: 1; }
+/* 优先级由后写的赢：眨眼 < 已打开 < hover < 置灰 */
+.asst-dango.blink .asst-dango-face.is-idle { opacity: 0; }
+.asst-dango.blink .asst-dango-face.is-sleep { opacity: 1; }
+.asst-dango.on .asst-dango-face.is-idle,
+.asst-dango.on .asst-dango-face.is-sleep { opacity: 0; }
+.asst-dango.on .asst-dango-face.is-joy { opacity: 1; }
+.asst-dango.can-act:hover .asst-dango-face.is-idle,
+.asst-dango.can-act:hover .asst-dango-face.is-joy,
+.asst-dango.can-act:hover .asst-dango-face.is-sleep { opacity: 0; }
+.asst-dango.can-act:hover .asst-dango-face.is-happy { opacity: 1; }
+.asst-dango.is-disabled .asst-dango-face.is-idle { opacity: 0; }
+.asst-dango.is-disabled .asst-dango-face.is-sleep { opacity: 1; }
+.asst-dango-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -4px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, black 42%, transparent);
+  opacity: 0.55;
+  transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-med) var(--ease-out);
+}
+/* 打开态的一圈「在线」环：伪元素只淡入淡出，不碰阴影 */
+.asst-dango::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--t-1) 38%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-med) var(--ease-out);
+  pointer-events: none;
+}
+.asst-dango.on::after { opacity: 1; }
+.asst-dango.on .asst-dango-body { transform: translateY(-2px); }
+.asst-dango.on .asst-dango-shadow { transform: scaleX(0.9); opacity: 0.45; }
+.asst-dango.can-act:hover .asst-dango-body { transform: translateY(-3px) scale(1.07); }
+.asst-dango.can-act:hover .asst-dango-shadow { transform: scaleX(0.82); opacity: 0.38; }
+.asst-dango.can-act:active .asst-dango-body { transform: translateY(1px) scale(1.06, 0.9); }
+.asst-dango.can-act:active .asst-dango-shadow { transform: scaleX(1.08); opacity: 0.6; }
+/* 点击：一次性「压扁 → 跳起 → 落地」。多关键帧逐段套缓动，所以用 --ease-out（不过冲），「弹一下」交给关键帧的形变 */
+@keyframes asst-dango-jump {
+  0% { transform: translateY(0) scale(1.08, 0.86); }
+  38% { transform: translateY(-14px) scale(0.94, 1.1); }
+  72% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+.asst-dango.jump .asst-dango-body { animation: asst-dango-jump calc(var(--dur-slow) * 1.5) var(--ease-out) 1; }
+/* 隐藏 / 唤出（2026-10-29）：右键团子 → 飞回右上角头像；头像菜单「开启助手」→ 从头像飞出来、落地弹一下、两圈涟漪。
+   起点 / 终点位移 --fly-x / --fly-y 由 AssistantDango.tsx 按头像位置现算；只动 transform / opacity，都是一次性（无 infinite） */
+@keyframes asst-dango-appear {
+  0% { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(0.15); opacity: 0; }
+  45% { transform: translate(0, 0) scale(1.28); opacity: 1; }
+  65% { transform: translate(0, 0) scale(0.88); }
+  82% { transform: translate(0, 0) scale(1.08); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes asst-dango-leave {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(0.15); opacity: 0; }
+}
+.asst-dango.appear { animation: asst-dango-appear calc(var(--dur-xslow) * 1.6) var(--ease-out) 1; }
+.asst-dango.leave { animation: asst-dango-leave var(--dur-xslow) var(--ease-out) 1 forwards; pointer-events: none; }
+/* 涟漪：落地那一刻（动画的 ~55% 处）从团子位置扩散两圈 */
+.asst-dango-ripple {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  border: var(--attn-ring);
+}
+@keyframes asst-dango-ripple {
+  0% { transform: scale(0.8); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.asst-dango.appear .asst-dango-ripple { animation: asst-dango-ripple calc(var(--dur-xslow) * 1.8) var(--ease-out) calc(var(--dur-xslow) * 0.9) 1 backwards; }
+.asst-dango.appear .asst-dango-ripple.r2 { animation-delay: calc(var(--dur-xslow) * 1.3); }
+/* 看板 / 甘特里没有助理：置灰不隐藏（隐藏会让切视图时位置跳动） */
+.asst-dango.is-disabled { opacity: var(--op-disabled); cursor: not-allowed; }
+/* 最大化沉浸：缩放条同样退场；全屏 pane 是半透明玻璃，不退场会从底下透出来 */
+.asst-dango.on-max { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .asst-dango, .asst-dango-body, .asst-dango-face, .asst-dango-shadow, .asst-dango::after, .asst-shell, .asst-shell.open { transition: none; }
+  .asst-dango.jump .asst-dango-body { animation: none; }
+  .asst-dango.appear, .asst-dango.leave, .asst-dango.appear .asst-dango-ripple { animation: none; }
+}
+
+/* 助理对话顶部常驻的「AI · 模型」按钮：不占画面，点开是头部「⋯」里同一份菜单 */
+.agent-chat-view.is-assistant .asst-ai-row { display: flex; padding: var(--sp-3) var(--sp-6) 0; }
+.ui-btn.asst-ai-chip { max-width: 100%; gap: var(--sp-3); color: var(--t-2); }
+.asst-ai-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); }
+
+/* ───────── 汇报页（定时任务汇报，2026-11-03）：行复用记忆页的安静档紧凑卡；未读的行首一个点，点色随结果（成功强调 / 失败红 / 超时黄） ───────── */
+.asst-rep-h { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.asst-rep .asst-row-title { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.asst-rep-dot { flex: none; width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--accent); }
+.asst-rep-dot[data-tone='danger'] { background: var(--sem-danger); }
+.asst-rep-dot[data-tone='caution'] { background: var(--sem-warn); }
+.asst-rep-files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); min-width: 0; }
+.asst-rep-files .ui-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.asst-reports .asst-detail .asst-actions { margin-top: var(--sp-3); }
+/* 助手简报（P2b）：简报前一个小标签，分得清这句是模型写的、不是结果原文；正在写时一行淡灰 */
+.asst-rep-tag { display: inline-block; margin-right: var(--sp-3); padding: 0 var(--sp-3); border: 1px solid var(--glass-border); border-radius: 999px; color: var(--t-2); font-size: var(--fs-2xs); line-height: var(--lh-body); vertical-align: baseline; }
+.asst-rep-pending { color: var(--t-3); font-style: italic; }
+.asst-rep-retry { margin-left: auto; }
+.asst-rep .asst-line.is-top { align-items: flex-start; }
+.asst-rep .asst-row-type.is-brief { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+
+/* 团子右上方的角标（定时任务汇报的未读）：数字 + 颜色，不带任何内容；全部成功是强调色、有失败 / 超时是警示色。
+   在按钮里，所以最大化沉浸时跟着团子一起退场（.on-max 整个 opacity 0），退出后自然补亮；静置零动画 */
+.asst-dango-badge {
+  position: absolute;
+  top: calc(-1 * var(--sp-1));
+  right: calc(-1 * var(--sp-1));
+  min-width: var(--sp-7);
+  height: var(--sp-7);
+  padding: 0 var(--sp-2);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 0 var(--sp-1) var(--bg);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+.asst-dango-badge.is-warn { background: var(--sem-danger); }
+/* 团子被隐藏时同样的点挂在头像上（AccountMenu），菜单里「开启助手」那项也带一个 */
+.acct-asst-dot {
+  display: inline-block;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.acct-asst-dot.is-warn { background: var(--sem-danger); }
+.acct-trigger > .acct-asst-dot { position: absolute; top: var(--sp-2); right: var(--sp-2); box-shadow: 0 0 0 var(--sp-1) var(--bg); }
+.mode-menu-item > .acct-asst-dot { margin-left: var(--sp-4); }

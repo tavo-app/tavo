@@ -1,0 +1,6989 @@
+{
+ "id": "game",
+ "scenes": [
+  {
+   "id": "hud",
+   "zh": "战斗画面",
+   "en": "Combat screen",
+   "zones": [
+    {
+     "id": "status",
+     "zh": "玩家状态",
+     "en": "Player status",
+     "boxes": [
+      [
+       4,
+       4,
+       104,
+       42
+      ]
+     ],
+     "terms": [
+      "health-bar",
+      "ghost-bar",
+      "segmented-bar",
+      "shield-bar",
+      "status-icons",
+      "vignette"
+     ]
+    },
+    {
+     "id": "enemy",
+     "zh": "敌人信息",
+     "en": "Enemy info",
+     "boxes": [
+      [
+       112,
+       21,
+       96,
+       22
+      ],
+      [
+       179,
+       82,
+       54,
+       24
+      ]
+     ],
+     "terms": [
+      "boss-bar",
+      "nameplate"
+     ]
+    },
+    {
+     "id": "nav",
+     "zh": "地图与导航",
+     "en": "Map & navigation",
+     "boxes": [
+      [
+       271,
+       2,
+       47,
+       45
+      ],
+      [
+       112,
+       2,
+       96,
+       18
+      ],
+      [
+       98,
+       49,
+       28,
+       32
+      ],
+      [
+       2,
+       111,
+       22,
+       22
+      ],
+      [
+       257,
+       131,
+       22,
+       28
+      ]
+     ],
+     "terms": [
+      "minimap",
+      "compass",
+      "waypoint",
+      "offscreen-indicator",
+      "fog-of-war",
+      "ping"
+     ]
+    },
+    {
+     "id": "quest",
+     "zh": "任务与播报",
+     "en": "Quests & feed",
+     "boxes": [
+      [
+       6,
+       57,
+       84,
+       37
+      ],
+      [
+       241,
+       49,
+       76,
+       22
+      ]
+     ],
+     "terms": [
+      "quest-tracker",
+      "kill-feed"
+     ]
+    },
+    {
+     "id": "aim",
+     "zh": "瞄准与命中",
+     "en": "Aim & hits",
+     "boxes": [
+      [
+       142,
+       82,
+       36,
+       36
+      ],
+      [
+       234,
+       99,
+       32,
+       22
+      ],
+      [
+       268,
+       81,
+       40,
+       38
+      ]
+     ],
+     "terms": [
+      "crosshair",
+      "dynamic-crosshair",
+      "hit-marker",
+      "damage-numbers",
+      "damage-direction",
+      "combo"
+     ]
+    },
+    {
+     "id": "skill",
+     "zh": "技能",
+     "en": "Abilities",
+     "boxes": [
+      [
+       101,
+       159,
+       116,
+       40
+      ]
+     ],
+     "terms": [
+      "hotbar",
+      "cooldown",
+      "cast-bar"
+     ]
+    },
+    {
+     "id": "hit",
+     "zh": "打击感",
+     "en": "Hit feel",
+     "boxes": [
+      [
+       98,
+       108,
+       36,
+       50
+      ],
+      [
+       186,
+       108,
+       40,
+       48
+      ]
+     ],
+     "scene": "hit"
+    },
+    {
+     "id": "layout",
+     "zh": "界面怎么放",
+     "en": "How the UI sits",
+     "terms": [
+      "hud",
+      "non-diegetic",
+      "diegetic",
+      "spatial",
+      "meta",
+      "contextual-hud"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hit",
+   "zh": "打击感",
+   "en": "Hit feel",
+   "zones": [
+    {
+     "id": "swing",
+     "zh": "出招",
+     "en": "The swing",
+     "boxes": [
+      [
+       76,
+       56,
+       80,
+       92
+      ],
+      [
+       28,
+       160,
+       91,
+       34
+      ],
+      [
+       219,
+       160,
+       73,
+       34
+      ]
+     ],
+     "terms": [
+      "windup",
+      "recovery",
+      "animation-cancel",
+      "combo-link",
+      "weapon-trail",
+      "attack-magnetism"
+     ]
+    },
+    {
+     "id": "impact",
+     "zh": "命中瞬间",
+     "en": "The impact",
+     "boxes": [
+      [
+       157,
+       80,
+       32,
+       54
+      ],
+      [
+       120,
+       160,
+       39,
+       34
+      ]
+     ],
+     "terms": [
+      "impact-feel",
+      "hitstop",
+      "local-hitstop",
+      "hit-drag",
+      "hit-flash",
+      "hit-vfx",
+      "impact-frame",
+      "impact-layers",
+      "kill-slowmo"
+     ]
+    },
+    {
+     "id": "react",
+     "zh": "受击反应",
+     "en": "The reaction",
+     "boxes": [
+      [
+       160,
+       160,
+       58,
+       34
+      ],
+      [
+       230,
+       148,
+       40,
+       12
+      ]
+     ],
+     "terms": [
+      "hitstun",
+      "knockback",
+      "juggle",
+      "knockdown",
+      "hit-reaction",
+      "hitstun-decay"
+     ]
+    },
+    {
+     "id": "judge",
+     "zh": "判定",
+     "en": "What counts as a hit",
+     "boxes": [
+      [
+       191,
+       76,
+       42,
+       70
+      ]
+     ],
+     "terms": [
+      "hitbox",
+      "hit-location",
+      "super-armor",
+      "iframes"
+     ]
+    }
+   ]
+  }
+ ],
+ "terms": [
+  {
+   "id": "hud",
+   "zh": "HUD",
+   "en": "HUD",
+   "alias": [
+    "抬头显示",
+    "界面信息层"
+   ],
+   "plain": "打游戏时屏幕上一直在的信息",
+   "say": {
+    "zh": "玩的时候一直叠在画面上的信息",
+    "en": "The info layer that stays on screen while you play"
+   },
+   "def": {
+    "zh": "游戏进行中叠在画面上的信息层，常放血量、弹药、小地图和技能。只留当下做决定要用的，放在边角，别挡住画面中央。",
+    "en": "The information layer drawn over live gameplay: health, ammo, minimap, skills. Keep only what the player needs right now, place it near the edges and leave the centre clear."
+   },
+   "src": "https://unity.com/cn/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "non-diegetic",
+   "zh": "非叙事UI",
+   "en": "Non-diegetic UI",
+   "alias": [
+    "非剧情界面"
+   ],
+   "plain": "只有玩家看得见的界面",
+   "say": {
+    "zh": "只有玩家看得见，角色不知道它在",
+    "en": "Only the player sees it; the character does not"
+   },
+   "def": {
+    "zh": "贴在屏幕上、游戏角色并不知道其存在的界面，比如普通血条和小地图。读得最快，也最容易出戏，适合必须一眼看清的信息。",
+    "en": "Interface drawn on the screen that the character is unaware of, such as a regular health bar or minimap. Fastest to read, least immersive; use it for must-see information."
+   },
+   "src": "https://unity.com/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "diegetic",
+   "zh": "叙事内UI",
+   "en": "Diegetic UI",
+   "alias": [
+    "剧情内界面",
+    "沉浸式UI"
+   ],
+   "plain": "把血条做进游戏世界里，角色自己也看得到的界面",
+   "say": {
+    "zh": "信息长在游戏世界里，角色自己也看得到",
+    "en": "The info lives in the world; the character sees it too"
+   },
+   "def": {
+    "zh": "把信息做成游戏世界里真实存在的东西，比如背上的灯条显示血量、枪身屏幕显示弹药。沉浸感强，但要保证不同光线和角度下都看得清。",
+    "en": "Information built into real objects in the game world, such as a light strip on the back showing health or an ammo screen on the gun. Immersive, but it must stay readable in every light and angle."
+   },
+   "src": "https://unity.com/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "spatial",
+   "zh": "空间UI",
+   "en": "Spatial UI",
+   "alias": [
+    "场景内标记"
+   ],
+   "plain": "飘在场景里的标记，隔墙看到队友",
+   "say": {
+    "zh": "标记跟着场景里的东西走，隔着墙也看得到",
+    "en": "Marks attached to things in the scene, visible through walls"
+   },
+   "def": {
+    "zh": "放在三维场景里、跟着物体走，但角色感知不到的界面，比如隔墙的队友轮廓、头顶箭头。要处理好遮挡和远近大小。",
+    "en": "Interface placed in the 3D scene that the character cannot perceive: teammate outlines through walls, overhead arrows. Handle occlusion and distance scaling."
+   },
+   "src": "https://unity.com/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "meta",
+   "zh": "元UI",
+   "en": "Meta UI",
+   "alias": [
+    "屏幕特效反馈"
+   ],
+   "plain": "屏幕溅血，屏幕裂开，镜头起雾",
+   "say": {
+    "zh": "用屏幕溅血、裂纹表现角色的感受",
+    "en": "Blood or cracks on the screen stand for what the character feels"
+   },
+   "def": {
+    "zh": "画在屏幕上、但表达剧情内状态的效果，比如受伤时溅血、镜头起雾。用来传达感受，不要拿它替代精确数值，也别长时间遮住画面。",
+    "en": "Screen effects that express an in-world state, such as blood splatter when hurt or a fogged lens. Good for feeling, not for exact values; do not cover the view for long."
+   },
+   "src": "https://unity.com/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "health-bar",
+   "zh": "血条",
+   "en": "Health bar",
+   "alias": [
+    "生命条",
+    "HP条"
+   ],
+   "plain": "显示还剩多少血",
+   "say": {
+    "zh": "一眼看出还剩多少血",
+    "en": "See at a glance how much health is left"
+   },
+   "def": {
+    "zh": "用长度表示剩余生命值的条，可以固定在屏幕上，也可以顶在角色头上。扣血要立刻反应，低血量换颜色或闪动提醒。",
+    "en": "A bar whose length shows remaining health, fixed on screen or above a character. Damage must register at once; change colour or pulse when health is low."
+   },
+   "src": "https://unity.com/cn/blog/video-game-ui-ux-basics",
+   "spot": [
+    6,
+    7,
+    100,
+    14
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "ghost-bar",
+   "zh": "掉血缓冲条",
+   "en": "Ghost bar",
+   "alias": [
+    "残影血条",
+    "缓冲血条",
+    "chip damage bar"
+   ],
+   "plain": "掉血时后面还有一截慢慢缩，血条拖影",
+   "say": {
+    "zh": "血先扣掉，浅色那截停一下再追上",
+    "en": "Health drops at once; the pale part waits, then catches up"
+   },
+   "def": {
+    "zh": "扣血时血条立刻变短，扣掉的那截用浅色留住，停约 0.5 秒再缩回，让人看清这一下掉了多少。连续受击时重新计时。",
+    "en": "When damage lands the bar shortens at once, the lost part stays in a pale colour for about 0.5 s, then shrinks. It shows how much that hit cost. Restart the wait on repeated hits."
+   },
+   "src": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php",
+   "scene": "hud"
+  },
+  {
+   "id": "segmented-bar",
+   "zh": "分段血条",
+   "en": "Segmented health bar",
+   "alias": [
+    "分格血条"
+   ],
+   "plain": "血条一格一格的，数得出还能挨几下",
+   "say": {
+    "zh": "切成一格一格，数得出还能挨几下",
+    "en": "Cut into cells so you can count the hits left"
+   },
+   "def": {
+    "zh": "把血条切成等分的小格，每格代表固定血量，玩家能直接数还能挨几下。适合血量少、每一下都要紧的游戏；格数多了反而看不清。",
+    "en": "A health bar split into equal cells, each worth a fixed amount, so players can count hits left. Suits games where every hit matters; too many cells become noise."
+   },
+   "src": "https://forum.godotengine.org/t/how-can-i-create-dynamic-health-bars/37360",
+   "scene": "hud"
+  },
+  {
+   "id": "shield-bar",
+   "zh": "护盾条",
+   "en": "Shield bar",
+   "alias": [
+    "护盾值"
+   ],
+   "plain": "血条上面那层蓝条，先扣蓝的再扣红的",
+   "say": {
+    "zh": "先扣护盾，扣完才轮到血",
+    "en": "The shield drains first, then health"
+   },
+   "def": {
+    "zh": "在扣血之前先被消耗的另一层条，可以叠在血条上，也可以单独放。用另一种颜色区分，打破时给明显反馈；有些游戏里会自动恢复。",
+    "en": "A separate layer consumed before health, stacked on the health bar or shown on its own. Use a distinct colour and a clear break effect; in some games it recharges."
+   },
+   "src": "https://www.163.com/dy/article/G68F4JCG0526DPBA.html",
+   "spot": [
+    34,
+    20,
+    56,
+    9
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "boss-bar",
+   "zh": "Boss血条",
+   "en": "Boss health bar",
+   "alias": [
+    "首领血条",
+    "BOSS血条"
+   ],
+   "plain": "打大怪时屏幕上那条长血条",
+   "say": {
+    "zh": "打大怪时才出现的超宽血条",
+    "en": "An extra-wide bar that appears only for boss fights"
+   },
+   "def": {
+    "zh": "首领战时才出现的宽血条，多固定在屏幕上方或下方，常带名字，分阶段的首领会在条上标出节点。出场时用展开动画交代战斗开始。",
+    "en": "A wide bar shown only in boss fights, usually fixed at the top or bottom and often with the name; phase marks can sit on it. Animate it in to announce the fight."
+   },
+   "src": "https://zh.minecraft.wiki/w/Boss栏",
+   "spot": [
+    114,
+    22,
+    92,
+    19
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "nameplate",
+   "zh": "姓名板",
+   "en": "Nameplate",
+   "alias": [
+    "头顶铭牌",
+    "名字条",
+    "血条名牌"
+   ],
+   "plain": "角色头顶的名字和血条",
+   "say": {
+    "zh": "头顶的名字和血量，敌我用颜色分",
+    "en": "Name and health overhead, coloured by side"
+   },
+   "def": {
+    "zh": "悬在角色头顶的名字、等级和血量组合，用颜色区分敌我。人多时要处理重叠：近的优先、远的缩小或隐藏。",
+    "en": "A group of name, level and health floating above a character, coloured by side. In crowds, resolve overlaps: prioritise near ones, shrink or hide far ones."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Nameplate",
+   "spot": [
+    180,
+    83,
+    52,
+    22
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "damage-numbers",
+   "zh": "伤害数字",
+   "en": "Damage numbers",
+   "alias": [
+    "飘字",
+    "跳字",
+    "伤害跳字"
+   ],
+   "plain": "打中时蹦出来的数字",
+   "say": {
+    "zh": "打中就弹出数字，暴击更大更显眼",
+    "en": "Numbers pop on hit; crits are bigger and louder"
+   },
+   "def": {
+    "zh": "命中时从目标身上弹出、上飘并淡出的数值。普通、暴击、治疗用大小和颜色区分；连续命中要错开位置或合并，避免糊成一团。",
+    "en": "Values that pop from the target on hit, float up and fade. Separate normal, critical and healing by size and colour; offset or merge rapid hits so they stay readable."
+   },
+   "src": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+   "spot": [
+    226,
+    100,
+    28,
+    20
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "hit-marker",
+   "zh": "命中标记",
+   "en": "Hit marker",
+   "alias": [
+    "命中提示",
+    "准星反馈"
+   ],
+   "plain": "打中时准星中间的叉",
+   "say": {
+    "zh": "打中的一瞬，准星闪一个小叉",
+    "en": "A small X flashes on the crosshair when you hit"
+   },
+   "def": {
+    "zh": "击中敌人时在准星处闪一个小叉，常配短促音效，用来确认「打到了」。持续约 0.1–0.3 秒，爆头或击杀可换颜色或加大。",
+    "en": "A small X flashed at the crosshair when a shot lands, usually with a short sound, to confirm the hit. Lasts about 0.1–0.3 s; headshots or kills can change colour or size."
+   },
+   "src": "https://www.pcgamer.com/games/fps/hit-markers-are-an-fps-crutch/",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair",
+   "zh": "准星",
+   "en": "Crosshair",
+   "alias": [
+    "瞄准点",
+    "reticle"
+   ],
+   "plain": "屏幕中间那个瞄准的点",
+   "say": {
+    "zh": "屏幕正中，告诉你会打到哪",
+    "en": "Screen centre: where your shot will go"
+   },
+   "def": {
+    "zh": "屏幕中心指示瞄准位置的图形。要细、要小、和任何背景都有反差，最好允许玩家改颜色和大小。",
+    "en": "The shape at screen centre that marks where you aim. Keep it thin and small with contrast on any background, and let players change colour and size."
+   },
+   "src": "https://www.halopedia.org/Reticle",
+   "spot": [
+    143,
+    83,
+    34,
+    34
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "dynamic-crosshair",
+   "zh": "动态准星",
+   "en": "Dynamic crosshair",
+   "alias": [
+    "准星扩散"
+   ],
+   "plain": "开枪时准星变大，停下来又收回",
+   "say": {
+    "zh": "越打越散，停火就收回来",
+    "en": "Spreads as you fire, tightens when you stop"
+   },
+   "def": {
+    "zh": "准星间距随射击精度变化：移动和连射时张开，静止停火后收拢，让玩家看见现在打得准不准。张开的范围要和真实散布一致。",
+    "en": "A crosshair whose gap follows accuracy: it opens while moving or firing and closes when still. The gap must match the real spread."
+   },
+   "src": "https://wiki.biligame.com/klbq/%E6%B8%B8%E6%88%8F%E8%AE%BE%E7%BD%AEPC%E7%AB%AF",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-direction",
+   "zh": "受击方向指示",
+   "en": "Damage direction indicator",
+   "alias": [
+    "受伤方向提示"
+   ],
+   "plain": "不知道谁在打我时的红色弧线",
+   "say": {
+    "zh": "提示你是被哪个方向打中的",
+    "en": "Tells you which side the hit came from"
+   },
+   "def": {
+    "zh": "受伤时在准星周围亮起一段弧，指向攻击来的方向，随视角转动更新，约 1–2 秒淡出。多个方向同时受击就同时亮几段。",
+    "en": "An arc around the crosshair that lights up toward the attacker, follows camera rotation and fades in about 1–2 s. Show several arcs for several directions."
+   },
+   "src": "https://help.autodesk.com/cloudhelp/ENU/Scaleform-Help/scaleform_help/hud_kit/hud_view/directional_hit.html",
+   "scene": "hud"
+  },
+  {
+   "id": "vignette",
+   "zh": "受伤红屏",
+   "en": "Damage vignette",
+   "alias": [
+    "血屏",
+    "屏幕泛红"
+   ],
+   "plain": "快死时屏幕四周发红",
+   "say": {
+    "zh": "血越少，屏幕四周越红，还会跳",
+    "en": "The less health, the redder the edges, pulsing"
+   },
+   "def": {
+    "zh": "受伤或濒死时屏幕边缘泛红并脉动，提醒玩家危险。中央要保持清楚，脉动别太快，并提供减弱或关闭的选项。",
+    "en": "Screen edges turn red and pulse when hurt or near death. Keep the centre clear, avoid fast pulsing and offer a reduce or off setting."
+   },
+   "src": "https://dev.epicgames.com/documentation/unreal-engine/artist-06-post-process-materials-on-the-ui-in-unreal-engine",
+   "scene": "hud"
+  },
+  {
+   "id": "kill-feed",
+   "zh": "击杀播报",
+   "en": "Kill feed",
+   "alias": [
+    "杀敌信息",
+    "击杀信息",
+    "击杀记录"
+   ],
+   "plain": "右上角谁打死了谁",
+   "say": {
+    "zh": "角落滚动显示谁用什么打倒了谁",
+    "en": "A corner list of who took down whom, and how"
+   },
+   "def": {
+    "zh": "屏幕角落按时间滚动的击杀记录，一行是「谁 + 用什么 + 打倒谁」。最多留 4–5 行，和自己有关的一行要突出。",
+    "en": "A scrolling corner list where each row reads who, with what, whom. Keep 4–5 rows at most and highlight the ones that involve the player."
+   },
+   "src": "https://wiki.teamfortress.com/wiki/Heads-up_display",
+   "spot": [
+    242,
+    50,
+    74,
+    20
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "combo",
+   "zh": "连击数",
+   "en": "Combo counter",
+   "alias": [
+    "连击计数",
+    "Hit数"
+   ],
+   "plain": "屏幕上多少连击的字",
+   "say": {
+    "zh": "每打中一下加一，断了就清零",
+    "en": "Adds one per hit, resets when you drop it"
+   },
+   "def": {
+    "zh": "累计连续命中的次数，断招或超时清零。每次加一可以放大弹一下，鼓励玩家别断；位置固定，不要跟着人跑。",
+    "en": "Counts consecutive hits and resets when the chain breaks or times out. A small pop on each hit encourages players to keep going; keep its position fixed."
+   },
+   "src": "https://www.ssbwiki.com/Combo_counter",
+   "spot": [
+    268,
+    82,
+    40,
+    36
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "minimap",
+   "zh": "小地图",
+   "en": "Minimap",
+   "alias": [
+    "雷达"
+   ],
+   "plain": "角落里的小地图",
+   "say": {
+    "zh": "角落里的地图，看自己、队友和敌人在哪",
+    "en": "A corner map of you, allies and enemies"
+   },
+   "def": {
+    "zh": "屏幕角落的缩略地图，显示自己、队友、目标和危险范围。先决定是「地图转」还是「箭头转」，并只放影响走位的信息。",
+    "en": "A small corner map showing you, allies, goals and danger zones. Decide whether the map or the arrow rotates, and show only what affects movement."
+   },
+   "src": "https://playcaliber.com/en/news/638/about-our-approach-to-hud-design/",
+   "spot": [
+    273,
+    3,
+    44,
+    43
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "compass",
+   "zh": "罗盘条",
+   "en": "Compass bar",
+   "alias": [
+    "指南针条"
+   ],
+   "plain": "屏幕顶上一条方向带",
+   "say": {
+    "zh": "顶上一条方向带，转头它就跟着滑",
+    "en": "A strip of directions that slides as you turn"
+   },
+   "def": {
+    "zh": "屏幕顶部随视角左右滚动的方向条，目标以图标标在对应方位。比小地图省地方，适合开阔场景和要报方位的游戏。",
+    "en": "A strip at the top that scrolls with the camera, with goals marked at their bearing. Takes less room than a minimap; good for open spaces and callouts."
+   },
+   "src": "https://gamerguides.com/skyrim/guide/introduction/guide-information/the-compass",
+   "spot": [
+    114,
+    3,
+    92,
+    17
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "fog-of-war",
+   "zh": "战争迷雾",
+   "en": "Fog of war",
+   "alias": [],
+   "plain": "没去过的地方是黑的，走到才看得见",
+   "say": {
+    "zh": "没去过是黑的，走远了又暗下来",
+    "en": "Unseen areas are black; places you left go dim"
+   },
+   "def": {
+    "zh": "没探索过的区域完全遮住；去过但现在看不到的地方变暗，通常还看得到地形、看不到敌人；只有视野内是亮的。三种状态要分得清。",
+    "en": "Unexplored areas are fully hidden; explored but unseen areas are dimmed, usually with terrain visible and enemies hidden; only current vision is bright. Keep the three states distinct."
+   },
+   "src": "https://www.github.com/DidacRomero/Fog-of-War",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-tracker",
+   "zh": "任务追踪栏",
+   "en": "Quest tracker",
+   "alias": [
+    "任务指引栏",
+    "目标追踪"
+   ],
+   "plain": "屏幕边上写着现在要干嘛",
+   "say": {
+    "zh": "边上一直写着：现在要做什么，做到几成",
+    "en": "A side note: what to do now and how far along"
+   },
+   "def": {
+    "zh": "常驻屏幕一侧的当前目标与进度，比如「收集 1/3」。一次只追踪少数几条，进度变化时闪一下，完成后打勾再收走。",
+    "en": "A side panel with the current goal and progress, such as “Collect 1/3”. Track only a few at once, flash on change, tick and dismiss when done."
+   },
+   "src": "https://www.9game.cn/news/1816421.html",
+   "spot": [
+    6,
+    58,
+    84,
+    36
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "waypoint",
+   "zh": "目标点标记",
+   "en": "Waypoint marker",
+   "alias": [
+    "导航标记",
+    "objective marker"
+   ],
+   "plain": "远处那个菱形图标和距离",
+   "say": {
+    "zh": "远处的图标加距离，照着走就到",
+    "en": "An icon and distance far away: walk toward it"
+   },
+   "def": {
+    "zh": "在画面里标出目的地并显示距离，跟着镜头投影到正确位置。靠近后缩小或淡出，别挡住目标本身。",
+    "en": "Marks the destination in the view with its distance, projected to the right spot as the camera moves. Shrink or fade it when close so it does not hide the target."
+   },
+   "src": "https://www.halopedia.org/Navigation_point",
+   "spot": [
+    98,
+    50,
+    28,
+    30
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "offscreen-indicator",
+   "zh": "屏外指示器",
+   "en": "Off-screen indicator",
+   "alias": [
+    "边缘箭头"
+   ],
+   "plain": "看不见的目标在屏幕边上有箭头",
+   "say": {
+    "zh": "目标不在画面里，边上的箭头告诉你往哪转",
+    "en": "Target out of view? An edge arrow says where to turn"
+   },
+   "def": {
+    "zh": "目标不在画面内时，在屏幕边缘用箭头指出方向，转过去后变回普通标记。箭头要留出安全边距，多个目标时要避免挤在一起。",
+    "en": "When a target is outside the view, an arrow at the screen edge points to it and turns back into a normal marker once visible. Leave a safe margin and avoid stacking."
+   },
+   "src": "https://code.tutsplus.com/positioning-on-screen-indicators-to-point-to-off-screen-targets--gamedev-6644t",
+   "spot": [
+    3,
+    112,
+    20,
+    20
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar",
+   "zh": "技能栏",
+   "en": "Hotbar",
+   "alias": [
+    "快捷栏",
+    "action bar"
+   ],
+   "plain": "下面一排技能格子",
+   "say": {
+    "zh": "底下一排格子，按数字键就放",
+    "en": "A row of slots; press the number to use it"
+   },
+   "def": {
+    "zh": "屏幕底部一排绑定按键的技能或道具格，格子上标出按键。按下要有反馈，不能用时变灰并说明原因。",
+    "en": "A row of key-bound skill or item slots at the bottom, each labelled with its key. Give press feedback; grey out unusable slots and make the reason clear."
+   },
+   "src": "https://miraganicstudios.github.io/BoltDocs/guides/ui",
+   "spot": [
+    103,
+    171,
+    112,
+    27
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "cooldown",
+   "zh": "冷却遮罩",
+   "en": "Cooldown sweep",
+   "alias": [
+    "CD转圈",
+    "技能读秒"
+   ],
+   "plain": "技能图标转圈变亮",
+   "say": {
+    "zh": "技能放完，转满一圈才能再放",
+    "en": "Used it? Wait for one full sweep"
+   },
+   "def": {
+    "zh": "技能图标上的扇形阴影顺时针消退，同时显示剩余秒数，转完后闪一下表示可以再用。只剩最后几秒时数字可以更醒目。",
+    "en": "A dark wedge sweeps clockwise off the skill icon with the seconds left, then flashes when ready. Emphasise the number in the last few seconds."
+   },
+   "src": "https://uhiyama-lab.com/en/notes/unity/unity-timer-cooldown-implementation/",
+   "spot": [
+    131,
+    172,
+    25,
+    25
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "cast-bar",
+   "zh": "施法条",
+   "en": "Cast bar",
+   "alias": [
+    "读条",
+    "施法进度条"
+   ],
+   "plain": "放大招前那根走条",
+   "say": {
+    "zh": "走满才放得出来，被打断就白读",
+    "en": "It must fill up; get hit and it is wasted"
+   },
+   "def": {
+    "zh": "显示施法还要多久的进度条，走满才生效，途中可能被打断。打断和成功要用不同颜色和动画结束，让人立刻知道结果。",
+    "en": "A progress bar for casting: the effect fires only when it is full and it may be interrupted. End interruption and success with different colours and motion."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Cast_time",
+   "spot": [
+    118,
+    160,
+    84,
+    10
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "status-icons",
+   "zh": "状态图标",
+   "en": "Buff/Debuff icons",
+   "alias": [
+    "增益减益图标",
+    "Buff栏"
+   ],
+   "plain": "血条旁边那排小图标",
+   "say": {
+    "zh": "一排小图标：身上带着哪些好坏效果",
+    "en": "Small icons for the good and bad effects on you"
+   },
+   "def": {
+    "zh": "用一排小图标显示身上的增益和减益，限时效果带倒计时，快结束时闪动。增益和减益要能分开，数量多时合并或只留重要的。",
+    "en": "A row of icons for buffs and debuffs; timed ones show a countdown and blink near the end. Separate good from bad and collapse the list when long."
+   },
+   "src": "https://deadbydaylight.wiki.gg/wiki/HUD",
+   "spot": [
+    33,
+    29,
+    46,
+    15
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "ping",
+   "zh": "标记系统",
+   "en": "Ping system",
+   "alias": [
+    "信号系统",
+    "地图标点"
+   ],
+   "plain": "不说话也能告诉队友那里有人",
+   "say": {
+    "zh": "按一下，队友那边也看到同一个标记",
+    "en": "One press and your teammate sees the same mark"
+   },
+   "def": {
+    "zh": "按一个键在场景或地图上打标记，队友立刻看到位置，不开麦也能沟通。不同含义用不同图标，并限制频率防止刷屏。",
+    "en": "One key places a mark in the scene or on the map and teammates see it at once, no voice needed. Use different icons per meaning and limit the rate."
+   },
+   "src": "https://www.pcgamer.com/apex-legends-ping-system-is-a-tiny-miracle-for-fps-teamwork-and-communication",
+   "spot": [
+    258,
+    132,
+    20,
+    26
+   ],
+   "scene": "hud"
+  },
+  {
+   "id": "contextual-hud",
+   "zh": "动态HUD",
+   "en": "Dynamic HUD",
+   "alias": [
+    "自动隐藏HUD",
+    "上下文HUD",
+    "Contextual HUD"
+   ],
+   "plain": "不打架的时候界面就消失",
+   "say": {
+    "zh": "平时藏起来，打起来才出现",
+    "en": "Hidden while exploring, back when a fight starts"
+   },
+   "def": {
+    "zh": "只在需要时显示某项信息，平时淡出，让画面干净。进入战斗、数值变化或按键时淡入；要给玩家留一个「始终显示」的开关。",
+    "en": "Shows each item only when needed and fades it out otherwise. Fade in on combat, value change or key press, and offer an “always show” option."
+   },
+   "src": "https://www.gamepressure.com/horizon-forbidden-west/hud/z6f628",
+   "scene": "hud"
+  },
+  {
+   "id": "impact-feel",
+   "zh": "打击感",
+   "en": "Impact feel",
+   "alias": [
+    "hit feel",
+    "手感"
+   ],
+   "plain": "打上去很爽很实",
+   "say": {
+    "zh": "同一刀，加上停顿、震动和特效才「实」",
+    "en": "The same cut feels solid only with freeze, shake and effects"
+   },
+   "def": {
+    "zh": "靠动作、停顿、镜头、特效和声音一起，让玩家确信打中了、而且有分量。先把命中那一瞬的停顿和声音做对，再加特效。",
+    "en": "Motion, freeze, camera, effects and sound working together so the player believes the hit landed with weight. Get the freeze and the sound at contact right first, then add effects."
+   },
+   "src": "https://developer.aliyun.com/article/1684684",
+   "scene": "hit"
+  },
+  {
+   "id": "hitstop",
+   "zh": "顿帧",
+   "en": "Hitstop",
+   "alias": [
+    "卡肉",
+    "命中停顿",
+    "hit pause",
+    "hitlag"
+   ],
+   "plain": "打中停一下",
+   "say": {
+    "zh": "砍中那一下，画面故意停住一瞬",
+    "en": "The picture freezes for an instant on contact"
+   },
+   "def": {
+    "zh": "命中瞬间让双方动作短暂定格，再继续，让这一下显得重。轻击停几十毫秒，重击更长；停太久会觉得卡。",
+    "en": "Both sides freeze briefly at contact and then continue, which makes the hit feel heavy. Tens of milliseconds for light hits, longer for heavy; too long feels like lag."
+   },
+   "src": "https://www.gcores.com/articles/208724",
+   "spot": [
+    120,
+    160,
+    39,
+    34
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "local-hitstop",
+   "zh": "局部顿帧",
+   "en": "Local hitstop",
+   "alias": [
+    "局部卡肉",
+    "单体停顿"
+   ],
+   "plain": "只有挨打的停住，其他人照常动",
+   "say": {
+    "zh": "只有打人和挨打的停，别人照常动",
+    "en": "Only the two involved freeze; everyone else keeps moving"
+   },
+   "def": {
+    "zh": "命中时只冻结攻击者和受击者，场景里其他角色照常动。适合一对多或多人游戏，避免整个画面跟着卡。",
+    "en": "Freeze only the attacker and the target while the rest of the scene keeps moving. Suits crowds and multiplayer, where a full freeze would feel like stutter."
+   },
+   "src": "https://www.gcores.com/articles/167815",
+   "scene": "hit"
+  },
+  {
+   "id": "hit-drag",
+   "zh": "持续命中粘帧",
+   "en": "Sustained hit drag",
+   "alias": [
+    "粘帧",
+    "锯切感"
+   ],
+   "plain": "刀锯过去涩涩的",
+   "say": {
+    "zh": "刀切进去变慢，像真的锯过去",
+    "en": "The blade slows as it saws through"
+   },
+   "def": {
+    "zh": "多段或切割类攻击命中期间放慢动作，每一段给小火花或小震动，表现刀刃被阻住、拖过去的感觉；离开目标后恢复原速。",
+    "en": "Slow the motion while a cutting or multi-hit attack is in contact, with a small spark or shake per tick, so the blade seems to drag. Return to full speed on exit."
+   },
+   "src": "https://www.gcores.com/articles/208724",
+   "scene": "hit"
+  },
+  {
+   "id": "hitstun",
+   "zh": "受击硬直",
+   "en": "Hitstun",
+   "alias": [
+    "硬直",
+    "僵直",
+    "受击僵直"
+   ],
+   "plain": "挨打后动不了一会",
+   "say": {
+    "zh": "被打中后，有一小会儿动不了",
+    "en": "After being hit you cannot act for a moment"
+   },
+   "def": {
+    "zh": "被击中后暂时无法行动的一段时间，决定对方能不能接着打。重击硬直更长；画面上要用姿势让人看出「现在动不了」。",
+    "en": "The time after being hit when you cannot act; it decides whether the attacker can continue. Longer for heavy hits, and the pose must show it."
+   },
+   "src": "https://developer.aliyun.com/article/1684684",
+   "spot": [
+    160,
+    160,
+    58,
+    34
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "knockback",
+   "zh": "击退",
+   "en": "Knockback",
+   "alias": [
+    "后退位移",
+    "推开"
+   ],
+   "plain": "打中往后退",
+   "say": {
+    "zh": "打得越重，退得越远",
+    "en": "The heavier the hit, the further back"
+   },
+   "def": {
+    "zh": "受击目标被推离原位，距离体现力度和体型差。用先快后慢的位移，撞墙要有另外的反应。",
+    "en": "The target is pushed from its spot; distance shows force and size difference. Use fast-then-slow movement and a separate reaction for hitting walls."
+   },
+   "src": "https://developer.aliyun.com/article/1684684",
+   "spot": [
+    231,
+    146,
+    36,
+    20
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "juggle",
+   "zh": "浮空",
+   "en": "Launch / Juggle",
+   "alias": [
+    "击飞浮空",
+    "挑空",
+    "浮空追打"
+   ],
+   "plain": "打到天上接着打",
+   "say": {
+    "zh": "先挑到空中，再接着打",
+    "en": "Launch them up, then keep hitting"
+   },
+   "def": {
+    "zh": "把目标打离地面，在落地前继续追击。常让每次追击的上浮越来越低，避免无限连。",
+    "en": "Knock the target off the ground and keep hitting before it lands. Lower the lift on each follow-up to prevent infinite combos."
+   },
+   "src": "https://www.gamersky.com/handbook/201505/577798.shtml",
+   "scene": "hit"
+  },
+  {
+   "id": "knockdown",
+   "zh": "击倒与起身",
+   "en": "Knockdown",
+   "alias": [
+    "倒地",
+    "受身"
+   ],
+   "plain": "打趴下再爬起来",
+   "say": {
+    "zh": "打趴下，隔一会儿再爬起来",
+    "en": "Down for a moment, then back up"
+   },
+   "def": {
+    "zh": "重击让目标倒地，起身需要一段时间。要定清楚：倒地时能不能被打、起身有没有无敌、能不能提前受身。",
+    "en": "A heavy hit puts the target on the floor and getting up takes time. Define whether they can be hit while down, whether rising is invincible and whether early recovery is allowed."
+   },
+   "src": "https://wiki.biligame.com/skullgirls/%E6%A0%BC%E6%96%97%E6%9C%AF%E8%AF%AD",
+   "scene": "hit"
+  },
+  {
+   "id": "hit-reaction",
+   "zh": "受击动作",
+   "en": "Hit reaction",
+   "alias": [
+    "受击动画",
+    "受击表现"
+   ],
+   "plain": "被打时身体一仰",
+   "say": {
+    "zh": "打得轻重不同，身体的反应也不同",
+    "en": "Light or heavy, the body reacts differently"
+   },
+   "def": {
+    "zh": "目标按受力的方向和强弱做出不同反应，比如后仰、踉跄、倒地。至少分轻重两档，方向要和攻击来的方向对得上。",
+    "en": "The target reacts by force and direction: flinch, stagger or fall. Have at least a light and a heavy version and match the direction of the attack."
+   },
+   "src": "https://www.gcores.com/articles/167815",
+   "scene": "hit"
+  },
+  {
+   "id": "hit-flash",
+   "zh": "受击闪白",
+   "en": "Hit flash",
+   "alias": [
+    "闪白",
+    "受击高亮"
+   ],
+   "plain": "打中时敌人白一下",
+   "say": {
+    "zh": "挨打的瞬间，整个身子白一下",
+    "en": "The whole body flashes white when hit"
+   },
+   "def": {
+    "zh": "命中瞬间目标整体变白或变红，持续很短的几帧，是最省事的命中确认。连续受击时要能重复触发，并避免大面积高频闪烁。",
+    "en": "The target turns white or red for a few frames on hit: the cheapest confirmation there is. It must retrigger on rapid hits; avoid large, fast flicker."
+   },
+   "src": "https://forum.cocos.org/t/topic/101777",
+   "scene": "hit"
+  },
+  {
+   "id": "hit-vfx",
+   "zh": "命中特效",
+   "en": "Hit VFX",
+   "alias": [
+    "打击特效",
+    "火花"
+   ],
+   "plain": "打中爆一团",
+   "say": {
+    "zh": "打在盔甲上冒火花，打在身上是另一种",
+    "en": "Sparks on armour, something else on the body"
+   },
+   "def": {
+    "zh": "在接触点爆出的特效，按材质和部位区分，比如盔甲出火花。位置要落在真正碰到的点，方向顺着挥击，出现快、消失也快。",
+    "en": "Effects at the contact point that differ by material, such as sparks on armour. Place them at the real contact point, follow the swing and keep them short."
+   },
+   "src": "https://developer.aliyun.com/article/1684684",
+   "spot": [
+    160,
+    86,
+    44,
+    44
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "impact-layers",
+   "zh": "打击音效分层",
+   "en": "Layered impact audio",
+   "alias": [
+    "音效叠层"
+   ],
+   "plain": "砰里带着咔",
+   "say": {
+    "zh": "一声「砰」，其实是三层声音叠出来的",
+    "en": "One “thud” is really three layers"
+   },
+   "def": {
+    "zh": "把一次命中的声音拆成几层叠在一起：低频给重量，中频给接触和材质，高频给清脆。轻重攻击换层的音量，并随机变化音高避免重复感。",
+    "en": "Build one hit from several layers: low for weight, mid for contact and material, high for crispness. Change layer volume by force and vary pitch slightly to avoid repetition."
+   },
+   "src": "https://pixflow.net/blog/punch-impact-sound-effects-for-fight-scenes/",
+   "scene": "hit"
+  },
+  {
+   "id": "windup",
+   "zh": "前摇",
+   "en": "Windup / Anticipation",
+   "alias": [
+    "起手",
+    "蓄势"
+   ],
+   "plain": "出手前抬一下",
+   "say": {
+    "zh": "出手前抬起来的那一段，给对手反应的时间",
+    "en": "The lift before the strike; time to react"
+   },
+   "def": {
+    "zh": "攻击生效前的准备动作。越长越有重量，也越好躲；敌人的前摇要让玩家看得懂、来得及反应，玩家自己的要短。",
+    "en": "The preparation before an attack takes effect. Longer means heavier and easier to dodge; make enemy windups readable and the player’s own short."
+   },
+   "src": "https://www.gcores.com/articles/97115",
+   "spot": [
+    29,
+    160,
+    90,
+    34
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "recovery",
+   "zh": "后摇",
+   "en": "Recovery / Follow-through",
+   "alias": [
+    "收招",
+    "恢复帧"
+   ],
+   "plain": "打完收不回来",
+   "say": {
+    "zh": "打完收招的那一段，最容易被反打",
+    "en": "The return after the strike, when you are exposed"
+   },
+   "def": {
+    "zh": "攻击结束后的收势，这段时间不能马上做下一个动作，容易被反击。招式越强，后摇通常越长，用来平衡风险。",
+    "en": "The return after an attack, when the next action is not yet available and you are open to a counter. Stronger moves usually recover longer as a trade-off."
+   },
+   "src": "https://www.gcores.com/articles/208724",
+   "spot": [
+    219,
+    160,
+    72,
+    34
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "animation-cancel",
+   "zh": "取消后摇",
+   "en": "Animation cancel",
+   "alias": [
+    "后摇取消",
+    "派生取消"
+   ],
+   "plain": "收招时直接接下一招",
+   "say": {
+    "zh": "不等收完招，直接出下一招",
+    "en": "Skip the return and go straight to the next move"
+   },
+   "def": {
+    "zh": "用别的动作打断收招，让连招更快更流畅。要明确哪些招式能取消、什么时间窗内能取消，否则节奏会失控。",
+    "en": "Interrupt the recovery with another action so combos flow faster. Define which moves can cancel and in which time window, or pacing falls apart."
+   },
+   "src": "https://www.gcores.com/articles/173346",
+   "scene": "hit"
+  },
+  {
+   "id": "combo-link",
+   "zh": "目押",
+   "en": "Link",
+   "alias": [
+    "连段衔接",
+    "连招"
+   ],
+   "plain": "一套接一套，掐着点接下一招",
+   "say": {
+    "zh": "趁对方还动不了，掐准时间接下一招",
+    "en": "Time the next move while they still cannot act"
+   },
+   "def": {
+    "zh": "前一招收完后，趁对方还在硬直，掐准时间打出下一招。能接上的窗口越短越难；给一点输入缓冲会好按很多。",
+    "en": "After the first move recovers, land the next one while the target is still in hitstun. Shorter windows are harder; a little input buffering helps a lot."
+   },
+   "src": "https://www.gamersky.com/handbook/201505/577798.shtml",
+   "scene": "hit"
+  },
+  {
+   "id": "super-armor",
+   "zh": "霸体",
+   "en": "Super armor",
+   "alias": [
+    "钢体",
+    "hyper armor"
+   ],
+   "plain": "挨打也不停手",
+   "say": {
+    "zh": "挨了打也不停手，照样打出去",
+    "en": "Takes the hit and still finishes the move"
+   },
+   "def": {
+    "zh": "动作过程中受到攻击也不会被打断，但通常仍会掉血。要用发光轮廓之类的提示告诉双方，否则像是没打中。",
+    "en": "Being hit does not interrupt the move, though damage usually still applies. Signal it with something like a glowing outline, or it looks like a miss."
+   },
+   "src": "https://www.gcores.com/articles/97115",
+   "scene": "hit"
+  },
+  {
+   "id": "iframes",
+   "zh": "无敌帧",
+   "en": "Invincibility frames",
+   "alias": [
+    "受击无敌帧",
+    "i-frames"
+   ],
+   "plain": "闪一闪时打不到",
+   "say": {
+    "zh": "身子一闪一闪的时候，打不到",
+    "en": "While flickering, nothing can hit you"
+   },
+   "def": {
+    "zh": "翻滚或受伤后很短的一段时间里不会再受击，常用闪烁或半透明表现。画面上的提示要和真正的无敌时间对齐。",
+    "en": "A short time after a dodge or a hit when you cannot be hit, often shown by flicker or transparency. The visual must match the real window."
+   },
+   "src": "https://dev.to/aleksandrhovhannisyan/invincibility-frames-in-unity-how-to-make-a-player-flash-when-taking-damage-4nkm",
+   "scene": "hit"
+  },
+  {
+   "id": "hitbox",
+   "zh": "判定框",
+   "en": "Hitbox / Hurtbox",
+   "alias": [
+    "攻击判定",
+    "受击框"
+   ],
+   "plain": "看着没碰到却挨打",
+   "say": {
+    "zh": "看不见的框：红碰到绿，才算打中",
+    "en": "Invisible boxes: red must touch green to count"
+   },
+   "def": {
+    "zh": "决定有没有打中的不可见区域：攻击框碰到受击框才算命中。框要贴合画面动作，对玩家有利的地方可以略放宽。",
+    "en": "Invisible areas that decide a hit: the attack box must overlap the hurt box. Match them to the visible motion and be slightly generous in the player’s favour."
+   },
+   "src": "https://wiki.biligame.com/skullgirls/%E6%A0%BC%E6%96%97%E6%9C%AF%E8%AF%AD",
+   "spot": [
+    196,
+    78,
+    34,
+    68
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "weapon-trail",
+   "zh": "刀光拖尾",
+   "en": "Weapon trail",
+   "alias": [
+    "刀光",
+    "武器拖尾"
+   ],
+   "plain": "挥刀带一道弧",
+   "say": {
+    "zh": "刀划过的地方留一道弧，动作才看得清",
+    "en": "An arc marks the path so the swing reads"
+   },
+   "def": {
+    "zh": "武器挥动时沿轨迹留下的弧形光带，强调方向和速度。只在出手那一段出现，尾部渐隐，宽度贴着刀刃。",
+    "en": "An arc of light along the weapon’s path that stresses direction and speed. Show it only during the strike, fade the tail and match the blade width."
+   },
+   "src": "https://www.cnblogs.com/booth666/p/14994050.html",
+   "spot": [
+    128,
+    56,
+    46,
+    50
+   ],
+   "scene": "hit"
+  },
+  {
+   "id": "impact-frame",
+   "zh": "冲击帧",
+   "en": "Impact frame",
+   "alias": [
+    "打击帧"
+   ],
+   "plain": "一瞬间黑白闪一下",
+   "say": {
+    "zh": "重击的一瞬，画面变成黑白两色",
+    "en": "On a heavy hit the picture snaps to black and white"
+   },
+   "def": {
+    "zh": "命中瞬间插入极短的单色或高反差画面，来自动画的表现手法，只留给最重的一击。注意控制频率，避免引起不适。",
+    "en": "A very short monochrome, high-contrast picture at contact, borrowed from animation. Save it for the heaviest hits and limit the frequency for safety."
+   },
+   "src": "https://80.lv/articles/learn-how-to-add-accents-to-your-animations-with-impact-frames",
+   "scene": "hit"
+  },
+  {
+   "id": "hit-location",
+   "zh": "打点",
+   "en": "Hit location feedback",
+   "alias": [
+    "部位反馈",
+    "弱点反馈"
+   ],
+   "plain": "打到弱点特别亮",
+   "say": {
+    "zh": "打中要害，反应明显更大",
+    "en": "Hit a weak spot and the response is bigger"
+   },
+   "def": {
+    "zh": "按命中部位给出不同的特效、数字和反应，让玩家明白哪里是弱点。普通部位要克制，才显得出要害的分量。",
+    "en": "Different effects, numbers and reactions by body part so players learn the weak spots. Keep normal hits restrained so weak-spot hits stand out."
+   },
+   "src": "https://www.gcores.com/articles/208724",
+   "scene": "hit"
+  },
+  {
+   "id": "hitstun-decay",
+   "zh": "动态硬直衰减",
+   "en": "Hitstun decay",
+   "alias": [
+    "硬直衰减"
+   ],
+   "plain": "连打久了对方能挣脱",
+   "say": {
+    "zh": "越打对方僵得越短，最后能挣脱",
+    "en": "Each hit stuns less, until they break free"
+   },
+   "def": {
+    "zh": "连续受击时，每一下造成的硬直逐次缩短，打到后面对方就能挣脱，避免无限连。衰减要平滑，并在连段结束后重置。",
+    "en": "Each consecutive hit causes less hitstun, so the target eventually escapes and infinite combos are avoided. Decay smoothly and reset when the combo ends."
+   },
+   "src": "https://developer.aliyun.com/article/1684684",
+   "scene": "hit"
+  },
+  {
+   "id": "attack-magnetism",
+   "zh": "攻击吸附",
+   "en": "Attack magnetism",
+   "alias": [
+    "招式吸附位移",
+    "自动贴近"
+   ],
+   "plain": "隔一点距离也能砍到",
+   "say": {
+    "zh": "差一点够不着时，自动贴上去",
+    "en": "Just out of reach? You are pulled in"
+   },
+   "def": {
+    "zh": "出招时自动把角色转向目标（方向吸附），并补上一小段距离（距离吸附），减少挥空。距离别太大，否则像瞬移。",
+    "en": "On attack, turn the character toward the target and close a small gap, so fewer swings miss. Keep the distance small or it looks like teleporting."
+   },
+   "src": "https://www.gcores.com/articles/173346",
+   "scene": "hit"
+  },
+  {
+   "id": "kill-slowmo",
+   "zh": "最后一击慢放",
+   "en": "Kill slow-mo",
+   "alias": [
+    "击杀慢放",
+    "终结慢动作"
+   ],
+   "plain": "最后一击变慢",
+   "say": {
+    "zh": "打倒最后一个敌人时，时间慢下来",
+    "en": "Time slows on the final takedown"
+   },
+   "def": {
+    "zh": "清场或终结的那一击短暂放慢时间，给战斗一个收束。只用在关键时刻，慢放后平滑回到原速，并允许关闭。",
+    "en": "Briefly slow time on the finishing blow to close the fight. Use it only at key moments, ease back to normal speed and allow turning it off."
+   },
+   "src": "https://www.gameres.com/682537.html",
+   "scene": "hit"
+  },
+  {
+   "id": "minimap-north",
+   "zh": "固定朝向",
+   "en": "Fixed map",
+   "alias": [
+    "北朝上",
+    "静态小地图"
+   ],
+   "plain": "地图不转，箭头转",
+   "say": {
+    "zh": "地图不动，你的箭头在转",
+    "en": "The map stays still; your arrow turns"
+   },
+   "def": {
+    "zh": "小地图方向固定，只有代表玩家的箭头随朝向旋转。地形每次看都一样，容易记住，适合要反复走的大地图；代价是往下走时左右要在脑子里反过来。",
+    "en": "The minimap keeps one orientation and only the player arrow rotates. The layout looks the same every time, so it is easy to memorise; suits large areas crossed many times. The cost: heading down the map, left and right are mirrored."
+   },
+   "src": "https://gamedeveloper.com/design/minimap-rotation",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-rotate",
+   "zh": "跟随朝向",
+   "en": "Rotating map",
+   "alias": [
+    "旋转小地图"
+   ],
+   "plain": "地图跟着人转",
+   "say": {
+    "zh": "箭头永远朝上，地图在转",
+    "en": "Your arrow always points up; the map turns"
+   },
+   "def": {
+    "zh": "小地图随玩家朝向旋转，箭头始终朝上，图上的左右就是眼前的左右。适合沿路线走和要快速反应的射击、赛车；代价是地形一直在转，不好记。边框上要留一个北标。",
+    "en": "The minimap rotates with the player so the arrow always points up and left on the map is left on screen. Suits following a route and split-second play such as shooters; the cost is that the layout is harder to memorise. Keep a north mark on the frame."
+   },
+   "src": "https://gamedeveloper.com/design/minimap-rotation",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-circle",
+   "zh": "圆形框",
+   "en": "Round frame",
+   "alias": [
+    "圆形小地图"
+   ],
+   "plain": "圆的小地图",
+   "say": {
+    "zh": "圆框，到边缘的距离处处一样",
+    "en": "A round frame, equally far to every edge"
+   },
+   "def": {
+    "zh": "圆形边框的小地图，各个方向看到的距离一样，边框可以当罗盘用，地图旋转时也不会露出空角。是最常见的形状，角色扮演和动作游戏用得多。",
+    "en": "A minimap in a round frame. It shows the same distance in every direction, the rim doubles as a compass, and nothing is cut off as the map turns. The most common shape, typical in RPG and action games."
+   },
+   "src": "https://www.mdpi.com/2220-9964/12/2/58",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-square",
+   "zh": "方形框",
+   "en": "Square frame",
+   "alias": [
+    "矩形小地图"
+   ],
+   "plain": "方的小地图",
+   "say": {
+    "zh": "方框，四个角多看到一点",
+    "en": "A square frame that shows more in the corners"
+   },
+   "def": {
+    "zh": "方形边框的小地图，同样的宽度比圆形多露出四个角，适合方向固定的地图、策略游戏和整齐排布的界面。如果地图要旋转，底图要画得比框大，免得转出空角。",
+    "en": "A minimap in a square frame. At the same width it shows more than a circle because of the corners; suits fixed maps, strategy games and tidy layouts. If the map rotates, draw it larger than the frame so no empty corners appear."
+   },
+   "src": "https://www.mdpi.com/2220-9964/12/2/58",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-radar",
+   "zh": "雷达式",
+   "en": "Radar",
+   "alias": [
+    "动态感应器",
+    "运动追踪器"
+   ],
+   "plain": "没有地形，只有敌我的点",
+   "say": {
+    "zh": "不画地形，只标谁在动",
+    "en": "No terrain, only dots for whoever moves"
+   },
+   "def": {
+    "zh": "只有圆盘和点、不画地形的小地图，中心是自己，敌人和队友用不同的点表示。常见规则是动得快才显示，慢慢走或停下就看不到。适合节奏快、只关心附近有没有人的射击。",
+    "en": "A disc with dots and no terrain: you are the centre, enemies and allies get different dots. A common rule is that only fast movement shows up; creeping or standing still hides you. Suits fast shooters where only nearby contacts matter."
+   },
+   "src": "https://www.halopedia.org/Motion_sensor",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-overlay",
+   "zh": "半透明叠加",
+   "en": "Overlay map",
+   "alias": [
+    "大地图叠加",
+    "透明地图"
+   ],
+   "plain": "地图铺在画面上，边走边看",
+   "say": {
+    "zh": "整张图半透明铺开，还能接着走",
+    "en": "The map spreads over the view while you keep moving"
+   },
+   "def": {
+    "zh": "按一下把地图以半透明线条铺在画面中央，人还能继续走、看得见战斗，再按一下收起。适合要边走边认路的地牢类游戏；线条要细、不填底色，别挡住敌人。",
+    "en": "One key spreads the map as translucent lines over the centre of the view while you keep moving and can still see combat; press again to hide it. Suits dungeon crawlers. Keep lines thin with no fill so enemies stay visible."
+   },
+   "src": "https://www.pcgamer.com/diablo-4-is-bafflingly-refusing-to-implement-map-overlay-at-launch",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-world",
+   "zh": "整图缩略",
+   "en": "Whole-map view",
+   "alias": [
+    "全局小地图"
+   ],
+   "plain": "整张地图缩在角落，框是当前镜头",
+   "say": {
+    "zh": "整张图都在，方框是你正看的地方",
+    "en": "The whole map, with a box for your view"
+   },
+   "def": {
+    "zh": "小地图固定显示整张战场，不以玩家为中心，用一个方框标出当前镜头看的范围，点小地图镜头就跳过去。多用在策略和多人对战推塔游戏，一般放在底部。",
+    "en": "The minimap always shows the entire battlefield instead of centring on the player; a box marks the current camera view, and clicking the map jumps there. Typical in strategy and MOBA games, usually at the bottom of the screen."
+   },
+   "src": "https://www.mdpi.com/2220-9964/12/2/58",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-north-mark",
+   "zh": "北标",
+   "en": "North mark",
+   "alias": [
+    "指北针"
+   ],
+   "plain": "边框上标着北",
+   "say": {
+    "zh": "告诉你哪边是北",
+    "en": "Shows which way is north"
+   },
+   "def": {
+    "zh": "小地图边框上的「北」标记。地图会旋转时它沿着边框走，让玩家随时能对上方向；队友报方位也靠它。",
+    "en": "The N on the minimap rim. When the map rotates it travels along the rim, so players can always re-orient and teammates can call out directions."
+   },
+   "src": "https://www.mdpi.com/2220-9964/12/2/58",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-edge",
+   "zh": "贴边图标",
+   "en": "Edge marker",
+   "alias": [
+    "边缘指示"
+   ],
+   "plain": "目标在图外时贴在边上",
+   "say": {
+    "zh": "目标在图外，图标贴着边框指路",
+    "en": "The goal is off the map, so its icon hugs the rim"
+   },
+   "def": {
+    "zh": "目标超出小地图范围时，图标停在边框内侧对应方向上，并缩小一点表示还远；走近后滑进图里、恢复原大。只给重要目标用，别让边框贴满。",
+    "en": "When a goal is outside the minimap, its icon stays just inside the rim in the right direction, slightly smaller to say it is far; it slides in and returns to full size as you approach. Reserve it for important goals."
+   },
+   "src": "https://kidscancode.org/godot_recipes/4.x/ui/minimap/index.html",
+   "scene": "hud"
+  },
+  {
+   "id": "minimap-zoom",
+   "zh": "按速度缩放",
+   "en": "Speed zoom",
+   "alias": [
+    "动态缩放"
+   ],
+   "plain": "跑快了地图就拉远",
+   "say": {
+    "zh": "跑得越快，看得越远",
+    "en": "The faster you go, the further it shows"
+   },
+   "def": {
+    "zh": "移动变快（比如上车）时小地图自动拉远，多显示前方；慢下来再拉近看细节。缩放要平滑，图标大小保持不变。",
+    "en": "When you move fast, such as in a vehicle, the minimap zooms out to show more ahead, then zooms back in as you slow down. Ease the zoom and keep icon size constant."
+   },
+   "src": "https://en.wikipedia.org/wiki/Mini-map",
+   "scene": "hud"
+  },
+  {
+   "id": "health-plain",
+   "zh": "连续血条",
+   "en": "Plain bar",
+   "alias": [
+    "长条血条"
+   ],
+   "plain": "一整条，掉血就变短",
+   "say": {
+    "zh": "一整条，越短越危险",
+    "en": "One solid bar: the shorter, the worse"
+   },
+   "def": {
+    "zh": "一整条连续的血条，长度等于剩余比例。适合血量数字大、只需要看个大概的游戏；看得出还剩几成，看不出具体多少。",
+    "en": "A single unbroken bar whose length is the share of health left. Suits games with large health pools where a rough read is enough; it shows the proportion, not the exact amount."
+   },
+   "src": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php",
+   "scene": "hud"
+  },
+  {
+   "id": "health-hearts",
+   "zh": "心形血量",
+   "en": "Hearts",
+   "alias": [
+    "爱心血条",
+    "红心"
+   ],
+   "plain": "一颗一颗的爱心",
+   "say": {
+    "zh": "一颗一颗扣，数得清",
+    "en": "Lost one at a time, easy to count"
+   },
+   "def": {
+    "zh": "用一排爱心表示血量，挨打就少一颗或半颗。适合总血量少、每一下都算数的游戏；血多了会排成一大片，就该换成条。",
+    "en": "A row of hearts that lose a whole or half heart per hit. Suits games with little health where every hit counts; with large pools the row sprawls, so use a bar instead."
+   },
+   "src": "https://en.wikipedia.org/wiki/Health_(game_terminology)",
+   "scene": "hud"
+  },
+  {
+   "id": "health-globe",
+   "zh": "血球",
+   "en": "Health globe",
+   "alias": [
+    "生命球",
+    "血瓶"
+   ],
+   "plain": "一个装血的圆球",
+   "say": {
+    "zh": "球里的血往下降",
+    "en": "The liquid in the globe drains"
+   },
+   "def": {
+    "zh": "一个装着液体的圆球，液面高度就是剩余血量，通常放在画面底部的角上。存在感强、有风格；代价是占地方，离画面中心远。",
+    "en": "A glass globe whose liquid level is the health left, usually in a bottom corner. Strong presence and style; the cost is space, and distance from the centre of the view."
+   },
+   "src": "https://diablo-archive.fandom.com/wiki/Life",
+   "scene": "hud"
+  },
+  {
+   "id": "health-ring",
+   "zh": "环形血条",
+   "en": "Health ring",
+   "alias": [
+    "圆环血条"
+   ],
+   "plain": "绕着准星的一圈血",
+   "say": {
+    "zh": "绕着准星一圈，不用挪开眼睛",
+    "en": "A ring at the crosshair, so eyes never leave"
+   },
+   "def": {
+    "zh": "把血条弯成一圈，绕着准星或角色。视线不用离开画面中心就看得到，适合一直盯着中间的游戏；线要细，别挡住敌人。",
+    "en": "The bar bent into a ring around the crosshair or character. You read it without looking away from the centre; keep it thin so it never hides an enemy."
+   },
+   "src": "https://modrinth.com/project/4RvNBKm4",
+   "scene": "hud"
+  },
+  {
+   "id": "health-number",
+   "zh": "数字血量",
+   "en": "Health number",
+   "alias": [
+    "血量数字",
+    "数字生命值"
+   ],
+   "plain": "直接写还剩多少",
+   "say": {
+    "zh": "直接写数字，最准",
+    "en": "Just the number, the most exact"
+   },
+   "def": {
+    "zh": "直接用数字写出剩余血量，旁边配一个小图标。最准，也最省地方；但要读一下才知道，不如条快，适合每一点血都要算的射击。",
+    "en": "The remaining health written as a number beside a small icon. The most exact and compact, but it has to be read, so it is slower than a bar. Suits shooters where every point matters."
+   },
+   "src": "https://en.wikipedia.org/wiki/Health_(game_terminology)",
+   "scene": "hud"
+  },
+  {
+   "id": "health-low",
+   "zh": "低血警告",
+   "en": "Low-health warning",
+   "alias": [
+    "残血提示"
+   ],
+   "plain": "快死的时候血条闪",
+   "say": {
+    "zh": "快没血了，变色加图标",
+    "en": "Nearly dead: new colour plus an icon"
+   },
+   "def": {
+    "zh": "血量掉到线以下时换颜色，同时加一个图标或闪动。只变色不够，分不清颜色的人看不出来。",
+    "en": "When health drops below a line, change the colour and add an icon or a pulse. Colour alone is not enough: some players cannot tell the colours apart."
+   },
+   "src": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php",
+   "scene": "hud"
+  },
+  {
+   "id": "health-heal",
+   "zh": "回血预告",
+   "en": "Heal preview",
+   "alias": [
+    "治疗预测",
+    "预回血"
+   ],
+   "plain": "吃药前先看到能回多少",
+   "say": {
+    "zh": "先用浅色画出能回到哪",
+    "en": "A pale segment shows where health will land"
+   },
+   "def": {
+    "zh": "治疗生效之前，在血条后面接一段半透明的颜色，长度等于将要回的血，治疗落地后变实。不用心算这一口够不够。",
+    "en": "Before a heal lands, a translucent segment after the bar shows how much will be restored, then turns solid. No mental arithmetic needed."
+   },
+   "src": "https://www.curseforge.com/wow/addons/incominghealstbc",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-cross",
+   "zh": "十字准星",
+   "en": "Cross",
+   "alias": [
+    "十字线"
+   ],
+   "plain": "四条短线中间留空",
+   "say": {
+    "zh": "四条短线，中间空着看人",
+    "en": "Four short lines with a gap to see through"
+   },
+   "def": {
+    "zh": "四条短线围着中心、中间留空的准星。横线能帮玩家提前对齐敌人的头，最通用；线太粗太长会挡住远处的人。",
+    "en": "Four short lines around an open centre. The horizontal line helps you line up heads in advance; the all-purpose choice. Too thick or long and it hides distant enemies."
+   },
+   "src": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-dot",
+   "zh": "圆点准星",
+   "en": "Dot",
+   "alias": [
+    "点准星"
+   ],
+   "plain": "就一个小点",
+   "say": {
+    "zh": "只有一个点，挡得最少",
+    "en": "Just a dot, blocking the least"
+   },
+   "def": {
+    "zh": "只有一个小圆点的准星，遮挡最少，指得最准；背景一乱就容易找不到，要配深色描边。",
+    "en": "A single small dot. It hides the least and points most precisely, but gets lost on busy backgrounds, so give it a dark outline."
+   },
+   "src": "https://en.wikipedia.org/wiki/Reticle",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-circle",
+   "zh": "圆圈准星",
+   "en": "Circle",
+   "alias": [
+    "散布圈"
+   ],
+   "plain": "一个圈，子弹落在圈里",
+   "say": {
+    "zh": "圈有多大，子弹就散多开",
+    "en": "Shots land somewhere inside the ring"
+   },
+   "def": {
+    "zh": "一个圆圈，表示子弹会落在这个范围里。多用在霰弹枪这类近处威力大的武器上，让人一看就知道不用瞄太细。",
+    "en": "A ring that marks the area shots will land in. Common for shotguns and other heavy close-range weapons: it says fine aim is not needed."
+   },
+   "src": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-t",
+   "zh": "T 形准星",
+   "en": "T-shape",
+   "alias": [
+    "去顶准星",
+    "T字准星"
+   ],
+   "plain": "十字去掉上面那条",
+   "say": {
+    "zh": "去掉上面一条，不挡头",
+    "en": "No top line, so the head stays visible"
+   },
+   "def": {
+    "zh": "把十字最上面那条线去掉的准星，瞄头时上方不被挡住。适合爱用大一点准星、又要瞄头的玩家，通常做成设置里的一个选项。",
+    "en": "A cross without its top line, so nothing covers the area above when aiming at heads. Suits players who like a larger crosshair; usually offered as a setting."
+   },
+   "src": "https://csdb.gg/commands/crosshair/cl_crosshair_t",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-scope",
+   "zh": "瞄准镜刻度",
+   "en": "Scope reticle",
+   "alias": [
+    "开镜准星",
+    "密位点"
+   ],
+   "plain": "开镜后的长十字和刻度",
+   "say": {
+    "zh": "外粗内细，带刻度",
+    "en": "Thick outside, thin inside, with marks"
+   },
+   "def": {
+    "zh": "开镜后的满屏十字线：外侧粗，让眼睛马上找到中心；中间细，方便瞄准；线上的点用来估距离和提前量。",
+    "en": "The full-screen cross when scoped: thick outer bars lead the eye to the centre, thin inner lines allow precise aim, and dots help judge range and lead."
+   },
+   "src": "https://en.wikipedia.org/wiki/Reticle",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-outline",
+   "zh": "准星描边",
+   "en": "Outline",
+   "alias": [
+    "准星黑边"
+   ],
+   "plain": "准星外面一圈黑边",
+   "say": {
+    "zh": "加一圈深色边，亮处也看得见",
+    "en": "A dark edge keeps it visible on bright walls"
+   },
+   "def": {
+    "zh": "给准星加一圈深色细边，背景不管亮还是暗都看得清。和让玩家自己换颜色一起做，效果最好。",
+    "en": "A thin dark edge around the crosshair keeps it readable on bright and dark backgrounds alike. Works best together with a choice of colours."
+   },
+   "src": "https://gameaccessibilityguidelines.com/provide-a-choice-of-cursor-crosshair-colours-designs/",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-target",
+   "zh": "瞄中提示",
+   "en": "On-target cue",
+   "alias": [
+    "准星变红"
+   ],
+   "plain": "指到敌人就变红",
+   "say": {
+    "zh": "指着敌人时变红",
+    "en": "Turns red when it is on an enemy"
+   },
+   "def": {
+    "zh": "准星压在敌人身上时变色或变形，告诉玩家现在开枪能打到。只在命中把握很大时才用，否则提示了却没打中，更让人恼火。",
+    "en": "The crosshair changes colour or shape while on an enemy, telling the player a shot will land. Use it only when a hit is very likely; a cue followed by a miss is worse than none."
+   },
+   "src": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track",
+   "scene": "hud"
+  },
+  {
+   "id": "crosshair-blocked",
+   "zh": "枪口被挡",
+   "en": "Blocked shot",
+   "alias": [
+    "被遮挡提示"
+   ],
+   "plain": "准星对着人，枪却顶着墙",
+   "say": {
+    "zh": "枪口顶着墙，标出打不到",
+    "en": "The gun faces a wall: mark the blocked shot"
+   },
+   "def": {
+    "zh": "第三人称里镜头看得到敌人，枪口却可能被墙挡住。在子弹真正会打到的地方画一个叉，提醒玩家先挪一步。",
+    "en": "In third person the camera may see an enemy while the gun is behind a wall. Mark where the bullet would really stop so the player knows to move first."
+   },
+   "src": "https://devforum.roblox.com/t/tlou2-style-tps-game-aim-visibility-in-tps-system-camera-center-hitscan/4764713",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-row",
+   "zh": "横排",
+   "en": "Single row",
+   "alias": [
+    "一字排开"
+   ],
+   "plain": "底部一排格子",
+   "say": {
+    "zh": "一排格子，对着数字键",
+    "en": "One row that maps to the number keys"
+   },
+   "def": {
+    "zh": "技能横着排在屏幕底部正中，从左到右对应键盘数字键。最好认，适合键鼠；格子越多越抢眼，常用的放前几个。",
+    "en": "Skills in one row at the bottom centre, left to right matching the number keys. The easiest to learn on keyboard; more slots draw more attention, so put common skills first."
+   },
+   "src": "https://na.finalfantasyxiv.com/game_manual/operation/",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-rows",
+   "zh": "多排",
+   "en": "Stacked rows",
+   "alias": [
+    "双排技能栏"
+   ],
+   "plain": "两三排格子叠起来",
+   "say": {
+    "zh": "常用的在上，少用的压暗",
+    "en": "Common skills on top, the rest dimmed"
+   },
+   "def": {
+    "zh": "两排以上叠在一起，常用的一排大而亮，少用的缩小或压暗。适合技能很多的多人角色扮演；没有主次就会变成一堵墙。",
+    "en": "Two or more rows, with the main one large and bright and the rest smaller or dimmed. Suits MMOs with many skills; without a hierarchy it becomes a wall of icons."
+   },
+   "src": "https://worldofwarcraft.blizzard.com/en-us/news/24226697",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-wheel",
+   "zh": "技能轮盘",
+   "en": "Skill wheel",
+   "alias": [
+    "环形菜单",
+    "武器轮盘"
+   ],
+   "plain": "按住出来一圈选项",
+   "say": {
+    "zh": "按住展开一圈，往哪指选哪个",
+    "en": "Hold to open, point to choose"
+   },
+   "def": {
+    "zh": "按住一个键，周围展开一圈选项，用摇杆或鼠标指方向选。靠方向不靠距离，选得快；一圈放 3 到 12 个，再多就不好选。",
+    "en": "Hold a key to open a ring of options and point with the stick or mouse. Selection depends on direction, not distance, so it is fast; 3 to 12 items fit, beyond that it slows down."
+   },
+   "src": "https://en.wikipedia.org/wiki/Pie_menu",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-cross",
+   "zh": "手柄十字栏",
+   "en": "Gamepad cross",
+   "alias": [
+    "十字热键栏"
+   ],
+   "plain": "手柄上左右两组键",
+   "say": {
+    "zh": "左右两组，按哪组亮哪组",
+    "en": "Two clusters; the one you hold lights up"
+   },
+   "def": {
+    "zh": "按手柄的键位把技能分成左右两组，每组四个，对应方向键和右侧四键。按住左或右扳机，那一组亮起再按键。",
+    "en": "Skills in two clusters that mirror the gamepad: the D-pad and the four face buttons. Hold the left or right trigger to light a cluster, then press a button."
+   },
+   "src": "https://na.finalfantasyxiv.com/game_manual/operation/",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-arc",
+   "zh": "拇指弧形",
+   "en": "Thumb arc",
+   "alias": [
+    "手游技能盘"
+   ],
+   "plain": "手机右下角一圈技能键",
+   "say": {
+    "zh": "绕着右拇指排成一圈",
+    "en": "Buttons fan out around the right thumb"
+   },
+   "def": {
+    "zh": "触屏上的排法：普攻最大，放右下角，技能沿着弧线绕在外面，右手拇指不用挪就够得到；左边是摇杆。按钮要够大、隔开，别按错。",
+    "en": "A touch layout: the basic attack is largest in the bottom right and skills fan out around it within thumb reach, with the stick on the left. Keep buttons large and spaced to avoid mis-taps."
+   },
+   "src": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-key",
+   "zh": "按键标注",
+   "en": "Key label",
+   "alias": [
+    "键位提示"
+   ],
+   "plain": "格子角上写着按哪个键",
+   "say": {
+    "zh": "写明按哪个键，改键就跟着变",
+    "en": "Shows the key, and follows rebinding"
+   },
+   "def": {
+    "zh": "写在格子角上的按键名。玩家改了键位，这里和所有教程提示都要一起换；换成手柄时改成手柄图标。",
+    "en": "The key name in the corner of a slot. When players rebind, this and every tutorial hint must update; on a gamepad, switch to button glyphs."
+   },
+   "src": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-charges",
+   "zh": "充能次数",
+   "en": "Charges",
+   "alias": [
+    "可用次数",
+    "层数"
+   ],
+   "plain": "图标角上的数字",
+   "say": {
+    "zh": "还能连着放几次",
+    "en": "How many uses are left"
+   },
+   "def": {
+    "zh": "技能可以攒几次、连着放，角上的数字是剩余次数，外圈是下一次的进度。用到 0 才变灰。",
+    "en": "A skill that stores several uses. The badge shows how many are left and the ring shows progress to the next one; it greys out only at zero."
+   },
+   "src": "https://deadlock.wiki/Charge",
+   "scene": "hud"
+  },
+  {
+   "id": "hotbar-disabled",
+   "zh": "不可用原因",
+   "en": "Why it is unavailable",
+   "alias": [
+    "灰技能",
+    "不可用状态"
+   ],
+   "plain": "技能是灰的，不知道为什么",
+   "say": {
+    "zh": "变灰，还要说明为什么",
+    "en": "Greyed out, with the reason shown"
+   },
+   "def": {
+    "zh": "技能用不了时变灰，并用图标分清原因：冷却中、蓝不够、距离太远。原因不同玩家的对策不同，只变灰等于没说。",
+    "en": "An unusable skill greys out and shows why with an icon: cooling down, out of mana or out of range. Each needs a different response, so grey alone says nothing."
+   },
+   "src": "https://www.curseforge.com/wow/addons/taes-spell-range",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-float",
+   "zh": "上飘数字",
+   "en": "Float up",
+   "alias": [
+    "飘字"
+   ],
+   "plain": "数字往上飘再消失",
+   "say": {
+    "zh": "从头顶冒出来，往上飘着淡出",
+    "en": "Rises off the head and fades"
+   },
+   "def": {
+    "zh": "数字从目标头顶弹出，往上飘一段再淡出。最常见、最好懂；一下一下打的游戏用它就够，打得太快会叠在一起。",
+    "en": "A number pops above the target, drifts up and fades. The most familiar style and enough when hits are spaced out; rapid hits will overlap."
+   },
+   "src": "https://kidscancode.org/godot_recipes/4.x/ui/floating_text/index.html",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-scatter",
+   "zh": "四散弹开",
+   "en": "Scatter",
+   "alias": [
+    "随机弹出"
+   ],
+   "plain": "数字往四周蹦",
+   "say": {
+    "zh": "每个数字换个方向弹开",
+    "en": "Each number flies off its own way"
+   },
+   "def": {
+    "zh": "每次命中，数字朝随机角度弹开，互相错开。打得快也看得清，还显得热闹；角度范围越大越散，记得限制数量。",
+    "en": "Each hit throws its number at a random angle so they stay apart. Readable at speed and lively; a wider angle scatters more, so cap the count."
+   },
+   "src": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-total",
+   "zh": "累计合并",
+   "en": "Running total",
+   "alias": [
+    "伤害合并",
+    "合并数字"
+   ],
+   "plain": "连着打只跳一个总数",
+   "say": {
+    "zh": "连着打中，只涨一个总数",
+    "en": "Rapid hits add up in one number"
+   },
+   "def": {
+    "zh": "短时间内的多次命中合成一个数字，边打边往上涨，停手才淡出。适合打得很快或一次打很多敌人的游戏，画面干净得多。",
+    "en": "Hits close together merge into one number that climbs as you attack and fades when you stop. Suits very fast or area attacks and keeps the screen clean."
+   },
+   "src": "https://www.curseforge.com/wow/addons/xct-plus",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-side",
+   "zh": "分栏滚动",
+   "en": "Side columns",
+   "alias": [
+    "滚动战斗文字",
+    "SCT"
+   ],
+   "plain": "左右两列数字往上滚",
+   "say": {
+    "zh": "左边是挨的，右边是打的",
+    "en": "Taken on one side, dealt on the other"
+   },
+   "def": {
+    "zh": "把数字放到角色两侧的固定栏里往上滚，受到的和打出的分开，可以各放一处。不挡敌人，适合看重数据的多人角色扮演。",
+    "en": "Numbers scroll in fixed columns beside the character, damage taken and dealt kept apart and placeable anywhere. Never covers enemies; suits stat-minded MMOs."
+   },
+   "src": "https://www.curseforge.com/wow/addons/mik-scrolling-battle-text",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-crit",
+   "zh": "暴击数字",
+   "en": "Crit number",
+   "alias": [
+    "暴击跳字"
+   ],
+   "plain": "暴击时又大又黄的数字",
+   "say": {
+    "zh": "更大、换颜色，一眼认出",
+    "en": "Bigger and a new colour, spotted at once"
+   },
+   "def": {
+    "zh": "暴击的数字放大并换颜色，弹得更猛、停得更久。只给真正少见的大伤害用，满屏都是大字就没有暴击了。",
+    "en": "Critical hits get a bigger number in another colour with a harder pop and longer hold. Save it for rare big hits; if everything is large, nothing is."
+   },
+   "src": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-type",
+   "zh": "伤害类型",
+   "en": "Number type",
+   "alias": [
+    "治疗数字",
+    "伤害分类"
+   ],
+   "plain": "加血是绿的带加号",
+   "say": {
+    "zh": "掉血带减号，回血带加号",
+    "en": "Minus for damage, plus for healing"
+   },
+   "def": {
+    "zh": "用颜色加符号区分伤害、治疗和护盾。只靠颜色不够，分不清红绿的人要靠加减号或小图标来认。",
+    "en": "Colour plus a symbol separates damage, healing and shields. Colour alone is not enough; colour-blind players rely on the sign or an icon."
+   },
+   "src": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103",
+   "scene": "hud"
+  },
+  {
+   "id": "damage-miss",
+   "zh": "未命中文字",
+   "en": "Miss text",
+   "alias": [
+    "闪避提示",
+    "免疫提示"
+   ],
+   "plain": "没打中时跳出来的字",
+   "say": {
+    "zh": "没掉血，也说清为什么",
+    "en": "No damage, and the reason why"
+   },
+   "def": {
+    "zh": "没造成伤害时用文字代替数字：未命中、闪避、免疫。字要小、颜色要淡，别跟伤害抢眼；不写的话玩家会以为是出错了。",
+    "en": "When a hit does nothing, words replace the number: miss, dodge, immune. Keep them small and muted; without them players assume a bug."
+   },
+   "src": "https://www.curseforge.com/wow/addons/mikscrollingbattletext-tbc-anniversary",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-list",
+   "zh": "常驻清单",
+   "en": "Pinned list",
+   "alias": [
+    "任务清单"
+   ],
+   "plain": "边上一直列着几条任务",
+   "say": {
+    "zh": "钉住的几条一直在边上",
+    "en": "Pinned quests stay at the side"
+   },
+   "def": {
+    "zh": "把玩家钉住的几条任务一直列在屏幕一侧，不用开菜单就看得到。适合同时做好几件事的开放世界；条数要由玩家控制。",
+    "en": "Quests the player pins stay listed at one side, readable without opening a menu. Suits open worlds with several goals at once; let players control how many."
+   },
+   "src": "https://k4k-is-me.github.io/ink-quest-docs/player-view/player-interface/",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-single",
+   "zh": "只显示一条",
+   "en": "One at a time",
+   "alias": [
+    "单任务追踪"
+   ],
+   "plain": "屏幕上只写一件事",
+   "say": {
+    "zh": "只写眼下这一件",
+    "en": "Only the one thing to do now"
+   },
+   "def": {
+    "zh": "只显示当前这一条目标，其余收进任务日志。最专注，适合跟着剧情走的游戏；玩家想换着做别的时，要能很快切换。",
+    "en": "Only the current goal shows; the rest live in the quest log. The most focused, good for story-led games; make switching quick for players who want another goal."
+   },
+   "src": "https://www.curseforge.com/wow/addons/missionfocus",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-fade",
+   "zh": "有变化才出现",
+   "en": "Shows on change",
+   "alias": [
+    "情境任务栏"
+   ],
+   "plain": "平时不显示，进度变了才出来",
+   "say": {
+    "zh": "平时干净，进度变了才出来",
+    "en": "Clean view until something changes"
+   },
+   "def": {
+    "zh": "平时藏起来，接到任务、进度变化或玩家按键时才出现几秒。画面最干净，适合看重沉浸的游戏；一定要留一个键能随时叫回来。",
+    "en": "Hidden until a quest starts, progress changes or the player asks, then shown for a few seconds. The cleanest view for immersive games; always keep a key that brings it back."
+   },
+   "src": "https://gameaccessibilityguidelines.com/indicate-allow-reminder-of-current-objectives-during-gameplay/",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-progress",
+   "zh": "进度计数",
+   "en": "Progress count",
+   "alias": [
+    "任务进度"
+   ],
+   "plain": "写着做了几个还差几个",
+   "say": {
+    "zh": "做了几个，还差几个",
+    "en": "How many done, how many to go"
+   },
+   "def": {
+    "zh": "用「1/3」或进度条写清做到哪了。数字适合能一个个数的，进度条适合连续变化的。",
+    "en": "Shows how far along you are with 1/3 or a bar. Numbers suit things you count, bars suit things that change smoothly."
+   },
+   "src": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-done",
+   "zh": "完成打勾",
+   "en": "Completion tick",
+   "alias": [
+    "任务完成反馈"
+   ],
+   "plain": "做完打个勾再消失",
+   "say": {
+    "zh": "先打勾，再滑走换下一条",
+    "en": "Tick first, then slide in the next"
+   },
+   "def": {
+    "zh": "目标完成时先打勾停一下，让玩家看见，再滑出去换上下一条。直接消失会让人不确定到底算没算完成。",
+    "en": "When a goal is done, tick it and hold for a moment, then slide it out and bring in the next. Vanishing at once leaves players unsure it counted."
+   },
+   "src": "https://k4k-is-me.github.io/ink-quest-docs/player-view/player-interface/",
+   "scene": "hud"
+  },
+  {
+   "id": "quest-optional",
+   "zh": "可选目标",
+   "en": "Optional goal",
+   "alias": [
+    "支线目标"
+   ],
+   "plain": "不做也行的小目标",
+   "say": {
+    "zh": "不做也能过，压暗分开放",
+    "en": "Not required: dimmed and set apart"
+   },
+   "def": {
+    "zh": "不影响通关的附加目标，和主目标分开放、颜色淡一点，标明「可选」，让玩家知道先做哪个。",
+    "en": "An extra goal that does not block progress. Set it apart from the main one, dim it and label it optional so players know what comes first."
+   },
+   "src": "https://k4k-is-me.github.io/ink-quest-docs/player-view/player-interface/",
+   "scene": "hud"
+  },
+  {
+   "id": "status-row",
+   "zh": "图标排",
+   "en": "Icon row",
+   "alias": [
+    "Buff栏"
+   ],
+   "plain": "血条下面一排小图标写着秒数",
+   "say": {
+    "zh": "血条下排一行，秒数写在图标下面",
+    "en": "One row under the health bar, seconds below each icon"
+   },
+   "def": {
+    "zh": "身上的效果排成一行放在血条旁，每个图标下面写剩余秒数。最通用，效果多时要限制个数。",
+    "en": "Effects sit in one row by the health bar with the seconds left under each. The common default; cap how many show."
+   },
+   "src": "https://www.curseforge.com/wow/addons/phanxbuffs",
+   "scene": "hud"
+  },
+  {
+   "id": "status-ring",
+   "zh": "外圈倒计时",
+   "en": "Ring countdown",
+   "alias": [
+    "转圈倒计时"
+   ],
+   "plain": "图标边上一圈慢慢变短",
+   "say": {
+    "zh": "外圈越来越短，走完效果就没了",
+    "en": "The outline shrinks; when it is gone, so is the effect"
+   },
+   "def": {
+    "zh": "剩余时间画成图标外圈，随时间缩短，走完效果结束。不挡图标、不占地方，但看不出准确秒数。",
+    "en": "Time left is drawn as an outline that shrinks to nothing. It never covers the icon and takes no room, but gives no exact seconds."
+   },
+   "src": "https://forum.lastepoch.com/t/15301",
+   "scene": "hud"
+  },
+  {
+   "id": "status-bars",
+   "zh": "带名字的时间条",
+   "en": "Named timer bars",
+   "alias": [
+    "计时条"
+   ],
+   "plain": "每个效果一行有名字有长条",
+   "say": {
+    "zh": "每个效果一行：名字加时间条",
+    "en": "One line per effect: its name and a timer bar"
+   },
+   "def": {
+    "zh": "每个效果占一行，写出名字，时间用横条表示。最好懂、最占地方，适合效果少或给新手看。",
+    "en": "Each effect gets a line with its name and a bar for time. The clearest and the largest; good for few effects or new players."
+   },
+   "src": "https://cdn.wowinterface.com/downloads/info18440-nivBuffs.html",
+   "scene": "hud"
+  },
+  {
+   "id": "status-body",
+   "zh": "挂在身上",
+   "en": "On the character",
+   "alias": [
+    "头顶状态",
+    "身上特效"
+   ],
+   "plain": "图标飘在角色头上身上发光",
+   "say": {
+    "zh": "图标跟着人走，身上也有颜色",
+    "en": "Icons follow the character and the body is tinted"
+   },
+   "def": {
+    "zh": "图标飘在角色头顶，身上配同色光效。不用看屏幕角落，也能看出别人中了什么；要短、要小，别挡住动作。",
+    "en": "Icons float above the character with a matching glow. You can read it without looking away, and on others too. Keep it small so it never hides the action."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Nameplates",
+   "scene": "hud"
+  },
+  {
+   "id": "status-stack",
+   "zh": "叠层数",
+   "en": "Stack count",
+   "alias": [
+    "层数",
+    "叠加"
+   ],
+   "plain": "图标右下角的乘几",
+   "say": {
+    "zh": "同一个效果叠了几层，写在右下角",
+    "en": "How many times one effect has stacked, bottom right"
+   },
+   "def": {
+    "zh": "同一种效果叠加时不再多摆图标，只在右下角写层数，每叠一层跳一下。一层时不写。",
+    "en": "When an effect stacks, do not add icons; write the count bottom right and bump it on each new stack. Hide it at one."
+   },
+   "src": "https://forum.lastepoch.com/t/15301",
+   "scene": "hud"
+  },
+  {
+   "id": "status-expire",
+   "zh": "快到期闪动",
+   "en": "Expiry blink",
+   "alias": [
+    "到期提醒"
+   ],
+   "plain": "快没了的时候图标一闪一闪",
+   "say": {
+    "zh": "最后几秒闪一闪，提醒补上",
+    "en": "Blinks in the last seconds so you can refresh it"
+   },
+   "def": {
+    "zh": "效果快结束时图标闪动，提醒玩家补上或准备好。闪得慢一点，每秒别超过三次。",
+    "en": "The icon blinks as the effect is about to end so players can refresh or prepare. Keep it slow, no more than three times a second."
+   },
+   "src": "https://cdn.wowinterface.com/downloads/info18440-nivBuffs.html",
+   "scene": "hud"
+  },
+  {
+   "id": "status-group",
+   "zh": "好坏分两排",
+   "en": "Buffs and debuffs apart",
+   "alias": [
+    "增益减益分组"
+   ],
+   "plain": "好的一排坏的一排",
+   "say": {
+    "zh": "好的一排，坏的一排，形状也不同",
+    "en": "Good in one row, bad in another, with different shapes"
+   },
+   "def": {
+    "zh": "增益和减益分开放，形状和颜色都不一样：比如增益用圆、减益用六边形，一眼看出该高兴还是该处理。",
+    "en": "Keep buffs and debuffs in separate groups with different shapes and colours, such as circles and hexagons, so players know at once whether to act."
+   },
+   "src": "https://forum.lastepoch.com/t/15301",
+   "scene": "hud"
+  },
+  {
+   "id": "status-more",
+   "zh": "收成「+几」",
+   "en": "Overflow count",
+   "alias": [
+    "折叠图标"
+   ],
+   "plain": "图标太多只留几个剩下写加几",
+   "say": {
+    "zh": "只留要紧的，其余收成一个数字",
+    "en": "Keep the ones that matter, fold the rest into a number"
+   },
+   "def": {
+    "zh": "图标太多时只留最要紧的几个，其余收成「+3」，悬停或按键再展开。",
+    "en": "When there are too many, keep the few that matter and fold the rest into “+3”, opened on hover or a key."
+   },
+   "src": "https://www.curseforge.com/wow/addons/phanxbuffs",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-arc",
+   "zh": "准星旁弧线",
+   "en": "Arc around the crosshair",
+   "alias": [
+    "红色弧线"
+   ],
+   "plain": "准星旁边一段红弧",
+   "say": {
+    "zh": "准星旁亮一段弧，指着打你的人",
+    "en": "An arc by the crosshair points at whoever hit you"
+   },
+   "def": {
+    "zh": "在准星外圈亮起一段弧，朝着攻击来的方向。离视线最近、方向最准，射击游戏最常见。",
+    "en": "An arc lights up around the crosshair toward the attack. Closest to where players look and precise; the usual choice in shooters."
+   },
+   "src": "https://forums.unrealengine.com/t/zedstudioz-advanced-damage-indicator-system/2721529",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-edge",
+   "zh": "屏幕边缘发光",
+   "en": "Edge glow",
+   "alias": [
+    "边缘泛红"
+   ],
+   "plain": "哪边挨打屏幕哪边红",
+   "say": {
+    "zh": "哪边挨打，屏幕那一边就发红",
+    "en": "The side you are hit from glows red"
+   },
+   "def": {
+    "zh": "攻击从哪边来，屏幕那一边就泛红。中间完全不挡，但只分得出大概方向。",
+    "en": "The screen edge on the side of the attack glows red. The centre stays clear, but it only gives a rough direction."
+   },
+   "src": "https://help.autodesk.com/cloudhelp/ENU/Scaleform-Help/scaleform_help/hud_kit/hud_view/directional_hit.html",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-arrow",
+   "zh": "方向箭头",
+   "en": "Direction arrow",
+   "alias": [
+    "受击箭头"
+   ],
+   "plain": "准星旁边一个小箭头指过去",
+   "say": {
+    "zh": "小箭头指向来源，比弧线更明确",
+    "en": "A small arrow points to the source, more literal than an arc"
+   },
+   "def": {
+    "zh": "用箭头或三角指向攻击来源。含义最直白，占地小，适合节奏慢或第三人称的游戏。",
+    "en": "An arrow or triangle points at the source. The most literal and compact; suits slower or third-person games."
+   },
+   "src": "https://forums.unrealengine.com/t/directional-damage-indicator/97285",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-multi",
+   "zh": "多个方向一起亮",
+   "en": "Several directions",
+   "alias": [
+    "多方受击"
+   ],
+   "plain": "几个人打我就亮几段",
+   "say": {
+    "zh": "几个方向打你，就亮几段",
+    "en": "One mark per direction you are hit from"
+   },
+   "def": {
+    "zh": "同时被几个方向攻击时各亮一段，各自计时淡出。要设上限，太多时先留最重的。",
+    "en": "When hit from several sides, light one mark for each and fade them separately. Set a cap and keep the heaviest first."
+   },
+   "src": "https://forums.unrealengine.com/t/padawan-gamedev-damage-sense-complete-hit-feedback/2876811.md",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-heavy",
+   "zh": "轻重有别",
+   "en": "Weight by damage",
+   "alias": [
+    "伤害强度"
+   ],
+   "plain": "打得越疼标得越大",
+   "say": {
+    "zh": "越疼，标记越粗越大",
+    "en": "The harder the hit, the bigger the mark"
+   },
+   "def": {
+    "zh": "标记的大小和粗细跟着伤害走：擦一下只有细细一道，重击又粗又宽，玩家马上知道该不该躲。",
+    "en": "Size and thickness follow the damage: a graze is a thin line, a heavy hit is thick and wide, so players know whether to take cover."
+   },
+   "src": "https://forums.unrealengine.com/t/padawan-gamedev-damage-sense-complete-hit-feedback/2876811.md",
+   "scene": "hud"
+  },
+  {
+   "id": "dir-unknown",
+   "zh": "来源不明",
+   "en": "Unknown source",
+   "alias": [
+    "环境伤害"
+   ],
+   "plain": "中毒摔伤没有方向的时候",
+   "say": {
+    "zh": "没有方向的伤害，亮一整圈",
+    "en": "Damage with no direction lights a full ring"
+   },
+   "def": {
+    "zh": "中毒、摔落这类没有方向的伤害，用一整圈中性色表示，别随便指一个方向误导玩家。",
+    "en": "For damage with no direction, such as poison or falling, show a full neutral ring rather than pointing somewhere misleading."
+   },
+   "src": "https://forums.unrealengine.com/t/padawan-gamedev-damage-sense-complete-hit-feedback/2876811.md",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-overhead",
+   "zh": "头顶细血条",
+   "en": "Overhead bar",
+   "alias": [
+    "头顶血条"
+   ],
+   "plain": "敌人头上一条细血条",
+   "say": {
+    "zh": "只有一条细血条，跟着人走",
+    "en": "Just a thin bar that follows the enemy"
+   },
+   "def": {
+    "zh": "每个敌人头上一条细血条，不写名字。敌人多时最清楚，谁快死了一眼看出。",
+    "en": "A thin bar above each enemy with no name. The clearest with many enemies; you see at once who is nearly down."
+   },
+   "src": "https://uhiyama-lab.com/en/notes/ue/widget-component-damage-numbers/",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-target",
+   "zh": "目标框",
+   "en": "Target frame",
+   "alias": [
+    "选中目标栏"
+   ],
+   "plain": "选中谁屏幕上方就显示谁",
+   "say": {
+    "zh": "选中谁，屏幕上方就写谁",
+    "en": "Whoever you select shows at the top of the screen"
+   },
+   "def": {
+    "zh": "只在固定位置显示当前目标的头像、名字和血量，敌人脚下加选中框。信息可以放得多，但一次只看一个。",
+    "en": "A fixed frame shows the portrait, name and health of the current target, with a marker on the enemy. Room for detail, but one at a time."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Nameplates",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-hurt",
+   "zh": "受伤才出现",
+   "en": "Shown when hurt",
+   "alias": [
+    "受击显血"
+   ],
+   "plain": "没打的时候没血条打了才有",
+   "say": {
+    "zh": "打中才出现，过一会儿自己消失",
+    "en": "Appears when hit, then fades by itself"
+   },
+   "def": {
+    "zh": "满血时不显示，被打中才出现，几秒没再受伤就淡出。画面最干净，适合重视氛围的游戏。",
+    "en": "Hidden at full health, shown on a hit and faded after a few quiet seconds. The cleanest look; suits atmospheric games."
+   },
+   "src": "https://community.gamedev.tv/t/health-bars-that-appear-when-damage-is-taken/27828",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-elite",
+   "zh": "等级与精英标记",
+   "en": "Level and elite mark",
+   "alias": [
+    "精英怪标记"
+   ],
+   "plain": "怪的等级和星星标记",
+   "say": {
+    "zh": "写等级，厉害的加星、加边框",
+    "en": "Shows the level; tough ones get a star and a frame"
+   },
+   "def": {
+    "zh": "名字旁写等级，精英加星标和边框，让玩家开打前就知道好不好惹。别只靠换颜色。",
+    "en": "Put the level by the name and give elites a star and a frame so players can judge before fighting. Do not rely on colour alone."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Nameplates",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-cast",
+   "zh": "敌人读条",
+   "en": "Enemy cast bar",
+   "alias": [
+    "怪物读条"
+   ],
+   "plain": "敌人放大招前头上的进度条",
+   "say": {
+    "zh": "敌人放大招前的进度，看准了打断",
+    "en": "Progress before a big move; interrupt it in time"
+   },
+   "def": {
+    "zh": "敌人蓄力时在血条下加一条进度，写出招式名，并标明能不能打断。",
+    "en": "While an enemy winds up, show a progress bar with the move name under its health and mark whether it can be interrupted."
+   },
+   "src": "https://warcraft.wiki.gg/wiki/Nameplates",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-phase",
+   "zh": "阶段刻度",
+   "en": "Phase marks",
+   "alias": [
+    "换阶段标记"
+   ],
+   "plain": "大怪血条上分成几段",
+   "say": {
+    "zh": "血条上的刻度：打到这里它会变招",
+    "en": "A mark on the bar: past this the boss changes"
+   },
+   "def": {
+    "zh": "首领血条按阶段分段，打过一段就换招式，配一次明显的演出。玩家看得到还剩几段。",
+    "en": "Split the boss bar by phase; crossing a mark changes its moves, with a clear effect. Players can see how many are left."
+   },
+   "src": "https://forums.unrealengine.com/t/boss-health-bars-with-five-styles-and-a-shield-meter-boss-health-bar-2-0-ue-5-4-5-9/2884857.md",
+   "scene": "hud"
+  },
+  {
+   "id": "foe-poise",
+   "zh": "韧性条",
+   "en": "Stagger bar",
+   "alias": [
+    "失衡条",
+    "破韧条"
+   ],
+   "plain": "血条下面打空就倒的细条",
+   "say": {
+    "zh": "打空它，敌人就会倒一会儿",
+    "en": "Empty it and the enemy is staggered for a while"
+   },
+   "def": {
+    "zh": "血条下面的一条细条，持续攻击把它打空，敌人就失衡一会儿，之后再回满。颜色和血条要分开。",
+    "en": "A thin bar under the health bar. Keep attacking to empty it and the enemy is staggered, then it refills. Use a different colour from health."
+   },
+   "src": "https://wiki.biligame.com/wukong/%E9%9F%A7%E6%80%A7%E7%B3%BB%E7%BB%9F",
+   "scene": "hud"
+  },
+  {
+   "id": "way-icon",
+   "zh": "悬浮图标",
+   "en": "Floating icon",
+   "alias": [
+    "目标图标"
+   ],
+   "plain": "目标头顶飘着一个图标",
+   "say": {
+    "zh": "图标浮在目标上方，写着还有多远",
+    "en": "An icon floats above the target with the distance"
+   },
+   "def": {
+    "zh": "目标上方浮一个图标，旁边写距离，跟着镜头投影到正确位置。最直接、最通用，数量多了会挡画面。",
+    "en": "An icon floats above the target with its distance, projected to the right spot as the camera moves. The most direct and common; too many will clutter the view."
+   },
+   "src": "https://www.halopedia.org/Navigation_Point",
+   "scene": "hud"
+  },
+  {
+   "id": "way-beam",
+   "zh": "光柱",
+   "en": "Light beam",
+   "alias": [
+    "天光柱"
+   ],
+   "plain": "目标那里一道光直冲天",
+   "say": {
+    "zh": "一道光柱从目标冲上天，老远就看见",
+    "en": "A beam rises from the target, visible from far away"
+   },
+   "def": {
+    "zh": "从目标位置升起一道光柱，隔着山和房子也看得见。适合开阔的大地图，室内用不上。",
+    "en": "A beam rises from the target and shows over hills and buildings. Good for large open maps, not for interiors."
+   },
+   "src": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+   "scene": "hud"
+  },
+  {
+   "id": "way-trail",
+   "zh": "地面引路线",
+   "en": "Ground trail",
+   "alias": [
+    "引导线",
+    "金线"
+   ],
+   "plain": "地上一条发光的线带我走",
+   "say": {
+    "zh": "地上亮一条线，沿着走就到",
+    "en": "A glowing line on the ground; follow it and you arrive"
+   },
+   "def": {
+    "zh": "在地面画出通往目标的路线。最不容易迷路，也最不用动脑，适合照顾新手，要能关掉。",
+    "en": "Draws the route to the target on the ground. The hardest to get lost with and the least thinking; kind to new players, but let them turn it off."
+   },
+   "src": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+   "scene": "hud"
+  },
+  {
+   "id": "way-world",
+   "zh": "场景自带指引",
+   "en": "In-world guidance",
+   "alias": [
+    "环境引导"
+   ],
+   "plain": "不用图标靠灯光和建筑带路",
+   "say": {
+    "zh": "不放图标，用灯光和地标带路",
+    "en": "No icons: light and landmarks lead the way"
+   },
+   "def": {
+    "zh": "不加界面元素，用亮处、高塔、一串相似的物件把人引过去。沉浸感最好，但要反复试玩，确认大家真看得懂。",
+    "en": "No UI at all: bright spots, tall landmarks and rows of similar objects lead players on. The most immersive, but playtest it to be sure people read it."
+   },
+   "src": "https://unity.com/en/blog/level-design-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "way-distance",
+   "zh": "距离数字",
+   "en": "Distance readout",
+   "alias": [
+    "米数"
+   ],
+   "plain": "图标旁边写还有多少米",
+   "say": {
+    "zh": "写清还有多少米，越走越小",
+    "en": "Shows metres left, counting down as you walk"
+   },
+   "def": {
+    "zh": "在标记旁写出离目标还有多远。近处一米一米变，远处可以取整，别让数字一直乱跳。",
+    "en": "Shows how far the target is next to its marker. Count by the metre up close and round it far away so the number does not flicker."
+   },
+   "src": "https://www.halopedia.org/Navigation_Point",
+   "scene": "hud"
+  },
+  {
+   "id": "way-height",
+   "zh": "楼上楼下",
+   "en": "Above or below",
+   "alias": [
+    "高度指示"
+   ],
+   "plain": "目标在楼上还是楼下",
+   "say": {
+    "zh": "目标在别的楼层时，加个上下箭头",
+    "en": "An up or down arrow when it is on another floor"
+   },
+   "def": {
+    "zh": "目标和玩家不在同一高度时，在标记旁加向上或向下的箭头，到了同一层就去掉。高度差超过一定值才显示。",
+    "en": "When the target is at another height, add an up or down arrow by the marker and drop it on the same floor. Show it only past a set height difference."
+   },
+   "src": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+   "scene": "hud"
+  },
+  {
+   "id": "way-near",
+   "zh": "走近就淡出",
+   "en": "Fade when close",
+   "alias": [
+    "近距离隐藏"
+   ],
+   "plain": "走到跟前图标自己没了",
+   "say": {
+    "zh": "走到跟前，图标让开，露出目标",
+    "en": "Up close, the icon steps aside and shows the target"
+   },
+   "def": {
+    "zh": "靠近目标后标记渐渐淡出，改由目标自身高亮或按键提示接手，别挡住要看的东西。",
+    "en": "As players get close the marker fades and the target's own highlight or a key prompt takes over, so nothing covers what they came for."
+   },
+   "src": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-corner",
+   "zh": "角落滚动",
+   "en": "Corner feed",
+   "alias": [
+    "右上角播报"
+   ],
+   "plain": "右上角一行一行往下滚",
+   "say": {
+    "zh": "角落里一行一行，新的从上面进来",
+    "en": "Rows in a corner, with new ones entering at the top"
+   },
+   "def": {
+    "zh": "屏幕角落的一小列，每次击杀一行，新的在最上面，旧的往下让再淡出。最通用，想看才看，不打扰。",
+    "en": "A short column in a screen corner, one row per kill: new on top, old ones slide down and fade. The most common form; there when you want it, quiet when you do not."
+   },
+   "src": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-center",
+   "zh": "准星旁提示",
+   "en": "Personal kill notice",
+   "alias": [
+    "个人击杀提示"
+   ],
+   "plain": "我打倒人时准星下面跳一行字",
+   "say": {
+    "zh": "自己打倒人时，准星下方跳一行",
+    "en": "A line pops under the crosshair when you get the kill"
+   },
+   "def": {
+    "zh": "只报自己的击杀，出现在准星下方，一秒多就消失。确认感最强，字要少，别盖住准星。",
+    "en": "Reports only your own kills, just below the crosshair, and leaves after a second or so. The strongest confirmation; keep it short and off the crosshair."
+   },
+   "src": "https://forums.ea.com/discussions/battlefield-6-general-discussion-en/kill-confirmation-interface-has-0-personalization/12798929",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-medal",
+   "zh": "击杀奖章",
+   "en": "Kill medal",
+   "alias": [
+    "勋章",
+    "双杀图标"
+   ],
+   "plain": "双杀三杀跳一个徽章",
+   "say": {
+    "zh": "连着打倒几个，跳出一枚徽章",
+    "en": "A badge pops up for back-to-back kills"
+   },
+   "def": {
+    "zh": "连杀、爆头、救队友这类亮眼操作弹一枚徽章，配短音效。只奖励少见的事，人人都有就不值钱了。",
+    "en": "A badge with a short sound for standout plays such as multi-kills, headshots or saving a teammate. Reward only the rare ones or it loses its value."
+   },
+   "src": "https://www.halopedia.org/Medal",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-banner",
+   "zh": "全场播报",
+   "en": "Match announcement",
+   "alias": [
+    "大字播报",
+    "第一滴血"
+   ],
+   "plain": "屏幕上方大字第一滴血",
+   "say": {
+    "zh": "大事件用大字横幅，所有人都看到",
+    "en": "Big events get a banner that everyone sees"
+   },
+   "def": {
+    "zh": "首杀、团灭、连杀终结这类影响全局的事，在屏幕上方出横幅，常配语音。同一时间只放一条，几秒就收。",
+    "en": "For match-changing events such as first blood or a team wipe: a banner near the top, often voiced. Show one at a time and clear it within seconds."
+   },
+   "src": "https://wiki.leagueoflegends.com/en-us/Announcer",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-self",
+   "zh": "自己的那行",
+   "en": "Your own row",
+   "alias": [
+    "自己高亮"
+   ],
+   "plain": "跟我有关的那条亮一点",
+   "say": {
+    "zh": "和自己有关的那行底色更亮",
+    "en": "Rows that involve you get a brighter fill"
+   },
+   "def": {
+    "zh": "自己击杀或被击杀的那行换亮一档的底色或加边框，一眼从别人的里面挑出来。",
+    "en": "Give rows where you kill or are killed a brighter fill or a border so they stand out from everyone else."
+   },
+   "src": "https://wiki.teamfortress.com/wiki/Heads-up_display",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-weapon",
+   "zh": "武器图标",
+   "en": "Weapon icon",
+   "alias": [
+    "击杀图标"
+   ],
+   "plain": "名字中间那个小枪",
+   "say": {
+    "zh": "两个名字中间放图标，说明用什么打的",
+    "en": "An icon between the names shows what did it"
+   },
+   "def": {
+    "zh": "击杀者和被击杀者之间放武器或技能的小图标，剪影要好认。缺图时要有一个通用图标顶上。",
+    "en": "A small weapon or ability icon between the two names, with a clear silhouette. Keep a generic icon ready for anything without one."
+   },
+   "src": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-head",
+   "zh": "爆头标记",
+   "en": "Headshot mark",
+   "alias": [
+    "爆头图标"
+   ],
+   "plain": "爆头多一个小标",
+   "say": {
+    "zh": "爆头时，武器旁多一个小标记",
+    "en": "A headshot adds a small mark beside the weapon"
+   },
+   "def": {
+    "zh": "爆头、穿墙这类特殊击杀在武器图标旁加一个小标记。标记要小，别比名字还抢眼。",
+    "en": "Headshots, shots through walls and the like add a small mark beside the weapon. Keep it smaller than the names."
+   },
+   "src": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+   "scene": "hud"
+  },
+  {
+   "id": "feed-assist",
+   "zh": "助攻",
+   "en": "Assist",
+   "alias": [
+    "助攻显示"
+   ],
+   "plain": "谁帮忙打的也写上",
+   "say": {
+    "zh": "帮了忙的人，名字跟在后面",
+    "en": "The helper is listed after the killer"
+   },
+   "def": {
+    "zh": "在击杀者后面用「+ 名字」写上助攻的人，颜色比击杀者弱一档，放不下就不写。",
+    "en": "List the helper after the killer as \"+ name\", one step quieter in colour, and drop it when space runs out."
+   },
+   "src": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+   "scene": "hud"
+  },
+  {
+   "id": "hud-corners",
+   "zh": "四角分工",
+   "en": "Corner layout",
+   "alias": [
+    "四角布局"
+   ],
+   "plain": "四个角各放一类信息",
+   "say": {
+    "zh": "四个角各管一类，中间留给画面",
+    "en": "Each corner has one job; the centre stays clear"
+   },
+   "def": {
+    "zh": "状态、地图、任务、技能各占一个角，同类的放一起，中间不放常驻信息。位置定了就别变，玩家靠记忆去瞄。",
+    "en": "Status, map, quests and skills each take a corner, grouped by kind, with nothing permanent in the middle. Keep positions fixed: players glance from memory."
+   },
+   "src": "https://unity.com/blog/video-game-ui-ux-basics",
+   "scene": "hud"
+  },
+  {
+   "id": "hud-safe",
+   "zh": "安全区",
+   "en": "Safe area",
+   "alias": [
+    "安全边距",
+    "安全框"
+   ],
+   "plain": "别贴着电视边会被切掉",
+   "say": {
+    "zh": "离屏幕边留一圈，免得被切掉",
+    "en": "Leave a margin so screens do not crop the HUD"
+   },
+   "def": {
+    "zh": "重要信息都放在画面中间 90% 的范围里。有些电视会切掉边缘，手机还要避开刘海和圆角。",
+    "en": "Keep important information within the inner 90% of the picture. Some TVs crop the edges; phones add notches and rounded corners."
+   },
+   "src": "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/introduction-to-the-10-foot-experience-for-windows-game-developers",
+   "scene": "hud"
+  },
+  {
+   "id": "hud-scale",
+   "zh": "界面大小可调",
+   "en": "HUD scale",
+   "alias": [
+    "HUD 缩放"
+   ],
+   "plain": "字太小看不清想调大",
+   "say": {
+    "zh": "给一根滑杆，界面能整体放大",
+    "en": "One slider makes the whole HUD larger"
+   },
+   "def": {
+    "zh": "设置里给一根滑杆整体放大缩小界面，放大后各块不能互相压住，要按最大那档排一遍。",
+    "en": "A settings slider that scales the whole HUD. Blocks must not collide when enlarged, so lay it out at the largest size too."
+   },
+   "src": "https://gameaccessibilityguidelines.com/allow-interfaces-to-be-resized/",
+   "scene": "hud"
+  },
+  {
+   "id": "hud-move",
+   "zh": "位置可自定义",
+   "en": "Movable HUD",
+   "alias": [
+    "自定义布局"
+   ],
+   "plain": "我想把小地图拖到左边",
+   "say": {
+    "zh": "每一块都能拖到顺手的位置",
+    "en": "Every block can be dragged to where it suits you"
+   },
+   "def": {
+    "zh": "让玩家自己拖动各块的位置并存成方案，给一个恢复默认的按钮。触屏游戏尤其需要。",
+    "en": "Let players drag each block, save the layout and restore the default. Touch games need this most."
+   },
+   "src": "https://gameaccessibilityguidelines.com/allow-interfaces-to-be-rearranged/",
+   "scene": "hud"
+  },
+  {
+   "id": "feel-light",
+   "zh": "轻快",
+   "en": "Light hit",
+   "alias": [
+    "轻击手感"
+   ],
+   "plain": "小刀小拳快快的",
+   "say": {
+    "zh": "停 2–3 帧，几乎不震，出手快",
+    "en": "Freeze 2-3 frames, almost no shake, quick swing"
+   },
+   "def": {
+    "zh": "匕首、爪子这类轻武器：60 帧下停 2–3 帧，震屏 1–2 像素、0.1 秒收住，击退很小，靠出手快取胜。",
+    "en": "For daggers and claws: freeze 2-3 frames at 60 fps, shake 1-2 px settling in 0.1 s, little knockback. Speed sells it."
+   },
+   "src": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks",
+   "scene": "hit"
+  },
+  {
+   "id": "feel-medium",
+   "zh": "扎实",
+   "en": "Medium hit",
+   "alias": [
+    "中等手感"
+   ],
+   "plain": "普通长剑砍中的感觉",
+   "say": {
+    "zh": "停 4–6 帧，带一点震动和击退",
+    "en": "Freeze 4-6 frames with some shake and knockback"
+   },
+   "def": {
+    "zh": "剑、弓这类中等武器：60 帧下停 4–6 帧，轻微震屏，看得见的击退。拿它当基准，再往轻重两头调。",
+    "en": "For swords and bows: freeze 4-6 frames at 60 fps, slight shake, visible knockback. Use it as the baseline and tune up or down from here."
+   },
+   "src": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks",
+   "scene": "hit"
+  },
+  {
+   "id": "feel-heavy",
+   "zh": "厚重",
+   "en": "Heavy hit",
+   "alias": [
+    "重击手感"
+   ],
+   "plain": "大锤砸上去很沉",
+   "say": {
+    "zh": "停 6–10 帧，画面猛震，退得远",
+    "en": "Freeze 6-10 frames, hard shake, long knockback"
+   },
+   "def": {
+    "zh": "大锤、巨剑这类重武器：60 帧下停 6–10 帧，震屏 4–8 像素、0.25 秒收住，蓄力更长，击退更远。",
+    "en": "For hammers and greatswords: freeze 6-10 frames at 60 fps, shake 4-8 px settling in 0.25 s, with a longer windup and knockback."
+   },
+   "src": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks",
+   "scene": "hit"
+  },
+  {
+   "id": "screen-shake",
+   "zh": "震屏",
+   "en": "Screen shake",
+   "alias": [
+    "屏幕震动",
+    "镜头震动"
+   ],
+   "plain": "打中时画面抖一下",
+   "say": {
+    "zh": "越重抖得越厉害，很快就停",
+    "en": "The heavier the hit, the harder the shake, and it stops fast"
+   },
+   "def": {
+    "zh": "命中瞬间画面抖动并很快衰减：轻击 1–2 像素，重击 4–8 像素。省着用，每下都震就没感觉了；要能关掉。",
+    "en": "The picture jolts on contact and settles quickly: 1-2 px for light hits, 4-8 px for heavy. Use it sparingly, and let players turn it off."
+   },
+   "src": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks",
+   "scene": "hit"
+  }
+ ],
+ "labels": {
+  "continuous": [
+   "连续",
+   "Plain"
+  ],
+  "segmented": [
+   "分段",
+   "Segmented"
+  ],
+  "boss": [
+   "石像守卫",
+   "Stone Guardian"
+  ],
+  "ally": [
+   "队友",
+   "Ally"
+  ],
+  "grunt": [
+   "小兵",
+   "Grunt"
+  ],
+  "elite": [
+   "精英",
+   "Elite"
+  ],
+  "hits": [
+   "连击",
+   "HITS"
+  ],
+  "quest": [
+   "当前任务",
+   "Quest"
+  ],
+  "collect": [
+   "收集木材",
+   "Collect wood"
+  ],
+  "reach": [
+   "前往营地",
+   "Reach camp"
+  ],
+  "interrupted": [
+   "被打断",
+   "Interrupted"
+  ],
+  "casted": [
+   "放出来了",
+   "Cast"
+  ],
+  "you": [
+   "你",
+   "You"
+  ],
+  "teammate": [
+   "队友",
+   "Teammate"
+  ],
+  "exploring": [
+   "探索中",
+   "Exploring"
+  ],
+  "fighting": [
+   "战斗中",
+   "In combat"
+  ],
+  "without": [
+   "没有",
+   "Without"
+  ],
+  "with": [
+   "有打击感",
+   "With impact"
+  ],
+  "withFlash": [
+   "有闪白",
+   "With flash"
+  ],
+  "withTrail": [
+   "有刀光",
+   "With trail"
+  ],
+  "swing": [
+   "挥刀",
+   "Swing"
+  ],
+  "freeze": [
+   "停",
+   "Freeze"
+  ],
+  "goOn": [
+   "继续",
+   "Go on"
+  ],
+  "allStop": [
+   "全场都停",
+   "All freeze"
+  ],
+  "onlyThem": [
+   "只停两人",
+   "Only the two"
+  ],
+  "dragging": [
+   "切进去变慢",
+   "Slowed"
+  ],
+  "cantMove": [
+   "动不了",
+   "Stunned"
+  ],
+  "canMove": [
+   "能动了",
+   "Free"
+  ],
+  "light": [
+   "轻击",
+   "Light"
+  ],
+  "heavy": [
+   "重击",
+   "Heavy"
+  ],
+  "down": [
+   "倒地",
+   "Down"
+  ],
+  "getUp": [
+   "起身",
+   "Get up"
+  ],
+  "flinch": [
+   "后仰",
+   "Flinch"
+  ],
+  "stagger": [
+   "踉跄",
+   "Stagger"
+  ],
+  "fall": [
+   "倒地",
+   "Fall"
+  ],
+  "onArmor": [
+   "打在盔甲上",
+   "On armour"
+  ],
+  "onBody": [
+   "打在身上",
+   "On body"
+  ],
+  "low": [
+   "低频",
+   "Low"
+  ],
+  "mid": [
+   "中频",
+   "Mid"
+  ],
+  "high": [
+   "高频",
+   "High"
+  ],
+  "windup": [
+   "前摇",
+   "Windup"
+  ],
+  "strike": [
+   "出手",
+   "Strike"
+  ],
+  "recovery": [
+   "后摇",
+   "Recovery"
+  ],
+  "noCancel": [
+   "不取消",
+   "No cancel"
+  ],
+  "cancel": [
+   "取消后摇",
+   "With cancel"
+  ],
+  "cutA": [
+   "第一刀",
+   "Hit 1"
+  ],
+  "cutB": [
+   "第二刀",
+   "Hit 2"
+  ],
+  "cutC": [
+   "第三刀",
+   "Hit 3"
+  ],
+  "foe": [
+   "对手",
+   "Opponent"
+  ],
+  "keepsGoing": [
+   "照打不误",
+   "Keeps going"
+  ],
+  "cantHit": [
+   "这段时间打不到",
+   "Cannot be hit"
+  ],
+  "attackBox": [
+   "攻击框",
+   "Hitbox"
+  ],
+  "hurtBox": [
+   "受击框",
+   "Hurtbox"
+  ],
+  "overlap": [
+   "碰到了",
+   "Overlap"
+  ],
+  "hitBody": [
+   "打身体",
+   "Body"
+  ],
+  "hitHead": [
+   "打头",
+   "Head"
+  ],
+  "hitN": [
+   "第 {n} 下",
+   "Hit {n}"
+  ],
+  "breaksFree": [
+   "挣脱了",
+   "Breaks free"
+  ],
+  "missed": [
+   "没吸附",
+   "Off"
+  ],
+  "pulledIn": [
+   "有吸附",
+   "On"
+  ],
+  "north": [
+   "北",
+   "N"
+  ],
+  "walking": [
+   "走路",
+   "Walking"
+  ],
+  "driving": [
+   "开车",
+   "Driving"
+  ],
+  "cornersMore": [
+   "四角多看一点",
+   "More in the corners"
+  ],
+  "onlyMoving": [
+   "动起来才显示",
+   "Shows when moving"
+  ],
+  "crossShape": [
+   "十字",
+   "Cross"
+  ],
+  "tShape": [
+   "T 形",
+   "T-shape"
+  ],
+  "noOutline": [
+   "没描边",
+   "No outline"
+  ],
+  "withOutline": [
+   "有描边",
+   "Outlined"
+  ],
+  "rebound": [
+   "改键后跟着变",
+   "Follows the new key"
+  ],
+  "noCooldown": [
+   "冷却中",
+   "Cooling down"
+  ],
+  "noMana": [
+   "蓝不够",
+   "No mana"
+  ],
+  "noRange": [
+   "太远了",
+   "Out of range"
+  ],
+  "wrong": [
+   "容易错",
+   "Avoid"
+  ],
+  "right": [
+   "这样做",
+   "Do this"
+  ],
+  "taken": [
+   "受到的",
+   "Taken"
+  ],
+  "dealt": [
+   "打出的",
+   "Dealt"
+  ],
+  "miss": [
+   "未命中",
+   "Miss"
+  ],
+  "immune": [
+   "免疫",
+   "Immune"
+  ],
+  "findSmith": [
+   "去营地找铁匠",
+   "Meet the smith"
+  ],
+  "fixBridge": [
+   "修好木桥",
+   "Fix the bridge"
+  ],
+  "feedHorse": [
+   "喂马",
+   "Feed the horse"
+  ],
+  "buyRope": [
+   "买一捆绳子",
+   "Buy a rope"
+  ],
+  "vague": [
+   "去那边看看",
+   "Look over there"
+  ],
+  "cleanView": [
+   "平时不显示",
+   "Hidden for now"
+  ],
+  "optional": [
+   "可选",
+   "Optional"
+  ],
+  "noHit": [
+   "全程不受伤",
+   "Take no damage"
+  ],
+  "allQuests": [
+   "全部任务",
+   "All quests"
+  ],
+  "haste": [
+   "加速",
+   "Haste"
+  ],
+  "guard": [
+   "护盾",
+   "Shield"
+  ],
+  "burn": [
+   "燃烧",
+   "Burning"
+  ],
+  "good": [
+   "增益",
+   "Buffs"
+  ],
+  "bad": [
+   "减益",
+   "Debuffs"
+  ],
+  "soonOver": [
+   "快没了",
+   "Ending"
+  ],
+  "unknownHit": [
+   "不知道从哪来",
+   "Source unknown"
+  ],
+  "hearRight": [
+   "听得出在右边",
+   "Heard on right"
+  ],
+  "slam": [
+   "蓄力砸地",
+   "Ground slam"
+  ],
+  "phase2": [
+   "第二阶段",
+   "Phase 2"
+  ],
+  "broken": [
+   "失衡",
+   "Staggered"
+  ],
+  "canBreak": [
+   "能打断",
+   "Can interrupt"
+  ],
+  "cantBreak": [
+   "打不断",
+   "Can't interrupt"
+  ],
+  "upstairs": [
+   "在楼上",
+   "Upstairs"
+  ],
+  "sameFloor": [
+   "同一层",
+   "Same floor"
+  ],
+  "downed": [
+   "击倒",
+   "Downed"
+  ],
+  "double": [
+   "双杀",
+   "Double kill"
+  ],
+  "firstBlood": [
+   "第一滴血",
+   "First blood"
+  ],
+  "feedText": [
+   "你用长剑打倒了小兵",
+   "You downed Grunt with a sword"
+  ],
+  "lowAmmo": [
+   "快没子弹了",
+   "Low ammo"
+  ],
+  "lightF": [
+   "停 2–3 帧",
+   "2-3 frames"
+  ],
+  "mediumF": [
+   "停 4–6 帧",
+   "4-6 frames"
+  ],
+  "heavyF": [
+   "停 6–10 帧",
+   "6-10 frames"
+  ],
+  "oneFrame": [
+   "一格是一帧，黄色是停住的",
+   "One cell = one frame, yellow = frozen"
+  ]
+ },
+ "units": {
+  "minimap": {
+   "styles": [
+    "minimap-north",
+    "minimap-rotate",
+    "minimap-circle",
+    "minimap-square",
+    "minimap-radar",
+    "minimap-overlay",
+    "minimap-world",
+    "compass"
+   ],
+   "parts": [
+    "minimap-north-mark",
+    "minimap-edge",
+    "minimap-zoom",
+    "fog-of-war"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定转不转：沿路线走、快节奏射击选跟随朝向；要反复走的大地图选固定朝向。拿不准就两种都给，放进设置。",
+     "en": "Fixed or rotating: rotate for routes and fast shooters, keep it fixed for large areas crossed many times. If unsure, offer both in settings.",
+     "src": [
+      "Game Developer 设计文章",
+      "Game Developer article"
+     ],
+     "url": "https://gamedeveloper.com/design/minimap-rotation"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定位置：别盖住关键画面，离操作近一些。推塔放底部，大型多人角色扮演放右上，射击和赛车多在左侧。",
+     "en": "Position: never cover key action. MOBA: bottom. MMORPG: right, mostly top. Shooters and racing: mainly left.",
+     "src": [
+      "Game Developer 66 款统计",
+      "Game Developer, 66 games"
+     ],
+     "url": "https://www.gamedeveloper.com/disciplines/-where-should-we-place-the-mini-map-"
+    },
+    {
+     "phase": "decide",
+     "kind": "stat",
+     "zh": "定大小：七成游戏的小地图占屏幕 1.1%–3%，研究建议一般不超过 10%。",
+     "en": "Size: about 7 in 10 games use 1.1%–3% of the screen; the study advises staying under 10%.",
+     "src": [
+      "100 款游戏的小地图研究",
+      "Study of 100 game minimaps"
+     ],
+     "url": "https://www.mdpi.com/2220-9964/12/2/58"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定画什么：常见的是自己、队友、敌人、目标、建筑和地形，按玩法挑，不必全放。",
+     "en": "Content: usually you, allies, enemies, goals, structures and terrain. Pick what the game needs, not all of them.",
+     "src": [
+      "维基百科「小地图」词条",
+      "Wikipedia, Mini-map"
+     ],
+     "url": "https://en.wikipedia.org/wiki/Mini-map"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "算位置：（目标位置 − 玩家位置）× 比例 + 地图中心。地图会转的话，先跟着转，再限制在框内。",
+     "en": "Placement: (target − player) × scale + map centre. If the map rotates, rotate first, then clamp to the frame.",
+     "src": [
+      "KidsCanCode 小地图教程；旋转的先后按几何推得",
+      "KidsCanCode minimap recipe; rotation order follows from the geometry"
+     ],
+     "url": "https://kidscancode.org/godot_recipes/4.x/ui/minimap/index.html"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "处理图外目标，二选一：隐藏，或停在边框内侧并缩小，表示还远。",
+     "en": "Off-map targets, pick one: hide them, or hold them inside the rim at a smaller size to show they are far.",
+     "src": [
+      "KidsCanCode 小地图教程",
+      "KidsCanCode minimap recipe"
+     ],
+     "url": "https://kidscancode.org/godot_recipes/4.x/ui/minimap/index.html"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查对比度：重要图标和文字与底图至少 4.5:1，大块图形至少 3:1，高对比模式 7:1。",
+     "en": "Contrast: at least 4.5:1 for important icons and text, 3:1 for large shapes, 7:1 in high-contrast mode.",
+     "src": [
+      "Xbox 无障碍规范 102",
+      "Xbox Accessibility Guideline 102"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查敌我区分：不能只靠颜色，形状也要不同；颜色最好让玩家自己选。",
+     "en": "Friend or foe: never colour alone, use different shapes too; ideally let players choose the colours.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103"
+    }
+   ],
+   "lab": {
+    "controls": [
+     {
+      "id": "type",
+      "zh": "你在做",
+      "en": "You are making",
+      "step": 1,
+      "init": "fps",
+      "options": [
+       {
+        "v": "fps",
+        "zh": "射击",
+        "en": "Shooter",
+        "say": {
+         "zh": "地图跟着人转，放在左侧，转身时不用在脑子里换方向。",
+         "en": "The map turns with you and sits on the left, so turning needs no mental flip."
+        },
+        "quote": {
+         "zh": "游戏类型：射击",
+         "en": "Game type: shooter"
+        },
+        "set": {
+         "rot": "rotate",
+         "pos": "tl",
+         "size": 2.4
+        }
+       },
+       {
+        "v": "moba",
+        "zh": "推塔",
+        "en": "MOBA",
+        "say": {
+         "zh": "地图不转，放在底部，离操作近，一眼看全局。",
+         "en": "The map stays fixed at the bottom, close to your controls, with the whole field in view."
+        },
+        "quote": {
+         "zh": "游戏类型：推塔",
+         "en": "Game type: MOBA"
+        },
+        "set": {
+         "rot": "fixed",
+         "pos": "br",
+         "size": 3
+        }
+       },
+       {
+        "v": "mmo",
+        "zh": "多人角色",
+        "en": "MMO",
+        "say": {
+         "zh": "地图不转，放在右上，同一片区域走多了记得住。",
+         "en": "The map stays fixed at the top right, so areas you cross often are easy to learn."
+        },
+        "quote": {
+         "zh": "游戏类型：大型多人角色扮演",
+         "en": "Game type: MMORPG"
+        },
+        "set": {
+         "rot": "fixed",
+         "pos": "tr",
+         "size": 2.6
+        }
+       }
+      ]
+     },
+     {
+      "id": "rot",
+      "zh": "朝向",
+      "en": "Orientation",
+      "step": 0,
+      "init": "rotate",
+      "options": [
+       {
+        "v": "fixed",
+        "zh": "固定",
+        "en": "Fixed",
+        "say": {
+         "zh": "北方永远朝上。适合要反复走的大地图。",
+         "en": "North is always up. Best for large areas crossed many times."
+        },
+        "quote": {
+         "zh": "朝向：固定，北方始终朝上，只转玩家箭头",
+         "en": "Orientation: fixed, north always up; only the player arrow turns"
+        }
+       },
+       {
+        "v": "rotate",
+        "zh": "跟随",
+        "en": "Rotating",
+        "say": {
+         "zh": "前方永远朝上。适合沿路线走、快节奏射击。",
+         "en": "Forward is always up. Best for following routes and fast shooters."
+        },
+        "quote": {
+         "zh": "朝向：跟随玩家旋转，前方始终朝上，边上标出北方",
+         "en": "Orientation: rotates with the player, forward always up, with a north mark on the rim"
+        }
+       }
+      ]
+     },
+     {
+      "id": "pos",
+      "zh": "位置",
+      "en": "Position",
+      "step": 1,
+      "init": "tl",
+      "options": [
+       {
+        "v": "tl",
+        "zh": "左上",
+        "en": "TL",
+        "say": {
+         "zh": "别盖住关键画面。射击和赛车多在左侧，推塔在底部，多人角色扮演在右上。",
+         "en": "Keep it off key action. Shooters and racing: mainly left. MOBA: bottom. MMO: mostly top right."
+        },
+        "quote": {
+         "zh": "位置：左上角，不盖住关键画面",
+         "en": "Position: top-left corner, clear of key action"
+        }
+       },
+       {
+        "v": "tr",
+        "zh": "右上",
+        "en": "TR",
+        "say": {
+         "zh": "别盖住关键画面。射击和赛车多在左侧，推塔在底部，多人角色扮演在右上。",
+         "en": "Keep it off key action. Shooters and racing: mainly left. MOBA: bottom. MMO: mostly top right."
+        },
+        "quote": {
+         "zh": "位置：右上角，不盖住关键画面",
+         "en": "Position: top-right corner, clear of key action"
+        }
+       },
+       {
+        "v": "bl",
+        "zh": "左下",
+        "en": "BL",
+        "say": {
+         "zh": "别盖住关键画面。射击和赛车多在左侧，推塔在底部，多人角色扮演在右上。",
+         "en": "Keep it off key action. Shooters and racing: mainly left. MOBA: bottom. MMO: mostly top right."
+        },
+        "quote": {
+         "zh": "位置：左下角，不盖住关键画面",
+         "en": "Position: bottom-left corner, clear of key action"
+        }
+       },
+       {
+        "v": "br",
+        "zh": "右下",
+        "en": "BR",
+        "say": {
+         "zh": "别盖住关键画面。射击和赛车多在左侧，推塔在底部，多人角色扮演在右上。",
+         "en": "Keep it off key action. Shooters and racing: mainly left. MOBA: bottom. MMO: mostly top right."
+        },
+        "quote": {
+         "zh": "位置：右下角，不盖住关键画面",
+         "en": "Position: bottom-right corner, clear of key action"
+        }
+       }
+      ]
+     },
+     {
+      "id": "size",
+      "zh": "大小",
+      "en": "Size",
+      "step": 2,
+      "init": 2.4,
+      "range": {
+       "min": 0.5,
+       "max": 12,
+       "step": 0.1,
+       "unit": "%",
+       "good": [
+        1.1,
+        3
+       ],
+       "bands": [
+        {
+         "min": 10.1,
+         "say": {
+          "zh": "太大了，研究建议一般不超过 10%。",
+          "en": "Too large. The study advises staying under 10%."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "太大",
+          "en": "Too large"
+         }
+        },
+        {
+         "min": 3.1,
+         "say": {
+          "zh": "比多数游戏大，确认它没挡住战斗。",
+          "en": "Larger than in most games. Check that it does not cover the fight."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏大",
+          "en": "Large"
+         }
+        },
+        {
+         "min": 1.1,
+         "say": {
+          "zh": "七成游戏的小地图占屏幕 1.1%–3%。",
+          "en": "About 7 in 10 games use 1.1%–3% of the screen."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "比多数游戏小，图标可能看不清。",
+          "en": "Smaller than in most games. Icons may be hard to read."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏小",
+          "en": "Small"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "大小：约占屏幕面积 {n}%",
+        "en": "Size: about {n}% of the screen area"
+       }
+      }
+     },
+     {
+      "id": "edge",
+      "zh": "图外目标",
+      "en": "Off-map targets",
+      "step": 5,
+      "init": "rim",
+      "options": [
+       {
+        "v": "rim",
+        "zh": "贴边",
+        "en": "On the rim",
+        "say": {
+         "zh": "停在边框内侧并缩小，看得出方向，也看得出还远。",
+         "en": "Held inside the rim at a smaller size: you see the direction, and that it is far."
+        },
+        "quote": {
+         "zh": "图外目标：停在边框内侧并缩小，表示还远",
+         "en": "Off-map targets: hold inside the rim at a smaller size to show they are far"
+        }
+       },
+       {
+        "v": "hide",
+        "zh": "隐藏",
+        "en": "Hidden",
+        "say": {
+         "zh": "只显示范围内的，画面更干净，但看不出目标在哪边。",
+         "en": "Only what is in range is shown. Cleaner, but you lose the direction."
+        },
+        "quote": {
+         "zh": "图外目标：隐藏，只显示范围内的",
+         "en": "Off-map targets: hidden, only show what is in range"
+        }
+       }
+      ]
+     },
+     {
+      "id": "shape",
+      "zh": "敌我",
+      "en": "Friend or foe",
+      "step": 7,
+      "init": "both",
+      "options": [
+       {
+        "v": "both",
+        "zh": "颜色加形状",
+        "en": "Colour + shape",
+        "say": {
+         "zh": "敌人菱形、队友圆点，分不清红绿也能认。",
+         "en": "Diamonds for enemies, dots for allies: readable without telling red from green."
+        },
+        "quote": {
+         "zh": "敌我：颜色和形状都不同，颜色可由玩家自选",
+         "en": "Friend or foe: different colours and different shapes; let players choose the colours"
+        },
+        "ok": true,
+        "tag": {
+         "zh": "达标",
+         "en": "Meets it"
+        }
+       },
+       {
+        "v": "color",
+        "zh": "只靠颜色",
+        "en": "Colour only",
+        "say": {
+         "zh": "分不清红绿的玩家认不出敌我。",
+         "en": "Players who cannot tell red from green cannot tell friend from foe."
+        },
+        "quote": {
+         "zh": "敌我：只用颜色区分（不符合无障碍规范，需另给一种形状可选）",
+         "en": "Friend or foe: colour only (fails the accessibility guideline; offer shapes as an option)"
+        },
+        "ok": false,
+        "tag": {
+         "zh": "不达标",
+         "en": "Falls short"
+        }
+       }
+      ]
+     },
+     {
+      "id": "base",
+      "zh": "对比度",
+      "en": "Contrast",
+      "step": 6,
+      "init": 0.07,
+      "range": {
+       "min": 0.03,
+       "max": 0.5,
+       "step": 0.01,
+       "unit": " : 1",
+       "bands": [
+        {
+         "min": 4.5,
+         "say": {
+          "zh": "往右拖，底图变亮。图标和底图至少 4.5 : 1。",
+          "en": "Drag right to lighten the map. Icons need at least 4.5 : 1."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "达标",
+          "en": "Meets it"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "底图太亮，图标糊掉了。图标和底图至少 4.5 : 1。",
+          "en": "The map is too light and icons blur into it. They need at least 4.5 : 1."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "不达标",
+          "en": "Falls short"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "对比度：重要图标和文字与底图至少 4.5:1，大块图形至少 3:1，高对比模式 7:1",
+        "en": "Contrast: at least 4.5:1 for important icons and text, 3:1 for large shapes, 7:1 in high-contrast mode"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "health-bar": {
+   "styles": [
+    "health-plain",
+    "segmented-bar",
+    "health-hearts",
+    "health-globe",
+    "health-ring",
+    "health-number",
+    "nameplate",
+    "boss-bar"
+   ],
+   "parts": [
+    "ghost-bar",
+    "shield-bar",
+    "health-low",
+    "health-heal"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定形式：条、数字，或者爱心这类图标。总血量越少，越适合一颗一颗数。",
+     "en": "Form: a bar, a number, or icons such as hearts. The smaller the pool, the better counting works.",
+     "src": [
+      "维基百科「生命值」词条",
+      "Wikipedia, Health"
+     ],
+     "url": "https://en.wikipedia.org/wiki/Health_(game_terminology)"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定分不分段：每格代表固定血量，数格子就能算出总量。",
+     "en": "Segments: if each cell is a fixed amount, counting cells gives the total.",
+     "src": [
+      "虚幻引擎论坛",
+      "Unreal Engine forum"
+     ],
+     "url": "https://forums.unrealengine.com/t/creating-a-segmented-healthbar/460654"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "加缓冲条：主条马上掉，后面浅色那层停一下，再用 0.5–1 秒追平。",
+     "en": "Ghost bar: the main bar drops at once; the pale layer behind waits, then catches up over 0.5–1 s.",
+     "src": [
+      "血条做法指南",
+      "Health bar guide"
+     ],
+     "url": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定低血线：常见做法是 25% 以下变红，10% 以下可以再加一档更急的提示。",
+     "en": "Low-health line: commonly red below 25%, with an optional stronger state below 10%.",
+     "src": [
+      "血条做法指南",
+      "Health bar guide"
+     ],
+     "url": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定要不要数字：数字是可选的，要精打细算的游戏才常驻。",
+     "en": "Numbers are optional; keep them on screen only if players count every point.",
+     "src": [
+      "血条做法指南",
+      "Health bar guide"
+     ],
+     "url": "https://www.abratabia.com/game-ui-design/health-bars-indicators.php"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查低血提示：不能只靠颜色，再加图标、形状或文字中的一种。",
+     "en": "Low-health cue: never colour alone; add an icon, shape or text.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查对比度：血条这类大块图形和底槽至少 3:1，数字等重要小字至少 4.5:1。",
+     "en": "Contrast: at least 3:1 between a large shape like the bar and its track, 4.5:1 for small important text such as the number.",
+     "src": [
+      "Xbox 无障碍规范 102",
+      "Xbox Accessibility Guideline 102"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102"
+    }
+   ],
+   "lab": {
+    "controls": [
+     {
+      "id": "style",
+      "zh": "样式",
+      "en": "Style",
+      "step": 1,
+      "init": "plain",
+      "options": [
+       {
+        "v": "plain",
+        "zh": "连续",
+        "en": "Plain",
+        "say": {
+         "zh": "一整条，看得出还剩几成，看不出具体多少。",
+         "en": "One solid bar: shows the share left, not the amount."
+        },
+        "quote": {
+         "zh": "样式：一整条连续血条",
+         "en": "Style: one solid bar"
+        }
+       },
+       {
+        "v": "cells",
+        "zh": "分段",
+        "en": "Cells",
+        "say": {
+         "zh": "每格代表固定血量，数格子就能算出总量。",
+         "en": "Each cell is a fixed amount, so counting cells gives the total."
+        },
+        "quote": {
+         "zh": "样式：分段血条，每格代表固定血量",
+         "en": "Style: segmented, each cell a fixed amount"
+        }
+       },
+       {
+        "v": "hearts",
+        "zh": "爱心",
+        "en": "Hearts",
+        "say": {
+         "zh": "一颗一颗扣，适合总血量少的游戏。",
+         "en": "Lost one by one. Suits games with little health."
+        },
+        "quote": {
+         "zh": "样式：一排爱心，挨打一颗一颗扣",
+         "en": "Style: a row of hearts, lost one by one"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ghost",
+      "zh": "缓冲追平",
+      "en": "Ghost catch-up",
+      "step": 2,
+      "init": 0.7,
+      "range": {
+       "min": 0,
+       "max": 1.6,
+       "step": 0.1,
+       "unit": " s",
+       "good": [
+        0.5,
+        1
+       ],
+       "bands": [
+        {
+         "min": 1.1,
+         "say": {
+          "zh": "拖得太久，下一下打来时还没追平。",
+          "en": "Too slow: the next hit lands before it catches up."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏慢",
+          "en": "Slow"
+         }
+        },
+        {
+         "min": 0.5,
+         "say": {
+          "zh": "主条马上掉，浅色那层慢慢追上，看得出这一下扣了多少。",
+          "en": "The bar drops at once and the pale layer follows, so you see how much was lost."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0.1,
+         "say": {
+          "zh": "比常见的 0.5–1 秒短，容易看漏。",
+          "en": "Shorter than the usual 0.5–1 s, easy to miss."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏快",
+          "en": "Fast"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "没有缓冲：血直接掉，看不出这一下扣了多少。",
+          "en": "No ghost bar: health just drops and the loss is hard to read."
+         }
+        }
+       ],
+       "quote": {
+        "zh": "掉血缓冲：浅色层用 {n} 秒追平主条（0 = 不要缓冲）",
+        "en": "Ghost bar: the pale layer catches up in {n} s (0 = none)"
+       }
+      }
+     },
+     {
+      "id": "low",
+      "zh": "低血线",
+      "en": "Low-health line",
+      "step": 3,
+      "init": 25,
+      "range": {
+       "min": 5,
+       "max": 60,
+       "step": 5,
+       "unit": "%",
+       "good": [
+        20,
+        30
+       ],
+       "bands": [
+        {
+         "min": 35,
+         "say": {
+          "zh": "比常见的 25% 早很多，提醒会一直亮着。",
+          "en": "Much earlier than the usual 25%; the warning would stay on."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏早",
+          "en": "Early"
+         }
+        },
+        {
+         "min": 20,
+         "say": {
+          "zh": "常见做法是 25% 以下变红。",
+          "en": "Turning red below 25% is common."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "太晚了，亮起来时可能已经来不及。",
+          "en": "Too late: by the time it lights up there may be no way out."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏晚",
+          "en": "Late"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "低血线：剩 {n}% 以下进入低血状态",
+        "en": "Low health: starts below {n}%"
+       }
+      }
+     },
+     {
+      "id": "warn",
+      "zh": "低血提示",
+      "en": "Low-health cue",
+      "step": 5,
+      "init": "icon",
+      "options": [
+       {
+        "v": "color",
+        "zh": "只变色",
+        "en": "Colour",
+        "say": {
+         "zh": "分不清红绿的人看不出来，再加一种提示。",
+         "en": "Colour-blind players will miss it. Add a second cue."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "只靠颜色",
+         "en": "Colour only"
+        },
+        "quote": {
+         "zh": "低血提示：只变色（不达标，需要再加图标或文字）",
+         "en": "Low-health cue: colour only (falls short; add an icon or text)"
+        }
+       },
+       {
+        "v": "icon",
+        "zh": "加图标",
+        "en": "+ Icon",
+        "say": {
+         "zh": "变色，再亮一个图标，两种提示。",
+         "en": "Colour plus an icon: two cues."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "达标",
+         "en": "Meets it"
+        },
+        "quote": {
+         "zh": "低血提示：变色并亮起警告图标",
+         "en": "Low-health cue: colour change plus a warning icon"
+        }
+       },
+       {
+        "v": "pulse",
+        "zh": "再加闪动",
+        "en": "+ Pulse",
+        "say": {
+         "zh": "变色、图标、闪动都有，最醒目，也最吵。",
+         "en": "Colour, icon and pulse: the clearest, and the busiest."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "达标",
+         "en": "Meets it"
+        },
+        "quote": {
+         "zh": "低血提示：变色、警告图标，血条缓慢闪动",
+         "en": "Low-health cue: colour, warning icon and a slow pulse"
+        }
+       }
+      ]
+     },
+     {
+      "id": "num",
+      "zh": "数字",
+      "en": "Number",
+      "step": 4,
+      "init": "off",
+      "options": [
+       {
+        "v": "off",
+        "zh": "不显示",
+        "en": "Off",
+        "say": {
+         "zh": "画面更干净，看个大概就够。",
+         "en": "A cleaner screen when a rough read is enough."
+        },
+        "quote": {
+         "zh": "数字：不显示",
+         "en": "Number: hidden"
+        }
+       },
+       {
+        "v": "on",
+        "zh": "显示",
+        "en": "On",
+        "say": {
+         "zh": "每一点都要算的游戏才需要。",
+         "en": "Only for games where every point counts."
+        },
+        "quote": {
+         "zh": "数字：血条旁边显示剩余血量",
+         "en": "Number: remaining health shown beside the bar"
+        }
+       }
+      ]
+     },
+     {
+      "id": "base",
+      "zh": "底槽对比",
+      "en": "Track contrast",
+      "step": 6,
+      "init": 0.12,
+      "range": {
+       "min": 0.03,
+       "max": 0.6,
+       "step": 0.01,
+       "unit": " : 1",
+       "bands": [
+        {
+         "min": 3,
+         "say": {
+          "zh": "往右拖，底槽变亮。血条和底槽至少 3 : 1。",
+          "en": "Drag right to lighten the track. Bar against track needs at least 3 : 1."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "达标",
+          "en": "Meets it"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "底槽太亮，看不出血到哪为止。至少要 3 : 1。",
+          "en": "The track is too light to see where health ends. It needs at least 3 : 1."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "不达标",
+          "en": "Falls short"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "对比度：血条和底槽至少 3:1，数字等重要小字至少 4.5:1",
+        "en": "Contrast: at least 3:1 between bar and track, 4.5:1 for small important text"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "crosshair": {
+   "styles": [
+    "crosshair-cross",
+    "crosshair-dot",
+    "crosshair-circle",
+    "crosshair-t",
+    "crosshair-scope",
+    "dynamic-crosshair"
+   ],
+   "parts": [
+    "hit-marker",
+    "crosshair-target",
+    "crosshair-outline",
+    "crosshair-blocked"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定形状：十字的横线帮玩家提前对齐头部；圆圈多给霰弹枪这类威力大的武器。",
+     "en": "Shape: the horizontal line of a cross helps pre-aim heads; circles often go with powerful weapons.",
+     "src": [
+      "Game Developer 准星设计文章",
+      "Game Developer, crosshair design"
+     ],
+     "url": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定动不动：职业选手大多用静态；动态会张开，能告诉新手现在打得准不准。",
+     "en": "Static or dynamic: most pros use static; a dynamic one opens up to show how accurate you are right now.",
+     "src": [
+      "ProSettings 职业准星整理",
+      "ProSettings, pro crosshairs"
+     ],
+     "url": "https://prosettings.net/blog/best-csgo-crosshair/"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定大小：要一眼认得出，又不能挡住中远处的敌人。",
+     "en": "Size: easy to spot, yet never blocking enemies at medium and long range.",
+     "src": [
+      "Game Developer 准星设计文章",
+      "Game Developer, crosshair design"
+     ],
+     "url": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定颜色：职业选手用得最多的是亮绿、青、粉、黄，都是场景里少见的颜色。",
+     "en": "Colour: pros mostly use bright green, cyan, pink and yellow, colours rarely found in the scene.",
+     "src": [
+      "ProSettings 职业准星整理；「少见」是据此推得",
+      "ProSettings, pro crosshairs; \"rare\" is inferred"
+     ],
+     "url": "https://prosettings.net/blog/best-csgo-crosshair/"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定瞄中提示：只有大概率打得中时才提示，否则不如不做。",
+     "en": "On-target cue: only if a hit is very likely, otherwise leave it out.",
+     "src": [
+      "Game Developer 准星设计文章",
+      "Game Developer, crosshair design"
+     ],
+     "url": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "打中要有反馈：准星上闪一下，别让玩家猜。",
+     "en": "Confirm hits: flash a mark on the crosshair so players never guess.",
+     "src": [
+      "Game Developer 准星设计文章",
+      "Game Developer, crosshair design"
+     ],
+     "url": "https://www.gamedeveloper.com/design/-ux-design-methodology-of-keeping-cross-hair-design-on-track"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查可选项：颜色、样式、大小让玩家自己换，看不清的人才有得调。",
+     "en": "Options: let players change colour, design and size, so those who struggle to see it can adjust.",
+     "src": [
+      "游戏无障碍指南（中级）",
+      "Game Accessibility Guidelines (intermediate)"
+     ],
+     "url": "https://gameaccessibilityguidelines.com/provide-a-choice-of-cursor-crosshair-colours-designs/"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查对比度：走到最亮和最暗的地方各看一遍，准星和背景至少 4.5:1。",
+     "en": "Contrast: check the brightest and darkest places; the crosshair needs at least 4.5:1 against both.",
+     "src": [
+      "Xbox 无障碍规范 102",
+      "Xbox Accessibility Guideline 102"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102"
+    }
+   ],
+   "lab": {
+    "controls": [
+     {
+      "id": "style",
+      "zh": "形状",
+      "en": "Shape",
+      "step": 0,
+      "init": "cross",
+      "options": [
+       {
+        "v": "cross",
+        "zh": "十字",
+        "en": "Cross",
+        "say": {
+         "zh": "横线帮玩家提前对齐头部，最通用。",
+         "en": "The horizontal line helps pre-aim heads. The all-rounder."
+        },
+        "quote": {
+         "zh": "形状：十字，中间留空",
+         "en": "Shape: cross with an open centre"
+        },
+        "set": {
+         "size": 0.8
+        }
+       },
+       {
+        "v": "tee",
+        "zh": "T 形",
+        "en": "T-shape",
+        "say": {
+         "zh": "去掉上面一条，瞄头时不挡视线。",
+         "en": "No top line, so nothing covers the head."
+        },
+        "quote": {
+         "zh": "形状：T 形，去掉上方那条线",
+         "en": "Shape: T, without the top line"
+        },
+        "set": {
+         "size": 0.8
+        }
+       },
+       {
+        "v": "dot",
+        "zh": "圆点",
+        "en": "Dot",
+        "say": {
+         "zh": "挡得最少，指得最准，背景一乱容易找不到。",
+         "en": "Blocks the least and points best, but is easy to lose."
+        },
+        "quote": {
+         "zh": "形状：一个圆点",
+         "en": "Shape: a single dot"
+        },
+        "set": {
+         "size": 0.2
+        }
+       },
+       {
+        "v": "circle",
+        "zh": "圆圈",
+        "en": "Circle",
+        "say": {
+         "zh": "多给霰弹枪这类威力大的武器。",
+         "en": "Often used for powerful weapons such as shotguns."
+        },
+        "quote": {
+         "zh": "形状：圆圈加中心点",
+         "en": "Shape: ring with a centre dot"
+        },
+        "set": {
+         "size": 1.2
+        }
+       }
+      ]
+     },
+     {
+      "id": "size",
+      "zh": "大小",
+      "en": "Size",
+      "step": 2,
+      "init": 0.8,
+      "range": {
+       "min": 0.1,
+       "max": 2.4,
+       "step": 0.1,
+       "unit": "×",
+       "bands": [
+        {
+         "min": 1.4,
+         "say": {
+          "zh": "比远处敌人的身子还宽，会挡住人。",
+          "en": "Wider than a distant enemy, so it hides them."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "挡视线",
+          "en": "Blocks view"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "数字是远处敌人身宽的倍数。人还看得全。",
+          "en": "Measured in widths of a distant enemy, who stays visible."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "不挡人",
+          "en": "Clear view"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "大小：约为中远距离敌人身宽的 {n} 倍，不挡住目标",
+        "en": "Size: about {n}× the width of a mid-to-long-range enemy, never hiding the target"
+       }
+      }
+     },
+     {
+      "id": "color",
+      "zh": "颜色",
+      "en": "Colour",
+      "step": 3,
+      "init": "green",
+      "options": [
+       {
+        "v": "green",
+        "zh": "亮绿",
+        "en": "Green",
+        "say": {
+         "zh": "职业选手常用色之一。",
+         "en": "One of the colours pros use most."
+        },
+        "quote": {
+         "zh": "颜色：默认亮绿，允许玩家自己换",
+         "en": "Colour: bright green by default, changeable by the player"
+        }
+       },
+       {
+        "v": "yellow",
+        "zh": "黄",
+        "en": "Yellow",
+        "say": {
+         "zh": "职业选手常用色之一。",
+         "en": "One of the colours pros use most."
+        },
+        "quote": {
+         "zh": "颜色：默认黄色，允许玩家自己换",
+         "en": "Colour: yellow by default, changeable by the player"
+        }
+       },
+       {
+        "v": "white",
+        "zh": "白",
+        "en": "White",
+        "say": {
+         "zh": "干净，但走到亮墙前会消失，一定要描边。",
+         "en": "Clean, but it vanishes on bright walls, so outline it."
+        },
+        "quote": {
+         "zh": "颜色：默认白色，允许玩家自己换",
+         "en": "Colour: white by default, changeable by the player"
+        }
+       }
+      ]
+     },
+     {
+      "id": "outline",
+      "zh": "描边",
+      "en": "Outline",
+      "step": 7,
+      "init": "on",
+      "options": [
+       {
+        "v": "off",
+        "zh": "没有",
+        "en": "None",
+        "say": {
+         "zh": "等镜头转到亮墙前：准星快看不见了。",
+         "en": "Wait for the bright wall: the crosshair nearly disappears."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "亮处看不清",
+         "en": "Lost on bright"
+        },
+        "quote": {
+         "zh": "描边：没有（亮处对比度不达标）",
+         "en": "Outline: none (falls short on bright backgrounds)"
+        }
+       },
+       {
+        "v": "on",
+        "zh": "深色细边",
+        "en": "Dark edge",
+        "say": {
+         "zh": "亮墙前、暗处都看得清。",
+         "en": "Readable on the bright wall and in the dark."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "达标",
+         "en": "Meets it"
+        },
+        "quote": {
+         "zh": "描边：一圈深色细边，亮处暗处对比度都至少 4.5:1",
+         "en": "Outline: a thin dark edge, at least 4.5:1 on bright and dark"
+        }
+       }
+      ]
+     },
+     {
+      "id": "move",
+      "zh": "开枪时",
+      "en": "While firing",
+      "step": 1,
+      "init": "static",
+      "options": [
+       {
+        "v": "static",
+        "zh": "不动",
+        "en": "Static",
+        "say": {
+         "zh": "大多数职业选手的选择，稳定不分心。",
+         "en": "What most pros choose: steady and calm."
+        },
+        "quote": {
+         "zh": "动静：静态，开枪和移动时不变",
+         "en": "Motion: static while firing and moving"
+        }
+       },
+       {
+        "v": "dynamic",
+        "zh": "张开",
+        "en": "Opens",
+        "say": {
+         "zh": "越张开越不准，新手一看就懂。",
+         "en": "The wider it opens, the less accurate you are."
+        },
+        "quote": {
+         "zh": "动静：动态，连射和移动时张开，停下收回",
+         "en": "Motion: dynamic, opens while firing or moving and closes at rest"
+        }
+       }
+      ]
+     },
+     {
+      "id": "aim",
+      "zh": "瞄中敌人",
+      "en": "On target",
+      "step": 4,
+      "init": "off",
+      "options": [
+       {
+        "v": "off",
+        "zh": "不提示",
+        "en": "No cue",
+        "say": {
+         "zh": "打不打得中没把握时，宁可不提示。",
+         "en": "If a hit is not near certain, no cue is better."
+        },
+        "quote": {
+         "zh": "瞄中提示：不做",
+         "en": "On-target cue: none"
+        }
+       },
+       {
+        "v": "on",
+        "zh": "变红",
+        "en": "Turns red",
+        "say": {
+         "zh": "只有大概率打得中时才做，否则变红了又没中更恼火。",
+         "en": "Only if a hit is very likely; red followed by a miss annoys."
+        },
+        "quote": {
+         "zh": "瞄中提示：压在敌人身上时变红，仅在命中概率很高时启用",
+         "en": "On-target cue: turns red on an enemy, only when a hit is very likely"
+        }
+       }
+      ]
+     },
+     {
+      "id": "hit",
+      "zh": "命中反馈",
+      "en": "Hit feedback",
+      "step": 5,
+      "init": "on",
+      "options": [
+       {
+        "v": "off",
+        "zh": "没有",
+        "en": "None",
+        "say": {
+         "zh": "打没打中全靠猜。",
+         "en": "Players have to guess whether it landed."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "缺反馈",
+         "en": "No feedback"
+        },
+        "quote": {
+         "zh": "命中反馈：没有（建议补上）",
+         "en": "Hit feedback: none (should be added)"
+        }
+       },
+       {
+        "v": "on",
+        "zh": "闪一下叉",
+        "en": "Flash X",
+        "say": {
+         "zh": "打中时准星上闪一个叉，马上知道。",
+         "en": "A quick X on the crosshair confirms the hit."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "有反馈",
+         "en": "Confirmed"
+        },
+        "quote": {
+         "zh": "命中反馈：打中时准星上闪一个叉",
+         "en": "Hit feedback: an X flashes on the crosshair"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "hotbar": {
+   "styles": [
+    "hotbar-row",
+    "hotbar-rows",
+    "hotbar-wheel",
+    "hotbar-cross",
+    "hotbar-arc"
+   ],
+   "parts": [
+    "cooldown",
+    "cast-bar",
+    "hotbar-key",
+    "hotbar-charges",
+    "hotbar-disabled"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定排法，跟着操作方式走：键鼠横排对数字键，手柄分成左右两组，触屏绕着右拇指排。",
+     "en": "Layout follows the input: a row for number keys, two clusters for a gamepad, an arc around the right thumb for touch.",
+     "src": [
+      "《最终幻想 14》操作手册（手柄）；其余是常见排法",
+      "FFXIV manual (gamepad); the rest is common practice"
+     ],
+     "url": "https://na.finalfantasyxiv.com/game_manual/operation/"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "定格数：越少越好，让玩家看世界，不是盯着技能栏。",
+     "en": "Slot count: keep it low, so players look at the world, not at the hotbar.",
+     "src": [
+      "PC Gamer《上古卷轴 OL》采访",
+      "PC Gamer, Elder Scrolls Online interview"
+     ],
+     "url": "https://www.pcgamer.com/how-the-elder-scrolls-online-plans-to-improve-mmos-i-look-at-the-world-not-at-my-hotbar"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "分主次：常用的一组放大，辅助的一组放小，让玩家自己拖着换。",
+     "en": "Priority: a larger group for essentials, a smaller one for utility, and let players drag between them.",
+     "src": [
+      "《魔兽世界》冷却管理器",
+      "World of Warcraft Cooldown Manager"
+     ],
+     "url": "https://worldofwarcraft.blizzard.com/en-us/news/24226697"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "做冷却：深色扇形从正上方开始一圈圈退掉，中间写剩余秒数，向上取整。",
+     "en": "Cooldown: a dark wedge clears clockwise from the top, with seconds left in the middle, rounded up.",
+     "src": [
+      "UhiyamaLab Unity 教程",
+      "UhiyamaLab Unity tutorial"
+     ],
+     "url": "https://uhiyama-lab.com/en/notes/unity/unity-timer-cooldown-implementation/"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查字号：1080p 下，图标里的字主机至少 26 px，电脑至少 18 px，并能放大到 200%。",
+     "en": "Text size at 1080p: text in icons at least 26 px on console and 18 px on PC, scalable to 200%.",
+     "src": [
+      "Xbox 无障碍规范 101",
+      "Xbox Accessibility Guideline 101"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查不可用状态：不能只靠颜色，再加图标或文字说明原因。",
+     "en": "Unavailable state: never colour alone; add an icon or text for the reason.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "查改键和触屏：改键后所有提示一起变；手机按钮至少 59 × 59 px（100 DPI），大小和位置可调。",
+     "en": "Rebinding and touch: every hint follows the new key; phone buttons at least 59 × 59 px at 100 DPI, with adjustable size and position.",
+     "src": [
+      "Xbox 无障碍规范 107",
+      "Xbox Accessibility Guideline 107"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107"
+    }
+   ],
+   "lab": {
+    "controls": [
+     {
+      "id": "input",
+      "zh": "操作方式",
+      "en": "Input",
+      "step": 0,
+      "init": "keys",
+      "options": [
+       {
+        "v": "keys",
+        "zh": "键鼠",
+        "en": "Keyboard",
+        "say": {
+         "zh": "横着一排，从左到右对应数字键。",
+         "en": "One row, left to right on the number keys."
+        },
+        "quote": {
+         "zh": "操作方式：键鼠，底部居中横排，对应数字键",
+         "en": "Input: keyboard, one row at bottom centre on the number keys"
+        }
+       },
+       {
+        "v": "pad",
+        "zh": "手柄",
+        "en": "Gamepad",
+        "say": {
+         "zh": "左右两组十字，和手柄上的键位一样。",
+         "en": "Two crosses that mirror the buttons on the pad."
+        },
+        "quote": {
+         "zh": "操作方式：手柄，左右两组十字，对应方向键和右侧四键",
+         "en": "Input: gamepad, two crosses for the D-pad and face buttons"
+        }
+       },
+       {
+        "v": "touch",
+        "zh": "触屏",
+        "en": "Touch",
+        "say": {
+         "zh": "绕着右拇指排成弧，左边是摇杆，不用标按键。",
+         "en": "An arc around the right thumb, stick on the left, no key labels."
+        },
+        "quote": {
+         "zh": "操作方式：触屏，普攻在右下角，技能绕右拇指排成弧，左侧摇杆",
+         "en": "Input: touch, attack at bottom right, skills in an arc around the thumb, stick on the left"
+        }
+       }
+      ]
+     },
+     {
+      "id": "count",
+      "zh": "格数",
+      "en": "Slots",
+      "step": 1,
+      "init": "6",
+      "options": [
+       {
+        "v": "4",
+        "zh": "4",
+        "en": "4",
+        "say": {
+         "zh": "最省，眼睛留给画面。",
+         "en": "The leanest: eyes stay on the action."
+        },
+        "quote": {
+         "zh": "格数：4 格",
+         "en": "Slots: 4"
+        }
+       },
+       {
+        "v": "6",
+        "zh": "6",
+        "en": "6",
+        "say": {
+         "zh": "够用，也还看得过来。",
+         "en": "Enough, and still easy to scan."
+        },
+        "quote": {
+         "zh": "格数：6 格",
+         "en": "Slots: 6"
+        }
+       },
+       {
+        "v": "8",
+        "zh": "8",
+        "en": "8",
+        "say": {
+         "zh": "越来越像在看技能栏，记得分出主次。",
+         "en": "Eyes start to drift to the bar, so set a clear priority."
+        },
+        "quote": {
+         "zh": "格数：8 格",
+         "en": "Slots: 8"
+        }
+       }
+      ]
+     },
+     {
+      "id": "group",
+      "zh": "主次",
+      "en": "Priority",
+      "step": 2,
+      "init": "on",
+      "options": [
+       {
+        "v": "off",
+        "zh": "一样大",
+        "en": "Equal",
+        "say": {
+         "zh": "一样大就一样抢眼，找起来慢。",
+         "en": "Equal size means equal weight, so finding one is slower."
+        },
+        "quote": {
+         "zh": "主次：所有格子一样大",
+         "en": "Priority: all slots the same size"
+        }
+       },
+       {
+        "v": "on",
+        "zh": "分两组",
+        "en": "Two groups",
+        "say": {
+         "zh": "常用的放大，辅助的缩小，一眼找到。",
+         "en": "Essentials larger, utility smaller: found at a glance."
+        },
+        "quote": {
+         "zh": "主次：常用一组放大，辅助一组缩小，玩家可以拖着调换",
+         "en": "Priority: essentials larger, utility smaller, players can drag to rearrange"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cd",
+      "zh": "冷却",
+      "en": "Cooldown",
+      "step": 3,
+      "init": "number",
+      "options": [
+       {
+        "v": "dim",
+        "zh": "只变暗",
+        "en": "Dim",
+        "say": {
+         "zh": "知道不能用，不知道还要等多久。",
+         "en": "You know it is unusable, not for how long."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "看不出多久",
+         "en": "No timing"
+        },
+        "quote": {
+         "zh": "冷却：只变暗（看不出还要多久，建议加扇形或数字）",
+         "en": "Cooldown: dim only (no timing; add a sweep or number)"
+        }
+       },
+       {
+        "v": "sweep",
+        "zh": "扇形",
+        "en": "Sweep",
+        "say": {
+         "zh": "扇形从上方转着退掉，看得出还剩几成。",
+         "en": "A wedge clears from the top, showing the share left."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "看得出进度",
+         "en": "Shows progress"
+        },
+        "quote": {
+         "zh": "冷却：深色扇形从正上方顺时针退掉",
+         "en": "Cooldown: a dark wedge clears clockwise from the top"
+        }
+       },
+       {
+        "v": "number",
+        "zh": "加秒数",
+        "en": "+ Seconds",
+        "say": {
+         "zh": "扇形加秒数，最清楚。秒数向上取整。",
+         "en": "Sweep plus seconds, the clearest. Round up."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "看得出多久",
+         "en": "Exact timing"
+        },
+        "quote": {
+         "zh": "冷却：深色扇形顺时针退掉，中间写剩余秒数，向上取整",
+         "en": "Cooldown: a dark wedge clears clockwise with seconds left in the middle, rounded up"
+        }
+       }
+      ]
+     },
+     {
+      "id": "off",
+      "zh": "用不了时",
+      "en": "Unavailable",
+      "step": 5,
+      "init": "mark",
+      "options": [
+       {
+        "v": "tint",
+        "zh": "只变红",
+        "en": "Tint red",
+        "say": {
+         "zh": "分不清颜色的人看不出来，也不知道为什么。",
+         "en": "Colour-blind players miss it, and nobody learns why."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "只靠颜色",
+         "en": "Colour only"
+        },
+        "quote": {
+         "zh": "用不了时：只变红（不达标，需要加图标说明原因）",
+         "en": "Unavailable: red tint only (falls short; add an icon for the reason)"
+        }
+       },
+       {
+        "v": "mark",
+        "zh": "变灰加原因",
+        "en": "Grey + reason",
+        "say": {
+         "zh": "变灰，再用图标说明原因，这里是蓝不够。",
+         "en": "Greyed out with an icon for the reason, here no mana."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "达标",
+         "en": "Meets it"
+        },
+        "quote": {
+         "zh": "用不了时：变灰，并用图标说明原因（冷却、蓝不够、太远）",
+         "en": "Unavailable: greyed out with an icon for the reason (cooldown, mana, range)"
+        }
+       }
+      ]
+     },
+     {
+      "id": "font",
+      "zh": "字号",
+      "en": "Text size",
+      "step": 4,
+      "init": 26,
+      "range": {
+       "min": 10,
+       "max": 34,
+       "step": 1,
+       "unit": " px",
+       "good": [
+        26,
+        34
+       ],
+       "bands": [
+        {
+         "min": 26,
+         "say": {
+          "zh": "主机和电脑都够。主机至少 26 px，电脑至少 18 px。",
+          "en": "Enough for both. Console needs 26 px, PC needs 18 px."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "都达标",
+          "en": "Meets both"
+         }
+        },
+        {
+         "min": 18,
+         "say": {
+          "zh": "电脑够了，放到电视上不够，主机至少 26 px。",
+          "en": "Fine on PC, too small on a TV. Console needs 26 px."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "电脑够用",
+          "en": "PC only"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "太小了。电脑至少 18 px，主机至少 26 px。",
+          "en": "Too small. PC needs 18 px, console 26 px."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "不达标",
+          "en": "Falls short"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "字号：按键和秒数在 1080p 下约 {n} px（电脑至少 18，主机至少 26），可放大到 200%",
+        "en": "Text size: keys and seconds about {n} px at 1080p (PC at least 18, console 26), scalable to 200%"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "damage-numbers": {
+   "styles": [
+    "damage-float",
+    "damage-scatter",
+    "damage-total",
+    "damage-side"
+   ],
+   "parts": [
+    "damage-crit",
+    "damage-type",
+    "damage-miss",
+    "combo"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "暴击要更大、换颜色，别和普通伤害一个样。",
+     "en": "Make crits larger and a different colour, never the same as normal hits.",
+     "src": [
+      "Wayline 伤害数字教程",
+      "Wayline damage number tutorial"
+     ],
+     "url": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+     "name": {
+      "zh": "分出轻重",
+      "en": "Rank the hits"
+     },
+     "pair": "dmg-crit"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "每个数字换个角度弹出（教程用正负 45 度），别全叠在一处。",
+     "en": "Give each number its own angle (the tutorial uses ±45°) so they never stack.",
+     "src": [
+      "Wayline 伤害数字教程",
+      "Wayline damage number tutorial"
+     ],
+     "url": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+     "name": {
+      "zh": "互相错开",
+      "en": "Keep them apart"
+     },
+     "pair": "dmg-spread"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "同时出现的数字要有上限，太多会把画面盖住。",
+     "en": "Cap how many show at once; too many bury the screen.",
+     "src": [
+      "Wayline 伤害数字教程",
+      "Wayline damage number tutorial"
+     ],
+     "url": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+     "name": {
+      "zh": "限制数量",
+      "en": "Cap the count"
+     },
+     "pair": "dmg-limit"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "打得很快时，把多次命中合成一个往上涨的总数。",
+     "en": "When hits come fast, merge them into one climbing total.",
+     "src": [
+      "xCT+ 战斗文字插件",
+      "xCT+ combat text addon"
+     ],
+     "url": "https://www.curseforge.com/wow/addons/xct-plus",
+     "name": {
+      "zh": "连击合并",
+      "en": "Merge rapid hits"
+     },
+     "pair": "dmg-merge"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "边上飘边淡出，给下一个数字让位置，别一直堆着。",
+     "en": "Fade while rising to make room for the next one; never let them pile up.",
+     "src": [
+      "Wayline 伤害数字教程",
+      "Wayline damage number tutorial"
+     ],
+     "url": "https://www.wayline.io/blog/godot-dynamic-damage-numbers",
+     "name": {
+      "zh": "飘完就走",
+      "en": "Fade and go"
+     },
+     "pair": "dmg-fade"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "和背景至少 4.5:1。背景一直在变，加一圈深色描边最稳。",
+     "en": "At least 4.5:1 against the background. It keeps changing, so a dark outline is the safe way.",
+     "src": [
+      "Xbox 无障碍规范 102；描边是达标的办法之一",
+      "Xbox Accessibility Guideline 102; the outline is one way to meet it"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102",
+     "name": {
+      "zh": "亮处也看清",
+      "en": "Readable on bright"
+     },
+     "pair": "dmg-edge"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "掉血和回血不能只分红绿，再加上加减号或图标。",
+     "en": "Never tell damage from healing by red and green alone; add a sign or icon.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103",
+     "name": {
+      "zh": "不只靠颜色",
+      "en": "More than colour"
+     },
+     "pair": "dmg-type"
+    }
+   ]
+  },
+  "quest-tracker": {
+   "styles": [
+    "quest-list",
+    "quest-single",
+    "quest-fade",
+    "waypoint"
+   ],
+   "parts": [
+    "quest-progress",
+    "quest-done",
+    "quest-optional"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "spec",
+     "zh": "目标要写得清楚直白：去哪、做什么，别打哑谜。",
+     "en": "Write goals plainly: where to go and what to do, no riddles.",
+     "src": [
+      "Xbox 无障碍规范 109",
+      "Xbox Accessibility Guideline 109"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+     "name": {
+      "zh": "写清做什么",
+      "en": "Say what to do"
+     },
+     "pair": "quest-clear"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "屏幕上只放玩家钉住的，其余收进任务日志，按键打开。",
+     "en": "Show only what the player pinned; keep the rest in a quest log one key away.",
+     "src": [
+      "InkQuest 界面文档",
+      "InkQuest interface docs"
+     ],
+     "url": "https://k4k-is-me.github.io/ink-quest-docs/player-view/player-interface/",
+     "name": {
+      "zh": "只钉几条",
+      "en": "Pin only a few"
+     },
+     "pair": "quest-pin"
+    },
+    {
+     "phase": "build",
+     "kind": "spec",
+     "zh": "能数的目标都带上进度，比如「1/3」。",
+     "en": "Give every countable goal its progress, such as 1/3.",
+     "src": [
+      "Xbox 无障碍规范 109",
+      "Xbox Accessibility Guideline 109"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+     "name": {
+      "zh": "写明进度",
+      "en": "Show progress"
+     },
+     "pair": "quest-count"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "进度变化时亮一下，几秒就停，别悄悄改数字。",
+     "en": "Highlight a change for a moment, then stop. Never change the number silently.",
+     "src": [
+      "Game Developer 任务体验文章",
+      "Game Developer, quest UX"
+     ],
+     "url": "https://www.gamedeveloper.com/design/clearly-and-considerately-ux-designing-of-quest",
+     "name": {
+      "zh": "变了提醒一下",
+      "en": "Flag the change"
+     },
+     "pair": "quest-flash"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "完成时先放一小段动画，再滑出去换上下一条。",
+     "en": "Play a short animation on completion, then slide it out and bring in the next.",
+     "src": [
+      "InkQuest 界面文档",
+      "InkQuest interface docs"
+     ],
+     "url": "https://k4k-is-me.github.io/ink-quest-docs/player-view/player-interface/",
+     "name": {
+      "zh": "打完勾再收走",
+      "en": "Tick, then clear"
+     },
+     "pair": "quest-finish"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "可以常驻，也可以隐藏，但玩家一按键就要能看到当前目标。",
+     "en": "Pinned or hidden, the current goal must be one key press away.",
+     "src": [
+      "游戏无障碍指南（中级）",
+      "Game Accessibility Guidelines (intermediate)"
+     ],
+     "url": "https://gameaccessibilityguidelines.com/indicate-allow-reminder-of-current-objectives-during-gameplay/",
+     "name": {
+      "zh": "随时叫得回来",
+      "en": "Always within reach"
+     },
+     "pair": "quest-recall"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "文字和背景至少 4.5:1。画面会动，垫一块深色底最稳。",
+     "en": "Text needs at least 4.5:1. The view keeps moving, so a dark panel is the safe way.",
+     "src": [
+      "Xbox 无障碍规范 102；垫底是达标的办法之一",
+      "Xbox Accessibility Guideline 102; the panel is one way to meet it"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102",
+     "name": {
+      "zh": "垫一层底",
+      "en": "Back the text"
+     },
+     "pair": "quest-back"
+    }
+   ]
+  },
+  "status-icons": {
+   "styles": [
+    "status-row",
+    "status-ring",
+    "status-bars",
+    "status-body"
+   ],
+   "parts": [
+    "status-stack",
+    "status-expire",
+    "status-group",
+    "status-more"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "增益用圆、减益用六边形，形状和颜色一起分。",
+     "en": "Circles for buffs, hexagons for debuffs: split by shape as well as colour.",
+     "src": [
+      "《最后纪元》开发者帖",
+      "Last Epoch developer post"
+     ],
+     "url": "https://forum.lastepoch.com/t/15301",
+     "name": {
+      "zh": "好坏分得开",
+      "en": "Tell good from bad"
+     },
+     "pair": "st-shape"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "不重要的允许藏起来，别把所有效果都摆出来。",
+     "en": "Let minor effects be hidden instead of showing every one.",
+     "src": [
+      "PhanxBuffs 插件",
+      "PhanxBuffs addon"
+     ],
+     "url": "https://www.curseforge.com/wow/addons/phanxbuffs",
+     "name": {
+      "zh": "只留要紧的",
+      "en": "Keep what matters"
+     },
+     "pair": "st-few"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "按剩余时间排，最快结束的放最前。",
+     "en": "Sort by time left, with the first to end in front.",
+     "src": [
+      "PhanxBuffs 插件",
+      "PhanxBuffs addon"
+     ],
+     "url": "https://www.curseforge.com/wow/addons/phanxbuffs",
+     "name": {
+      "zh": "快没的排前面",
+      "en": "Ending soon first"
+     },
+     "pair": "st-sort"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "外圈随时间缩短，需要准确时再加秒数。",
+     "en": "Shrink the outline over time; add seconds where precision matters.",
+     "src": [
+      "《最后纪元》开发者帖",
+      "Last Epoch developer post"
+     ],
+     "url": "https://forum.lastepoch.com/t/15301",
+     "name": {
+      "zh": "看得出还剩多久",
+      "en": "Show time left"
+     },
+     "pair": "st-time"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "同一种效果只放一个图标，两层起在角上写层数。",
+     "en": "Use one icon per effect and write the count from two stacks up.",
+     "src": [
+      "nivBuffs 插件",
+      "nivBuffs addon"
+     ],
+     "url": "https://cdn.wowinterface.com/downloads/info18440-nivBuffs.html",
+     "name": {
+      "zh": "同一种叠成一个",
+      "en": "Stack into one"
+     },
+     "pair": "st-stack"
+    },
+    {
+     "phase": "check",
+     "kind": "common",
+     "zh": "快结束时图标闪动，别到点直接消失。",
+     "en": "Blink the icon as it is about to end; never let it just vanish.",
+     "src": [
+      "nivBuffs 插件",
+      "nivBuffs addon"
+     ],
+     "url": "https://cdn.wowinterface.com/downloads/info18440-nivBuffs.html",
+     "name": {
+      "zh": "快没了提醒一下",
+      "en": "Warn before it ends"
+     },
+     "pair": "st-blink"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "图标里的字也算字：主机 1080p 至少 26 px，电脑至少 18 px。",
+     "en": "Text in icons counts too: at least 26 px on console and 18 px on PC at 1080p.",
+     "src": [
+      "Xbox 无障碍规范 101",
+      "Xbox Accessibility Guideline 101"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101",
+     "name": {
+      "zh": "秒数看得清",
+      "en": "Readable seconds"
+     },
+     "pair": "st-read"
+    }
+   ]
+  },
+  "damage-direction": {
+   "styles": [
+    "dir-arc",
+    "dir-edge",
+    "dir-arrow"
+   ],
+   "parts": [
+    "dir-multi",
+    "dir-heavy",
+    "dir-unknown",
+    "vignette"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "只亮挨打的那一边，别整屏一起红。",
+     "en": "Light only the side that was hit, not the whole screen.",
+     "src": [
+      "Autodesk Scaleform 文档",
+      "Autodesk Scaleform docs"
+     ],
+     "url": "https://help.autodesk.com/cloudhelp/ENU/Scaleform-Help/scaleform_help/hud_kit/hud_view/directional_hit.html",
+     "name": {
+      "zh": "指出是哪边",
+      "en": "Point to the side"
+     },
+     "pair": "dir-where"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "显示期间一直重算方向，转过去就指向正前方。",
+     "en": "Keep updating the direction while it shows, so turning to face it moves the mark ahead.",
+     "src": [
+      "虚幻引擎论坛",
+      "Unreal Engine forum"
+     ],
+     "url": "https://forums.unrealengine.com/t/directional-damage-indicator/97285",
+     "name": {
+      "zh": "跟着视角转",
+      "en": "Turn with the view"
+     },
+     "pair": "dir-follow"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "标记的大小和粗细跟着伤害走。",
+     "en": "Let size and thickness follow the damage.",
+     "src": [
+      "Damage Sense 插件说明",
+      "Damage Sense plugin notes"
+     ],
+     "url": "https://forums.unrealengine.com/t/padawan-gamedev-damage-sense-complete-hit-feedback/2876811.md",
+     "name": {
+      "zh": "越疼越显眼",
+      "en": "Heavier hits stand out"
+     },
+     "pair": "dir-weight"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "设个上限，先留最重的，太轻的不显示。",
+     "en": "Set a limit, keep the heaviest and skip the lightest.",
+     "src": [
+      "Damage Sense 插件说明",
+      "Damage Sense plugin notes"
+     ],
+     "url": "https://forums.unrealengine.com/t/padawan-gamedev-damage-sense-complete-hit-feedback/2876811.md",
+     "name": {
+      "zh": "人多时有上限",
+      "en": "Cap it in a crowd"
+     },
+     "pair": "dir-few"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "亮完约 1 秒淡出，别让旧的一直留着。",
+     "en": "Fade out after about a second so old marks do not linger.",
+     "src": [
+      "Autodesk Scaleform 文档",
+      "Autodesk Scaleform docs"
+     ],
+     "url": "https://help.autodesk.com/cloudhelp/ENU/Scaleform-Help/scaleform_help/hud_kit/hud_view/directional_hit.html",
+     "name": {
+      "zh": "一秒左右就淡掉",
+      "en": "Fade in about a second"
+     },
+     "pair": "dir-fade"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "每秒闪动别超过 3 次，闪的面积别到屏幕的两成。",
+     "en": "No more than 3 flashes a second, and keep them under 20% of the screen.",
+     "src": [
+      "Xbox 无障碍规范 118",
+      "Xbox Accessibility Guideline 118"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118",
+     "name": {
+      "zh": "别连着狂闪",
+      "en": "No rapid flashing"
+     },
+     "pair": "dir-calm"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "配上分左右的声音或手柄震动，看漏了也知道。",
+     "en": "Add spatial audio or haptics so a missed mark still gets through.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103",
+     "name": {
+      "zh": "声音也报方向",
+      "en": "Let sound point too"
+     },
+     "pair": "dir-sound"
+    }
+   ]
+  },
+  "nameplate": {
+   "styles": [
+    "foe-overhead",
+    "foe-target",
+    "foe-hurt",
+    "boss-bar"
+   ],
+   "parts": [
+    "foe-elite",
+    "foe-cast",
+    "foe-phase",
+    "foe-poise"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "满血的敌人先不放血条，受伤了再出现。",
+     "en": "Leave full-health enemies bare; show the bar once they are hurt.",
+     "src": [
+      "GameDev.tv 社区",
+      "GameDev.tv community"
+     ],
+     "url": "https://community.gamedev.tv/t/health-bars-that-appear-when-damage-is-taken/27828",
+     "name": {
+      "zh": "打中了再显示",
+      "en": "Show it once hurt"
+     },
+     "pair": "foe-when"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "首领的血条固定在屏幕底部，别挤在头顶。",
+     "en": "Fix the boss bar at the bottom of the screen, not above its head.",
+     "src": [
+      "泰拉瑞亚首领血条词条",
+      "Terraria Wiki: Boss health bar"
+     ],
+     "url": "https://terraria.wiki.gg/wiki/Boss_health_bar",
+     "name": {
+      "zh": "首领单独放",
+      "en": "Give bosses their own bar"
+     },
+     "pair": "foe-lone"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "墙不会自动挡住血条，要自己判断看不看得见。",
+     "en": "Walls do not hide the bar by themselves; check visibility yourself.",
+     "src": [
+      "UE5 头顶血条教程",
+      "UE5 overhead bar tutorial"
+     ],
+     "url": "https://uhiyama-lab.com/en/notes/ue/widget-component-damage-numbers/",
+     "name": {
+      "zh": "隔着墙要藏起来",
+      "en": "Hide behind walls"
+     },
+     "pair": "foe-wall"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "画在屏幕上，别跟着距离越缩越小。",
+     "en": "Draw it in screen space so it does not shrink with distance.",
+     "src": [
+      "UE5 头顶血条教程",
+      "UE5 overhead bar tutorial"
+     ],
+     "url": "https://uhiyama-lab.com/en/notes/ue/widget-component-damage-numbers/",
+     "name": {
+      "zh": "远处也读得出",
+      "en": "Readable from afar"
+     },
+     "pair": "foe-far"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "几个敌人站在一起时，把牌子上下错开。",
+     "en": "When enemies bunch up, stack their plates instead of overlapping.",
+     "src": [
+      "魔兽世界姓名板词条",
+      "Warcraft Wiki: Nameplates"
+     ],
+     "url": "https://warcraft.wiki.gg/wiki/Nameplates",
+     "name": {
+      "zh": "挤一起就错开",
+      "en": "Stack when crowded"
+     },
+     "pair": "foe-crowd"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "敌人读条时，能打断和打不断要长得不一样。",
+     "en": "Make casts you can interrupt look different from those you cannot.",
+     "src": [
+      "魔兽世界姓名板词条",
+      "Warcraft Wiki: Nameplates"
+     ],
+     "url": "https://warcraft.wiki.gg/wiki/Nameplates",
+     "name": {
+      "zh": "标明能不能打断",
+      "en": "Mark what can be stopped"
+     },
+     "pair": "foe-break"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "除了红绿，再加图标或形状分敌我。",
+     "en": "Add an icon or shape besides red and green to tell sides apart.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103",
+     "name": {
+      "zh": "敌我不只靠颜色",
+      "en": "More than colour for sides"
+     },
+     "pair": "foe-side"
+    }
+   ]
+  },
+  "waypoint": {
+   "styles": [
+    "way-icon",
+    "compass",
+    "way-beam",
+    "way-trail",
+    "way-world"
+   ],
+   "parts": [
+    "offscreen-indicator",
+    "way-distance",
+    "way-height",
+    "way-near",
+    "ping"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "spec",
+     "zh": "路线、标记、提示都给开关，别一股脑全摆上。",
+     "en": "Give trails, markers and hints their own switches instead of showing everything.",
+     "src": [
+      "Xbox 无障碍规范 109",
+      "Xbox Accessibility Guideline 109"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+     "name": {
+      "zh": "指引能开能关",
+      "en": "Let players choose"
+     },
+     "pair": "nav-ask"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "正在追的目标最显眼，其余按重要程度和远近收起来。",
+     "en": "Make the tracked goal stand out; trim the rest by priority and distance.",
+     "src": [
+      "虚幻引擎罗盘与目标标记插件",
+      "Unreal compass and marker plugin"
+     ],
+     "url": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+     "name": {
+      "zh": "突出正在做的",
+      "en": "Lead with the current one"
+     },
+     "pair": "nav-first"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "目标不在画面里时，在屏幕边上放箭头指过去。",
+     "en": "When the target leaves the view, put an arrow at the screen edge.",
+     "src": [
+      "Tuts+ 屏外指示教程",
+      "Tuts+ off-screen indicator tutorial"
+     ],
+     "url": "https://code.tutsplus.com/positioning-on-screen-indicators-to-point-to-off-screen-targets--gamedev-6644t",
+     "name": {
+      "zh": "出了画面就贴边",
+      "en": "Stick to the edge"
+     },
+     "pair": "nav-edge"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "目标在镜头背后时方向容易算反，要单独处理。",
+     "en": "Directions easily flip when the target is behind the camera; handle that case.",
+     "src": [
+      "虚幻引擎罗盘与目标标记插件",
+      "Unreal compass and marker plugin"
+     ],
+     "url": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+     "name": {
+      "zh": "在身后也要指对",
+      "en": "Right even behind you"
+     },
+     "pair": "nav-behind"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "不在同一层时加上下箭头，光写距离会找错楼层。",
+     "en": "Add an up or down arrow on other floors; distance alone sends players to the wrong one.",
+     "src": [
+      "虚幻引擎罗盘与目标标记插件",
+      "Unreal compass and marker plugin"
+     ],
+     "url": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+     "name": {
+      "zh": "标出楼上楼下",
+      "en": "Show up or down"
+     },
+     "pair": "nav-height"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "标记随距离淡出，别挡住目标。",
+     "en": "Fade the marker with distance so it never covers the target.",
+     "src": [
+      "虚幻引擎罗盘与目标标记插件",
+      "Unreal compass and marker plugin"
+     ],
+     "url": "https://forums.unrealengine.com/t/released-compass-objective-marker-system-c-runtime-waypoints-off-screen-arrows/2875373.md",
+     "name": {
+      "zh": "走近了就让开",
+      "en": "Step aside up close"
+     },
+     "pair": "nav-near"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "标记和背景至少 4.5:1。背景一直在变，加深色描边最稳。",
+     "en": "At least 4.5:1 against the background. It keeps changing, so a dark outline is the safe way.",
+     "src": [
+      "Xbox 无障碍规范 102；描边是达标的办法之一",
+      "Xbox Accessibility Guideline 102; the outline is one way to meet it"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102",
+     "name": {
+      "zh": "亮处也看得见",
+      "en": "Visible on bright"
+     },
+     "pair": "nav-see"
+    }
+   ]
+  },
+  "kill-feed": {
+   "styles": [
+    "feed-corner",
+    "feed-center",
+    "feed-medal",
+    "feed-banner"
+   ],
+   "parts": [
+    "feed-self",
+    "feed-weapon",
+    "feed-head",
+    "feed-assist"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "连杀也各占一行，合成一条很容易看漏。",
+     "en": "Give each kill its own row, even in a multi-kill; a merged one is easy to miss.",
+     "src": [
+      "Dot Esports 报道《守望先锋》的设计说明",
+      "Dot Esports on Overwatch's design notes"
+     ],
+     "url": "https://dotesports.com/overwatch/news/overwatch-kill-feed-14576",
+     "name": {
+      "zh": "一次击杀一行",
+      "en": "One row per kill"
+     },
+     "pair": "feed-each"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "放在屏幕边上，中间留给战斗。",
+     "en": "Put it near the edge and leave the centre for the fight.",
+     "src": [
+      "Unity 游戏界面基础",
+      "Unity game UI basics"
+     ],
+     "url": "https://unity.com/blog/video-game-ui-ux-basics",
+     "name": {
+      "zh": "别挡住中间",
+      "en": "Keep off the centre"
+     },
+     "pair": "feed-clear"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "定一个行数上限，满了就把最旧的挤掉。",
+     "en": "Cap the number of rows and drop the oldest when it is full.",
+     "src": [
+      "StudyRaid 击杀播报教程",
+      "StudyRaid kill feed guide"
+     ],
+     "url": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+     "name": {
+      "zh": "只留最近几行",
+      "en": "Keep only the latest"
+     },
+     "pair": "feed-few"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "新的从最上面进，旧的往下让，眼睛只看一个地方。",
+     "en": "New rows enter at the top and push old ones down, so the eye has one place to look.",
+     "src": [
+      "StudyRaid 击杀播报教程",
+      "StudyRaid kill feed guide"
+     ],
+     "url": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+     "name": {
+      "zh": "新的放最上面",
+      "en": "Newest on top"
+     },
+     "pair": "feed-order"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "每行停几秒就淡出，打完了角落是干净的。",
+     "en": "Each row stays a few seconds and fades, leaving the corner clean after a fight.",
+     "src": [
+      "StudyRaid 击杀播报教程",
+      "StudyRaid kill feed guide"
+     ],
+     "url": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+     "name": {
+      "zh": "看过就退场",
+      "en": "Then let it go"
+     },
+     "pair": "feed-fade"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "名字、小图标、名字，扫一眼就懂，别写成句子。",
+     "en": "Name, small icon, name: readable at a glance. Do not write sentences.",
+     "src": [
+      "StudyRaid 击杀播报教程",
+      "StudyRaid kill feed guide"
+     ],
+     "url": "https://app.studyraid.com/en/read/99448/4464005/implementing-kill-feed-and-combat-reports",
+     "name": {
+      "zh": "武器用小图标",
+      "en": "Icons for weapons"
+     },
+     "pair": "feed-icon"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "除了红绿，再加形状、图标或文字中的一种。",
+     "en": "Besides red and green, add a shape, icon or text label.",
+     "src": [
+      "Xbox 无障碍规范 103",
+      "Xbox Accessibility Guideline 103"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103",
+     "name": {
+      "zh": "敌我不只靠颜色",
+      "en": "Not colour alone"
+     },
+     "pair": "feed-team"
+    }
+   ]
+  },
+  "hud": {
+   "styles": [
+    "non-diegetic",
+    "diegetic",
+    "spatial",
+    "meta",
+    "contextual-hud"
+   ],
+   "parts": [
+    "hud-corners",
+    "hud-safe",
+    "hud-scale",
+    "hud-move"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "一项一项问：现在不看它行不行？行就拿掉，或者用到再出来。",
+     "en": "Ask of each item: is it needed right now? If not, remove it or show it only when it matters.",
+     "src": [
+      "Unity 游戏界面基础",
+      "Unity game UI basics"
+     ],
+     "url": "https://unity.com/blog/video-game-ui-ux-basics",
+     "name": {
+      "zh": "只放眼下要用的",
+      "en": "Only what is needed"
+     },
+     "pair": "lay-now"
+    },
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "信息靠边放，中间留给战斗。",
+     "en": "Keep information near the edges and the middle free for the action.",
+     "src": [
+      "Unity 游戏界面基础",
+      "Unity game UI basics"
+     ],
+     "url": "https://unity.com/blog/video-game-ui-ux-basics",
+     "name": {
+      "zh": "中间留空",
+      "en": "Clear the centre"
+     },
+     "pair": "lay-center"
+    },
+    {
+     "phase": "build",
+     "kind": "spec",
+     "zh": "马上要处理的临时提示放在视线附近，别藏在角落。",
+     "en": "Put short-lived, essential warnings near where players look, not in a corner.",
+     "src": [
+      "游戏无障碍指南",
+      "Game Accessibility Guidelines"
+     ],
+     "url": "https://gameaccessibilityguidelines.com/avoid-placing-essential-temporary-information-outside-the-players-eye-line/",
+     "name": {
+      "zh": "急事放眼前",
+      "en": "Urgent things in view"
+     },
+     "pair": "lay-near"
+    },
+    {
+     "phase": "build",
+     "kind": "spec",
+     "zh": "重要信息放在画面中间 90% 里，有些电视会切掉边缘。",
+     "en": "Keep key information within the inner 90%; some TVs crop the edges.",
+     "src": [
+      "微软「十英尺体验」指南",
+      "Microsoft 10-foot experience guide"
+     ],
+     "url": "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/introduction-to-the-10-foot-experience-for-windows-game-developers",
+     "name": {
+      "zh": "离边留一圈",
+      "en": "Leave a margin"
+     },
+     "pair": "lay-safe"
+    },
+    {
+     "phase": "build",
+     "kind": "spec",
+     "zh": "给一根缩放滑杆，看不清小字的人能放大。",
+     "en": "Offer a scale slider so people who struggle with small elements can enlarge them.",
+     "src": [
+      "游戏无障碍指南",
+      "Game Accessibility Guidelines"
+     ],
+     "url": "https://gameaccessibilityguidelines.com/allow-interfaces-to-be-resized/",
+     "name": {
+      "zh": "大小能调",
+      "en": "Let it scale"
+     },
+     "pair": "lay-size"
+    },
+    {
+     "phase": "build",
+     "kind": "spec",
+     "zh": "常用的按钮能拖到顺手的地方，手指才不会挡住。",
+     "en": "Let players move common controls to where they suit, out from under the thumb.",
+     "src": [
+      "游戏无障碍指南",
+      "Game Accessibility Guidelines"
+     ],
+     "url": "https://gameaccessibilityguidelines.com/allow-interfaces-to-be-rearranged/",
+     "name": {
+      "zh": "位置能换",
+      "en": "Let it move"
+     },
+     "pair": "lay-move"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "拿画面最亮的地方量，字和背景至少 4.5:1，不够就垫深色底。",
+     "en": "Measure over the worst spot: text needs at least 4.5:1. If it falls short, add a dark panel.",
+     "src": [
+      "Xbox 无障碍规范 102",
+      "Xbox Accessibility Guideline 102"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102",
+     "name": {
+      "zh": "最亮处也看得清",
+      "en": "Readable at its worst"
+     },
+     "pair": "lay-see"
+    }
+   ]
+  },
+  "impact-feel": {
+   "styles": [
+    "feel-light",
+    "feel-medium",
+    "feel-heavy"
+   ],
+   "parts": [
+    "hitstop",
+    "screen-shake",
+    "knockback",
+    "hit-flash",
+    "hit-vfx",
+    "impact-layers"
+   ],
+   "steps": [
+    {
+     "phase": "decide",
+     "kind": "common",
+     "zh": "先定分量。60 帧下，轻武器停 2–3 帧，中等 4–6 帧，重武器 6–10 帧。",
+     "en": "Set the weight first. At 60 fps, freeze 2-3 frames for light weapons, 4-6 for medium, 6-10 for heavy.",
+     "src": [
+      "FreeGameSprites 打击感文章",
+      "FreeGameSprites on hit feel"
+     ],
+     "url": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "停顿要两边一起停，只停一边会像刀穿过去。",
+     "en": "Freeze both sides. If only one stops, the blade seems to pass through.",
+     "src": [
+      "FreeGameSprites 打击感文章",
+      "FreeGameSprites on hit feel"
+     ],
+     "url": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "震屏：轻击 1–2 像素、0.1 秒收住；重击 4–8 像素、0.25 秒收住。留给重要的那几下。",
+     "en": "Shake: 1-2 px over 0.1 s for light hits, 4-8 px over 0.25 s for heavy. Save it for the big moments.",
+     "src": [
+      "FreeGameSprites 打击感文章",
+      "FreeGameSprites on hit feel"
+     ],
+     "url": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "击退：初速每秒 200–500 像素，0.2–0.4 秒内停下，先快后慢。",
+     "en": "Knockback: start at 200-500 px/s and settle within 0.2-0.4 s, fast then slow.",
+     "src": [
+      "FreeGameSprites 打击感文章",
+      "FreeGameSprites on hit feel"
+     ],
+     "url": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "命中那一刻全身变白 2 帧，再从接触点往外喷 6–12 个火花。",
+     "en": "Flash the target white for 2 frames, then throw 6-12 sparks away from the contact point.",
+     "src": [
+      "FreeGameSprites 打击感文章",
+      "FreeGameSprites on hit feel"
+     ],
+     "url": "https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks"
+    },
+    {
+     "phase": "build",
+     "kind": "common",
+     "zh": "声音和命中同一刻响，晚一点点就会觉得没打上。",
+     "en": "Play the sound at the moment of contact; even slightly late and the hit feels disconnected.",
+     "src": [
+      "eXputer 打击感分析",
+      "eXputer on heavy hits"
+     ],
+     "url": "https://exputer.com/features/what-makes-combat-hits-feel-heavy-action-games/"
+    },
+    {
+     "phase": "check",
+     "kind": "spec",
+     "zh": "震屏要能关掉，最好能从 0 调到 100%。",
+     "en": "Let players turn shake off, ideally on a 0-100% slider.",
+     "src": [
+      "Xbox 无障碍规范 117",
+      "Xbox Accessibility Guideline 117"
+     ],
+     "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117"
+    }
+   ],
+   "lab": {
+    "controls": [
+     {
+      "id": "type",
+      "zh": "分量",
+      "en": "Weight",
+      "step": 0,
+      "init": "medium",
+      "options": [
+       {
+        "v": "light",
+        "zh": "轻",
+        "en": "Light",
+        "say": {
+         "zh": "匕首、爪子：出手快，停得短。",
+         "en": "Daggers and claws: quick swing, short freeze."
+        },
+        "quote": {
+         "zh": "分量：轻武器，出手快",
+         "en": "Weight: light weapon, quick swing"
+        },
+        "set": {
+         "stop": 3,
+         "shake": 1,
+         "knock": 100
+        }
+       },
+       {
+        "v": "medium",
+        "zh": "中",
+        "en": "Medium",
+        "say": {
+         "zh": "长剑、弓：拿它当基准，再往两头调。",
+         "en": "Swords and bows: the baseline to tune from."
+        },
+        "quote": {
+         "zh": "分量：中等武器",
+         "en": "Weight: medium weapon"
+        },
+        "set": {
+         "stop": 5,
+         "shake": 3,
+         "knock": 300
+        }
+       },
+       {
+        "v": "heavy",
+        "zh": "重",
+        "en": "Heavy",
+        "say": {
+         "zh": "大锤、巨剑：蓄力长，停得久，震得猛。",
+         "en": "Hammers and greatswords: long windup, long freeze, hard shake."
+        },
+        "quote": {
+         "zh": "分量：重武器，蓄力更长",
+         "en": "Weight: heavy weapon with a longer windup"
+        },
+        "set": {
+         "stop": 9,
+         "shake": 7,
+         "knock": 500
+        }
+       }
+      ]
+     },
+     {
+      "id": "stop",
+      "zh": "停顿帧数",
+      "en": "Freeze frames",
+      "step": 0,
+      "init": 5,
+      "range": {
+       "min": 0,
+       "max": 20,
+       "step": 1,
+       "unit": "",
+       "good": [
+        2,
+        10
+       ],
+       "bands": [
+        {
+         "min": 11,
+         "say": {
+          "zh": "超过常见的 6–10 帧，像画面卡住了。",
+          "en": "Past the usual 6-10 frames it looks like a stutter."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏长",
+          "en": "Long"
+         }
+        },
+        {
+         "min": 7,
+         "say": {
+          "zh": "重武器的停法，够沉。",
+          "en": "Heavy-weapon territory: real weight."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 4,
+         "say": {
+          "zh": "中等武器的停法，扎实又不拖。",
+          "en": "Right for medium weapons: solid, not sluggish."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 2,
+         "say": {
+          "zh": "轻武器的停法，干脆。",
+          "en": "Right for light weapons: crisp."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "几乎没停，刀像从空气里划过。",
+          "en": "Barely a freeze: the blade seems to cut air."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏短",
+          "en": "Short"
+         }
+        }
+       ],
+       "quote": {
+        "zh": "命中停顿：{n} 帧（按 60 帧每秒算）",
+        "en": "Hitstop: {n} frames at 60 fps"
+       }
+      }
+     },
+     {
+      "id": "who",
+      "zh": "停谁",
+      "en": "Who freezes",
+      "step": 1,
+      "init": "both",
+      "options": [
+       {
+        "v": "both",
+        "zh": "两边都停",
+        "en": "Both sides",
+        "say": {
+         "zh": "刀卡在身上那一瞬，力气才传得过去。",
+         "en": "The blade bites for an instant and the force carries over."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "常见做法",
+         "en": "Common"
+        },
+        "quote": {
+         "zh": "停顿范围：攻击方和受击方一起停",
+         "en": "Freeze: attacker and target together"
+        }
+       },
+       {
+        "v": "foe",
+        "zh": "只停对方",
+        "en": "Target only",
+        "say": {
+         "zh": "刀直接划过去了，对方才动，像没砍实。",
+         "en": "The blade sweeps through before the target moves, so it feels hollow."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "不够实",
+         "en": "Hollow"
+        },
+        "quote": {
+         "zh": "停顿范围：只停受击方（容易显得没砍实）",
+         "en": "Freeze: target only (can feel hollow)"
+        }
+       }
+      ]
+     },
+     {
+      "id": "shake",
+      "zh": "震屏",
+      "en": "Screen shake",
+      "step": 2,
+      "init": 3,
+      "range": {
+       "min": 0,
+       "max": 14,
+       "step": 1,
+       "unit": " px",
+       "good": [
+        1,
+        8
+       ],
+       "bands": [
+        {
+         "min": 9,
+         "say": {
+          "zh": "比重击常见的 4–8 像素还大，会晃得看不清。",
+          "en": "Beyond the usual 4-8 px for heavy hits, it blurs the action."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏大",
+          "en": "Strong"
+         }
+        },
+        {
+         "min": 4,
+         "say": {
+          "zh": "重击的震法，留给重要的那几下。",
+          "en": "Heavy-hit shake. Save it for the big moments."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 1,
+         "say": {
+          "zh": "轻轻一抖，天天打也不累。",
+          "en": "A light nudge that stays comfortable."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "不震。玩家关掉震屏时就是这样，也要打得爽。",
+          "en": "No shake. This is what players see with shake off; it should still feel good."
+         }
+        }
+       ],
+       "quote": {
+        "zh": "震屏：{n} 像素，很快衰减，设置里能关",
+        "en": "Shake: {n} px, settling fast, with an off switch in settings"
+       }
+      }
+     },
+     {
+      "id": "knock",
+      "zh": "击退初速",
+      "en": "Knockback speed",
+      "step": 3,
+      "init": 300,
+      "range": {
+       "min": 0,
+       "max": 900,
+       "step": 50,
+       "unit": " px/s",
+       "good": [
+        200,
+        500
+       ],
+       "bands": [
+        {
+         "min": 550,
+         "say": {
+          "zh": "退得太远，下一刀够不着。",
+          "en": "Pushed too far: the next swing will not reach."
+         },
+         "ok": false,
+         "tag": {
+          "zh": "偏远",
+          "en": "Far"
+         }
+        },
+        {
+         "min": 200,
+         "say": {
+          "zh": "先快后慢，退一小步就站住。",
+          "en": "Fast then slow: one step back and settled."
+         },
+         "ok": true,
+         "tag": {
+          "zh": "常见范围",
+          "en": "Common range"
+         }
+        },
+        {
+         "min": 0,
+         "say": {
+          "zh": "只挪一点点，适合要连着打的轻击。",
+          "en": "Barely moves. Suits light hits you want to chain."
+         }
+        }
+       ],
+       "quote": {
+        "zh": "击退：初速每秒 {n} 像素，0.2–0.4 秒内停下",
+        "en": "Knockback: starts at {n} px/s and settles within 0.2-0.4 s"
+       }
+      }
+     },
+     {
+      "id": "mark",
+      "zh": "命中提示",
+      "en": "Hit cue",
+      "step": 4,
+      "init": "spark",
+      "options": [
+       {
+        "v": "none",
+        "zh": "没有",
+        "en": "None",
+        "say": {
+         "zh": "光靠动作，混战里看不出打没打中。",
+         "en": "Motion alone: in a brawl you cannot tell if it landed."
+        },
+        "ok": false,
+        "tag": {
+         "zh": "看不出",
+         "en": "Unclear"
+        },
+        "quote": {
+         "zh": "命中提示：没有（容易看不出打中）",
+         "en": "Hit cue: none (hits are easy to miss)"
+        }
+       },
+       {
+        "v": "flash",
+        "zh": "闪白",
+        "en": "Flash",
+        "say": {
+         "zh": "白 2 帧，最省事的确认。",
+         "en": "White for 2 frames: the cheapest confirmation."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "够用",
+         "en": "Enough"
+        },
+        "quote": {
+         "zh": "命中提示：受击方全身变白 2 帧",
+         "en": "Hit cue: target flashes white for 2 frames"
+        }
+       },
+       {
+        "v": "spark",
+        "zh": "闪白加火花",
+        "en": "Flash + sparks",
+        "say": {
+         "zh": "再从接触点喷几颗火花，看得出打在哪。",
+         "en": "Add sparks from the contact point to show where it landed."
+        },
+        "ok": true,
+        "tag": {
+         "zh": "更清楚",
+         "en": "Clearer"
+        },
+        "quote": {
+         "zh": "命中提示：变白 2 帧，接触点往外喷 6–12 个火花",
+         "en": "Hit cue: 2-frame white flash plus 6-12 sparks from the contact point"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

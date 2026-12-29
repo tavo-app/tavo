@@ -1,0 +1,652 @@
+/* ========== 侧栏「版本」(Git) ========== */
+/* ---------- 侧栏「版本」(Git) ---------- */
+.git-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.git-msg {
+  padding: 12px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+
+.git-branch-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 6px 10px;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.git-branch-row > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.git-branch-name {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.git-ab {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  letter-spacing: var(--ls-wide);
+}
+
+.git-commit {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.git-commit-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--lift-2);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  padding: 6px 10px;
+  outline: none;
+}
+
+.git-commit-input:focus {
+  background: var(--lift-2);
+}
+
+.git-commit-btn {
+  flex: none;
+}
+
+.git-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+.git-group + .git-group {
+  margin-top: 6px;
+}
+
+.git-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 4px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.git-group-count {
+  min-width: 17px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--lift-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  letter-spacing: 0;
+}
+
+/* 视觉由共享 .ui-btn--icon --sm 提供；ui-btn 自带 position / display，这里只留靠右（选择器带 .ui-btn.） */
+.ui-btn.git-group-action {
+  margin-left: auto;
+}
+
+.git-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  margin: 0 4px;
+}
+
+.git-row:hover {
+  background: var(--lift-2);
+}
+
+.git-badge {
+  flex: none;
+  width: 15px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-mono);
+}
+
+.git-badge.add {
+  color: #6cc98c;
+}
+
+.git-badge.mod {
+  color: #e0af68;
+}
+
+.git-badge.del {
+  color: var(--sem-danger);
+}
+
+.git-badge.conflict {
+  color: #ff9e64;
+}
+
+.git-file-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-md);
+}
+
+.git-row-actions {
+  flex: none;
+  display: none;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.git-row:hover .git-row-actions {
+  display: inline-flex;
+}
+
+.git-empty {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
+/* 历史版本行：左轨道图 + 右内容 */
+.git-commit-row {
+  display: flex;
+  align-items: stretch;
+  margin: 0 4px;
+  border-radius: var(--radius-sm);
+}
+
+.git-commit-row:hover {
+  background: var(--lift-1);
+}
+
+.git-graph-cell {
+  flex: none;
+  position: relative;
+  align-self: stretch;
+}
+
+.git-graph-cell svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.git-commit-body {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px 6px 2px;
+}
+
+.git-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.git-ref {
+  height: 15px;
+  line-height: 14px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.git-ref.head {
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--on-accent);
+  background: var(--hl-bg);
+}
+
+.git-ref.branch {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+
+.git-ref.remote {
+  color: var(--fg-dim);
+  background: var(--lift-2);
+  border-color: var(--glass-border);
+}
+
+.git-ref.tag {
+  color: #e0af68;
+  background: rgba(var(--sem-orange-dim-rgb), 0.14);
+  border-color: rgba(var(--sem-orange-dim-rgb), 0.35);
+}
+
+.git-commit-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.git-commit-subject {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  color: var(--fg);
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
+}
+
+.git-ai-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.git-ai-btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.git-ai-btn.done {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.3);
+}
+
+.git-ai-btn:disabled {
+  opacity: var(--op-disabled);
+  cursor: var(--cursor-default);
+}
+
+.git-commit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.git-commit-meta svg {
+  flex: none;
+  opacity: 0.65;
+}
+
+.git-commit-dot {
+  opacity: 0.5;
+}
+
+.git-commit-orig {
+  min-width: 0;
+  margin-left: 2px;
+  opacity: 0.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.git-ai-error {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--sem-danger);
+}
+
+.git-toast {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* diff 视图（CodeMirror merge），开在主区域代码面板 */
+.diff-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.diff-view-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.diff-view-host .cm-editor {
+  height: 100%;
+  font-size: var(--fs-md);
+}
+
+.diff-view-host .cm-editor .cm-scroller {
+  font-family: var(--font-mono);
+}
+
+.diff-view-host,
+.diff-view-host * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* 分支图入口按钮（侧栏「版本」头部） */
+.git-graph-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.git-graph-btn:hover {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+/* git-row 选中态（侧栏变更 + 历史文件列表复用） */
+.git-row.active {
+  background: var(--accent-soft);
+}
+
+.git-diff-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 10px 12px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* ========== 历史大视图（SourceTree 式） ========== */
+/* ---------- 历史大视图（SourceTree 式：上图表 + 下详情） ---------- */
+.history-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.history-top {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.history-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  font-size: var(--fs-sm);
+}
+
+.history-head > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.history-branch {
+  font-weight: var(--fw-semibold);
+}
+
+.history-count {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.history-cols {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.hc-desc {
+  flex: 1;
+}
+
+.hc-author {
+  width: 88px;
+  flex: none;
+}
+
+.hc-date {
+  width: 76px;
+  flex: none;
+}
+
+.history-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history-load-status {
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.history-row:hover {
+  background: var(--lift-1);
+}
+
+.history-row.active {
+  background: var(--accent-soft);
+}
+
+.history-graph {
+  flex: none;
+  overflow: visible;
+}
+
+.history-desc {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.history-subject {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-md);
+}
+
+.history-author {
+  width: 88px;
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 8px;
+}
+
+.history-date {
+  width: 76px;
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.history-divider {
+  flex: none;
+  height: 6px;
+  cursor: row-resize;
+  background: var(--glass-border);
+  transition: background var(--dur-fast);
+}
+
+.history-divider:hover {
+  background: rgba(var(--accent-rgb), 0.45);
+}
+
+.history-bottom {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.history-detail-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--lift-1);
+}
+
+.history-detail-hash {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.history-detail-subject {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-md);
+}
+
+.history-detail-meta {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+
+.history-detail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.history-files {
+  width: 230px;
+  flex: none;
+  overflow-y: auto;
+  border-right: 1px solid var(--glass-border);
+  padding: 4px 0;
+}
+
+.history-filediff {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+/* History actions follow existing semantic colors; no changes to shared menus. */
+.history-status-A { color: #6cc98c; }
+.history-status-D { color: var(--sem-danger); }
+.history-status-M { color: #e0af68; }
+.history-status-R, .history-status-C { color: #8aafe5; }
+.history-numstat { font: 10px monospace; white-space: nowrap; margin-left: 6px; }
+.history-feedback { padding: 8px 12px; font-size: var(--fs-sm); background: var(--lift-1); flex-shrink: 0; }
+.history-feedback button { margin-left: 12px; }
+.history-action-veil { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #0008; padding: 16px; }
+/* 亮色下半透明黑压上去是一大片深灰（2026-10-05）—— 换成浅色压暗，里面的对话框本来就跟主题走 */
+:root[data-theme='light'] .history-action-veil { background: rgba(238, 238, 238, 0.78); }
+.history-action { max-width: 460px; width: 100%; max-height: 100%; overflow: auto; padding: var(--pop-pad); border: 1px solid #696969; border-radius: var(--radius-card-compact); background: var(--bg); color: var(--fg); box-shadow: var(--shadow-pop); }
+.history-action code { overflow-wrap: anywhere; }
+.history-action p { font-size: var(--fs-sm); line-height: var(--lh-loose); }
+.history-action input { display: block; width: 100%; margin-top: 8px; padding: 8px; }
+.history-action-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.history-action input { background: var(--lift-1); color: var(--fg); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font: inherit; }
+.history-action button:disabled { opacity: var(--op-disabled); cursor: progress; }
+html[data-theme='light'] .history-status-A { color: #237347; }
+html[data-theme='light'] .history-status-M { color: #805700; }
+html[data-theme='light'] .history-status-R, html[data-theme='light'] .history-status-C { color: #315b9f; }
+
+/* 提交钮是这一块的主操作：保留强调色软底（局部变量，选择器带 .ui-btn.） */
+.ui-btn.git-commit-btn { --_bg: var(--accent-soft); --_fg: var(--accent); --_bd: rgba(var(--accent-rgb), 0.4); --_bg-h: rgba(var(--accent-rgb), 0.28); --_fg-h: var(--accent); --_bd-h: rgba(var(--accent-rgb), 0.4); }

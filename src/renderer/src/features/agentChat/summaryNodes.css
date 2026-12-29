@@ -1,0 +1,78 @@
+/* 对话摘要节点（2026-11-19）：用户气泡左侧的「提炼」小钮、顶部可点的摘要、节点时间线弹层。
+   逻辑在 shared/summaryNodes.ts（有单测）；组件 MessageList.tsx / SummaryTimeline.tsx / AgentChatView.tsx。
+   只引用令牌；按钮用 .ui-btn，局部微调写成 `.ui-btn.xxx`（ui-controls.css 加载在功能 CSS 之后，单类会被盖掉）。 */
+
+/* ── 气泡这一行：提炼钮 + 气泡，整体右靠 ──
+   只有画了提炼钮的气泡才包这一层（MessageList）；气泡照旧最多占 82%——百分比按这一行算，而这一行与原来的父容器同宽。 */
+.ac-user-row { display: flex; justify-content: flex-end; align-items: flex-end; gap: var(--sp-2); min-width: 0; }
+.ac-user-row .ac-turn-text { min-width: 0; }
+
+/* 不显眼：平时看不见；鼠标到这一行 / 键盘聚焦 / 正在提炼时才出来，出来也只是一枚淡色小图标。
+   出现走 --hover-show、离开留 --hover-leave 的宽限（鼠标从气泡挪到钮上不会半路消失）。 */
+.ui-btn.ac-distill, .ui-btn.ac-user-copy { --_fg: var(--t-3); flex: none; opacity: 0; transition: opacity var(--dur-fast) var(--hover-leave), background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast); }
+.ac-user-row:hover .ui-btn.ac-distill,
+.ac-user-row:hover .ui-btn.ac-user-copy,
+.ui-btn.ac-distill:focus-visible,
+.ui-btn.ac-user-copy:focus-visible,
+.ui-btn.ac-distill[aria-busy='true'] { opacity: 1; transition-delay: var(--hover-show), 0s, 0s, 0s; }
+/* 提炼中只留转圈：`.ui-btn[aria-busy]` 靠 color: transparent 藏图标，但悬停规则优先级更高、会把字色还回来——
+   而点完的那一刻鼠标正停在钮上，于是图标和转圈叠在一起（2026-11-19 真机特写看到）。这里直接把图标藏掉，不依赖字色 */
+.ui-btn.ac-distill[aria-busy='true'] > svg { visibility: hidden; }
+/* 别的气泡正在提炼时这些钮是禁用的：`.ui-btn:disabled` 会把它们抬到半透明，于是满屏每条气泡旁都冒出一枚——压回去，悬停才按禁用态露出来 */
+.ui-btn.ac-distill:disabled { opacity: 0; }
+.ac-user-row:hover .ui-btn.ac-distill:disabled { opacity: var(--op-disabled); }
+
+/* 没提炼成：气泡下面右靠的一行提示（Notice），宽度跟气泡同一口径 */
+.ui-note.ac-distill-fail { align-self: flex-end; max-width: 82%; }
+
+/* 从时间线跳回来：在那条气泡外圈闪几下（MessageList 挂 data-sum-flash，到时摘掉），不然一屏好几条提问看不出落在哪条 */
+.ac-turn-user[data-sum-flash] .ac-turn-text { animation: ac-sum-flash var(--dur-xslow) var(--ease-out) 3; }
+@keyframes ac-sum-flash { from { box-shadow: 0 0 0 var(--sp-1) var(--accent); } to { box-shadow: 0 0 0 var(--sp-1) transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .ac-turn-user[data-sum-flash] .ac-turn-text { animation: none; background-image: var(--focus-fill); }
+}
+
+/* ── 顶部摘要：整句可点，打开节点时间线 ──
+   长相保持原样（它是一行标题，不是一颗按钮）：不加底、不留横向内边距，悬停 / 展开只把字提亮，尾巴上一个小箭头说明「能点开」。
+   选择器带父类，压过 historyPanel.css 里 `.ac-history-bar button` 的通用按钮样式。 */
+.ac-history-bar .ac-hist-open { display: flex; align-items: baseline; gap: var(--sp-3); flex: 0 1 auto; min-width: 0; padding-inline: 0; text-align: left; }
+/* 没有横向内边距，通用按钮那块悬停底色会紧贴着字（真机截图看到），所以这里不要底色 */
+.ac-history-bar .ac-hist-open:hover { background: transparent; }
+.ac-history-bar .ac-hist-open:active { transform: none; }
+.ac-history-bar .ac-hist-open:hover .ac-hist-title,
+.ac-history-bar .ac-hist-open[aria-expanded='true'] .ac-hist-title { color: var(--t-1); }
+.ac-hist-caret { flex: none; align-self: center; color: var(--t-3); transition: transform var(--dur-fast) var(--ease-out); }
+.ac-hist-open[aria-expanded='true'] .ac-hist-caret { transform: rotate(180deg); }
+
+/* ── 节点时间线弹层（.ui-pop 的表面与定位照用，只定宽度与内边距）──
+   字号走对话那套 --ac-fs-*（跟着用户的「对话字号」小 / 中 / 大）：它列的是这段对话的摘要，是对话内容。
+   弹层虽然 portal 到了 body，--ac-fs 挂在 <html> 上，取得到。 */
+.ui-pop.ac-sum-pop { width: calc(var(--sp-10) * 10); max-width: calc(100vw - var(--sp-8)); gap: var(--sp-3); padding: var(--sp-5) var(--sp-3) var(--sp-3); }
+.ac-sum-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); padding: 0 var(--sp-4); }
+.ac-sum-title { font-size: var(--ac-fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+.ac-sum-count { font-size: var(--ac-fs-xs); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.ac-sum-list { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: calc(var(--sp-10) * 10); overflow-y: auto; }
+.ac-sum-li { position: relative; }
+/* 把节点串起来的竖线：每个节点自己画上、下两段，**让开圆点**（弹层是半透明玻璃底，圆点没法靠实底去盖线）。
+   圆点上沿 = 行内边距 sp-3 + 圆点上边距 sp-2 = sp-5；下沿再加圆点自身 sp-4。横向落在圆点正中。 */
+.ac-sum-li::before,
+.ac-sum-li::after { content: ''; position: absolute; left: calc(var(--sp-4) + var(--sp-4) / 2); width: 0; border-left: 1px solid var(--border); pointer-events: none; }
+.ac-sum-li::before { top: 0; height: var(--sp-5); }
+.ac-sum-li::after { top: calc(var(--sp-5) + var(--sp-4)); bottom: 0; }
+/* 用 -of-type：列表末尾还挂着一块滑动高亮（<i class="slide-hl">），:last-child 会落空 */
+.ac-sum-li:first-of-type::before,
+.ac-sum-li:last-of-type::after { display: none; }
+
+/* 一行节点：可点的是 button（跳回那条消息），跳不到的是 div（只是一行字，不装成可点）。状态按 15a「菜单项」一栏 */
+.ac-sum-item { display: flex; align-items: flex-start; gap: var(--sp-4); box-sizing: border-box; width: 100%; margin: 0; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; text-align: left; }
+button.ac-sum-item { cursor: pointer; transition: background-color var(--dur-fast); }
+button.ac-sum-item:active { background: var(--lift-3); }
+button.ac-sum-item:focus-visible { background-image: var(--focus-fill); }
+.ac-sum-dot { flex: none; box-sizing: border-box; width: var(--sp-4); height: var(--sp-4); margin-top: var(--sp-2); border: 1px solid var(--t-3); border-radius: 50%; }
+/* 「当前」这一个：圆点填实。时间线里唯一的强调色，只给这一颗点（15 号图纸：色彩只给小面积的状态记号） */
+.ac-sum-li[data-current] .ac-sum-dot { border-color: var(--accent); background: var(--accent); }
+.ac-sum-body { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; min-width: 0; }
+.ac-sum-text { font-size: var(--ac-fs-sm); line-height: var(--lh-snug); color: var(--t-2); overflow-wrap: anywhere; white-space: normal; }
+.ac-sum-li[data-current] .ac-sum-text { color: var(--t-1); font-weight: var(--fw-medium); }
+.ac-sum-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); font-size: var(--ac-fs-xs); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.ac-sum-hint { margin: 0; padding: 0 var(--sp-4) var(--sp-2); font-size: var(--ac-fs-xs); line-height: var(--lh-snug); color: var(--t-3); white-space: normal; }

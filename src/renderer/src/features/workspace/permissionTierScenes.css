@@ -1,0 +1,31 @@
+/* 权限档舞台背景里的一幕（permissionTierScenes.tsx；契约 15e「舞台形态」）。
+   颜色全走 base.css 的 --pick-scene-*（暗亮各一套），点睛色的色相取 .ui-pick 上的 --_hue。
+   动效只在刚被选中时播一次（.ui-pick-stage[data-pop]，组件在舞台里最后一段播完后摘掉），平时静止、没有循环。
+   这几段是一次性的、只动 transform / stroke-dashoffset，起点帧不透明：窗口没焦点时照常播完（--anim-when-paused: running），
+   不然会停在第一帧、东西错位（见 ui/motion/backgroundVisuals.css）。减弱动态效果时组件不记「刚选中」，这里也就不播。 */
+.pts-doc { fill: var(--pick-scene-doc); stroke: var(--pick-scene-doc-bd); stroke-width: 1; }
+.pts-nostroke { stroke: none; }
+.pts-ln { fill: var(--pick-scene-line); }
+.pts-ln2 { fill: var(--pick-scene-line-2); }
+.pts-acc { fill: hsl(var(--_hue, 220) var(--pick-scene-acc)); }
+.pts-acc-st { fill: none; stroke: hsl(var(--_hue, 220) var(--pick-scene-acc)); }
+.pts-soft { fill: hsl(var(--_hue, 220) var(--pick-scene-soft)); }
+/* 标准档的围栏：跟着舞台四边走的虚线框（不在 SVG 里，免得窄瓷片上被裁掉左右两边）。是氛围里的一笔，不是选中描边 */
+.pts-fence { position: absolute; inset: var(--sp-4); border: 1px dashed var(--pick-scene-line); border-radius: var(--radius-sm); }
+.pts-glyph { fill: hsl(var(--_hue, 220) var(--pick-scene-acc)); font-family: var(--font-sans); font-weight: var(--fw-semibold); }
+.pts-term { fill: var(--pick-scene-line); font-family: var(--font-mono); font-weight: var(--fw-semibold); }
+
+.ui-pick-stage[data-pop] .pts-scan { --anim-when-paused: running; animation: pts-scan calc(var(--dur-xslow) * 2.6) var(--ease-out); }
+@keyframes pts-scan { from { transform: translateY(-30px); } }
+.pts-write { transform-box: fill-box; transform-origin: left center; }
+.ui-pick-stage[data-pop] .pts-write { --anim-when-paused: running; animation: pts-write calc(var(--dur-xslow) * 1.8) var(--ease-out); }
+@keyframes pts-write { from { transform: scaleX(0); } }
+.ui-pick-stage[data-pop] .pts-fly { --anim-when-paused: running; animation: pts-fly calc(var(--dur-xslow) * 2.2) var(--ease-out); }
+.ui-pick-stage[data-pop] .pts-fly-late { animation-duration: calc(var(--dur-xslow) * 2.6); }
+@keyframes pts-fly { from { transform: translate(-26px, 6px); } }
+.ui-pick-stage[data-pop] .pts-stream { --anim-when-paused: running; animation: pts-stream calc(var(--dur-xslow) * 1.8) var(--ease-out); }
+@keyframes pts-stream { from { stroke-dashoffset: 60; } }
+/* 减弱动态效果：组件本来就不记「刚选中」（不挂 data-pop），这里再兜一层 */
+@media (prefers-reduced-motion: reduce) {
+  .pts-scan, .pts-write, .pts-fly, .pts-stream { animation: none !important; }
+}

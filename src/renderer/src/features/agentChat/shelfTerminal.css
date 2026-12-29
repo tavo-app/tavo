@@ -1,0 +1,88 @@
+/* 工作栏的「终端」页（ShelfTerminal.tsx，2026-12-21）。观感照画布终端（terminal.css）：13px 等宽、行高 1.25、xterm 自己的配色。
+   面板外壳、头部、关闭、拖大小都是工作栏现成的（conversationShelf.css）；这里只有终端区和窄轨上的「在跑」小环。 */
+
+/* 终端区：页签条下面嵌进去的一块圆角内容，四周留边，同浏览器页的网页（2026-12-28，之前顶到面板边上） */
+.cs-term {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding: var(--sp-4);
+}
+.cs-term-box {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - var(--sp-4));
+  background: var(--lift-1);
+}
+/* xterm 的宿主节点：不归 React 管（quickTerm.ts），接进 .cs-term-box 时铺满它。FitAddon 按它的计算宽高排行列 */
+.cs-term-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* 内边距写在 .xterm 自己身上（同 terminal.css 的 .terminal-host .xterm）：写在宿主上会被 FitAddon 当成能用的宽高 */
+.cs-term-host .xterm {
+  height: 100%;
+  padding: var(--sp-3) var(--sp-1) var(--sp-2) var(--sp-5);
+}
+/* 终端里的字要能选中复制：盖掉全局的 user-select: none，不然松手那一下选区就被清掉 */
+.cs-term-host .xterm,
+.cs-term-host .xterm * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* 窄轨上的「有命令在跑」：转圈小环，位置同 .cs-dot（钮的右上角）。颜色只给这个状态记号；外面一圈是窄轨自己的底色 */
+.cs-term-run {
+  position: absolute;
+  top: calc(var(--sp-2) - var(--sp-1));
+  right: calc(var(--sp-2) - var(--sp-1));
+  box-sizing: border-box;
+  width: var(--sp-5);
+  height: var(--sp-5);
+  border: var(--sp-1) solid rgba(var(--sem-run-rgb), 0.35);
+  border-top-color: var(--sem-run);
+  border-radius: 50%;
+  background: var(--cs-surface);
+  box-shadow: 0 0 0 var(--sp-1) var(--cs-surface);
+  animation: ui-spin var(--dur-spin) linear infinite;
+  /* 窗口没焦点时不空转（--anim-when-paused，ui-controls.css） */
+  animation-play-state: var(--anim-when-paused, running);
+}
+/* 页签上的同一对记号：别的终端在跑 / 跑完了，不用逐个点开看。绝对定位在 × 的位置上（外壳是 relative），不改页签宽度；指着页签时让给 × */
+[role='tab'][data-term-mark]::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--sp-3);
+  margin-block: auto;
+  box-sizing: border-box;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: 50%;
+  background: var(--sem-run);
+  content: '';
+}
+.cs-pagetab:is(:hover, :focus-within) > [data-term-mark]::before {
+  opacity: 0;
+}
+[role='tab'][data-term-mark='running']::before {
+  border: var(--sp-1) solid rgba(var(--sem-run-rgb), 0.35);
+  border-top-color: var(--sem-run);
+  background: none;
+  animation: ui-spin var(--dur-spin) linear infinite;
+  animation-play-state: var(--anim-when-paused, running);
+}
+/* 转圈是在说「正在进行」，减弱动效下不关、放慢（同 pluginDock.css 的清单转圈） */
+@media (prefers-reduced-motion: reduce) {
+  .cs-term-run {
+    animation-duration: calc(var(--dur-spin) * 3);
+  }
+  [role='tab'][data-term-mark='running']::before {
+    animation-duration: calc(var(--dur-spin) * 3);
+  }
+}

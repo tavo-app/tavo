@@ -1,0 +1,222 @@
+{
+ "ibm-carbon": {
+  "cover": "design-covers/ibm-carbon.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ibm-carbon-kit/home.html"
+ },
+ "github-primer": {
+  "cover": "design-covers/github-primer.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/github-primer-kit/home.html"
+ },
+ "material-3": {
+  "cover": "design-covers/material-3.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/material-3-kit/home.html"
+ },
+ "radix-colors": {
+  "cover": "design-covers/radix-colors.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/radix-colors-kit/home.html"
+ },
+ "open-props": {
+  "cover": "design-covers/open-props.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/open-props-kit/home.html"
+ },
+ "ibm-carbon-g100": {
+  "cover": "design-covers/ibm-carbon-g100.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ibm-carbon-g100-kit/home.html"
+ },
+ "github-primer-dark": {
+  "cover": "design-covers/github-primer-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/github-primer-dark-kit/home.html"
+ },
+ "material-3-dark": {
+  "cover": "design-covers/material-3-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/material-3-dark-kit/home.html"
+ },
+ "fluent-2": {
+  "cover": "design-covers/fluent-2.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/fluent-2-kit/home.html"
+ },
+ "ant-design": {
+  "cover": "design-covers/ant-design.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ant-design-kit/home.html"
+ },
+ "adobe-spectrum": {
+  "cover": "design-covers/adobe-spectrum.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/adobe-spectrum-kit/home.html"
+ },
+ "atlassian": {
+  "cover": "design-covers/atlassian.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/atlassian-kit/home.html"
+ },
+ "fluent-2-dark": {
+  "cover": "design-covers/fluent-2-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/fluent-2-dark-kit/home.html"
+ },
+ "ant-design-dark": {
+  "cover": "design-covers/ant-design-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ant-design-dark-kit/home.html"
+ },
+ "adobe-spectrum-dark": {
+  "cover": "design-covers/adobe-spectrum-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/adobe-spectrum-dark-kit/home.html"
+ },
+ "atlassian-dark": {
+  "cover": "design-covers/atlassian-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/atlassian-dark-kit/home.html"
+ },
+ "radix-colors-dark": {
+  "cover": "design-covers/radix-colors-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/radix-colors-dark-kit/home.html"
+ },
+ "ionic": {
+  "cover": "design-covers/ionic.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ionic-kit/home.html"
+ },
+ "ionic-dark": {
+  "cover": "design-covers/ionic-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/ionic-dark-kit/home.html"
+ },
+ "antd-mobile": {
+  "cover": "design-covers/antd-mobile.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/antd-mobile-kit/home.html"
+ },
+ "antd-mobile-dark": {
+  "cover": "design-covers/antd-mobile-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/antd-mobile-dark-kit/home.html"
+ },
+ "vant": {
+  "cover": "design-covers/vant.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/vant-kit/home.html"
+ },
+ "vant-dark": {
+  "cover": "design-covers/vant-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/vant-dark-kit/home.html"
+ },
+ "tdesign-mobile": {
+  "cover": "design-covers/tdesign-mobile.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/tdesign-mobile-kit/home.html"
+ },
+ "tdesign-mobile-dark": {
+  "cover": "design-covers/tdesign-mobile-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/tdesign-mobile-dark-kit/home.html"
+ },
+ "weui": {
+  "cover": "design-covers/weui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/weui-kit/home.html"
+ },
+ "weui-dark": {
+  "cover": "design-covers/weui-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/weui-dark-kit/home.html"
+ },
+ "vkui": {
+  "cover": "design-covers/vkui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/vkui-kit/home.html"
+ },
+ "vkui-dark": {
+  "cover": "design-covers/vkui-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/vkui-dark-kit/home.html"
+ },
+ "telegram-ui": {
+  "cover": "design-covers/telegram-ui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/telegram-ui-kit/home.html"
+ },
+ "zarm": {
+  "cover": "design-covers/zarm.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/zarm-kit/home.html"
+ },
+ "varlet": {
+  "cover": "design-covers/varlet.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/varlet-kit/home.html"
+ },
+ "varlet-dark": {
+  "cover": "design-covers/varlet-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/varlet-dark-kit/home.html"
+ },
+ "framework7": {
+  "cover": "design-covers/framework7.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/framework7-kit/home.html"
+ },
+ "framework7-dark": {
+  "cover": "design-covers/framework7-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/framework7-dark-kit/home.html"
+ },
+ "arco-mobile": {
+  "cover": "design-covers/arco-mobile.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/arco-mobile-kit/home.html"
+ },
+ "arco-mobile-dark": {
+  "cover": "design-covers/arco-mobile-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/arco-mobile-dark-kit/home.html"
+ },
+ "daisyui": {
+  "cover": "design-covers/daisyui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/daisyui-kit/home.html"
+ },
+ "daisyui-dark": {
+  "cover": "design-covers/daisyui-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/daisyui-dark-kit/home.html"
+ },
+ "mantine": {
+  "cover": "design-covers/mantine.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/mantine-kit/home.html"
+ },
+ "mantine-dark": {
+  "cover": "design-covers/mantine-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/mantine-dark-kit/home.html"
+ },
+ "chakra-ui": {
+  "cover": "design-covers/chakra-ui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/chakra-ui-kit/home.html"
+ },
+ "chakra-ui-dark": {
+  "cover": "design-covers/chakra-ui-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/chakra-ui-dark-kit/home.html"
+ },
+ "heroui": {
+  "cover": "design-covers/heroui.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/heroui-kit/home.html"
+ },
+ "heroui-dark": {
+  "cover": "design-covers/heroui-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/heroui-dark-kit/home.html"
+ },
+ "radix-themes": {
+  "cover": "design-covers/radix-themes.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/radix-themes-kit/home.html"
+ },
+ "radix-themes-dark": {
+  "cover": "design-covers/radix-themes-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/radix-themes-dark-kit/home.html"
+ },
+ "cloudscape": {
+  "cover": "design-covers/cloudscape.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/cloudscape-kit/home.html"
+ },
+ "cloudscape-dark": {
+  "cover": "design-covers/cloudscape-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/cloudscape-dark-kit/home.html"
+ },
+ "patternfly": {
+  "cover": "design-covers/patternfly.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/patternfly-kit/home.html"
+ },
+ "patternfly-dark": {
+  "cover": "design-covers/patternfly-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/patternfly-dark-kit/home.html"
+ },
+ "blueprint": {
+  "cover": "design-covers/blueprint.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/blueprint-kit/home.html"
+ },
+ "blueprint-dark": {
+  "cover": "design-covers/blueprint-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/blueprint-dark-kit/home.html"
+ },
+ "salt": {
+  "cover": "design-covers/salt.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/salt-kit/home.html"
+ },
+ "salt-dark": {
+  "cover": "design-covers/salt-dark.jpg",
+  "previewUrl": "https://design.biily.top/cdn-mirror/template-kits/salt-dark-kit/home.html"
+ }
+}

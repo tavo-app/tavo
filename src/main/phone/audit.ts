@@ -1,0 +1,217 @@
+// 手机端的操作留痕。**这不是可选功能，是放开写操作的前提。**
+//
+// 规格里那条原话：「没有留痕就上写操作，出问题时用户没有任何依据」。
+//
+// **拆掉逐次确认之后，它的分量更重了**（2026-08-29）：新建对话不再需要你在
+// 电脑上点允许（那道闸假设你能碰到电脑，而这功能就是为够不着电脑时用的），
+// 于是这份留痕成了你回到电脑前**唯一**能知道「手机上做过什么」的地方。
+//
+// ── 记什么、不记什么 ──────────────────────────────────────────────
+// **记**：哪台设备、什么时候、干了什么、成没成。
+// **不记内容**：文档正文、图片、对话正文一个字都不进这里。
+//   理由不是省空间 —— 是这份日志的用途是「回来之后知道发生过什么」，
+//   而不是「把刚才看过的东西再存一份」。记内容等于在本地又复制一份项目数据，
+//   而且它会跟着日志一起被翻出来。
+//
+// 写操作是例外：**动作本身要原样记下来**（在哪个项目新建了对话、成没成），
+// 因为那正是事后要复核的东西。
+//
+// ── 为什么单独一个文件而不是塞进 phone.json ────────────────────────
+// phone.json 是**状态**（开关、设备表），每次改都整份重写；
+// 日志是**流水**，只追加、有上限。混在一起会让每记一条就重写一遍凭据表。
+import { tm } from '../../shared/i18n/current.ts'
+import { app } from 'electron'
+import fs from 'fs'
+import path from 'path'
+
+/** 留多少条。**按条不按天** —— 用得少的人一个月也攒不满，用得多的人
+ *  一天就翻页；「最近 200 件事」在两种情况下都是同一个意思。 */
+export const MAX_ENTRIES = 200
+
+export interface AuditEntry {
+  at: number
+  deviceId: string
+  deviceName: string
+  action: string
+  /** 一句话说清这次干了什么。**不含文件内容 / 对话正文** */
+  detail: string
+  /** 写操作才有：allowed / denied / expired */
+  outcome?: 'allowed' | 'denied' | 'expired'
+}
+
+const file = (): string => path.join(app.getPath('userData'), 'phone-audit.json')
+
+let cache: AuditEntry[] | null = null
+
+function valid(e: unknown): e is AuditEntry {
+  if (!e || typeof e !== 'object') return false
+  const o = e as Record<string, unknown>
+  return (
+    typeof o.at === 'number' &&
+    typeof o.deviceId === 'string' &&
+    typeof o.deviceName === 'string' &&
+    typeof o.action === 'string' &&
+    typeof o.detail === 'string'
+  )
+}
+
+export function load(): AuditEntry[] {
+  if (cache) return cache
+  try {
+    const raw: unknown = JSON.parse(fs.readFileSync(file(), 'utf8'))
+    cache = Array.isArray(raw) ? raw.filter(valid).slice(-MAX_ENTRIES) : []
+  } catch {
+    cache = []
+  }
+  return cache
+}
+
+/** 追加一条。**同步写盘** —— 留痕晚一步落盘，正好赶上进程被杀就什么都没有了，
+ *  而「出事那一刻」恰恰是最需要它的时候。这条路上一次几十字节，同步写不心疼。 */
+export function record(e: AuditEntry): void {
+  const list = load()
+  list.push({ ...e, detail: e.detail.slice(0, 200) })
+  if (list.length > MAX_ENTRIES) list.splice(0, list.length - MAX_ENTRIES)
+  try {
+    fs.writeFileSync(file(), JSON.stringify(list), { mode: 0o600 })
+  } catch (err) {
+    console.error('[phone] 写留痕失败', err)
+  }
+}
+
+/** 给界面看的：最近的排最前 */
+export function recent(n = 50): AuditEntry[] {
+  return load().slice(-n).reverse()
+}
+
+/** 用户点「清空留痕」。**不是自动清理** —— 这份东西什么时候不要了由人决定。 */
+export function clear(): void {
+  cache = []
+  try {
+    fs.rmSync(file(), { force: true })
+  } catch {
+    /* 没有就没有 */
+  }
+}
+
+/** 一次请求该怎么记成一句话。**读操作只记「看了什么」，不记看到了什么。** */
+export function describe(action: string, args: Record<string, unknown>): string {
+  const p = typeof args.projectId === 'string' ? args.projectId.slice(0, 8) : ''
+  switch (action) {
+    case 'projects':
+      return tm('errCore.phone.auditProjects')
+    case 'spaces':
+      // **不记**：每次打开手机都会调一次，只是列表，没有内容可复核
+      return ''
+    case 'agents': // 同 spaces：打开「新建」就问一次，只是列表
+    case 'handoffs': // 同 status：首页隔几秒问一次
+    case 'status':
+      // **不记**：动态页每几秒轮询一次，记了会把日志淹掉，
+      // 而「他看了一眼有没有跑完」也不是事后要复核的东西
+      return ''
+    case 'transcript':
+    case 'chatWait': // 同 chat：只读的变化提示，不写入用户活动记录
+    case 'chat': // 同源对话（2026-10-22）：忙时每 0.9 秒拉一次，不在这里列出会落进 default 被记成一条条 "chat"
+    case 'execDetail': // 点开一行工具调用才取一次，同样只是「看」
+    case 'chatAssets': // 翻到「资产」页就取（2026-12-23），打开某一个文件另记（file / media / asset）
+    case 'chatCode': // 对话里的代码 / 清单 / 协作 / 插件 / 终端几页（2026-12-23）：停在那一页时隔几秒取一次，同 chat 只是「看」
+    case 'chatCodeDiff':
+    case 'chatPlan':
+    case 'chatCrew':
+    case 'chatPlugins':
+    case 'chatTerm':
+    case 'chatImage': // 对话里那几张图的缩略图 / 大图（2026-10-26）：翻到就取，同 chat 只是「看」
+    case 'seen': // 点进对话 = 看过了（2026-10-27）：只灭「完成待看」提醒，每次进对话都发一次，同 chat 只是「看」
+    case 'chatParams': // 点开模型菜单才取一次（2026-10-28），只是「看」
+    case 'quota': // 额度（2026-10-29）：只是「看」
+    case 'todos': // 待办（2026-11-03）：只是「看」
+    case 'wikiBases': // 知识库（2026-11-03）：列库 / 浏览 / 搜索只是「看」，读一篇笔记另记（下面 wikiRead）
+    case 'wikiOpen':
+    case 'wikiSearch':
+    case 'brands': // 供应商 Logo（2026-10-28）：每个 id 手机只取一次，只是「看」
+    case 'endpoints': // App 问「去哪找这台电脑」（2026-11-27）：原来落进 default 记成一行 endpoints；新版 App 走隧道时约一分钟问一次，只是问地址
+      // **不记**：手机上下拉刷新会反复调，记了会把留痕淹掉，
+      // 而「他看了一眼回复没有」也不是事后要复核的东西（同 status）
+      return ''
+    case 'sessions':
+      return tm('errCore.phone.auditSessions', { p })
+    case 'files':
+      return tm('errCore.phone.auditFiles', { p })
+    case 'file':
+      // 记节点 id 不记路径：路径本身是信息（目录结构），日志里同样不该有。
+      // 带 thumb 的不记（2026-10-26，第二轮审查 M3）：对话里的缩略图翻到就取，记了会把 200 条上限里的安全记录挤掉，也不是「打开了文件」；点开看原图那次照记
+      return args.thumb ? '' : args.h ? tm('errCore.phone.auditChatFile') : tm('errCore.phone.auditFile', { p, node: String(args.nodeId ?? '').slice(0, 14) })
+    case 'fileChunk':
+      // 分页读：**只记第一页**（= 打开了这个文件，与 file 同一句）。每翻一页记一条的话，一个大文件就是几十条，
+      // 200 条上限会把「用连接码绑定成功 / 被锁定」这些要回来复核的安全记录挤掉（发版前审查 2026-10-19）
+      return typeof args.offset === 'number' && args.offset > 0 ? '' : args.h ? tm('errCore.phone.auditChatFile') : tm('errCore.phone.auditFile', { p, node: String(args.nodeId ?? '').slice(0, 14) })
+    case 'send':
+      // **这里返回空，由 server.ts 的分支自己记** —— 同 newSession：
+      // 它知道成没成、发了多少字，而通用记录点只知道「有人发了这个请求」
+      return ''
+    case 'approve':
+    case 'answerCard':
+      // 同 send：server.ts 的分支自己记（它知道成没成、是哪种卡），**不记回应内容**
+      return ''
+    case 'queueSteer':
+    case 'queueCancel':
+    case 'queueResume':
+    case 'queueForce':
+    case 'stop':
+    case 'uploadChunk': // 上传附件（2026-10-27）：每块都记会淹掉留痕；server.ts 只在一个文件收齐 / 被拒时记一条（只记大小）
+    case 'uploadDrop':
+    case 'setParams': // 手机改模型 / 强度（2026-10-28）：server.ts 的分支自己记（知道成没成），只记「改了模型 / 强度」与会话前 8 位，不记模型名
+      // 共用队列的五个写动作（P1b）：同 send，server.ts 的分支自己记（它知道成没成）。**只记动作与会话前 8 位，不记正文**——
+      // 取消那条连前 40 字也不记（留痕是「回来之后知道发生过什么」，不是把对话再存一份）
+      return ''
+    case 'pushRegister':
+    case 'pushUnregister':
+      // 同 send：server.ts 的分支自己记（环境与类别），**不记推送令牌**
+      return ''
+    case 'newBot':
+    case 'newSession':
+      // **这里返回空，由 server.ts 的分支自己记** —— 它知道成没成，
+      // 而通用记录点只知道「有人发了这个请求」。一次动作记两条会让人
+      // 以为发生了两件事，其中一条还说不清结果。
+      return ''
+    case 'wikiRead':
+      // 只记哪个库（id 前 10 位），不记笔记路径与内容（路径本身就是信息）
+      return tm('errCore.phone.auditWikiRead', { b: String(args.baseId ?? '').slice(0, 10) })
+    case 'asstChats': // 助理（2026-11-03）：列对话只是「看」
+    case 'asstMemory': // 助理记忆页（P-B）：列表 / 详情只是「看」；解锁 / 保留 / 丢掉 / 忘记由 server.ts 的分支自己记（不记标题、正文、slug）
+    case 'asstUnlock':
+    case 'asstMemDecide':
+    case 'asstForget':
+    case 'asstReminders': // 助理提醒卡（P-C）：读不记；动作由 server.ts 的分支自己记（只记动作与任务 id 前缀）
+    case 'asstReminderAct':
+    case 'asstReports': // 助理汇报（P-D）：读不记；标已读由 server.ts 的分支自己记
+    case 'asstReportsSeen':
+    case 'asstFile': // 读助理文件：留痕由 server.ts 的分支自己记（只记第一块，不记名字）
+    case 'asstSendCards':
+    case 'asstStart': // server.ts 的分支自己记（知道成没成、是切换还是发首条），只记字数 / 存档名前 8 位，不记内容
+    case 'asstSendDecide': // 后续任务：server.ts 的分支自己记（只记卡 id 前缀与发送 / 不发）
+      return ''
+    case 'panelList': // 手机插件面板（2026-11-11，P1）：列面板只是「看」
+    case 'panelPoll': // 取攒着的通知，每 1–1.5 秒一次，记了会把留痕淹掉（同 chat）
+    case 'panelClose': // 关掉一块面板：没改变任何东西，不记
+      return ''
+    case 'panelOpen':
+    case 'panelRpc':
+    case 'panelChatSend': // 交给对话那条：server.ts 的分支自己记（插件名 + 字数，不记正文）
+    case 'panelChatOpen': // 新开对话那条：server.ts 的分支自己记（插件名 + 成没成）
+    case 'panelPayAuth': // 付费授权：server.ts 的分支自己记（成没成 + 分钟数，**绝不记口令**）
+      // 开面板与面板里的每次调用由 server.ts 的分支自己记（它知道成没成、是哪个插件 / 哪个方法 / 哪个工具）。
+      // **不记参数与返回** —— 面板里过的是业务数据，留痕是「回来之后知道发生过什么」，不是把数据再存一份
+      return ''
+    case 'todoToggle':
+      return tm('errCore.phone.auditTodoToggle', { b: String(args.boardId ?? '').slice(0, 10) })
+    case 'todoAdd':
+      // 只记哪块板，不记写了什么（同 send 只记长度）
+      return tm('errCore.phone.auditTodoAdd', { b: String(args.boardId ?? '').slice(0, 10) })
+    case 'renameChat':
+      // 只记哪一段，不记改成了什么
+      return tm('errCore.phone.auditRename', { sid: String(args.sessionId || args.nodeId || '').slice(0, 8) })
+    default:
+      return action
+  }
+}

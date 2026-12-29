@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看板</title>
+<style>
+  /* ── 插件面板组件规范 v0（2026-12-15，docs/reports/2026-12-15-插件面板视觉-看板demo与组件规范.html）──────────
+     看板是第一份按它写的面板。令牌数值全部抄自宿主 base.css（面板是沙箱 iframe，宿主的 CSS 变量穿不进来，只能重新声明）：
+     字号 10/11/12/13/15 = --fs-2xs…lg；圆角 4/7/10/12；控件高 24/28/34 = --ctl-h-*；动效 150/240ms + 宿主 ease-out。
+     层级三层：面板底 → 列（凹下去的托盘）→ 卡片（浮起来的纸：顶部光泽 + 顶边受光 + 接触影 + 环境影）。 */
+  :root {
+    --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px;
+    --lh-snug: 1.45;
+    --r-xs: 4px; --r-sm: 7px; --r-md: 10px; --r-lg: 12px;
+    --h-sm: 24px; --h-md: 28px; --h-lg: 34px;
+    --dur: .15s; --dur-m: .24s; --ease: cubic-bezier(.32,.72,0,1);
+    --fg: #e2e4ea; --fg-2: #969aa8; --fg-3: #6b6f7b;
+    --bg: transparent;
+    --lane: rgba(255,255,255,.022); --lane-bd: rgba(255,255,255,.05); --lane-in: none;
+    --card: rgba(255,255,255,.045); --card-h: rgba(255,255,255,.065);
+    --card-sheen: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0) 50%);
+    --card-bd: rgba(255,255,255,.07); --card-bd-h: rgba(255,255,255,.13);
+    --shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    --shadow-h: inset 0 1px 0 rgba(255,255,255,.05), 0 6px 16px -8px rgba(0,0,0,.5);
+    --shadow-lift: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 28px -10px rgba(0,0,0,.6);
+    --t-weight: 400;
+    --lift: rgba(255,255,255,.06); --lift-h: rgba(255,255,255,.1);
+    --line: rgba(255,255,255,.08);
+    /* 暗色的主按钮不用实心白块（太重），用一层浅色半透明底 + 正文色字 */
+    --accent: rgba(226,228,234,.15); --accent-h: rgba(226,228,234,.22); --on-accent: #eef0f4; --focus: rgba(223,227,232,.55);
+    --toast-bg: #2b2c31; --toast-fg: #eef0f4;
+    --ok: #7fcf9c; --warn: #e3c07a; --bad: #f1a9a9; --idle: #8b8f9b;
+    --sel: rgba(147,180,255,.32);
+    --safe-b: 0px;
+  }
+  html[data-theme="light"] {
+    --fg: #0d0d0d; --fg-2: #5d5d5d; --fg-3: #8a8a8a;
+    --lane: rgba(0,0,0,.04); --lane-bd: rgba(0,0,0,.045); --lane-in: inset 0 1px 2px rgba(0,0,0,.05);
+    --card: #ffffff; --card-h: #ffffff; --t-weight: 500;
+    --card-sheen: linear-gradient(180deg, rgba(255,255,255,0), rgba(0,0,0,.012));
+    --card-bd: rgba(0,0,0,.07); --card-bd-h: rgba(0,0,0,.13);
+    --shadow: inset 0 -1px 0 rgba(0,0,0,.03), 0 1px 1px rgba(0,0,0,.05), 0 2px 6px -2px rgba(0,0,0,.08);
+    --shadow-h: inset 0 -1px 0 rgba(0,0,0,.03), 0 1px 1px rgba(0,0,0,.05), 0 10px 20px -8px rgba(0,0,0,.18);
+    --shadow-lift: 0 18px 36px -10px rgba(0,0,0,.25);
+    --lift: rgba(0,0,0,.045); --lift-h: rgba(0,0,0,.08);
+    --line: rgba(0,0,0,.08);
+    --accent: #2b3038; --accent-h: #2b3038; --on-accent: #ffffff; --focus: rgba(79,87,98,.5);
+    --toast-bg: #2b3038; --toast-fg: #ffffff;
+    --ok: #2f8a55; --warn: #a36a12; --bad: #b42318; --idle: #8a8f98;
+    --sel: rgba(64,120,255,.22);
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: var(--sel); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: var(--fs-sm)/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+
+  /* 第 1 层：面板头（名字 + 一段元信息；原来底部那条状态栏并到这里） */
+  .head { display: flex; align-items: baseline; gap: 6px; padding: 10px 12px 8px; flex: none; min-width: 0; }
+  .head .ttl { font-size: var(--fs-md); font-weight: 600; }
+  .head .sub { font-size: var(--fs-xs); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .head .sub::before { content: "·"; margin-right: 6px; }
+
+  /* 第 2 层：列。只有卡片区滚，列头和底部的「添加卡片」固定 */
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px calc(12px + var(--safe-b)); }
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--lane); border: 1px solid var(--lane-bd); box-shadow: var(--lane-in); border-radius: var(--r-lg); transition: background-color var(--dur), border-color var(--dur); }
+  .col.over { background: var(--lift); border-color: var(--card-bd-h); }
+  .col h3 { margin: 0; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px; flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--fg); }
+  .col h3::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--idle)); flex: none; order: -1; }
+  .col[data-col="doing"] { --dot: var(--warn); }
+  .col[data-col="done"] { --dot: var(--ok); }
+  .col h3 .n { font-size: var(--fs-2xs); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--lift); border-radius: var(--r-xs); min-width: 18px; height: 16px; line-height: 16px; text-align: center; padding: 0 4px; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 4px 8px 10px; scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
+  .list.at-end { -webkit-mask-image: none; mask-image: none; }
+
+  /* 第 3 层：卡片 */
+  .card { position: relative; flex: none; padding: 10px 12px; background: var(--card-sheen), var(--card); border: 1px solid var(--card-bd); border-radius: var(--r-md); box-shadow: var(--shadow);
+    transition: border-color var(--dur), background-color var(--dur), box-shadow var(--dur-m) var(--ease), transform var(--dur-m) var(--ease), opacity var(--dur); }
+  .card:hover { border-color: var(--card-bd-h); background: var(--card-sheen), var(--card-h); box-shadow: var(--shadow-h); transform: translateY(-1px); }
+  .card.dragging { opacity: .35; }
+  .card .t { font-size: var(--fs-md); font-weight: var(--t-weight); letter-spacing: -.003em; line-height: var(--lh-snug); word-break: break-word; white-space: pre-wrap; -webkit-user-select: text; user-select: text; cursor: text; padding-right: 18px; }
+  .col[data-col="done"] .card .t { color: var(--fg-2); font-weight: 400; }
+  .card .f { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 6px 0 0 -2px; padding: 1px 4px 1px 2px; border-radius: var(--r-xs); font: var(--fs-xs)/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg-2); cursor: pointer; -webkit-user-select: text; user-select: text; }
+  .card .f span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .f svg { flex: none; opacity: .8; }
+  .card .f:hover { color: var(--fg); background: var(--lift); }
+  /* 宿主没放行「在旁边打开文件」（手机上就没有画布）：路径还是要给用户看，但不装成可点的链接 */
+  .card .f.plain { color: var(--fg-2); cursor: default; text-decoration: none; background: none; }
+  .card .grip { position: absolute; top: 8px; right: 6px; width: 18px; height: 22px; display: grid; place-items: center; border-radius: var(--r-xs); color: var(--fg-3); cursor: grab; opacity: 0; transition: opacity var(--dur), background-color var(--dur); }
+  .card:hover .grip { opacity: 1; }
+  .card .grip:hover { background: var(--lift); color: var(--fg); }
+  /* 卡片动作区单独一行：平时收起不占高（宽高变化带过渡），悬停 / 键盘焦点进卡才展开；主动作只有一个、在最右 */
+  .card .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-m) var(--ease); }
+  .card:hover .fold, .card:focus-within .fold { grid-template-rows: 1fr; }
+  .card .ops { display: flex; align-items: center; gap: 4px; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--dur); }
+  .card:hover .ops, .card:focus-within .ops { opacity: 1; }
+  .card .ops > * { margin-top: 8px; flex: none; }
+  .card .ops .sp { flex: 1; }
+
+  /* 按钮：默认 / primary / ghost / icon，高 24（卡内）/ 28 / 34（手机） */
+  .btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: var(--h-md); padding: 0 10px; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-user-select: none; user-select: none;
+    --b: var(--lift); --b-h: var(--lift-h); --c: var(--fg); background: var(--b); color: var(--c); transition: background-color var(--dur), color var(--dur), transform var(--dur); }
+  .btn:hover { background: var(--b-h); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn[aria-disabled="true"] { opacity: .4; cursor: default; transform: none; }
+  .btn.pri { --b: var(--accent); --b-h: var(--accent-h); --c: var(--on-accent); }
+  .btn.pri:hover { filter: brightness(1.08); }
+  .btn.ghost { --b: transparent; --c: var(--fg-2); }
+  .btn.ghost:hover { --c: var(--fg); }
+  .btn.danger:hover { --c: var(--bad); }
+  .btn.sm { height: var(--h-sm); padding: 0 6px; font-size: var(--fs-xs); }
+  .btn.ic { width: var(--h-sm); padding: 0; }
+
+  /* 添加卡片：和单行卡片一样大，钉在每列最底（顶部那条输入框 2026-12-15 拿掉） */
+  .add { flex: none; padding: 0 8px 8px; }
+  .add-tile { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 42px; padding: 0 12px; border: 1px dashed var(--card-bd-h); border-radius: var(--r-md); color: var(--fg-2); font-size: var(--fs-md); cursor: pointer; transition: background-color var(--dur), color var(--dur), border-color var(--dur); }
+  .add-tile:hover { background: var(--lift); color: var(--fg); border-style: solid; border-color: var(--card-bd); }
+  .add-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* 编辑中的添加卡就是一张卡 */
+  .edit { padding: 10px 12px 8px; background: var(--card-sheen), var(--card); border: 1px solid var(--card-bd-h); border-radius: var(--r-md); box-shadow: var(--shadow-lift); }
+  .edit textarea { all: unset; display: block; width: 100%; min-height: 40px; max-height: 140px; overflow: auto; font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--fg); white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; cursor: text; }
+  .edit textarea::placeholder { color: var(--fg-3); }
+  .edit .row { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .edit .row .sp { flex: 1; }
+  .edit .hint { font-size: var(--fs-2xs); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  .empty { color: var(--fg-3); font-size: var(--fs-xs); text-align: center; padding: 16px 0 6px; }
+  .err { color: var(--bad); padding: 8px 2px; font-size: var(--fs-xs); grid-column: 1 / -1; }
+  .toast { position: fixed; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; background: var(--toast-bg); color: var(--toast-fg); font-size: var(--fs-xs); padding: 5px 10px; border-radius: var(--r-sm); white-space: nowrap; transition: opacity var(--dur-m) var(--ease), transform var(--dur-m) var(--ease); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.undo { pointer-events: auto; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+
+  /* ── 手机上的版式（2026-11-13，这块面板声明了 panels[].mobile）───────────────────
+     三列并排塞进 390px 只会糊，所以**竖着摞**：一列一段，整页上下滚（列内不再单独滚，添加卡片落在每段末尾）。
+     触屏没有拖放，也没有悬停：卡片上的动作常显，靠「移到下一列 →」/「← 上一列」挪卡。
+     `body.phone` 由握手的 `_meta.eas.surface === 'phone'` 开；电脑上把面板拉得很窄走 @media 同一套版式。
+     输入框字号写 16px 是**为了 iOS 聚焦时不自动放大整页**（小于 16px 必放大），不是为了好看。
+     底部 `--safe-b` 来自握手的 viewport.insetBottom —— 壳页的 iframe 一直铺到屏幕底，不留这段会被 home 横条压住。
+     `align-content: start` 不能少：`.cols` 是 flex:1 的网格，竖摞之后三行会各占 1/3 高度。 */
+  @media (max-width: 480px) { .cols { grid-template-columns: 1fr; grid-auto-rows: min-content; align-content: start; gap: 14px; overflow-y: auto; } .list { overflow: visible; -webkit-mask-image: none; mask-image: none; } }
+  body.phone { font-size: 13.5px; }
+  body.phone .cols { grid-template-columns: 1fr; grid-auto-rows: min-content; align-content: start; gap: 14px; padding: 4px 12px calc(12px + var(--safe-b)); overflow-y: auto; }
+  body.phone .list { overflow: visible; -webkit-mask-image: none; mask-image: none; gap: 8px; }
+  body.phone .card { padding: 12px 14px; transform: none; }
+  body.phone .card .t { font-size: 15px; padding-right: 0; }
+  body.phone .card .fold { grid-template-rows: 1fr; }
+  body.phone .card .ops { opacity: 1; gap: 6px; }
+  body.phone .card .ops button { min-height: 34px; padding: 0 10px; font-size: 12.5px; }
+  body.phone .card .ops .btn.ic { width: 34px; padding: 0; }
+  body.phone .add-tile { min-height: 46px; font-size: 15px; }
+  body.phone .edit textarea { font-size: 16px; }
+  body.phone .edit button { min-height: 40px; padding: 0 14px; font-size: 14px; }
+  body.phone .edit .hint { display: none; }
+  body.phone .empty, body.phone .err { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="head"><span class="ttl" id="ttl"></span><span class="sub" id="foot"></span></div>
+<div class="cols" id="cols"></div>
+<div class="toast" id="toast" role="status"></div>
+<script id="i18n">
+// 面板文案（1.1.0 补英文，上手机之前必须的一步 —— 这块面板原来整块写死中文，英文界面下露的是中文）：
+// 按宿主握手的 hostContext.locale 选语言（en 开头 → 英文，其余中文），宿主切界面语言时 host-context-changed
+// 带新 locale，即时重画（同执行清单面板的做法）。**两套键必须一致、英文里不得有中文**。
+const L = {
+  zh: { title: '看板', add: '添加卡片', addPh: '写点什么…', save: '添加', cancel: '取消', hint: '回车添加 · Shift+回车换行', todo: '待办', doing: '进行中', done: '完成', empty: '这一列还没有卡',
+    rm: '删除', next: '移到{c} →', prev: '← {c}', drag: '拖动到别的列', open: '在旁边打开', removed: '已删除 · 点这里撤销', connecting: '连接宿主…', handshake: '握手失败：{e}', timeout: '{m} 超时',
+    toolErr: '工具报错', gone: '宿主已断开', cards: '{n} 张卡', cards1: '1 张卡', cardsIn: '{p} · {n} 张卡', cardsIn1: '{p} · 1 张卡', err: '出错：{e}' },
+  en: { title: 'Kanban', add: 'Add a card', addPh: 'Write something…', save: 'Add', cancel: 'Cancel', hint: 'Enter to add · Shift+Enter for a new line', todo: 'To do', doing: 'Doing', done: 'Done', empty: 'No cards here yet',
+    rm: 'Delete', next: 'Move to {c} →', prev: '← {c}', drag: 'Drag to another column', open: 'Open alongside', removed: 'Deleted · Click to undo', connecting: 'Connecting…', handshake: 'Handshake failed: {e}', timeout: '{m} timed out',
+    toolErr: 'The tool reported an error', gone: 'The host disconnected', cards: '{n} cards', cards1: '1 card', cardsIn: '{p} · {n} cards', cardsIn1: '{p} · 1 card', err: 'Error: {e}' }
+}
+</script>
+<script>
+// ── 最小的 MCP Apps 面板桥：postMessage 上跑 JSON-RPC ─────────────────────
+// 只依赖标准方法（ui/initialize、tools/call、通知）；eas/* 是 Eas-Term 扩展，
+// 别的宿主回 -32601 时静默不做 —— 这份面板拿到任何 MCP Apps 宿主里都能跑。
+const pending = new Map(); let seq = 0;
+// canOpenFile = 握手里 experimental.eas.canvasCall 的放行表含 canvas_open_file。**没有就不画成可点的链接** ——
+// 手机上根本没有画布（最小集里没 eas/canvas.call），画成可点的链接、点了什么都不发生，比不画更糟。
+let host = { cwd: '', theme: 'dark', canEas: false, canOpenFile: false, phone: false };
+let lang = 'zh', footArgs = ['connecting'];
+function t(k, v) {
+  let s = (L[lang] && L[lang][k]) || L.zh[k] || k;
+  for (const n of Object.keys(v || {})) s = s.split('{' + n + '}').join(String(v[n]));
+  return s;
+}
+/** 静态文字（标题、元信息）：换语言时重跑一遍 */
+function applyStatic() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.title = t('title');
+  document.getElementById('ttl').textContent = t('title');
+  document.getElementById('foot').textContent = t(footArgs[0], footArgs[1]);
+}
+/** 返回真 = 语言真的变了（调用方据此重画列） */
+function applyLocale(loc) {
+  if (typeof loc !== 'string' || !loc) return false;
+  const n = loc.toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+  if (n === lang) return false;
+  lang = n; applyStatic(); return true;
+}
+function rpc(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = ++seq; pending.set(id, { resolve, reject });
+    parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+    setTimeout(() => { if (pending.has(id)) { pending.delete(id); reject(new Error(t('timeout', { m: method }))) } }, 30000);
+  });
+}
+window.addEventListener('message', (e) => {
+  if (e.source !== parent) return;
+  const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
+  if (m.id !== undefined && pending.has(m.id)) {
+    const p = pending.get(m.id); pending.delete(m.id);
+    m.error ? p.reject(Object.assign(new Error(m.error.message), { code: m.error.code })) : p.resolve(m.result);
+    return;
+  }
+  if (m.method === 'ui/notifications/tool-result') {
+    // 只对**写类**工具刷新；board_list 的结果本身就是刷新，跟着它再刷会和宿主的广播互相喂成循环
+    const n = m.params && m.params.name;
+    if (n === 'board_add' || n === 'board_move' || n === 'board_remove') refresh();
+  }
+  if (m.method === 'ui/notifications/host-context-changed') { applyContext(m.params); refresh(); }
+  if (m.method === 'ui/resource-teardown') { foot('gone'); }
+});
+function applyContext(hc) {
+  if (!hc) return;
+  if (hc.theme) { host.theme = hc.theme; document.documentElement.setAttribute('data-theme', hc.theme); }
+  applyLocale(hc.locale);
+  const meta = hc._meta && hc._meta.eas;
+  const eas = meta && meta.context;
+  if (eas && typeof eas.cwd === 'string') host.cwd = eas.cwd;
+  // 手机表面：竖摞版式 + 底部留出 home 横条那段（壳页的 iframe 一直铺到屏幕底）
+  if (meta && meta.surface) { host.phone = meta.surface === 'phone'; document.body.classList.toggle('phone', host.phone); }
+  const vp = meta && meta.viewport;
+  if (vp && typeof vp.insetBottom === 'number') document.documentElement.style.setProperty('--safe-b', Math.max(0, vp.insetBottom) + 'px');
+}
+function foot(k, v) { footArgs = [k, v]; document.getElementById('foot').textContent = t(k, v); }
+let toastTimer = 0;
+function toast(msg, onUndo) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show'); el.classList.toggle('undo', !!onUndo);
+  el.onclick = onUndo ? () => { el.classList.remove('show', 'undo'); el.onclick = null; onUndo(); } : null;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show', 'undo'); el.onclick = null; }, onUndo ? 4000 : 1600);
+}
+
+// ── 工具调用（结果在 structuredContent；老宿主只给 content[0].text 就解析它）──
+async function tool(name, args) {
+  const r = await rpc('tools/call', { name, arguments: args || {} });
+  if (r && r.isError) throw new Error((r.content && r.content[0] && r.content[0].text) || t('toolErr'));
+  if (r && r.structuredContent) return r.structuredContent;
+  try { return JSON.parse(r.content[0].text); } catch { return r; }
+}
+
+// 列的 id 同时是词典键（t('todo') / t('doing') / t('done')）；顺序就是「往后挪」的方向
+const COLS = ['todo', 'doing', 'done'];
+let cards = [];
+// 正在哪一列写新卡 + 写了一半的草稿：AI 往看板加卡会触发整块重画，**草稿和焦点不能因此丢**
+let editing = null, draft = '';
+async function refresh() {
+  try {
+    cards = (await tool('board_list')).cards || [];
+    render();
+    const p = host.cwd ? host.cwd.split('/').pop() : '';
+    const n = cards.length;
+    foot(p ? (n === 1 ? 'cardsIn1' : 'cardsIn') : (n === 1 ? 'cards1' : 'cards'), { p: p, n: n });
+  }
+  catch (e) { document.getElementById('cols').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; foot('err', { e: e.message.slice(0, 60) }); }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+const ICON = {
+  grip: '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/><circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/><circle cx="3" cy="11" r="1.2"/><circle cx="7" cy="11" r="1.2"/></svg>',
+  file: '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5L13 5.25v9H4z"/><path d="M9.5 1.75v3.5H13"/></svg>',
+  trash: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>',
+  plus: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>'
+};
+async function act(fn) { try { await fn(); } catch (err) { foot('err', { e: err.message.slice(0, 60) }); } refresh(); }
+function render() {
+  const root = document.getElementById('cols');
+  const keep = {}; root.querySelectorAll('.list').forEach((l) => { keep[l.dataset.col] = l.scrollTop; });
+  const hadFocus = !!(document.activeElement && document.activeElement.id === 'title');
+  root.innerHTML = '';
+  for (const key of COLS) {
+    const i = COLS.indexOf(key);
+    const col = document.createElement('div'); col.className = 'col'; col.dataset.col = key;
+    const list = cards.filter((c) => c.col === key);
+    col.innerHTML = '<h3><span>' + esc(t(key)) + '</span><span class="n">' + list.length + '</span></h3><div class="list" data-col="' + key + '"></div><div class="add"></div>';
+    // 拖放只在电脑上；手机是触屏，HTML5 拖放根本不触发 —— 那边靠卡片上的「移到下一列 →」/「← 上一列」
+    if (!host.phone) {
+      col.addEventListener('dragover', (e) => { if (e.dataTransfer.types.indexOf('text/plain') >= 0) { e.preventDefault(); col.classList.add('over'); } });
+      col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); });
+      col.addEventListener('drop', async (e) => { e.preventDefault(); col.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); const c = cards.find((x) => x.id === id); if (c && c.col !== key) act(() => tool('board_move', { id, col: key })); });
+    }
+    const box = col.querySelector('.list');
+    if (!list.length) box.innerHTML = '<div class="empty">' + esc(t('empty')) + '</div>';
+    for (const c of list) {
+      const el = document.createElement('div'); el.className = 'card';
+      // 主动作「移到下一列 →」一个、在最右；「← 上一列」和删除是次要的，在左边、更淡
+      el.innerHTML = '<div class="t">' + esc(c.title) + '</div>' +
+        (c.file ? '<span class="f' + (host.canOpenFile ? '' : ' plain') + '" data-file="' + esc(c.file) + '"' + (host.canOpenFile ? ' title="' + esc(t('open')) + '"' : '') + '>' + ICON.file + '<span>' + esc(c.file) + '</span></span>' : '') +
+        (host.phone ? '' : '<span class="grip" draggable="true" title="' + esc(t('drag')) + '" aria-label="' + esc(t('drag')) + '">' + ICON.grip + '</span>') +
+        '<div class="fold"><div class="ops">' +
+        (i > 0 ? '<button type="button" class="btn sm ghost" data-act="prev">' + esc(t('prev', { c: t(COLS[i - 1]) })) + '</button>' : '') +
+        '<button type="button" class="btn sm ghost ic danger" data-act="rm" title="' + esc(t('rm')) + '" aria-label="' + esc(t('rm')) + '">' + ICON.trash + '</button>' +
+        '<span class="sp"></span>' +
+        (i < COLS.length - 1 ? '<button type="button" class="btn sm pri" data-act="next">' + esc(t('next', { c: t(COLS[i + 1]) })) + '</button>' : '') +
+        '</div></div>';
+      if (!host.phone) {
+        const g = el.querySelector('.grip');
+        g.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setDragImage(el, 20, 16); } catch { } requestAnimationFrame(() => el.classList.add('dragging')); });
+        g.addEventListener('dragend', () => el.classList.remove('dragging'));
+      }
+      el.querySelector('[data-act="prev"]')?.addEventListener('click', () => act(() => tool('board_move', { id: c.id, col: COLS[i - 1] })));
+      el.querySelector('[data-act="next"]')?.addEventListener('click', () => act(() => tool('board_move', { id: c.id, col: COLS[i + 1] })));
+      el.querySelector('[data-act="rm"]').addEventListener('click', () => act(async () => {
+        await tool('board_remove', { id: c.id });
+        // 删了给一次撤销（不先弹确认 —— 撤销比确认少打断一次）：重新加回同一列，标题和文件原样
+        toast(t('removed'), () => act(() => tool('board_add', c.file ? { title: c.title, col: c.col, file: c.file } : { title: c.title, col: c.col })));
+      }));
+      // 在旁边开这个文件（Eas-Term 扩展）。**宿主没放行就不挂这个监听、也不画成链接**（手机上没有画布）
+      if (host.canOpenFile) el.querySelector('.f')?.addEventListener('click', async (e) => {
+        try { await rpc('eas/canvas.call', { tool: 'canvas_open_file', args: { path: e.currentTarget.dataset.file } }); } catch { }
+      });
+      box.appendChild(el);
+    }
+    root.appendChild(col);
+    // 必须在列挂进页面之后：没挂上的元素 focus() 不生效，加完一张卡焦点就丢了
+    renderAdd(col.querySelector('.add'), key, hadFocus);
+    if (keep[key] != null) box.scrollTop = keep[key];
+    const fade = () => box.classList.toggle('at-end', box.scrollTop + box.clientHeight >= box.scrollHeight - 2);
+    box.addEventListener('scroll', fade); requestAnimationFrame(fade);
+  }
+}
+// ⚠️ **不用 <form>**：宿主的 sandbox 只给 allow-scripts、没有 allow-forms，表单提交会被静默拦掉
+// （2026-09-05 真机撞到：requestSubmit() 什么都不发生）。回车 / 点按钮直接处理。
+function renderAdd(slot, key, focus) {
+  if (editing !== key) {
+    slot.innerHTML = '<button type="button" class="add-tile" data-col="' + key + '">' + ICON.plus + '<span>' + esc(t('add')) + '</span></button>';
+    slot.firstChild.addEventListener('click', () => {
+      const prev = editing; editing = key; draft = prev === key ? draft : '';
+      // 另一列开着的编辑卡收回去成「添加卡片」
+      if (prev && prev !== key) { const s = document.querySelector('.col[data-col="' + prev + '"] .add'); if (s) renderAdd(s, prev, false); }
+      renderAdd(slot, key, true);
+    });
+    return;
+  }
+  // 同一时间只开一张编辑卡，所以 #title / #addBtn 这两个 id 是唯一的（手机验收脚本靠它们）
+  slot.innerHTML = '<div class="edit"><textarea id="title" rows="2" autocomplete="off" placeholder="' + esc(t('addPh')) + '"></textarea><div class="row">' +
+    '<span class="hint">' + esc(t('hint')) + '</span><span class="sp"></span>' +
+    '<button type="button" class="btn sm ghost" data-act="cancel">' + esc(t('cancel')) + '</button>' +
+    '<button type="button" class="btn sm pri" id="addBtn">' + esc(t('save')) + '</button></div></div>';
+  const ta = slot.querySelector('textarea'), save = slot.querySelector('#addBtn');
+  ta.value = draft;
+  const sync = () => { draft = ta.value; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; save.setAttribute('aria-disabled', ta.value.trim() ? 'false' : 'true'); };
+  const close = () => { editing = null; draft = ''; renderAdd(slot, key, false); };
+  const commit = () => {
+    const title = ta.value.trim(); if (!title) return;
+    draft = ''; ta.value = ''; sync();
+    // 加完编辑卡留着、焦点留着：连着加几张不用每次重新点；新卡滚到可见
+    act(async () => { await tool('board_add', { title, col: key }); }).then(() => {
+      const l = document.querySelector('.list[data-col="' + key + '"]'); if (l) l.scrollTop = l.scrollHeight;
+    });
+  };
+  ta.addEventListener('input', sync);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); commit(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  });
+  slot.querySelector('[data-act="cancel"]').addEventListener('click', close);
+  save.addEventListener('click', commit);
+  sync();
+  if (focus) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+
+// ── 握手 ──────────────────────────────────────────────────────────────
+// 首帧：握手前按 navigator.language 猜一次（只影响「连接宿主…」这一瞬），拿到 hostContext.locale 后以它为准
+lang = (navigator.language || 'zh').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+applyStatic();
+(async () => {
+  try {
+    const r = await rpc('ui/initialize', { appInfo: { name: 'board', version: '1.2.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' });
+    const eas = r && r.hostCapabilities && r.hostCapabilities.experimental && r.hostCapabilities.experimental.eas;
+    host.canEas = !!eas;
+    // canvasCall 是宿主放行的画布工具名表（电脑上 ['canvas_open_file']，手机上这个键根本不在）
+    host.canOpenFile = !!(eas && Array.isArray(eas.canvasCall) && eas.canvasCall.indexOf('canvas_open_file') >= 0);
+    applyContext(r && r.hostContext);
+    parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, '*');
+    await refresh();
+  } catch (e) { foot('handshake', { e: e.message }); }
+})();
+</script>
+</body>
+</html>

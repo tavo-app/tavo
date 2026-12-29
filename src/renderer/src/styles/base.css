@@ -1,0 +1,1821 @@
+/* ========== 设计令牌 / 主题 / reset / 标题栏 ========== */
+/* 对话字号倍率（小 0.9 / 中 1 / 大 1.2；用户在设置·外观里选，没选过按显示器宽度给起点；chatSizeDom.ts 把它写到 <html> 的行内样式上）。
+   **注册成数字、初值 1**：没跑过 JS、或值被写坏时，所有 calc(Npx * var(--ac-fs)) 照样是合法的 Npx，字号不会整片失效。
+   继承：停靠清单这类 portal 到 body 的卡片也要吃到它。
+   对话相关 CSS 里的字号一律写成 calc(Npx * var(--ac-fs))，scripts/check-chat-font-scale.mjs 守着。 */
+@property --ac-fs {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  --semantic-icon-blue: #86b7e8;
+  --semantic-icon-teal: #7dc5b7;
+  --semantic-icon-purple: #b9a4e3;
+  --semantic-icon-amber: #d9b478;
+  --semantic-icon-neutral: #a6a6a6;
+  /* 液态玻璃设计令牌（背景暗度对齐黑粉主题，仅保留中性偏蓝色相） */
+  --glass-1: rgba(17, 17, 17, 0.5); /* 最轻的玻璃：侧边栏、标题栏 */
+  --glass-2: rgba(13, 13, 13, 0.62); /* 面板玻璃 */
+  /* 面板底：不做毛玻璃，靠加厚底色顶替（见 workspace.css 的 .pane）。
+     比 --glass-2 厚，刚好压住画布点阵不透上来 */
+  --pane-solid: rgba(13, 13, 13, 0.86);
+  --popover-solid: #101010;
+  --glass-3: rgba(28, 28, 28, 0.82); /* 浮层玻璃：菜单、下拉 */
+  /* ── 层级描边：**削到几乎不可见**（2026-09-02）─────────────────────────
+     用户：「尽量不要用 stroke，靠颜色的明度差异区分层级，输入框可以有 stroke。」
+
+     **不逐个删那 176 处**，在令牌上改一次就够 —— 283 处全环描边里有 188 处
+     用的就是这两个令牌。删语句要动 176 个文件位置、每处都可能改错缩进；
+     改令牌是一处，而且**将来想调回去也是一处**。
+
+     削到 0.035 / 0.06 而不是 0：完全去掉的话，两块**明度相同**的面
+     （比如浮层压在浮层上）会糊成一片 —— 那种地方明度差本来就没有，
+     留一丝极淡的边当兜底。真正的层级仍然由 `--s-1..3` 的明度承担。
+
+     **输入框已经先摘出去指向 `--stroke-input` 了**（12 处），
+     不然这一改它们会跟着一起消失 —— 而输入框恰恰是用户点名要留边的。 */
+  --glass-border: rgba(255, 255, 255, 0.035);
+  --glass-border-strong: rgba(255, 255, 255, 0.06);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --blur: blur(28px) saturate(160%);
+
+  --fg: #e2e4ea;
+  --fg-dim: #969aa8;
+  /* Markdown 阅读态的重点词：冷灰青比正文略有色相，不用死白。 */
+  --md-emphasis: #a9c6cb;
+  --accent: #dfe3e8;
+  --accent-rgb: 223, 227, 232;
+  --accent-soft: rgba(var(--accent-rgb), 0.16);
+  /* 强调色**实心底**上的前景色。
+     两个主题的 accent 都是浅色（上面那条注释写着亮度是刻意对齐的：HSL≈76%），
+     白字压在上面只有约 2:1 对比度，远不到 WCAG AA 的 4.5:1；换成这个近黑是 9.5:1。
+     旧的待处理气泡早就写死了同一个值（该组件已并入状态胶囊）—— 做法本来就在，只是没抽出来，
+     于是后加的 CTA 一个个又写回了 #fff。**实心 accent 底上一律用它。**
+     注意淡底不算：`--accent-soft`(0.16) 这类在暗色背景上混出来是深色，那里该用白字。 */
+  --on-accent: #0b0d12;
+  --folder-icon: #c9ced6;
+  --bg-grad-1: rgba(8, 8, 8, 0.72);
+  --bg-grad-2: rgba(4, 4, 4, 0.85);
+  /* 自定义 tooltip：比画布背景再暗一点的近黑 */
+  --tooltip-bg: rgba(4, 4, 4, 0.97);
+  /* 跟 `--tooltip-bg` 成对：底不跟主题，字也不跟 */
+  --tooltip-fg: #ececec;
+
+  /* xl / lg 是 frame 与模块面板在用的两档；md / sm 是芯片、按钮那一层。
+     2026-09-02 调了三轮，**基准最后钉在灵动岛上**（用户：「和灵动岛一个体感」）：
+     岛展开时是 32px、收起时 20px（`src/renderer/island/island.css`）。
+
+       18/14  原值 —— 偏方，跟岛不是一家
+       36/28  「加大二倍」—— 顶栏两端的内容被吃进圆弧，得连带放大内边距
+       26/20  现在这档
+
+     **比岛的 32px 收一点是有意的**：面板比岛大得多，同样的半径在大面积上
+     看着更圆；26px 在面板尺寸下读出来的「圆度」才和 32px 在岛上一致 ——
+     体感一致靠的是**视觉比例**，不是数值相等。
+     改这两个数之前先去 island.css 量一眼，别让两边各走各的。 */
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  --radius-module: 28px;
+  --radius-frame: 34px;
+  --radius-composer: 22px;
+
+  /* ── 弹窗版式的一套节奏（2026-09-02）─────────────────────────────────────
+     用户：「不规范的弹窗 UI 版式要优化，参考大厂的信息层级排布，主要看 Codex。」
+
+     清点下来问题不在「哪个数不好看」，而在**每个弹窗各用各的一套**：
+     `.confirm-dialog` 是 `24px 22px 18px`、`.ac-setup` 是 `16px 17px 17px`，
+     圆角一个 xl 一个 lg。同一个软件里弹出来的东西量感不一，
+     用户读到的是「这几个界面不是一伙的」。
+
+     Codex / ChatGPT 那套的做法是**一个尺度贯穿到底**：
+     容器内边距一档、标题到正文一档、正文到按钮一档，不为单个弹窗微调。
+
+       --pop-pad     容器内边距
+       --pop-gap     区块之间（标题↔正文↔按钮行）
+       --pop-gap-sm  区块**内部**（比如两行说明之间）
+
+     **区块间距要明显大于区块内间距**（20 vs 8），层级才读得出来 ——
+     两者接近时，一个弹窗看着就是一堆平铺的东西。 */
+  --pop-pad: 20px;
+  --pop-gap: 20px;
+  --pop-gap-sm: 8px;
+
+  /* ── 窄面板版式模板（2026-10-15，宽 ≤ 480 的抽屉 / 侧栏页，见 15a 第四节）──
+       页边距  左右 --panel-pad-x、上 --panel-pad-top、下 --panel-pad-bottom
+       区块之间 --gap-group（16）　同组条目之间 --gap-item（8）　卡片之间 --gap-item
+       卡片内边距 12（紧凑 10×12）
+     量到的反例：同一个 424 宽的抽屉，五页的内容左缘是 18 / 8 / 12 / 17 / 14。 */
+  --panel-pad-x: 12px;
+  --panel-pad-top: 8px;
+  --panel-pad-bottom: 12px;
+
+  --titlebar-h: 34px;
+
+  --bg: #0d0d0d;
+  --s-1: #171717;
+  --s-2: #1c1c1c;
+  --s-3: #212121;
+  /* 文字三级。**三级(-3)刻意在两个主题里同值** —— 它是「弱到几乎不参与阅读」
+     的那一档（时间戳、行号、工具调用的次要信息），明暗底上都该是同一种「退后」感。 */
+  /* 2026-11-03 起提亮一档（用户：字黑得太暗、看着累；手机先改、电脑一起改）：#ececec → #d4d4d4（对 --bg 13.1:1，原 16.5:1）。
+     必须纯中性：桌面反色气泡拿它当底（neutralSurfaces.test.mjs）。对比度区间由 scripts/check-text-contrast.mjs 守（上限防近乎纯白、下限防看不清） */
+  --t-1: #d4d4d4;
+  --t-2: #b4b4b4;
+  --t-3: #8f8f8f;
+  /* 输入框的边。**这是唯一允许出现描边的地方** */
+  --stroke-input: rgba(255, 255, 255, 0.14);
+  --stroke-input-focus: rgba(var(--accent-rgb), 0.55);
+  /* 浮层投影：暗色几乎不需要（靠明度差已经分开了），亮色才是主力 */
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.22);
+
+  /* ── 「压一层」的叠色（wash）─────────────────────────────────────────────
+     暗色主题里到处在用 `background: rgba(0,0,0,.4)` 表达「比周围沉一点」。
+     那是**把主题假设写死在颜色里**：亮色底下它变成一块块黑污渍
+     （2026-09-02 真机抽样：切亮色后 12 类元素仍是暗底，绝大多数是这个）。
+
+     换成 wash 之后同一句 CSS 在两个主题下各自成立 ——
+     暗色继续压暗，亮色改为压出一层浅灰。**语义是「沉一档」，不是「加黑」。**
+
+     三档对应原来最常见的三个透明度区间（.28/.3-.4/.5-.6）。 */
+  --wash-1: rgba(0, 0, 0, 0.28);
+  --wash-2: rgba(0, 0, 0, 0.4);
+  --wash-3: rgba(0, 0, 0, 0.55);
+
+  --ink-1: rgba(0, 0, 0, 0.10);
+  --ink-2: rgba(0, 0, 0, 0.17);
+  --ink-3: rgba(0, 0, 0, 0.24);
+
+  /* ── 「提一层」的叠色（lift）—— wash 的镜像 ───────────────────────────────
+     暗色主题里 211 处用 `background: rgba(255,255,255,x)` 表达「比周围浮一点」。
+     **亮色下白压白等于没有**：那些面会整片消失，只剩文字飘着。
+
+     语义是**「浮一档」**：暗色靠加白，亮色靠压出一层浅灰（白底上「更浮」
+     只能靠比底更沉一点点，或者靠投影 —— 见 15 号图纸「两个主题的手法不一样」）。
+
+     三档按原来的透明度分布切（≤0.045 / ≤0.09 / 更高）。 */
+  --lift-1: rgba(255, 255, 255, 0.035);
+  --lift-2: rgba(255, 255, 255, 0.07);
+  --lift-3: rgba(255, 255, 255, 0.12);
+
+  --sem-danger: #fda4af;
+  --sem-warn: #fcd34d;
+  --sem-ok: #6ee7b7;
+  --sem-path: #f0d9ad;
+  --sem-orange: #fb923c;
+  --sem-orange-dim: #e0a45e;
+  --sem-run: #7d96b8;
+  /* ── 语义色的 rgb 形式 ─────────────────────────────────────────────────
+     上一轮只迁了 hex 写法，**`rgba(244,63,94,.1)` 这类半透明用法漏了 63 处** ——
+     它们同样是暗底调的，亮色下要么看不见要么脏。
+     给每种语义色配一个 `-rgb`，半透明处一律 `rgba(var(--sem-x-rgb), a)`。 */
+  --sem-danger-rgb: 253, 164, 175;
+  --sem-warn-rgb: 252, 211, 77;
+  --sem-ok-rgb: 110, 231, 183;
+  --sem-orange-rgb: 251, 146, 60;
+  --sem-orange-dim-rgb: 224, 164, 94;
+  --sem-run-rgb: 125, 150, 184;
+  --smoke-h-code: 218; /* 代码 / Markdown —— 蓝 */
+  --smoke-h-web: 172; /* 网页 / HTML —— 青 */
+  --smoke-h-image: 305; /* 图片 / 视频 —— 品红 */
+  --smoke-h-git: 28; /* 版本管理 —— 橙 */
+  --smoke-h-design: 340; /* 设计 —— 粉 */
+  --smoke-h-codegraph: 262; /* 代码地图 —— 紫 */
+  --smoke-h-plugin: 48; /* 插件面板 —— 琥珀 */
+  /* 兜底：认不出类型时用中性偏蓝，不留空（var() 拿不到值整条 background 会失效） */
+  --smoke-h: 230;
+  /* ⚠️ **渐变配方不在这里，在 canvas.css 的 `.cfile-badge`。**
+     不是随手放的：`var()` 的替换发生在**声明**这个自定义属性的元素上，
+     不是使用它的元素上。配方写在 `:root`，`var(--smoke-h)` 当场就按 :root 的
+     230 烤死了，往下继承的是**已经算完的颜色** —— 八种类型全长一个样，
+     而 `--smoke-h` 变量本身查出来还是对的（2026-09-06 实测踩过，很难看出来）。
+     配方必须声明在能拿到自己那份 `--smoke-h` 的元素上。 */
+
+  --hl-bg: var(--accent);
+  --hl-fg: var(--on-accent);
+  /* 2026-12-15 方向 D「纯底色」（用户：选中只靠底色，描边太丑太花哨）：暗色不再是近白实心反相，
+     改成抬一档中性灰；悬停 --lift-2（白 .07）< 选中 --sel-bg（白 .12）< 选中又悬停 --sel-bg-h（.15）< 选中且键盘焦点 --sel-bg-focus（.18）。
+     选中字色从 t-2 提到 t-1；不描边、不加粗。守卫 scripts/check-selection-bg.mjs，规矩见 15a「选中与聚焦：只靠底色」。 */
+  --sel-bg: rgba(255, 255, 255, 0.12);
+  --sel-bg-h: rgba(255, 255, 255, 0.15);
+  --sel-bg-focus: rgba(255, 255, 255, 0.18);
+  --sel-fg: var(--t-1);
+  --text-sel-bg: var(--t-1);
+  --text-sel-fg: var(--bg);
+  /* 输入框：边一直是 --stroke-input、不随状态变；状态只换底（默认 → 悬停 → 聚焦），出错 = 浅红底 + 下方一行红字 */
+  --input-bg: var(--lift-1);
+  --input-bg-h: var(--lift-2);
+  --input-bg-focus: rgba(255, 255, 255, 0.1);
+  --input-bg-err: var(--sem-danger-wash);
+  --input-bg-err-focus: rgba(var(--sem-danger-rgb), 0.16);
+  /* 对话输入框（.ac-input-wrap / .ac-composer-box）聚焦时的底 */
+  --composer-bg-focus: rgba(255, 255, 255, 0.11);
+
+  /* ── 移植模块的别名层（2026-09-02）───────────────────────────────────────
+     `features/design/composer/` 整体移植自 taptv（见 10 图纸），带着 taptv 那套
+     变量名。**这 14 个名字在本仓库从来没有定义过** —— 于是
+     `color: var(--text-1, #fff)` 里的 fallback **永远生效**：
+
+       看着像是「跟着主题走」，实际上写死成白色。亮色下就是白字压白底。
+
+     这类「声明作废，静默落回 fallback」正是 `check-accent-contrast.mjs` 文件头
+     记着的第 ③ 种漏法。**不改那 80 多处声明，给这些名字一个别名层就够** ——
+     移植过来的代码将来还会从上游更新，改了它下次同步又被覆盖。 */
+  --text-1: var(--t-1);
+  --text-2: var(--t-2);
+  --text-3: var(--t-3);
+  --text-4: var(--t-3);
+  --bg-app: var(--bg);
+  --bg-1: var(--s-1);
+  --bg-2: var(--s-2);
+  --bg-subtle: var(--lift-1);
+  --bg-hover: var(--lift-2);
+  --border: var(--glass-border);
+  --border-2: var(--glass-border-strong);
+  --glass-bg: var(--glass-2);
+  --glass-blur: var(--blur);
+  --dur-fast: 0.15s;
+
+  /* ── 动效令牌（2026-10-08，规矩见 15 号图纸「三·五 · 动效规矩」）────────────
+     **两条曲线按面积分工，不按「好不好看」挑**：
+       --ease-out    不过冲的减速：起步快、尾段长、停得住。大面积位移一律用它 ——
+                     抽屉、面板、对话框、灯箱、Frame / 节点的出生。
+       --ease-spring 第二控制点 y>1 的轻弹：只给小控件（按钮、图标、引导箭头、列表行、小浮层）。
+                     大面积元素冲过头再弹回，看起来是「晃」不是「弹」。
+     时长四档：fast 0.15（颜色 / 小反馈）· med 0.24（小浮层、节点出生）·
+     slow 0.35（Frame 出生、对话框）· xslow 0.5（整块抽屉）。
+     **不分主题**：只在这里定义一份，亮色块不覆盖。
+     ⚠️ WAAPI 的 `easing` 不认 `var()`，JS 里要用就读计算值（见 `features/canvas/bornMotion.ts`）。 */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-pop: cubic-bezier(0.2, 1.25, 0.4, 1); /* 弹层「从触发点展开」专用：尾段过冲约 3%，比 --ease-spring 收得更干脆（2026-11-25） */
+  --dur-med: 0.24s;
+  --dur-slow: 0.35s;
+  --dur-xslow: 0.5s;
+
+  /* ── 弹层动效契约（2026-11-24，P0；规格见 15a「弹层动效契约」，样式在 ui-controls.css 的 [data-pop]）──
+     入场＝逐条浮现：外壳位移 + 透明度，行按 --i 错峰（只在入场错峰）；
+     退场＝放大渐隐：只动 transform + opacity，起点关掉 backdrop-filter（逐帧只走合成器）。
+     退场曲线 ease-in 与入场相反：先慢后快，像被「放走」。
+     ⚠️ 都不改时长：时长用上面的 --dur-*（减弱动效下 base.css 把它们压到 0.01s，动画自然变成瞬时）。 */
+  /* 入场（2026-11-25 改成「从触发点展开」，用户在动态 demo 里选的方案 2）：
+     菜单 / 小浮层默认档：起点缩到 55%，贴着触发点（原点在弹层边缘外 10px），朝锚点反方向多走 18px，尾段过冲；透明度前半程就到位；
+     子项 120ms 后从左边滑入、再逐条错峰。面板 / 对话框档（data-pop="panel"）没有触发点：从中心缩 10%、上浮 10px。
+     之前是 4px / 0.985 / 0.15s——肉眼读成「直接出现」。
+     2026-12-21：说得清鼠标点在哪的（ui/popOrigin.ts），两档都改成从那一点放大，起点都是 --pop-at-scale，不加位移；上面这套只剩说不清时用。 */
+  --pop-rise: 18px;
+  --pop-dy: calc(var(--pop-rise) * -1);
+  --pop-in-scale: 0.55;
+  --pop-at-scale: var(--pop-in-scale); /* 在根上取好值：面板档会把 --pop-in-scale 改成 90%，这一份不受影响 */
+  --pop-origin-gap: 10px;
+  --pop-item-dx: -8px;
+  --pop-item-delay: 120ms;
+  --pop-panel-dy: 10px;
+  --pop-panel-scale: 0.9;
+  --pop-out-scale: 1.05;
+  --pop-stagger: 40ms;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 字阶：取现有最常用的值——57.9% 的声明本来就在这 7 档上，35.6% 只差 0.5px */
+  --fs-2xs: 10px; /* 角标 / 最弱的元信息 */
+  --fs-xs: 11px;  /* 说明小字 / 芯片 / 次要信息 */
+  --fs-sm: 12px;  /* 控件文字、列表正文（默认） */
+  --fs-md: 13px;  /* 卡片正文、强调 */
+  --fs-lg: 15px;  /* 区块标题 */
+  --fs-xl: 18px;  /* 页面标题 */
+  --fs-2xl: 23px; /* hero / 大标题 */
+  /* 对话区同一套字阶，乘「对话字号」倍率（--ac-fs，设置 · 外观 小 / 中 / 大）。
+     check-chat-font-scale 认「定义里带 --ac-fs 的自定义属性」，所以对话 CSS 直接写 var(--ac-fs-sm) 即可 */
+  --ac-fs-2xs: calc(10px * var(--ac-fs));
+  --ac-fs-xs: calc(11px * var(--ac-fs));
+  --ac-fs-sm: calc(12px * var(--ac-fs));
+  --ac-fs-md: calc(13px * var(--ac-fs));
+  --ac-fs-lg: calc(15px * var(--ac-fs));
+  --ac-fs-xl: calc(18px * var(--ac-fs));
+  --ac-fs-2xl: calc(23px * var(--ac-fs));
+  /* 信息分级暴露的时序（L1 悬停面板；规范见 15a「信息分级暴露」）：出现 120ms 之后、收起留 150ms 宽限让鼠标能移进面板。
+     JS 侧同值常量在 ui/hoverTiming.ts，两边由 hoverTiming.test.ts 钉住；纯文字 tooltip 的 360ms 只有 JS 一份（ui/Tooltip.tsx） */
+  --hover-show: 120ms;
+  --hover-leave: 150ms;
+  /* 字重只留三档：700 并入 600，510 / 550 / 580 / 650 并入就近一档 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  /* 活泼但字形方正的中文显示体（2026-11-06）：阿里妈妈数黑体 Bold，随包分发，只在「加载中」这类小面积标题用 */
+  --font-lively: 'Alimama ShuHeiTi';
+  /* 字重补偿（规范见 15a「字重补偿」）：同样的字重，白底黑字看起来比黑底白字细（光渗错觉），
+     所以浅色主题给文字描一圈极细的同色边把视觉重量补回来；深色主题为 0。
+     系统字体没有 450 这样的中间字重（会直接跳到 500），只能用字形描边做连续微调。
+     **反色面（浅色主题里的深底白字：实心强调钮、选中块）必须在自己的规则里写 `--ink-boost: 0px`**——白字不需要补，补了反而更粗。 */
+  --ink-boost: 0px;
+  /* 压在照片 / 深色遮罩 / 半透明黑底上的文字色：**不随主题变**（--on-accent 在深色主题里是深色，不能拿来盖照片）。写它的规则要带 --ink-boost: 0px */
+  --on-media: #ffffff;
+  /* 圆角：4 · 7 · 10· 12（紧凑卡）· 16 · 20 · 26 + 胶囊 999px；sm / md / lg / xl / card 上面已有 */
+  --radius-xs: 4px;
+  /* 控件高度：按钮 / 输入框 24 · 28 · 34；图标按钮 24 · 28（令牌先立，迁移是下一轮） */
+  --ctl-h-sm: 24px;
+  --ctl-h-md: 28px;
+  --ctl-h-lg: 34px;
+  /* 间距阶梯（2px 栅格，只许偶数）：奇数 px 并入就近一档（1→2、3→4、5→6、7→8、9→10、11→12、13 / 14→12）。
+     令牌先立，迁移是下一轮；守卫已经拦「新增奇数 px 的 padding / gap」 */
+  --sp-0: 0px;
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 10px;
+  --sp-6: 12px;
+  --sp-7: 16px;
+  --sp-8: 20px;
+  --sp-9: 24px;
+  --sp-10: 32px;
+  /* 按信息层级取值：组内 < 同组条目 < 组间 < 区块（越靠外越大，组内永远小于组间） */
+  --gap-tight: var(--sp-2);   /* 组内：标题与说明 2–4 */
+  --gap-item: var(--sp-4);    /* 同组条目之间 6–8 */
+  --gap-group: var(--sp-7);   /* 组与组之间 12–16 */
+  --gap-section: var(--sp-9); /* 区块之间 20–24 */
+
+  /* ── 层级与状态（2026-10-15 收尾轮，规范见 15a 第四之二节）──────────────────────────
+     全局 z-index 层：数值就是现有取值，所以迁移是零行为变化。**低于 20 的是组件内部的局部叠放，直接写数字**；
+     要盖过别的组件、跨组件的层，一律用下面的名字。成对的约束（确认框 3500 低于密钥弹窗 4000、面板 1300 压过设置 1200）
+     没有改名——要改先看两边。 */
+  --z-drawer: 45;       /* 左右资源抽屉 */
+  --z-menu: 1000;       /* 右键菜单 / 下拉 / 小浮层 */
+  --z-popover: 1200;    /* 设置弹窗这一级的浮层 */
+  --z-dialog: 3000;     /* 弹窗遮罩（启动提示、首启、能力总账、密钥柜）；不叫 --z-modal：设计模块的移植垫片在 :root 上占了这个名字 */
+  --z-dialog-top: 3500; /* 压在普通弹窗之上的确认框 / 灯箱 */
+  --z-secret: 4000;     /* AI 索要密钥 / 派活确认——盖住一切 */
+  --z-hint: 9990;       /* 悬停提示、对话里的弹出层 */
+  --z-tooltip: 9993;    /* 全局提示气泡（.app-tooltip）：压过 --z-hint 一档的弹出层与额度弹层，仍低于作废拦截层（2026-11-28 由 9999 降下来） */
+  --z-gate: 9995;       /* 版本作废的全屏拦截层：压过一切弹窗与悬停提示层，低于拖拽幽灵 / 错误兜底 */
+  --z-system: 9999;     /* 拖拽幽灵、渲染层错误兜底 */
+  /* 行高四档（只吸附 1.2–1.9 的无单位数；单行图标的 `1` 与 px 值不动） */
+  --lh-tight: 1.25;     /* 标题 */
+  --lh-snug: 1.45;      /* 紧凑：列表行、卡片说明 */
+  --lh-body: 1.6;       /* 正文 */
+  --lh-loose: 1.75;     /* 长说明、引导文案 */
+  /* 状态 */
+  --op-disabled: 0.5;   /* 禁用态：选择器带 disabled 的规则统一用它 */
+  /* 键盘焦点也只换底（2026-12-15 方向 D）：--focus-ring 归零，引用它的地方自动不画线；
+     没选中的控件 :focus-visible 叠一层 --focus-fill（= 悬停那档 --lift-2，用 background-image 叠在原底上，主按钮等实心底也看得出）；
+     已选中的控件直接换 --sel-bg-focus。画布节点是登记例外：选中框原样（verify-selection-subtle 钉着），它本来就没有自写的焦点环。 */
+  --focus-ring: 0 solid transparent;
+  --focus-offset: 0px;
+  --focus-tint: var(--lift-2);
+  --focus-fill: linear-gradient(var(--focus-tint), var(--focus-tint));
+  /* 「看这里」的提示圈（助手团子落地涟漪、隐藏团子后的头像提示、拖放目标）：不是选中也不是焦点，原来借用 --focus-ring，归零后单立 */
+  --attn-ring: 2px solid var(--accent);
+  --press-sm: 0.96;     /* 按下缩放：小控件（图标按钮、胶囊、快捷键） */
+  --press-lg: 0.98;     /* 按下缩放：大按钮（带文字、卡片按钮）；主按钮的 1px 下沉（translateY）是另一套，保留 */
+  --dur-spin: 1s;       /* 转圈（loading）一圈的时长；传达「正在进行」的动画，减弱动效下也不关 */
+  /* 错误色三档：底 wash / 强调底 soft / 边 edge（随主题：--sem-danger-rgb 在两个主题里各有定义） */
+  --sem-danger-wash: rgba(var(--sem-danger-rgb), 0.1);
+  --sem-danger-soft: rgba(var(--sem-danger-rgb), 0.16);
+  --sem-danger-edge: rgba(var(--sem-danger-rgb), 0.4);
+  /* 投影档位（墨色随主题）：sm 小卡 / md 悬浮卡 / lg 浮层 / xl 窗口级弹窗；玻璃面板的 --glass-highlight 另叠在前面 */
+  --shadow-sm: 0 4px 14px var(--ink-1);
+  --shadow-md: 0 8px 24px var(--ink-2);
+  --shadow-lg: 0 16px 48px var(--ink-3);
+  --shadow-xl: 0 24px 70px var(--ink-3);
+  /* 字体族：等宽栈带 Consolas / Cascadia 兜底（Windows 上 `ui-monospace` 不生效）。此前 `--font-mono` 从未定义，8 处 `var(--font-mono, 兜底)` 一直在用兜底值 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace;
+  /* 字距三档（正 em）：小标签 / 眉标 / 大写眉标；px 字距与负值（大标题收紧）是各自的特例，不进档 */
+  --ls-wide: 0.04em;
+  --ls-wider: 0.08em;
+  --ls-widest: 0.12em;
+  /* 图标尺寸五档（JSX 里 `<XxxIcon size={n}>` 只用这几个数，守卫 iconSize 拦新增；CSS 里写 svg 宽高用这些令牌）：
+     xs 10 芯片里的微图标 / sm 12 贴 11–12px 文字 / md 14 贴 13px 文字与小按钮 / lg 16 按钮与标题 / xl 20 空状态与引导。大于 21 的展示用大图标不进档。
+     2026-10-15 第三批迁移了 171 处 JSX（9→10、11→12、13→14、15→16、18→16、21→20；奇数向上，和间距、半像素字号一致） */
+  --icon-xs: 10px;
+  --icon-sm: 12px;
+  --icon-md: 14px;
+  --icon-lg: 16px;
+  --icon-xl: 20px;
+
+  --canvas-dot: rgba(255, 255, 255, 0.06);
+
+  /* ── AI 对话卡片材质（2026-10-08，15 号图纸「对话卡片材质」）────────────────
+     审批 / 失败 / 工具调用 / 图片 / 选项 / 通知 / 排队 / 启动设置 / 执行清单共用一套表面。
+     ⚠️ **必须定义在 :root，不能只挂在 .agent-chat-view 下**：执行清单的停靠卡
+     （PlanCard 的 docked 形态）portal 到 document.body，不在对话节点的 DOM 里，
+     挂在对话根节点上的令牌它一个都拿不到（03b「对话卡片令牌必须全局」）。
+     手法（暗色）：面板等效底色 + 半透明提亮层 + 1px 渐变发丝线 + 内高光；
+     **列表里的卡不用 backdrop-filter**（每条消息一份，画布卡顿护栏）。 */
+  --radius-card: 16px; /* 外 16、内由 1px 边自动同心成 15 */
+  --radius-card-compact: 12px; /* 单行紧凑卡：通知横幅、启动失败 */
+  --card-base: #0d0d0d; /* = --pane-solid(.86) 叠在暗画布上的实际颜色 */
+  --card-float-base: var(--popover-solid); /* 浮在画布上的那一档：停靠清单、清单详情弹窗 */
+  --card-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.035));
+  /* 卡面的不透明等效色（tint 叠 base 的中段）。吸顶的工具调用行要盖住滚过去的内容，只能用实心 */
+  --card-solid: #191919;
+  --card-rim-a: rgba(255, 255, 255, 0.16); /* 发丝线左上端，参考稿 --glass-border-gradient 的 .16 */
+  --card-rim-b: rgba(255, 255, 255, 0.05);
+  --card-rim-c: rgba(255, 255, 255, 0.03); /* 右下端 ≈ --glass-border */
+  --card-tone-a: 0.62; /* 语义色调发丝线两端的透明度（色相取 --sem-*-rgb，配方写在卡片元素上） */
+  --card-tone-b: 0.16;
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.07); /* = --glass-highlight */
+  --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.22), 0 8px 22px var(--ink-1); /* 列表里唯一一种卡片投影 */
+  --card-float-shadow: 0 12px 32px var(--ink-2); /* 浮层档唯一一种投影 */
+  --card-sub: rgba(255, 255, 255, 0.035); /* 卡内子表面：代码块、选项、键值格（≈ --lift-1） */
+  --card-pill: rgba(255, 255, 255, 0.065); /* 状态胶囊、卡内资源链接（≈ --lift-2） */
+  /* ── 选项瓷片 .ui-pick（2026-11-19，契约 15e）────────────────────────────
+     形象位的尺寸，和「染色档」的配方。色相由每张卡自己给（--_hue），这里只定饱和度与明度，暗亮各一套。
+     这是**分类色**（15 号图纸 ④ 的豁免：表达「这是哪一个」，不表达强调）。强度上限就是下面这几档，
+     别的组件不许拿去当强调色，也不许在功能 CSS 里另调一套更浓的。 */
+  --pick-h: 128px; /* 网格里一张瓷片的最小高：形象下沿 + 一行名字 + 附属动作键，三者刚好不相压。带说明行时同一行会更高，由网格拉成等高 */
+  --pick-min: 120px; /* 网格里一张瓷片的最小宽：OptionTiles 量容器时读它 */
+  --pick-min-wide: 176px; /* 带两行说明的瓷片（权限档）每列至少这么宽：在组的外壳上写 --pick-min: var(--pick-min-wide)；英文最长一句 44 个字符，这个宽度下两行放得下 */
+  --pick-gap: 12px; /* 网格里两张之间的横向间距（= --sp-6）：OptionTiles 量容器时也读它，所以单列一个 */
+  --pick-act-max: 60px; /* 附属动作键的边长上限：键宽是瓷片的三分之一，但瓷片很宽时封顶，不然会压到名字 */
+  --pick-fig: 80px; /* 形象位边长（图按 176px 导出，约两倍） */
+  --pick-fig-rise: 36px; /* 形象探出瓷片上沿多少 */
+  --pick-preview-h: 77px; /* 预览形态（variant="preview"）里预览区的高：色板 / 字号样张 / 额度条都按这个高画（原来外观页那几张预览卡的高） */
+  --pick-preview-min: 140px; /* 预览形态每列至少这么宽：设置页那一列放不下三张就叠成一列（原来 ≤580 窗口宽时也是一列） */
+  /* 舞台形态（v1.12，variant="stage"，权限档）：形象站在瓷片上半部的一块下沉的舞台里，舞台背景画这一项的氛围 */
+  --pick-stage-h: 118px; /* 舞台的高；氛围的画布按 300 × 118 画、两侧按宽度裁 */
+  --pick-stage-fig: 92px; /* 舞台上形象的边长（比探出形态的 80 大一点：它是这张卡的主角） */
+  --pick-stage-pad: 6px; /* 舞台到瓷片边的距离（= --sp-3）；舞台圆角 = 瓷片圆角减它，两道弧同心 */
+  --sp-rows: 5; /* 空间下拉默认露出几个空间，多的在列表里滚（2026-11-23）：spaces.css 的 .sp-list 用它，改这一个数就行 */
+  --sp-row-h: 50px; /* 空间下拉里一行的固定高（名字 / 一行说明都不折行），「几行」才是几行 */
+  --st-rows: 5; /* 状态面板默认露出几行，多的在 .sp-status-list 里滚（2026-11-24）；spaces.css 用它，改这一个数就行 */
+  --st-row-h: 48px; /* 状态面板里一行（瓷片）的固定高：标题 / 一行说明都不折行，「几行」才是几行 */
+  --st-row-gap: 4px; /* 瓷片行之间的间距；列表一格的步长 = 行高 + 行距 */
+  --row-grid-size: 8px;
+  --row-grid-idle: 0.4;
+  --row-spot-radius: 85px;
+  --row-spot-line: 0.4;
+  --row-spot-dots: 0.5;
+  --row-press-ring: 0.65;
+  --row-press-scale: 0.985;
+  --row-text-mute: 0.3;
+  --row-text-left: 56px;
+  --row-text-right: 12px;
+  --row-grid-line: rgba(255, 255, 255, 0.045);
+  --pick-tint-bg-1: 30% 19%; /* 染色底，渐变起点（饱和度 明度） */
+  --pick-tint-bg-2: 22% 13%; /* 染色底，渐变终点 */
+  --pick-tint-bd: 24% 28%; /* 描边 */
+  --pick-tint-bd-on: 60% 74%; /* 选中的描边 */
+  --pick-tint-act: 34% 26%; /* 右下角附属动作键的底 */
+  --pick-tint-act-h: 38% 31%; /* 悬停 */
+  --pick-tint-act-fg: 60% 86%; /* 键上的图标 */
+  --pick-tint-act-on: 55% 38%; /* 进行中：主色实底，上面压 --on-media。明度别往上调：42% 时青色（色相 175）上的白色音柱只有 2.97:1，不到图形元素的 3:1；38% 是 3.58（测试钉着四个色相） */
+  --pick-fig-shadow: 0 8px 8px rgba(0, 0, 0, 0.45); /* 形象自己的投影（跟着透明轮廓走） */
+  --pick-fig-glow: 85% 72% / 0.5; /* 形象的背光（饱和度 明度 / 透明度，色相跟这张瓷片）：给 figureGlow 的组用。团子是哑光黑，暗色瓷片底也很暗，身体对底只有约 1.1:1，靠这圈同色相的光托出轮廓 */
+  --pick-fig-glow-r: 10px; /* 背光的模糊半径（尺寸不分明暗，只在 :root 写一次） */
+  /* 舞台形态（v1.12）的颜色，暗亮各一套。聚光、氛围的点睛色都是「饱和度 明度 / 透明度」，色相取 .ui-pick 上的 --_hue（同 --pick-fig-glow 的写法） */
+  --pick-stage-bg: rgba(0, 0, 0, 0.3); /* 舞台底：比瓷片下沉一档 */
+  --pick-stage-hi: rgba(255, 255, 255, 0.035); /* 舞台上沿的一道内高光 */
+  --pick-stage-edge: rgba(255, 255, 255, 0.06); /* 舞台的一圈发丝线（内阴影画，不占位、不随选中变） */
+  --pick-stage-spot: 48% 52% / 0.16; /* 底部的聚光 */
+  --pick-stage-spot-on: 48% 52% / 0.28; /* 选中时聚光亮一档 */
+  --pick-stage-floor: rgba(0, 0, 0, 0.28); /* 形象脚下的一团影子 */
+  --pick-scene-doc: rgba(255, 255, 255, 0.045); /* 氛围里的纸 / 窗：底 */
+  --pick-scene-doc-bd: rgba(255, 255, 255, 0.08); /* 纸的边 */
+  --pick-scene-line: rgba(255, 255, 255, 0.11); /* 纸上的字行、围栏 */
+  --pick-scene-line-2: rgba(255, 255, 255, 0.06); /* 远处那张纸上的字行（更淡） */
+  --pick-scene-acc: 62% 66% / 0.7; /* 点睛色：扫描线、改动标记、盾牌、飞出的光点 */
+  --pick-scene-soft: 62% 66% / 0.22; /* 点睛色的淡底：扫描带、改过的行 */
+  /* 小号瓷片（2026-11-27）：选角色弹层里十几张要一屏看全，形象是 44px 的矢量头像。用法是在那一组的外壳上
+     把 --pick-fig / --pick-fig-rise / --pick-h / --pick-min / --pick-fig-shadow 换成下面这几个（见 newChatRoleCards.css、15e「小号」） */
+  --pick-fig-sm: 44px; /* 形象位边长 */
+  --pick-fig-rise-sm: 18px; /* 探出上沿多少（约四成，和大号 80 / 36 同一个比例） */
+  --pick-h-sm: 78px; /* 最小高：头像下沿 + 一行名字 + 一行定位 */
+  --pick-min-sm: 104px; /* 每列至少这么宽：600 宽的弹层放得下五列 */
+  --pick-fig-shadow-sm: 0 5px 6px rgba(0, 0, 0, 0.38); /* 小号形象的投影：大号那条（8px）压在 44px 的头像上太重 */
+  --card-sunk: rgba(0, 0, 0, 0.5); /* 卡内「沉」一档（跟 --card-sub「浮」一档反方向）：任务卡底部条这类独立分区，压暗幅度比 --lift-* 系列大很多，才压得出来 */
+  --card-t-weak: var(--t-3); /* 卡内最弱一档仍要可读的文字 */
+  --card-scrim: rgba(7, 7, 7, 0.46); /* 清单详情弹窗的遮罩（不模糊，二期才评估） */
+  /* 与 .confirm-overlay 同类的全局模态遮罩（团队任务「去验收」弹窗 ReviewDialog）：两个主题都要**看得出压暗**——模态挡着背后的面板，
+     背后不压暗就像弹窗贴在画布上（b1v 真机截图：原用 --wash-3，亮色只有 0.08，几乎看不出）。暗色与原先 --wash-3 同档 */
+  --dialog-scrim: rgba(7, 7, 7, 0.55);
+  --card-accent: var(--accent);
+  --card-accent-rgb: var(--accent-rgb);
+  --card-on-accent: var(--on-accent);
+
+  /* 征询卡 v2（2026-10-14，chatCardV2.css；设计稿 docs/prototypes/chat-card-v2.html）：在对话卡片材质上「突出一档」。
+     全部以 --cc2- 开头；品牌色由卡片元素上的 --b-rgb 决定（插件清单的 brandColor，内置卡 = 产品中性银）。 */
+  --cc2-radius: 22px;
+  --cc2-radius-in: 15px;
+  --cc2-dot: rgba(255, 255, 255, 0.1);
+  --cc2-well: rgba(0, 0, 0, 0.34); /* 凹陷面：滑块轨道、数值面板、输入框 */
+  --cc2-well-edge: rgba(255, 255, 255, 0.055);
+  --cc2-lift: 0 18px 42px -22px rgba(0, 0, 0, 0.7); /* 比普通卡再多一档的投影 */
+  --cc2-glow-a: 0.13; /* 右上品牌色辉光强度（2026-10-16 压暗，0.2 → 0.13） */
+}
+
+/* ══ 亮色主题 ═══════════════════════════════════════════════════════════════
+   **这是这个软件的第一个亮色主题。** 之前两个（默认 / 黑粉）都是暗色，
+   所以 base.css 之外那 792 处硬编码颜色全都建立在「底是暗的」这个假设上 ——
+   它们是亮色模式真正的成本，要一处处迁到令牌上来（见 docs/architecture 的记录）。
+
+   亮色这边**投影是分层的主力**：白底上明度差能拉开的空间很窄
+   （#fff → #f7f7f8 只差一点点），光靠明度分不开浮层，所以浮层给投影。
+   暗色反过来：投影在暗底上几乎看不见，靠明度差就够。 */
+:root[data-theme='light'] {
+  --row-grid-line: rgba(0, 0, 0, 0.05); /* 状态行聚光网格的底线（暗色见上面 --row-grid-line） */
+  --semantic-icon-blue: #346b9f;
+  --semantic-icon-teal: #28776b;
+  --semantic-icon-purple: #7655a6;
+  --semantic-icon-amber: #896120;
+  --semantic-icon-neutral: #62656a;
+  --bg: #f5f5f5;
+  --s-1: #f3f3f3;
+  --s-2: #ffffff;
+  --s-3: #ffffff;
+  /* 2026-11-03 起提亮一档：#0d0d0d → #383838（对 --bg 11.2:1，原 18.6:1，近乎纯黑、累眼睛）；纯中性（反色气泡底）。同手机的墨色 B 档 */
+  --t-1: #383838;
+  --t-2: #5d5d5d;
+  --t-3: #6f6f6f; /* 2026-10-15：#737373 压在 --s-1 (#f3f3f3) 上只有 4.27:1，不到 AA 的 4.5；#6f6f6f 为 4.53 */
+  --stroke-input: rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.09);
+  /* 亮色下「沉一档」= 压出浅灰，不是加黑 */
+  --wash-1: rgba(0, 0, 0, 0.035);
+  --wash-2: rgba(0, 0, 0, 0.055);
+  --wash-3: rgba(0, 0, 0, 0.08);
+  /* 白底上的投影：**托一下就够**，重了就是脏 */
+  --ink-1: rgba(0, 0, 0, 0.03);
+  --ink-2: rgba(0, 0, 0, 0.05);
+  --ink-3: rgba(0, 0, 0, 0.07);
+  /* 白底上「浮一档」只能靠比底沉一点点 —— 加白是看不见的 */
+  --lift-1: rgba(0, 0, 0, 0.028);
+  --lift-2: rgba(0, 0, 0, 0.05);
+  --lift-3: rgba(0, 0, 0, 0.075);
+  /* 语义色的亮色版：**同色相、压明度**，都过 4.5:1 */
+  --sem-danger: #b42318;
+  --sem-warn: #8a6100;
+  --sem-ok: #0f7a4d;
+  --sem-path: #7a5c17;
+  --sem-orange: #a54c00;
+  --sem-orange-dim: #8a5312;
+  --sem-run: #4a6890;
+  /* 亮色版的 rgb：跟上面几个 hex 一一对应 */
+  --sem-danger-rgb: 180, 35, 24;
+  --sem-warn-rgb: 138, 97, 0;
+  --sem-ok-rgb: 15, 122, 77;
+  --sem-orange-rgb: 165, 76, 0;
+  --sem-orange-dim-rgb: 138, 83, 18;
+  --sem-run-rgb: 74, 104, 144;
+  --hl-bg: #4f5762;
+  --hl-fg: #ffffff;
+  --sel-bg: rgba(0, 0, 0, 0.09);
+  --sel-bg-h: rgba(0, 0, 0, 0.11);
+  --sel-bg-focus: rgba(0, 0, 0, 0.16);
+  --sel-fg: var(--t-1);
+  --input-bg-focus: rgba(0, 0, 0, 0.075);
+  --input-bg-err: rgba(var(--sem-danger-rgb), 0.07);
+  --input-bg-err-focus: rgba(var(--sem-danger-rgb), 0.11);
+  --composer-bg-focus: rgba(0, 0, 0, 0.08);
+  /* 白底上的点阵：压黑。0.07 是实测能看清又不抢戏的那一档 */
+  --canvas-dot: rgba(0, 0, 0, 0.07);
+
+  /* 老令牌也要跟着翻，否则用老令牌的地方在亮色下是黑块 */
+  --fg: #0d0d0d;
+  --fg-dim: #5d5d5d;
+  /* 亮底压低明度，保持与暗色相同的低饱和色相。 */
+  --md-emphasis: #315b63;
+  --glass-1: rgba(255, 255, 255, 0.72);
+  --glass-2: rgba(255, 255, 255, 0.82);
+  --pane-solid: #ffffff;
+  --popover-solid: #ffffff;
+  --glass-3: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --glass-border-strong: rgba(0, 0, 0, 0.08);
+  --glass-highlight: none;
+  --bg-grad-1: rgba(250, 250, 250, 0.86);
+  --bg-grad-2: rgba(243, 243, 243, 0.94);
+  /* 仍是反相（深底浅字），只是从近黑退到深灰 —— 白底上一块近黑的提示同样扎眼 */
+  --tooltip-bg: rgba(58, 58, 58, 0.96);
+  --tooltip-fg: #f2f3f5;
+  --accent: #4f5762;
+  --accent-rgb: 79, 87, 98;
+  --on-accent: #ffffff;
+  --ink-boost: 0.15px; /* 字重补偿，说明见 :root 里的 --ink-boost；0.15 是 2026-11-03 并排对比后选的（0.2 起小字开始发糊） */
+  --folder-icon: #5d5d5d;
+
+  /* 对话卡片材质 · 亮色：**单独推导，不是暗色反相**（15 号图纸「对话卡片材质」）。
+     白底 + 由白到极浅冷灰的提亮层（卡底最深处 #f7f8fb，绝不出现近黑底）+ 黑 15% 发丝线
+     + 两层很浅的投影 —— 亮色分层的主力是投影（§四）。 */
+  --card-base: #ffffff;
+  --card-tint: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(243, 243, 243, 0.55));
+  --card-solid: #fcfcfc;
+  --card-rim-a: rgba(0, 0, 0, 0.15);
+  --card-rim-b: rgba(0, 0, 0, 0.07);
+  --card-rim-c: rgba(0, 0, 0, 0.055);
+  --card-tone-a: 0.55;
+  --card-tone-b: 0.18;
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.05);
+  --card-float-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.09);
+  --card-sub: rgba(0, 0, 0, 0.03);
+  --card-pill: rgba(0, 0, 0, 0.05);
+  /* 选项瓷片的染色配方（亮色）：很浅的同色底，选中的描边压深 */
+  --pick-tint-bg-1: 42% 93%;
+  --pick-tint-bg-2: 34% 88%;
+  --pick-tint-bd: 28% 80%;
+  --pick-tint-bd-on: 45% 38%; /* 选中的描边 / 对勾。亮色下 42% 时青色（色相 175）压在染色底上只有 2.68:1，不到图形元素的 3:1；38% 最差是 3.20（optionTilesContrast.test.mjs 钉着所有使用处的色相） */
+  --pick-tint-act: 36% 80%;
+  --pick-tint-act-h: 38% 75%;
+  --pick-tint-act-fg: 50% 26%;
+  --pick-tint-act-on: 50% 40%;
+  --pick-fig-shadow: 0 8px 8px rgba(0, 0, 0, 0.18);
+  --pick-fig-shadow-sm: 0 5px 6px rgba(0, 0, 0, 0.14);
+  --pick-stage-bg: rgba(0, 0, 0, 0.045);
+  --pick-stage-hi: rgba(255, 255, 255, 0.7);
+  --pick-stage-edge: rgba(0, 0, 0, 0.07);
+  --pick-stage-spot: 55% 60% / 0.14;
+  --pick-stage-spot-on: 55% 60% / 0.24;
+  --pick-stage-floor: rgba(0, 0, 0, 0.12);
+  --pick-scene-doc: rgba(255, 255, 255, 0.85);
+  --pick-scene-doc-bd: rgba(0, 0, 0, 0.08);
+  --pick-scene-line: rgba(0, 0, 0, 0.1);
+  --pick-scene-line-2: rgba(0, 0, 0, 0.055);
+  --pick-scene-acc: 55% 44% / 0.75;
+  --pick-scene-soft: 55% 44% / 0.16;
+  --pick-fig-glow: 85% 72% / 0; /* 亮色不要背光：黑身体对浅色瓷片底本来就有约 10:1（透明度写 0 而不是删掉令牌，规则里的 hsl() 才始终有效） */
+  --card-sunk: rgba(0, 0, 0, 0.065); /* 卡内「沉」一档：亮色底已经很浅，不用像暗色那样压那么狠 */
+  /* --t-3(#737373) 压在卡底最深处 #f7f8fb 只有 4.47:1，卡内弱字换这一档（5.1:1） */
+  --card-t-weak: #666a70;
+  --cc2-dot: rgba(0, 0, 0, 0.09); /* 与暗色同比例压暗（0.14 → 0.09） */
+  --cc2-well: rgba(0, 0, 0, 0.06);
+  --cc2-well-edge: rgba(0, 0, 0, 0.07);
+  --cc2-lift: 0 0 0 0 rgba(0, 0, 0, 0);
+  /* 弥散投影的三个色相（左下蓝 / 底部紫 / 右下玫瑰，苹果式彩色弥散）；插件卡在卡片元素上三个都换成自己的品牌色（单色） */
+  --cc2-halo-a: 96, 128, 204;
+  --cc2-halo-b: 160, 124, 220;
+  --cc2-halo-c: 232, 140, 176;
+  --cc2-glow-a: 0.085; /* 同比例压暗（0.13 → 0.085） */
+  /* 亮色不用黑遮罩（15 号图纸 ③：白底上压一层黑是「脏」） */
+  --card-scrim: rgba(244, 244, 244, 0.74);
+  /* 与 .confirm-overlay 同类的全局模态遮罩，亮色 0.3 比现有确认框的 0.5 更克制：
+     背后面板明显退后、又不成一片脏灰（b1v 真机：白弹窗 + 浅灰画布只靠淡阴影分不开） */
+  --dialog-scrim: rgba(7, 7, 7, 0.3);
+}
+
+/* 黑粉主题 2026-09-02 删除（用户：「取消黑粉配色主题」）。
+   老配置里存着 'pink' 的用户会被 `loadTheme()` 认成 'dark'，不会被重置。 */
+
+/* ---------- 全局自定义 tooltip（替代原生 title） ---------- */
+.app-tooltip {
+  position: fixed;
+  /* 压过额度弹层（.qb-pop）与 --z-hint 的弹出层，低于版本作废拦截层（--z-gate）：拦截层开着时不该有气泡露在上面 */
+  z-index: var(--z-tooltip);
+  transform: translateX(-50%);
+  /* width:max-content 是关键：fixed 元素宽度 auto 时按「视口剩余空间」收缩，
+     贴着窗口右缘的按钮（标题栏最右的设置）会把它挤成一列竖排字。
+     按内容定宽后先溢出，再由 Tooltip.tsx 把它推回窗口内。 */
+  width: max-content;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: var(--radius-md);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-line;
+  /* 无空格的长串（URL、一长串字母的名字）换行而不是撑破或被裁。**不做行数限制**：它是全应用共用件（data-tip 共 360 处），
+     别处有 8 行的长提示（CLI 登录帮助，最后一行是命令），行数钳制会把它截掉；名字撑爆提示框的问题在源头解决——nameTip 把名字段限在 120 字素 */
+  overflow-wrap: anywhere;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 22px var(--ink-3);
+  pointer-events: none;
+  /* translate 是独立属性，不覆盖上方气泡用的定位 transform。曲线走令牌（P2）：进场 --ease-out、退场 --ease-in（和弹层契约同一对） */
+  animation: app-tooltip-in 200ms var(--ease-out) both;
+}
+.app-tooltip.above {
+  transform: translate(-50%, -100%);
+}
+/* 段落式说明（设置页「?」，data-tip-prose）：左对齐、宽一点，便于读两三句话 */
+.app-tooltip.prose {
+  max-width: 300px;
+  padding: var(--sp-3) var(--sp-5);
+  text-align: left;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+.app-tooltip.leaving {
+  animation: app-tooltip-out 200ms var(--ease-in) both;
+}
+@keyframes app-tooltip-in {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes app-tooltip-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tooltip,
+  .app-tooltip.leaving { animation: none; }
+  /* 全局：所有走 --dur-* 的过渡（迁移后几乎是全部 transition）一并压到 0.01s。
+     不能写 0：bornMotion.ts 读这几个令牌，把 ≤0 当「读不到」回退成默认时长。
+     keyframes 动画不走令牌，仍由各文件自己的 reduced-motion 块管（2026-10-15 盘点：21 个有动画的 CSS 全部有处理） */
+  :root { --dur-fast: 0.01s; --dur-med: 0.01s; --dur-slow: 0.01s; --dur-xslow: 0.01s; }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  /* clip 而非 hidden：hidden 仍是个滚动端口，浏览器为了让焦点元素可见会去滚它，
+     整块 UI 就被顶上去、顶部被裁（见 .tab-stack 的说明）。clip 不产生滚动端口。 */
+  overflow: clip;
+}
+
+body {
+  /* 透出窗口 vibrancy，叠一层深色渐变保证可读性 */
+  background: linear-gradient(165deg, var(--bg-grad-1), var(--bg-grad-2));
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 13px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 键盘焦点只叠底、不画环（2026-12-15 方向 D）：Chromium 自带 :focus-visible 的蓝色 auto 环在这里换成 --focus-ring（什么都不画）；
+   没自己写焦点样式的可交互元素兜一层 --focus-fill。都包在 :where() 里、特异度 0 —— 组件写了自己的焦点样式（或用 background 简写重设了底）就听组件的。
+   别删：各处的 `outline: var(--focus-ring)` 已经换成叠底，删了这条浏览器的蓝环会在一百多处重新冒出来（acpRoles.browser.test 的矩阵焦点那条会红）。 */
+:where(:focus-visible) {
+  outline: var(--focus-ring);
+}
+:where(button, a[href], summary, select, input, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='radio'], [role='checkbox'], [role='switch'], [tabindex]:not([tabindex='-1'])):where(:focus-visible) {
+  background-image: var(--focus-fill);
+}
+
+/* Text editing is an explicit exception to application chrome's nonselection.
+   Native action inputs are controls, not editable text. Readonly text fields
+   remain copyable; no pointer, keyboard or drag events are intercepted. */
+input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='image'], [type='hidden']),
+textarea,
+[contenteditable]:not([contenteditable='false']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+::selection {
+  background: var(--text-sel-bg);
+  color: var(--text-sel-fg);
+}
+
+/* 字重补偿（15a「字重补偿」）：**每个元素自己解析** var(--ink-boost)。只写在 body 上会被继承成已算好的长度，
+   反色面（--ink-boost: 0px）就盖不掉。currentColor 按各元素自己的字色取，渐变字（color: transparent）自然不描。
+   用 `* ` 而不是 `:where`：整个应用只有这一处声明 text-stroke，别处再写会被 check-design-tokens 拦。 */
+*,
+*::before,
+*::after {
+  -webkit-text-stroke: var(--ink-boost) currentColor;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ---------- 标题栏 ---------- */
+.titlebar {
+  height: var(--titlebar-h);
+  flex: none;
+  position: relative;
+  z-index: 100; /* 始终盖在画布模块之上（画布终端浮层不得压过标题栏） */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: drag;
+  /* 左边 90px 是给 macOS 红绿灯让的位 */
+  padding: 0 90px;
+  overflow: hidden;
+}
+
+/* 全屏时 macOS 把红绿灯收起来了，那 90px 就是一条谁也用不上的死白，
+ * 顶栏看着「不通天」。全屏类由主进程推的状态挂上（见 main/index.ts 的 pushFullscreen）。 */
+.app.fs .titlebar {
+  padding-left: 14px;
+}
+
+:root[data-zoomed] .titlebar {
+  -webkit-app-region: no-drag;
+}
+
+/* 画布模式：标题栏比画布底色更深 + 分隔线/投影，拉开与画布的层次 */
+.app.canvas .titlebar {
+  /* **不能写死近黑** —— 亮色主题下整条标题栏是块黑砖（2026-09-02 真机抽样第一条）。
+     `--bg` 在两个主题里各自成立；不透明度提到 0.94 是因为画布模式下它要压住
+     底下滚过去的点阵，半透明会透出来。 */
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: var(--blur);
+  box-shadow: 0 3px 14px var(--ink-2);
+}
+
+.titlebar-actions {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- 顶栏按钮：统一成「文字 + | 分隔」 ----------
+ *
+ * 原来每个按钮各写各的：有的是 26×26 的纯图标（词典/密钥/设置），有的是带图标的
+ * 文字胶囊（扩展能力 86×26），还有自己一套的模式切换。挤在一条 42px 的栏里，
+ * 大小、内边距、圆角、hover 反馈全不一样，看着像七拼八凑。
+ *
+ * 现在统一：**只有文字，靠竖线分隔**。图标只保留承载状态的那种（MCP 的计数、
+ * 待处理铃铛的数字），其余一律去掉 —— 顶栏是导航不是工具箱，一排小图标谁也认不出来。 */
+.titlebar-actions .tb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast);
+}
+
+/* 悬停底色走 --lift-2（深色下就是原来写死的白 7%，零变化；浅色下原来那层白压在浅色标题栏上看不见） */
+.titlebar-actions .tb-item:hover {
+  color: var(--fg);
+  background: var(--lift-2);
+}
+
+/* 按下（2026-11-26，P2）：照 .ui-btn 小号的做法——缩到 --press-sm、底色深一档。
+   模式切换是实心 CTA、待处理提示带警示底，这两个只缩不换底（换成 --lift-3 会把它们自己的底色盖掉） */
+.titlebar-actions .tb-item:active:not([aria-disabled='true']) { transform: scale(var(--press-sm)); }
+.titlebar-actions .tb-item:not(.mode-switch):not(.tb-alert):active:not([aria-disabled='true']) { background: var(--lift-3); }
+@media (prefers-reduced-motion: reduce) {
+  .titlebar-actions .tb-item:active:not([aria-disabled='true']) { transform: none; }
+}
+
+/* 置灰：当前视图没有它对应的面板（「更多」在看板、甘特里）。用 aria-disabled 而不是 disabled，tooltip 与点击提示还要能收到事件 */
+.titlebar-actions .tb-item[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.titlebar-actions .tb-item.on,
+.titlebar-actions .tb-item[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* 分隔线。两个坑：
+ *
+ * ① **选择器要落在直接子元素上，不能写 .tb-item + .tb-item** ——
+ *    模式切换外面包了一层 .mode-switch-wrap（下拉菜单要靠它定位），
+ *    按 .tb-item 相邻算的话分隔线会在那里断掉。
+ * ② **不能用 box-shadow: inset** —— 按钮有 6px 圆角，inset 阴影会跟着圆角弯，
+ *    画出来是一个个括号而不是竖线。用绝对定位的伪元素，不受圆角影响。 */
+.titlebar-actions > * + * {
+  position: relative;
+  margin-left: 1px;
+}
+
+.titlebar-actions > * + *::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+}
+
+/* 包了一层的（模式切换）自己不该有内边距，否则分隔线离按钮太远 */
+.titlebar-actions > .mode-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  /* CTA 左右各留口气，跟旁边的纯文字按钮拉开 */
+  margin: 0 6px;
+}
+
+/* ---------- 模式切换：唯一的 CTA ----------
+ *
+ * 顶栏其余按钮都是「文字 + 竖线」的低调形制，因为它们是偶尔用一次的开关。
+ * 模式切换不一样 —— 分屏 / 画布 / 看板是这个软件的主干线，一天要按很多次，
+ * 混在一排同样的文字里会找不到。所以给它、也只给它一个实心底 + accent 描边。
+ *
+ * **不给它分隔线**：CTA 自带边界，再画一条竖线只会让它看着像被夹住。 */
+.titlebar-actions > .mode-switch-wrap::before,
+.titlebar-actions > .mode-switch-wrap + *::before {
+  display: none;
+}
+
+.titlebar-actions .tb-item.mode-switch {
+  height: 24px;
+  padding: 0 9px 0 11px;
+  gap: 4px;
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--glass-highlight);
+}
+
+.titlebar-actions .tb-item.mode-switch:hover,
+.titlebar-actions .tb-item.mode-switch.on {
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--fg);
+}
+
+/* 下拉箭头比文字淡一档：它是提示不是内容 */
+.titlebar-actions .tb-item.mode-switch svg {
+  opacity: 0.7;
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* ========== 浮层玻璃：菜单 / 下拉（全局共用） ========== */
+/* ---------- 浮层玻璃：菜单 / 下拉 ---------- */
+.context-menu,
+.glass-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 172px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 5px;
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+}
+
+.context-menu button,
+.glass-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  /* 跟外壳成比例：菜单是 `--radius-lg`（20px），条目用 sm（7px）差了近三倍，
+     像圆盒子里塞方卡片。**内圈 ≈ 外圈 − 内边距** 才同心。
+     （2026-09-02 已在 `.cctx-item` 上修过一次，这里是同一个毛病。）*/
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-size: 12.5px;
+  cursor: pointer;
+  /* 悬停 / 键盘选中的底是滑过来的一块（ui/slideHighlight.ts），行自己不铺底；字色跟着换 */
+  --slide-bg: var(--sel-bg);
+  transition: color calc(var(--dur-fast) / 3);
+}
+
+.context-menu button[data-hl],
+.glass-menu-item[data-hl] {
+  color: var(--sel-fg);
+}
+
+.context-menu button:disabled {
+  opacity: 0.38;
+  cursor: var(--cursor-default);
+}
+
+.glass-menu-item.selected {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+}
+
+.glass-menu-check {
+  margin-left: auto;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--glass-border);
+}
+
+.tree-rename-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-family: inherit;
+  padding: 1px 6px;
+  outline: none;
+}
+
+/* ========== 空状态 / 通用控件 ========== */
+/* ---------- 空状态 / 通用 ---------- */
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: min(460px, 100%);
+  padding: 40px 48px;
+  background: var(--glass-1);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-highlight), 0 14px 48px var(--ink-1);
+}
+
+.empty-title {
+  font-size: 16px;
+  color: var(--fg-dim);
+}
+
+.empty-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--fg-dim);
+  opacity: 0.7;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.primary-btn {
+  padding: 9px 20px;
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  backdrop-filter: var(--blur);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glass-highlight);
+  transition: background 0.15s;
+}
+
+.primary-btn:hover {
+  background: rgba(var(--accent-rgb), 0.28);
+}
+
+/* 和 .primary-btn 成对的次按钮：确认弹窗（ui/ConfirmDialog.tsx）、手机配对弹窗、矢量关闭弹窗、图片面板的未安装提示都在用。
+   2026-12-13 从 features/image/image.css 原样挪来 —— 共享弹窗不该靠「图片面板的样式恰好一起打进主包」才有样子。
+   形态例外登记在 15c 号图纸；新界面用 .ui-btn，别再加用处。 */
+.ghost-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 999px;
+  background: var(--lift-1);
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  color: var(--fg);
+  background: var(--lift-2);
+}
+
+/* ========== 危险操作确认弹窗 ========== */
+/* ---------- 危险操作确认弹窗 ---------- */
+/* 全局唯一实例（ui/ConfirmDialog.tsx），portal 到 document.body，全站每处
+   requestConfirm() 最终都是这一个节点在渲染，理应稳定盖住发起它的那个面板。
+   z-index 原来是 2000，比好几个业务浮层都低——密钥柜面板 .sec-pop(workspace.css,
+   3000)、画布角色编辑/管理弹窗 .re-mask/.rm-mask(canvas.css, 3200/3250)、
+   模式菜单/wiki 抽屉(3300)、甘特图任务悬浮卡 .gantt-pop(gantt.css, 3400)。
+   这些浮层大多也 portal 到 body（原因通常是自己写在标题栏/面板里会被
+   overflow:hidden 裁掉），于是跟这个确认框同处一个层叠上下文，纯按数字比大小。
+   实测复现过两处：密钥柜存了几条密钥后删除确认框被 .sec-pop 整个盖住，
+   甘特图悬浮卡挡住删除确认框的按钮区——点击被面板/卡片吃掉，确认框戳不动
+   （2026-08 定位修复，别再只调用得到的那一个面板，这是全局性的）。
+   3500：比上面所有"常规浮层"都高，同时留在 .sreq-mask(workspace.css, 4000，
+   agent 找用户要密钥的弹窗)之下——那个理应盖住一切，包括这个确认框，不能
+   反过来被这里盖住。设计器子系统（designer/styles.css，9000+）是独立的浮层
+   体系、不走这个全局确认框，不必也不该顶到那个区间。
+   以后新浮层如果又要盖过 3500，先想想是不是该复用这个全局确认框，
+   而不是自己再起一个更大的数字——数字越堆越高解决不了根本问题。 */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 7, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.confirm-dialog {
+  width: min(384px, 84vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pop-gap);
+  /* 底部比顶部略窄：按钮行本身自带视觉重量，等距会显得下沉 */
+  padding: var(--pop-pad) var(--pop-pad) calc(var(--pop-pad) - 4px);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), 0 22px 64px var(--ink-3);
+}
+
+.confirm-message {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--fg);
+  /* 消息里可以带换行 —— 安装确认要把「会执行哪条命令」单独占一行摆出来，
+     不加这条的话 \n 会被折叠成空格，命令和说明挤成一坨看不清自己在同意什么 */
+  white-space: pre-line;
+  /* 长路径（如「找不到文件夹」提示里的缺失路径）没有空格就没有断点，不加这条会伸出对话框 */
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* .icon-btn 的视觉已迁到共享 .ui-btn--icon --sm（ui-controls.css）；类名只留作钩子与上下文规则的定位 */
+
+/* ========== 全局滚动条 ========== */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ========== 渲染层错误边界兜底 UI（自包含深色，错误态必须能稳渲染） ========== */
+.err-boundary {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #0b0b0b;
+  -webkit-app-region: drag;
+}
+.err-card {
+  -webkit-app-region: no-drag;
+  max-width: 460px;
+  width: 100%;
+  background: #141414;
+  border: 1px solid #343434;
+  border-radius: 16px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 20px 60px var(--ink-3);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+}
+.err-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ff5c6c;
+  margin-bottom: 10px;
+}
+.err-desc {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #9aa1b2;
+}
+.err-msg {
+  margin: 14px 0 16px;
+  padding: 10px 12px;
+  background: #0d0d0d;
+  border: 1px solid #272727;
+  border-radius: 8px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #d4a8ae;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+}
+.err-btns {
+  display: flex;
+  gap: 10px;
+}
+.err-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #343434;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e6e8ee;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, filter 0.15s;
+}
+.err-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.err-btn.primary {
+  border: none;
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+}
+.err-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+:root[data-theme='light'] .err-boundary { background: #f4f4f4; }
+:root[data-theme='light'] .err-card { background: #ffffff; border-color: rgba(0, 0, 0, 0.08); }
+:root[data-theme='light'] .err-title { color: #b42318; }
+:root[data-theme='light'] .err-desc { color: #5d5d5d; }
+:root[data-theme='light'] .err-msg { background: #f7f7f7; border-color: rgba(0, 0, 0, 0.07); color: #8a2c36; }
+:root[data-theme='light'] .err-btn { border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.03); color: #1c1c1c; }
+:root[data-theme='light'] .err-btn:hover { background: rgba(0, 0, 0, 0.06); }
+
+/* ---------- 底部版本水印 ---------- */
+/* 存在的理由见 ui/BuildStamp.tsx。设计要求：**看得见但不参与**——
+   平时几乎注意不到，想确认版本时低头就能看到，且永远不挡任何东西、不吃任何点击。 */
+.build-stamp {
+  position: fixed;
+  left: 50%;
+  /* 别贴到 3px：那么低会被窗口圆角和底边阴影吃掉一截，看着像被裁了 */
+  bottom: 6px;
+  transform: translateX(-50%);
+  /* 比抽屉(45)/缩略图(41)都高：它只占几像素又不吃事件，被压住就白做了 */
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  /* 第一版是 9.5px + 透明度 0.28 —— 用户按「浅浅的」的要求做，结果做过头了：
+     实机看等于没有，他打开新版第一反应是「怎么没加版本号」。
+     一个看不见的版本号不解决任何问题（它存在的理由就是「一眼确认开的是哪个包」）。
+     现在这组是「不抢眼但一眼能读」的下限，别再往下调。 */
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-dim);
+  opacity: 0.5;
+  /* 不吃点击、不可选中：它是块背景信息，不是控件 */
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+/* 光标移到底部附近时提亮，方便真的要抄版本号的时候看清（仍然不吃事件） */
+.build-stamp:hover {
+  opacity: 0.85;
+}
+/* 开发实例的标记：和正式包版本号相同但行为可能差一堆未提交的改动，必须区分 */
+.build-stamp em {
+  font-style: normal;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(var(--accent-rgb), 0.3);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   右键菜单 —— 从 features/canvas/canvas.css 搬来（2026-09-01，排期第 2 步）
+   ============================================================================
+
+   组件在 `ui/CanvasContextMenu.tsx`，被 6 个 canvas 之外的 feature 用着：
+   agentChat · workspace · terminal · gantt · files · git。样式却一直留在
+   canvas 的地盘里 —— 它能一直生效只是因为 App.tsx 无条件 import CanvasStage、
+   CanvasStage 无条件 import canvas.css，是**巧合而不是设计**。
+
+   ⚠️ **类名 `.canvas-ctxmenu` 一个字都没改，也不要改。** 它不只是样式钩子，
+   有 4 处代码按它做判断（改了会静默弹错菜单，只有 menuOwnership.test.ts 会喊）：
+     · features/canvas/menuOwnership.ts 的 OVERLAY_SELECTOR —— 判右键落在哪一层
+     · features/canvas/CanvasDrawer.tsx —— 点击外部关闭的排除项
+     · features/canvas/CanvasWikiDrawer.tsx —— 同上
+     · features/canvas/menuOwnership.test.ts —— 固定值
+   排期（docs/CanvasContextMenu重构排期-2026-08-31.md）第 3 步就是改名，
+   结论是**非必要不做**：收益只有命名整洁，代价是踩一个已知的静默失效面。
+
+   放在 base.css 而不是新开一个文件，是照 ui/ 现有的惯例走 ——
+   Tooltip 的 `.app-tooltip`、ConfirmDialog 的 `.confirm-*` 都在这儿。
+   base.css 在 main.tsx 里第一个 import，所以它在层叠顺序上最靠前；
+   搬之前确认过全仓没有第二处 `.cctx-*` / `.canvas-ctxmenu` 规则会来抢。 */
+
+/* ---------- 右键菜单 ---------- */
+.canvas-ctxmenu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 168px;
+  /* 项目多了这菜单能长到几百像素——超过就自己滚，别顶出窗口 */
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  /* 外壳的入场不写在这里：根节点带 data-pop，走弹层动效契约，从鼠标那里放大出来（2026-12-21；之前只淡入，是为了和独立定位的沿边滚动条对齐，
+     现在滚动条改成等菜单停稳再淡入，见 .cctx-rail）。 */
+}
+
+.canvas-ctxmenu > .cctx-item,
+.canvas-ctxmenu > .cctx-head,
+.canvas-ctxmenu > .cctx-none,
+.canvas-ctxmenu > .cctx-sep {
+  animation: cctx-content-enter 150ms ease-out both;
+}
+
+/* **to 里不写 opacity**：动画 fill-mode 是 both，终点写死 opacity: 1 会把 `.cctx-item:disabled` 的变暗永远压回不透明
+   （置灰项看起来和可点项一模一样，点了又没反应）。不写，终点取元素自己的 opacity（可点 1、置灰 0.5）。 */
+@keyframes cctx-content-enter {
+  from { opacity: 0.7; transform: translateY(3px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cctx-rail,
+  .canvas-ctxmenu > .cctx-item,
+  .canvas-ctxmenu > .cctx-head,
+  .canvas-ctxmenu > .cctx-none,
+  .canvas-ctxmenu > .cctx-sep {
+    animation: none;
+  }
+}
+
+.cctx-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: none;
+  background: none;
+  /* 同上：跟外壳成比例，别在圆盒子里塞方卡片 */
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  /* 悬停 / 键盘选中的底是滑过来的一块（ui/slideHighlight.ts），行自己不铺底；字色跟着换。
+     **别改回 :hover**：键盘翻页时 :hover 还停在鼠标底下那行，会同时亮两行。
+     字色比滑块快：反相底到位时字已经换完，不出现浅底浅字 */
+  --slide-bg: var(--sel-bg);
+  transition: color calc(var(--dur-fast) / 3);
+}
+
+.cctx-item[data-hl] {
+  color: var(--sel-fg);
+}
+
+.cctx-item.danger {
+  --slide-bg: var(--sem-danger-wash);
+  color: var(--sem-danger);
+}
+
+/* 危险项悬停：浅红底 + 红字（2026-12-15 方向 D：菜单悬停不再是反相实心块） */
+.cctx-item.danger[data-hl] {
+  color: var(--sem-danger);
+}
+
+/* Frame 删除项保留危险语义，但与该菜单的中性视觉一致。其他危险项不变。 */
+.cctx-item.danger.quiet-danger {
+  --slide-bg: var(--sel-bg);
+  color: var(--fg);
+}
+
+.cctx-item.danger.quiet-danger[data-hl] {
+  color: var(--sel-fg);
+}
+
+.cctx-item.is-dim .cctx-label { color: var(--t-3); }
+.cctx-item.is-dim[data-hl] .cctx-label { color: inherit; } /* 反相高亮上灰字看不见 */
+.cctx-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 两行菜单项（CanvasMenuItem.desc，2026-10-18 插件徽标菜单）：标签 + 小一号的说明。
+   说明会换行，宽度封顶 256，菜单整体落在交互稿的 260–300 宽里；不给 desc 的菜单项不受影响 */
+.cctx-text {
+  flex: 1;
+  min-width: 0;
+  max-width: 256px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.cctx-text > .cctx-label { flex: none; }
+.cctx-desc {
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-snug);
+  color: var(--t-3);
+  white-space: normal;
+}
+/* 高亮时整行换了底色（危险项是红底深字），说明跟着行的字色走，免得灰字压在色块上看不清 */
+.cctx-item[data-hl] .cctx-desc { color: inherit; }
+
+.cctx-leading {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.semantic-icon-blue { color: var(--semantic-icon-blue); }
+.semantic-icon-teal { color: var(--semantic-icon-teal); }
+.semantic-icon-purple { color: var(--semantic-icon-purple); }
+.semantic-icon-amber { color: var(--semantic-icon-amber); }
+.semantic-icon-neutral { stroke: var(--semantic-icon-neutral); }
+.semantic-icon-accent { opacity: 0.72; }
+
+.cctx-kbd,
+.cctx-hint {
+  margin-left: auto;
+  font-size: 10.5px;
+  opacity: 0.6;
+  flex: none;
+}
+
+.cctx-item:disabled {
+  opacity: 0.5;
+  cursor: var(--cursor-default);
+}
+
+.cctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--glass-border);
+}
+
+/* ── 右键菜单的二级（2026-08-30）──────────────────────────────────
+   状态那一组原来平铺在一级里。状态列是用户自己建的，列一多
+   一级菜单就被撑成一长条，「重命名 / 折叠 / 删除」反而被挤到看不见。 */
+
+/* 子菜单复用 .canvas-ctxmenu 的外观，只是单独 portal 出去 ——
+   父菜单有 overflow-y:auto，当子元素会被裁掉 */
+.canvas-ctxmenu::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.cctx-rail {
+  position: fixed;
+  z-index: 1001;
+  /* 盖在菜单上，能接事件就会挡住底下的条目 */
+  pointer-events: none;
+  overflow: visible;
+  /* 菜单从鼠标那里放大出来的那 --dur-slow 里，它摆在菜单停稳后的位置上、先不露面：两个各自定位的东西同步缩放，差一帧就错位 */
+  animation: ui-pop-fade-in var(--dur-fast) var(--ease-out) var(--dur-slow) backwards;
+  --anim-when-paused: running;
+}
+.cctx-rail path {
+  fill: none;
+  stroke-linecap: round;
+}
+.cctx-rail-track {
+  stroke: var(--glass-border);
+  stroke-width: 1.5;
+}
+/* 滑块：退到 `--t-3` 并压半透明 —— 它是**状态指示，不是内容**。
+   原来 `--t-2` ＋ 2.5px 在暗底上是一道亮线，眼睛会先去看它再看菜单项，
+   而滚动条本该是「需要时瞥一眼」的东西。 */
+.cctx-rail-thumb {
+  stroke: var(--t-3);
+  opacity: 0.55;
+  stroke-width: 2;
+  /* **不加 transition。** 滚动条要和内容零延迟同步 —— 加过渡的话滑块永远
+     追在滚动后面跑，用户读到的是「卡」而不是「顺」（原来那 60ms 就是这个下场）。
+     顺滑来自滚动事件本身的密度，不来自补间。 */
+}
+
+.canvas-ctxmenu.cctx-sub {
+  /* 比父菜单高一层，免得贴着边缘时被父菜单盖住 */
+  z-index: 1001;
+}
+/* 从弹窗里点出来的菜单（项目协作看板的「⋯」）：弹窗在 --z-dialog，菜单得压在它上面 */
+.canvas-ctxmenu[data-over-dialog],
+.canvas-ctxmenu[data-over-dialog] ~ .cctx-rail {
+  z-index: var(--z-dialog-top);
+}
+
+/* 有子菜单的条目：右边那个箭头 */
+.cctx-arrow {
+  flex: none;
+  margin-left: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.72;
+}
+
+.cctx-item.has-sub[data-hl] .cctx-arrow {
+  opacity: 0.9;
+}
+
+/* 悬停子菜单（hoverSub，2026-11-23）正开着的那一行：鼠标已经移进子菜单，这一行要保持亮着 ——
+   否则一级菜单里没有任何行亮着，像是「没选中东西」。由 slideHighlightModel 登记表里的 hold: 'is-subopen' 留住高亮块 */
+
+/* 折叠头（fold）：箭头平时朝右，展开朝下；展开出来的条目缩进一档，看得出它们属于上面那个头 */
+.cctx-fold-arrow {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.cctx-item.has-fold.is-open .cctx-fold-arrow {
+  transform: rotate(90deg);
+}
+.cctx-item.is-nested {
+  padding-left: calc(var(--sp-5) + var(--sp-6));
+}
+@media (prefers-reduced-motion: reduce) {
+  .cctx-fold-arrow { transition: none; }
+}
+
+/* ── 菜单顶部：搜索 + 排序图标（2026-08-30）──────────────────────
+   排序原来是一整行文字（「排序：最近使用 · 点击切换」），
+   混在项目行之间 —— 点错的代价是白跳一个项目，还占掉一整行。
+   改成右上角两个图标：当前档位亮着，hover 才说明它是什么。 */
+.cctx-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 4px;
+}
+
+.cctx-search {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke-input);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.cctx-search:focus {
+  outline: none;
+  background-color: var(--input-bg-focus);
+}
+
+.cctx-act {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.cctx-act:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--fg);
+}
+
+/* 当前档位。**要有明确的选中态** —— 两个图标看起来一样的话，
+   用户不知道现在按哪种排，只能靠试 */
+.cctx-act.on {
+  background: rgba(var(--accent-rgb), 0.18);
+  color: rgb(var(--accent-rgb));
+}
+
+/* ── 按分类的两栏菜单（双击画布的项目菜单按空间分，2026-10-05）──────────
+   左栏是分类，右栏是原来那份列表。**高度固定**：切分类时菜单不忽高忽低，
+   鼠标下的东西不跟着跳；滚的是右栏，不是整个菜单（否则分类栏会跟着滚走）。 */
+.canvas-ctxmenu.has-rail {
+  width: 332px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cctx-body {
+  display: flex;
+  gap: 4px;
+  height: min(388px, calc(70vh - 48px));
+  min-height: 0;
+}
+
+.cctx-spaces {
+  width: 96px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 4px;
+  border-right: 1px solid var(--glass-border);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.cctx-spaces::-webkit-scrollbar { display: none; }
+
+.cctx-space {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+}
+
+.cctx-space[data-hl] { color: var(--fg); }
+.cctx-space.on { background: var(--sel-bg); color: var(--sel-fg); }
+
+.cctx-space-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分类栏最下面的「＋ 新建空间」：比分类项淡一档，原地变输入框 */
+.cctx-space-new { color: var(--fg-dim); opacity: 0.8; margin-top: 2px; }
+.cctx-space-new[data-hl] { opacity: 1; }
+.cctx-space-naming { flex: none; padding: 2px 0; }
+.cctx-space-input {
+  width: 100%;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--stroke-input);
+  background: var(--lift-1);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12px;
+}
+.cctx-space-input:focus { outline: none; background-color: var(--input-bg-focus); }
+.cctx-space-err { padding: 3px 2px 0; font-size: 10.5px; color: var(--sem-danger); line-height: 1.35; }
+
+.cctx-space-dot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
+.cctx-space-dot.approval { background: var(--sem-warn); }
+.cctx-space-dot.done { background: var(--sem-ok); }
+
+.cctx-space-n {
+  margin-left: auto;
+  font-size: 10.5px;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.cctx-list {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.cctx-list::-webkit-scrollbar { display: none; }
+
+/* 不能点的小字行：搜索结果里的分组名、空分类的说明 */
+.cctx-group {
+  padding: 8px 10px 3px;
+  font-size: 11px;
+  color: var(--fg-dim);
+}
+
+/* 行内次要动作（「移到这里」）：平时不占位，悬停该行才出现，出现时盖住右侧的 hint */
+.cctx-row-act {
+  display: none;
+  flex: none;
+  margin-left: auto;
+  height: 22px;
+  padding: 0 7px;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  /* 悬停时整行是强调色底、字是 --on-accent —— 按钮跟着行的字色走，
+     底色取字色的淡色，深浅主题都看得见（固定写 --fg 在浅色高亮上就隐形了） */
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cctx-item[data-hl] .cctx-row-act,
+.cctx-item:focus-visible .cctx-row-act { display: inline-flex; }
+.cctx-item[data-hl]:has(.cctx-row-act) .cctx-hint { display: none; }
+.cctx-row-act:hover { background: color-mix(in srgb, currentColor 24%, transparent); }
+.cctx-row-act.is-icon {
+  width: 22px;
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+  opacity: 0.75;
+}
+.cctx-row-act.is-icon:hover,
+.cctx-row-act.is-icon:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.has-rail.has-fab .cctx-list { padding-bottom: 40px; }
+.cctx-body { position: relative; }
+
+.cctx-fab-anchor {
+  position: sticky;
+  bottom: 0;
+  height: 40px;
+  pointer-events: none;
+}
+
+.cctx-fab {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--lift-2);
+  color: var(--fg);
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--ink-1);
+  transition: transform 0.18s ease, background-color 0.15s;
+}
+
+.cctx-fab-anchor .cctx-fab { right: 1px; bottom: 4px; pointer-events: auto; }
+
+.cctx-fab svg { transition: transform 0.22s ease; }
+.cctx-fab:hover { transform: scale(1.08); background: var(--lift-3); }
+.cctx-fab:hover svg { transform: rotate(90deg); }
+.cctx-fab:focus-visible { background-image: var(--focus-fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cctx-fab, .cctx-fab svg { transition: none; }
+}
+
+/* 搜不到东西时说一声。**不要留一片空白** —— 空白看起来像卡住了 */
+.cctx-none {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--fg-dim);
+}
+
+/* Split empty state reuses Frame choices, but must not shrink to intrinsic button text. */
+.empty-card > .cframe-start { width:min(100%,460px); box-sizing:border-box; padding:16px 0; }

@@ -1,0 +1,391 @@
+/* 终端语音输入按钮 + interim 浮层（右下角，替代原「↓ 最新」） */
+.voice-ctl {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.voice-ctl > * {
+  pointer-events: auto;
+}
+
+.voice-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-strong);
+  /* 不做毛玻璃：这颗按钮在终端面板**里面**，本来是「模糊里再模糊一层」，
+     纯白付两次钱；而 --glass-3 本身就 82% 不透明，模糊背后那点东西根本看不见。
+     面板现在也不做毛玻璃了（见 workspace.css 的 .pane），它更没有理由做。 */
+  background: var(--glass-3);
+  color: var(--fg-dim);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.voice-btn:hover {
+  color: var(--fg);
+  transform: translateY(-1px);
+}
+.voice-btn.rec {
+  color: var(--t-1);
+  background: var(--lift-3);
+  position: relative;
+}
+/*
+ * **扩散光环：伪元素 + transform/opacity，不动 box-shadow。**（2026-08-30 实测）
+ *
+ * 原来直接对 `box-shadow` 的扩散半径做补间 —— 那个属性每一帧都要重新光栅化，
+ * 而且是 `infinite`：开着就永远在烧。对照测过（8 秒静置、20 个呼吸点）：
+ *   box-shadow 版  样式重算 960 次 / 主线程 0.980s
+ *   transform 版   样式重算  25 次 / 主线程 0.019s
+ * 差 50 倍。
+ *
+ * 复刻方式：伪元素画一个**固定大小**的圆环，动画只放大它并淡出 ——
+ * 视觉就是原来那圈扩散的光，但 transform 和 opacity 都是合成属性。
+ */
+.voice-btn.rec::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-1) 28%, transparent);
+  animation: voice-ring 1.4s ease-out infinite;
+}
+/* 嵌在输入框里的那颗录音时是胶囊（自带计时 + 停止键），不要扩散环 */
+.voice-ctl.inline .voice-btn.rec::after { content: none; }
+
+@keyframes voice-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+
+/* interim（易变结果）灰色浮层 */
+.voice-interim {
+  max-width: 280px;
+  padding: 6px 12px;
+  border-radius: var(--radius-card-compact);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+  box-shadow: var(--shadow-md);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.voice-err {
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 92, 108, 0.14);
+  border: 1px solid rgba(255, 92, 108, 0.3);
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+}
+
+/* ── inline：麦克风嵌在终端输入框里，跟发送按钮并排 ──
+   原先它绝对定位在终端面板右下角，底部加了输入框之后两者正好叠在一起。
+   这里退回文档流，尺寸对齐 .term-input-send（24px），只有提示气泡还浮着。 */
+.voice-ctl.inline {
+  position: static;
+  flex: none;
+  flex-direction: row;
+  gap: 0;
+  pointer-events: auto;
+}
+
+.voice-ctl.inline .voice-btn {
+  width: 24px;
+  height: 24px;
+}
+
+/* 气泡的定位锚点是 .term-input（它设了 position:relative），不是这个 static 容器 */
+.voice-ctl.inline .voice-interim,
+.voice-ctl.inline .voice-err {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 8px);
+  z-index: 8;
+}
+
+.voice-btn.init { color: var(--fg); }
+.voice-spin {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: voice-spin var(--dur-xslow) linear infinite;
+}
+.voice-ctl.inline .voice-spin { width: 12px; height: 12px; }
+@keyframes voice-spin { to { transform: rotate(360deg); } }
+.voice-starting { display: grid; gap: 2px; }
+.voice-starting small { font-size: var(--fs-xs); color: var(--t-3); }
+
+/* 「减少动效」：**无限循环的呼吸/脉冲必须彻底停** —— 这是这个系统设置
+   最主要针对的东西。有限次的入场动画不在此列（跑完就停，不构成困扰）。
+   **改动画实现时这份清单要跟着改**：2026-08-30 把呼吸效果从元素本身
+   挪到 `::after` 之后，只写宿主元素就漏了 —— 清单不会自己发现宿主变了。 */
+@media (prefers-reduced-motion: reduce) {
+  .voice-btn.rec::after,
+  .voice-spin {
+    animation: none;
+  }
+}
+
+.voice-mic-wrap { position: relative; display: inline-flex; flex: none; }
+/* 「更多」小圆点：麦克风右下角，圆点本身才是点击区域（不盖住麦克风中心）。
+   尺寸跟着麦克风走：终端输入框里的麦克风是 24px → 12px；对话输入框里是 36px → 16px（见 agentChat.css）。 */
+.voice-settings-button {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* 实心灰盘 + 反色小点：压在麦克风按钮的角上，亮暗主题下都看得清（用 glass-3 暗底上几乎隐形） */
+  color: var(--bg);
+  background: var(--t-3);
+  box-shadow: 0 0 0 1px var(--glass-border-strong);
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+.voice-settings-button svg { width: 80%; height: 80%; fill: currentColor; }
+.voice-settings-button:hover, .voice-settings-button[aria-expanded='true'] { opacity: 1; color: var(--bg); background: var(--fg); }
+.voice-settings-button:focus-visible { background-image: var(--focus-fill); opacity: 1; }
+.voice-settings {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 250px;
+  padding: 12px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-card-compact);
+  background: var(--bg-1);
+  color: var(--fg);
+  display: grid;
+  gap: 10px;
+  z-index: 10;
+}
+.voice-set-field { display: grid; gap: var(--sp-3); }
+.voice-set-name { display: inline-flex; align-items: center; }
+/* 起始页的 `.ac-startup-controls select` 限 200px，会把这里的下拉框压短一截 */
+.voice-settings .voice-set-field select { width: 100%; max-width: none; }
+/* 说完自动发送（2026-12-21）：一行开关，开了才展开「停多久发」 */
+.voice-auto-set { display: grid; gap: var(--sp-3); }
+.voice-settings .voice-auto-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.voice-auto-wait { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+/* 自动整理（2026-12-28）：我的词；整理过之后气泡里的「恢复原话」。气泡本身穿透点击，按钮要自己收 */
+.voice-restore { margin-left: var(--sp-4); padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; pointer-events: auto; }
+.voice-restore:hover { text-decoration-thickness: 2px; }
+.voice-restore:focus-visible { background-image: var(--focus-fill); }
+/* 发送前的倒计时：麦克风图标外圈一次性画满（读数在旁边那行字里，减少动效时只留静止的圈） */
+.voice-mic { position: relative; }
+/* 三段选择器不能减：agentChat.css 的 `.ac-message-actions .voice-btn svg` 把按钮里的图标定成 18px，压不过它圆圈就缩到左上角 */
+.voice-btn .voice-mic .voice-count { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; transform: rotate(-90deg); pointer-events: none; }
+.voice-count circle { stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: voice-count linear both; --anim-when-paused: running; }
+@keyframes voice-count { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.voice-auto { animation: voice-auto-in var(--dur-med) var(--ease-out) both; --anim-when-paused: running; }
+@keyframes voice-auto-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.voice-settings select, .voice-settings > button {
+  color: inherit;
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+}
+.voice-settings small { color: var(--fg-dim); line-height: var(--lh-snug); }
+
+/* ── 录音胶囊（2026-12-15，参考 Libraries.dev Voice 录屏；demo docs/reports/2026-12-15-语音条-参考改版demo.html）──
+   嵌在输入框里的麦克风录音时原地展开：[麦克风] 00:07 [■]。整颗仍是一个按钮，点哪都是停止。
+   计时和停止键一直在 DOM 里，收起时宽度为 0，展开靠按钮宽度过渡（有限次的过渡，不是常驻动画）。
+   --voice-size 是收起时的边长：终端输入框 24px，对话输入框在 agentChat.css 里改成 36px。 */
+.voice-ctl.inline .voice-btn {
+  --voice-size: 24px;
+  width: var(--voice-size);
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0;
+  transition: width var(--dur-slow) var(--ease-out), background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.voice-ctl.inline .voice-btn.rec { width: calc(var(--voice-size) * 2 + 52px); border-radius: 999px; }
+.voice-mic { flex: none; width: var(--voice-size); height: 100%; display: inline-flex; align-items: center; justify-content: center; }
+.voice-time {
+  flex: none;
+  width: 52px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.voice-stop {
+  flex: none;
+  width: calc(var(--voice-size) - 8px);
+  height: calc(var(--voice-size) - 8px);
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--lift-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-med) var(--ease-out);
+}
+.voice-stop i { width: 34%; height: 34%; border-radius: calc(var(--radius-xs) / 2); background: var(--t-1); }
+.voice-btn.rec .voice-time,
+.voice-btn.rec .voice-stop { opacity: 1; transform: none; transition-delay: 0.12s; }
+.voice-btn.rec:hover .voice-stop { background: color-mix(in srgb, var(--lift-3) 70%, var(--t-1) 14%); }
+
+/* 对话输入框里识别中的字画在光标处（ComposerInput 的 voicePreviewField），灰色虚影、不进正文 */
+.voice-ghost { color: inherit; }
+.cm-content:has(.voice-ghost) .cm-placeholder { display: none; }
+.voice-ghost .voice-fresh { color: color-mix(in srgb, var(--t-1) 38%, transparent); }
+
+/* 识别中的字：新长出来的尾巴模糊淡入（参考里逐词浮现的效果）；一次性动画，播完就停 */
+/* 是内容不是装饰：窗口没焦点（人在别的软件里说话）时也要播完，不然停在透明的第一帧、字看不见 */
+.voice-fresh { display: inline; animation: voice-fresh var(--dur-slow) var(--ease-out) both; --anim-when-paused: running; }
+@keyframes voice-fresh { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+
+[data-voice-rec] { position: relative; isolation: isolate; }
+.voice-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-xslow) ease;
+  --glow-band: linear-gradient(90deg,
+    rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.15));
+  --glow-plume: rgba(255, 255, 255, 0.26);
+  --glow-dot: rgba(255, 255, 255, 0.95);
+}
+.voice-glow.on { opacity: 1; }
+/* 细线：左右收进圆角里、两端淡出，看起来是贴着底边的一根光丝 */
+.voice-glow-line {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 1px;
+  height: 1.5px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.voice-glow-line > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  background-size: 50% 100%;
+  animation: voice-glow-flow 6s linear infinite;
+}
+.voice-glow-line > i { background-image: var(--glow-band); }
+@keyframes voice-glow-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.voice-glow-in {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 40px;
+  animation: voice-glow-breathe 3.2s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.voice-glow-in > i {
+  position: absolute;
+  bottom: 0;
+  width: 28%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.18);
+  background: var(--glow-plume);
+  /* 不用 blur：外层的横向遮罩会把模糊溢出的部分齐刷刷裁掉，出硬边；用椭圆渐隐做成一个从底边鼓起来的光包 */
+  -webkit-mask-image: radial-gradient(50% 100% at 50% 100%, #000 15%, rgba(0, 0, 0, 0.55) 55%, transparent);
+  mask-image: radial-gradient(50% 100% at 50% 100%, #000 15%, rgba(0, 0, 0, 0.55) 55%, transparent);
+}
+.voice-glow-in > i:nth-child(1) { left: 0; }
+.voice-glow-in > i:nth-child(2) { left: 12%; }
+.voice-glow-in > i:nth-child(3) { left: 24%; }
+.voice-glow-in > i:nth-child(4) { left: 36%; }
+.voice-glow-in > i:nth-child(5) { left: 48%; }
+.voice-glow-in > i:nth-child(6) { left: 60%; }
+.voice-glow-in > i:nth-child(7) { left: 72%; }
+@keyframes voice-glow-breathe { from { opacity: 0.7; } to { opacity: 1; } }
+/* 粒子：从线上冒出来，往上飘一小段淡出；位置与节奏错开 */
+.voice-glow-dots > i {
+  position: absolute;
+  bottom: 1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--glow-dot);
+  opacity: 0;
+  animation: voice-glow-rise 2.6s ease-out infinite;
+}
+.voice-glow-dots > i:nth-child(1) { left: 22%; animation-delay: 0s; }
+.voice-glow-dots > i:nth-child(2) { left: 35%; animation-delay: 1.1s; animation-duration: 3s; }
+.voice-glow-dots > i:nth-child(3) { left: 47%; animation-delay: 0.5s; }
+.voice-glow-dots > i:nth-child(4) { left: 58%; animation-delay: 1.7s; animation-duration: 2.2s; }
+.voice-glow-dots > i:nth-child(5) { left: 69%; animation-delay: 0.8s; animation-duration: 2.8s; }
+.voice-glow-dots > i:nth-child(6) { left: 79%; animation-delay: 2s; }
+@keyframes voice-glow-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-26px) scale(0.4); opacity: 0; }
+}
+:root[data-theme='light'] .voice-glow {
+  --glow-band: linear-gradient(90deg,
+    #4db4ff, #a08bff, #ff7ac6, #ffaa66, #ff7ac6, #a08bff, #4db4ff);
+}
+/* 7 股从左到右：蓝 紫 粉 橙 粉 紫 蓝，和细线同序 */
+:root[data-theme='light'] .voice-glow-in > i:nth-child(1),
+:root[data-theme='light'] .voice-glow-in > i:nth-child(7) { --glow-plume: rgba(143, 211, 255, 0.95); }
+:root[data-theme='light'] .voice-glow-in > i:nth-child(2),
+:root[data-theme='light'] .voice-glow-in > i:nth-child(6) { --glow-plume: rgba(195, 174, 255, 0.95); }
+:root[data-theme='light'] .voice-glow-in > i:nth-child(3),
+:root[data-theme='light'] .voice-glow-in > i:nth-child(5) { --glow-plume: rgba(255, 163, 214, 0.95); }
+:root[data-theme='light'] .voice-glow-in > i:nth-child(4) { --glow-plume: rgba(255, 194, 143, 0.95); }
+:root[data-theme='light'] .voice-glow-line { height: 2px; }
+:root[data-theme='light'] .voice-glow-dots > i:nth-child(3n + 1) { background: #4db4ff; }
+:root[data-theme='light'] .voice-glow-dots > i:nth-child(3n + 2) { background: #ff7ac6; }
+:root[data-theme='light'] .voice-glow-dots > i:nth-child(3n) { background: #a08bff; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-ctl.inline .voice-btn, .voice-time, .voice-stop, .voice-glow { transition: none; }
+  .voice-fresh, .voice-count circle, .voice-auto, .voice-glow-line > i, .voice-glow-in { animation: none; }
+  .voice-glow-dots { display: none; }
+}

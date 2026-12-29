@@ -1,0 +1,94 @@
+/* 角色编辑器里选头像和颜色的浮层（RoleLookFields.tsx；从名片上的大头像弹出来，开合在 CanvasRoleEditor）。
+   表面是共享的 .ui-pop，格子是共享的 .ui-swatch（ui-controls.css），这里只有两页的排法、色相滑杆和色号框。
+   滑杆画的是「头像在这套主题下真正显示的那个颜色」：组件把暗 / 亮两个值写成元素自己的自定义属性
+   （--_c-d / --_c-l、--_track-d / --_track-l），这里按 data-theme 挑 —— 和 roleFace.css 同一个办法。 */
+
+/* 角色编辑器的遮罩在普通浮层之上（3200，见 canvas.css 的 .re-mask），这个浮层要再高一档才看得见。
+   宽度由里面那八格定（比 .ui-pop 的通用上限宽），但仍不超出窗口 */
+.ui-pop.re-look-pop {
+  z-index: var(--z-dialog-top);
+  max-width: calc(100vw - var(--sp-8));
+  padding: var(--sp-6);
+}
+/* 两页一样宽（= 头像页那八格），换页时浮层不忽宽忽窄 */
+.re-look {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  width: calc(var(--ctl-h-lg) * 8 + var(--sp-3) * 7);
+  min-width: 0;
+}
+.re-look-tabs { align-self: flex-start; }
+.re-look-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+.re-look-page[hidden] { display: none; }
+.re-look-body { min-width: 0; }
+/* 「自定义」那一行在展开区（ui/motion/MotionDisclosure）里，只在颜色页展开。和格子之间的间距写在展开区里面，收起时一起收掉 */
+.re-look-more > .motion-disclosure-inner > .re-field { margin-top: var(--sp-6); }
+/* 展开区默认 overflow: hidden：焦点移进去时浏览器可能把内层滚一下，焦点环偏出去的那一圈也会被裁。这里换成 clip 并放宽一圈 */
+.re-look-more > .motion-disclosure-inner { overflow: clip; overflow-clip-margin: var(--sp-2); }
+
+.re-look-custom {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.re-look-custom > .re-hint { flex: none; }
+.re-look-custom > .ui-help { flex: none; margin-left: calc(var(--sp-2) * -1); }
+
+/* 色相滑杆：轨道就是色相本身，滑块里填的是当前的颜色。
+   选择器带上 .re-field input 是为了压过编辑器给所有输入框的那套底、边、内边距 */
+.re-field input.re-look-hue {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--ctl-h-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+.re-look-hue::-webkit-slider-runnable-track {
+  height: var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--_track-d);
+}
+:root[data-theme='light'] .re-look-hue::-webkit-slider-runnable-track { background: var(--_track-l); }
+.re-look-hue::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--sp-7);
+  height: var(--sp-7);
+  /* 滑块比轨道高，往上提一半的差值才居中 */
+  margin-top: calc((var(--sp-4) - var(--sp-7)) / 2);
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  background-color: var(--_c-d);
+  transition: transform var(--dur-fast);
+}
+:root[data-theme='light'] .re-look-hue::-webkit-slider-thumb { background-color: var(--_c-l); }
+.re-look-hue:hover::-webkit-slider-thumb { transform: scale(1.1); }
+.re-look-hue:active::-webkit-slider-thumb { transform: scale(var(--press-sm)); }
+.re-field input.re-look-hue:focus-visible { background-image: var(--focus-fill); }
+
+/* 色号框：等宽字，宽度刚好放下 #rrggbb */
+.re-field input.re-look-hex {
+  flex: none;
+  width: 9ch;
+  box-sizing: content-box;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-look-hue::-webkit-slider-thumb { transition: none; }
+  .re-look-hue:hover::-webkit-slider-thumb,
+  .re-look-hue:active::-webkit-slider-thumb { transform: none; }
+}

@@ -1,0 +1,20 @@
+/* R2 brand surfaces: icon ink/ivory, the role avatar's warm highlight and violet shadow.
+   Variables live on the SVG so a theme switch does not remount its clock. */
+.dango {
+  --dango-hl: #e7e2d2; --dango-base: #c9cbd3; --dango-sh: #8f8fb1;
+  --dango-foot: #72738e; --dango-lip: #aaa8b5; --dango-edge: #f7f4eb; --dango-echo: #f5f3ee;
+}
+:root[data-theme='light'] .dango {
+  --dango-hl: #504d3f; --dango-base: #323235; --dango-sh: #120f28;
+  --dango-foot: #100e1c; --dango-lip: #282734; --dango-edge: #9c998e; --dango-echo: #0e0e10;
+}
+/* Operational indicators must still read as blue/green/orange without their badges (focus stack / island). */
+.dango:is(.st-dg-art,.isl-dango), :root[data-theme='light'] .dango:is(.st-dg-art,.isl-dango) {
+  --dango-hl: color-mix(in srgb, currentColor 85%, #fff1cf); --dango-base: currentColor;
+  --dango-sh: color-mix(in srgb, currentColor 79%, #37345d); --dango-echo: currentColor;
+}
+@media (forced-colors: active) {
+  .dango { forced-color-adjust:none; }
+  .dango [data-layer='shell'] path, .dango path[data-layer='shell'] { fill: CanvasText; }
+  .dango [data-layer='inner'], .dango [data-layer='outer'] { fill: CanvasText; }
+}

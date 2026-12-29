@@ -1,0 +1,52 @@
+/* 多账号设置页（accounts/AccountsSettings.tsx）。按钮 / 芯片 / 输入框全用共享 .ui-*，这里只排版。 */
+.macct-set { display: flex; flex-direction: column; gap: var(--sp-4); }
+.macct-meta { font-size: var(--fs-xs); color: var(--t-2); }
+
+/* ── 使用者行（2026-11-19 人物卡片重做；2026-11-07 起按人分组）──────────────────────────────
+   原来每个人是一张 164px 宽的居中小卡：只有一个人时，它孤零零贴在一整行（约 750px）的左上角；两家 CLI 是两个没字的小方块，
+   「⋯」悬停才出现。现在和上面「AI 助手」同一种行：头像 + 名字（+「默认账号」芯片）在左，两家 CLI 各一枚带字的状态芯片在右，「⋯」常驻行尾。
+   一行铺满卡片宽度，一个人到很多人都不孤悬；详情（登录方式 / 标识 / 配置目录）仍在整行的 data-tip 悬停提示里（L1），不常驻。
+   行高 44（= --ctl-h-lg + --sp-5），和设置页里带图标块的行一档。 */
+.macct-list { display: flex; flex-direction: column; }
+.macct-person { display: flex; align-items: center; gap: var(--sp-5); min-width: 0; min-height: calc(var(--ctl-h-lg) + var(--sp-5)); padding: var(--sp-2) 0; }
+.macct-av-lg { width: var(--sp-10); height: var(--sp-10); font-size: var(--fs-md); }
+.macct-pname { display: flex; align-items: center; gap: var(--sp-4); flex: 1 1 auto; min-width: 0; font-size: var(--fs-md); color: var(--t-1); }
+.macct-pname strong { font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-chip.macct-dft { flex: none; }
+.macct-clis { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-3); }
+/* CLI 状态芯片：共享 .ui-chip--status（中性胶囊），品牌色只给左侧图标（色只给 icon）；没登录 / 没添加 = 去底、细边、弱字 */
+.ui-chip.macct-cli.claude > svg { color: #d97757; }
+.ui-chip.macct-cli.codex > svg { color: var(--t-1); }
+.ui-chip.macct-cli.is-off { --_bg: transparent; --_fg: var(--t-3); border: 1px solid var(--glass-border); }
+.ui-chip.macct-cli.is-off > svg { color: var(--t-3); }
+.ui-btn.macct-more { flex: none; }
+
+/* 行列表下面的引导链路：添加使用者 + 等着登录的身份提示。和上面的行之间只靠间距分开，不画分隔线（15 号图纸 ②）；
+   添加钮是普通的小号次级钮（原来是虚线框——虚线在这套系统里只留给「身份」标签） */
+.macct-guide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-4); padding-top: var(--sp-3); }
+.macct-guide-item { display: flex; align-items: center; gap: var(--sp-4); }
+.macct-notice-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.macct-notice-list .macct-notice { margin: 0; }
+
+/* 「⋯」菜单：复用全局 .glass-menu（ui/ThemeSelect.tsx 同款），但层级要单独提到设置弹窗之上——
+   `.glass-menu` 基线是 z-index 1000，`.cset-overlay`（设置弹窗）是 1200，不提的话菜单会被设置面板盖住点不到。 */
+.glass-menu.macct-cardmenu { z-index: calc(var(--z-popover) + 100); }
+.macct-cardmenu .glass-menu-item.danger { --slide-bg: var(--sem-danger-wash); color: var(--sem-danger); }
+
+.macct-dlg h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-md); color: var(--t-1); }
+.macct-dlg .ui-input { width: 100%; margin-top: var(--sp-4); }
+.macct-decl { display: flex; gap: var(--sp-4); align-items: flex-start; margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--t-1); cursor: pointer; }
+.macct-decl input { margin-top: 3px; }
+.macct-err { margin: var(--sp-4) 0 0; font-size: var(--fs-sm); color: var(--sem-danger); }
+.macct-act { display: flex; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-8); }
+.macct-act-l { margin-right: auto; }
+
+/* 对话里的账号胶囊 / 标签 / 提示（accounts/AccountPill.tsx） */
+/* 使用者头像（下方信息行最前面 + 下拉里每行的前缀）：圆形首字母；需要登录时右上角一个提示点 */
+.macct-av-trigger { position: relative; padding-left: var(--sp-3); padding-right: var(--sp-3); }
+.macct-av { display: inline-grid; place-items: center; flex: none; width: var(--sp-9); height: var(--sp-9); border-radius: 50%; background: var(--lift-3); color: var(--t-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1; }
+.macct-av.macct-av-sm { width: var(--sp-8); height: var(--sp-8); }
+.macct-av-dot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--sem-warn); }
+.macct-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin: var(--sp-4) var(--sp-6); padding: var(--sp-4) var(--sp-6); border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--sem-warn) 40%, transparent); background: color-mix(in srgb, var(--sem-warn) 8%, transparent); font-size: var(--fs-sm); color: var(--t-1); }
+.macct-notice > span:first-child { flex: 1 1 220px; min-width: 0; }
+.macct-notice-act { display: inline-flex; gap: var(--sp-3); }

@@ -1,0 +1,85 @@
+/* 会话底部唯一文件入口 + 目录弹层 + 原生模态预览。字号一律乘 --ac-fs。 */
+.ac-outputs { position: relative; z-index: var(--z-menu); flex: none; display: flex; justify-content: flex-start;  padding: 4px max(16px, calc((100% - var(--ac-reading-width)) / 2)); border-top: 1px solid var(--glass-border); }
+.ac-outputs-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px;
+  border: 1px solid var(--glass-border); border-radius: 999px; background: transparent;
+  color: var(--fg-dim); font: inherit; font-size: var(--ac-fs-sm); cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.ac-outputs-btn:hover, .ac-outputs.open .ac-outputs-btn, .ac-outputs-btn:focus-visible {
+  color: var(--fg); background: rgba(var(--accent-rgb), 0.1);
+}
+.ac-outputs-n { font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); }
+.ac-outputs-pop {
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: var(--z-menu); width: min(420px, 78vw);
+  display: flex; flex-direction: column; padding: 8px;
+  border: 1px solid var(--glass-border-strong); border-radius: var(--radius-card-compact); background: var(--popover-solid);
+  box-shadow: var(--card-sheen), var(--card-float-shadow);
+}
+.ac-outputs-pop.below { bottom: auto; top: calc(100% + 8px); }
+.ac-outputs-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; font-size: var(--ac-fs-sm); color: var(--fg); }
+.ac-outputs-x { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--fg-dim); cursor: pointer; }
+.ac-outputs-x:hover { color: var(--fg); background: rgba(var(--accent-rgb), 0.1); }
+.ac-outputs-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.ac-out-row { display: flex; align-items: center; gap: 4px; border-radius: var(--radius-sm); }
+.ac-out-row { --slide-bg: rgba(var(--accent-rgb), 0.07); }
+.ac-out-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ac-out-main:focus-visible, .ac-out-act:focus-visible { background-image: var(--focus-fill); }
+.ac-out-thumb { flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); overflow: hidden; display: grid; place-items: center; color: var(--fg-dim); background: rgba(var(--accent-rgb), 0.08); box-shadow: inset 0 0 0 1px var(--glass-border); }
+.ac-out-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ac-out-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-out-name { font-size: var(--ac-fs-md); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-out-path { font-size: var(--ac-fs-xs); color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-out-act { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--fg-dim); cursor: pointer; font-size: var(--ac-fs-md); }
+.ac-out-act:hover { color: var(--fg); background: rgba(var(--accent-rgb), 0.12); }
+.ac-outputs-note { margin: 6px 4px 2px; font-size: var(--ac-fs-xs); color: var(--fg-dim); }
+
+.ac-outputs-label { font-size: var(--ac-fs-sm); }
+.ac-output-preview {
+  position: fixed; inset: 0; margin: auto;
+  width: min(1100px, 92vw); height: min(820px, 88vh); max-width: none; max-height: none; padding: 0;
+  overflow: hidden; border: 1px solid var(--glass-border-strong); border-radius: var(--radius-card);
+  background: var(--popover-solid); color: var(--fg); box-shadow: var(--card-float-shadow);
+  /* 全屏 ↔ 居中切换（按钮 / 双击标题栏）时宽高过渡，不硬切（0.7.1 发版前审查界面第 10 条；15a「宽高不许硬切」）。两档都是确定的
+     长度（min() / calc() 带视口单位，不是 auto），不用 interpolate-size；margin:auto + inset:0 让框在过渡中一直居中。不用 FLIP：
+     框心不动、只是非等比缩放，FLIP 会把里面的代码 / 网页 / 图片压扁。登记在 15 号规矩 3 的例外名单。减弱动态下直接到终态（下面） */
+  transition: width var(--dur-med) var(--ease-out), height var(--dur-med) var(--ease-out);
+}
+.ac-output-preview.is-full { width: calc(100vw - 32px); height: calc(100vh - 32px); }
+@media (prefers-reduced-motion: reduce) { .ac-output-preview { transition: none; } }
+.ac-output-preview::backdrop { background: rgba(17, 17, 17, .64); backdrop-filter: blur(6px) saturate(.65); }
+.ac-output-preview[open] { display: flex; flex-direction: column; }
+.ac-output-preview-head { flex: none; display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 6px 10px; border-bottom: 1px solid var(--glass-border); }
+.ac-output-preview-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; color: var(--fg-dim); }
+.ac-output-preview-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ac-output-preview-copy strong, .ac-output-preview-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-output-preview-copy strong { font-size: var(--ac-fs-md); font-weight: var(--fw-medium); }
+.ac-output-preview-copy small { color: var(--fg-dim); font-size: var(--ac-fs-xs); }
+.ac-output-preview-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--bg); }
+/* 图片 / 视频 / 音频 / 3D / PDF 包在 FilePreview 的 .fp-root 里（它自己铺满，里面的查看器各自 100%，见 features/preview/filePreview.css） */
+.ac-output-preview-body > .code-view, .ac-output-preview-body > .web-frame { width: 100%; height: 100%; }
+
+/* 每次回复末尾的文件链接：一行小链接，换行排；和底部「会话文件」入口同一套中性色，不抢正文 */
+.ac-run-outputs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; min-width: 0; }
+.ac-run-outputs-label { font-size: var(--ac-fs-sm); color: var(--fg-dim); }
+.ac-run-link {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 24px; padding: 0 10px 0 8px;
+  border: 1px solid var(--glass-border); border-radius: 999px; background: transparent;
+  color: var(--fg-dim); font: inherit; font-size: var(--ac-fs-sm); cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.ac-run-link:hover, .ac-run-link:focus-visible { background: var(--lift-2); color: var(--fg); }
+.ac-run-link-name { min-width: 0; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-run-outputs-more { font-size: var(--ac-fs-sm); color: var(--fg-dim); }
+.ac-run-group .ac-run-count { min-width: 16px; padding: 0 4px; border-radius: 999px; background: var(--glass-2); color: var(--fg); text-align: center; font-size: var(--ac-fs-sm); line-height: calc(16px * var(--ac-fs)); }
+/* 展开 / 选中只换底色，不描边 */
+.ac-run-link.open { background: var(--sel-bg); color: var(--sel-fg); }
+.ac-run-link.open:hover { background: var(--sel-bg-h); }
+.ac-run-link.open:focus-visible { background: var(--sel-bg-focus); }
+.ac-run-group > svg:last-child { transition: transform var(--dur-fast); }
+.ac-run-group.open > svg:last-child { transform: rotate(180deg); }
+.ac-run-ellipsis { padding: 0 8px; }
+.ac-run-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; min-width: 0; }
+/* 多的时候自己滚，别把对话撑长 */
+.ac-run-list.is-long { max-height: 200px; overflow: auto; padding-top: var(--sp-2); }
+.ac-run-diffs { display: grid; gap: var(--sp-2); padding-top: var(--sp-2); }

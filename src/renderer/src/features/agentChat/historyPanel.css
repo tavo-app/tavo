@@ -1,0 +1,70 @@
+/* 最低 38：比「大」字号下摘要那一行（28.5 + 上下 8 + 底边 1）再高一点，对话字号换档时这条不跟着变高 */
+.ac-history-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:4px 12px;flex:none;border-bottom:1px solid var(--border);color:var(--t-2);font-size:var(--ac-fs-xs)}
+.ac-history-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ac-history-bar>div{display:flex;gap:6px;flex:none}
+/* 祖先 + button 的规则一律排除共享按钮（15a：「X button」会压过 .ui-btn）。写成 :where(:not(.ui-btn))：排除它、但不抬优先级 ——
+   直接写 :not(.ui-btn) 会多一个类的分量，压过下面 `.ac-history-filters nav button`、`.ac-history-list>button` 这些覆盖（2026-11-28） */
+.ac-history-bar button:where(:not(.ui-btn)),.ac-history-panel button:where(:not(.ui-btn)){font:inherit;color:var(--t-1);border:1px solid var(--border);background:var(--lift-2);border-radius:var(--radius-sm);padding:6px 10px;cursor:pointer;white-space:nowrap}
+.ac-history-bar button:where(:not(.ui-btn)):hover,.ac-history-panel button:where(:not(.ui-btn)):not(:where(.ac-history-list>button)):hover{background:var(--lift-3)}.ac-history-panel button:where(:not(.ui-btn)):disabled{opacity:var(--op-disabled);cursor:var(--cursor-default)}
+.ac-history-bar button:where(:not(.ui-btn)){min-height:27px;padding:4px 8px;border-color:transparent;background:transparent;border-radius:var(--radius-sm);color:var(--t-2);transition:background var(--dur-fast) ease,color var(--dur-fast) ease,transform var(--dur-fast) ease}
+:is(.ac-history-bar,.pbot-head-pills) .ui-btn.ac-head-pill{--_bg:var(--lift-1);--_fg:var(--t-2);--_bd:transparent;--_bd-h:transparent;--_bg-h:var(--lift-2);--_fs:var(--ac-fs-xs);--_r:999px;gap:var(--sp-2);border-radius:var(--_r);background-clip:padding-box;font-weight:var(--fw-regular)}
+:is(.ac-history-bar,.pbot-head-pills) .ui-btn.ac-head-pill[aria-expanded='true']{--_bg:var(--lift-2);--_fg:var(--t-1)}
+.ac-history-bar button:where(:not(.ui-btn)):hover{color:var(--t-1)}
+.ac-history-bar button:where(:not(.ui-btn)):active{transform:scale(var(--press-sm))}
+.ac-history-bar button:where(:not(.ui-btn)):focus-visible{background-image:var(--focus-fill)}
+.ac-history-panel button:where(:not(.ui-btn)):focus-visible,.ac-history-panel input:focus-visible{background-image:var(--focus-fill)}
+.ac-history-panel{position:absolute;z-index:35;top:46px;bottom:12px;right:12px;width:min(700px,calc(100% - 24px));display:flex;flex-direction:column;min-height:0;background:var(--s-2);color:var(--t-1);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-pop);overflow:hidden;font-size:var(--ac-fs-sm)}
+.ac-history-head{display:flex;justify-content:space-between;align-items:center;padding:16px;flex:none}.ac-history-head strong{font-size:var(--ac-fs-lg);font-weight:var(--fw-semibold)}.ac-history-head small{display:block;color:var(--t-2);margin-top:6px}.ac-history-head>button{display:flex;padding:8px}
+.ac-history-filters{padding:0 16px 12px;flex:none}.ac-history-filters nav{display:flex;gap:4px;margin-bottom:12px}.ac-history-filters nav button{border-color:transparent;background:transparent}.ac-history-filters nav button[aria-pressed=true]{background:var(--lift-3)}
+.ac-history-filters input{box-sizing:border-box;width:100%;background:var(--lift-1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--t-1);font:inherit}
+.ac-history-body{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr);border-top:1px solid var(--border)}.ac-history-list{min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px;border-right:1px solid var(--border)}
+.ac-history-list>button{--slide-bg:var(--lift-3);width:100%;border-color:transparent;background:transparent;text-align:left;padding:12px 10px;margin-bottom:4px;white-space:normal}.ac-history-list>button.selected{--slide-bg:transparent;background:var(--lift-3)}
+.ac-history-title{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ac-history-title>svg{flex:none}.ac-history-title>.ac-history-face{flex:none;display:inline-grid;place-items:center}.ac-history-title>span:not(.ac-history-face){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.ac-history-list small{color:var(--t-2);font-size:var(--ac-fs-2xs)}
+.ac-history-detail{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--lift-1)}.ac-history-detail-head{padding:16px;border-bottom:1px solid var(--border);flex:none}.ac-history-detail-head strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ac-history-detail-head>span{display:block;color:var(--t-2);margin-top:8px;font-size:var(--ac-fs-2xs)}.ac-history-back{display:none;margin-bottom:10px}
+.ac-history-transcript{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}.ac-history-transcript .ac-question-nav{display:none}
+.ac-history-detail footer{flex:none;padding:12px;border-top:1px solid var(--border)}.ac-history-detail footer small{display:block;color:var(--t-2);font-size:var(--ac-fs-2xs);line-height:var(--lh-body)}.ac-history-detail footer>div{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0}
+.ac-history-empty{padding:24px 16px;line-height:var(--lh-loose);color:var(--t-2);text-align:center;margin:auto}.ac-history-error{padding:8px 16px;color:var(--t-1)}
+@container agent-chat (max-width:760px){.ac-history-body{grid-template-columns:minmax(0,1fr)}.ac-history-detail{display:none}.ac-history-panel.has-detail .ac-history-list,.ac-history-panel.has-detail .ac-history-filters{display:none}.ac-history-panel.has-detail .ac-history-detail{display:flex}.ac-history-back{display:inline-block}.ac-history-panel{left:8px;right:8px;width:auto;bottom:8px}.ac-history-head{padding:12px}.ac-history-list{border-right:0}}
+
+.ac-history-transcript .ac-messages{overflow-x:hidden;padding:0 16px 16px}.ac-history-transcript .ac-turn{flex-shrink:0}.ac-history-transcript .ac-turn-text{max-width:100%;overflow-wrap:anywhere}
+/* 分屏：对话条 portal 进面板头（PaneHeadSlotContext），不再独占一行——去掉底边与多余留白，标题吃掉剩余宽度 */
+.pane-head-slot{flex:1 1 0;min-width:0;display:flex;align-items:center}
+.pane-head-slot~.pane-spacer{display:none}
+.ac-history-bar.in-head{flex:1;min-width:0;min-height:0;padding:0;border-bottom:0}
+.ac-history-bar.in-head>span:first-child{flex:1;min-width:0}
+/* 分屏：空态的「项目 / CLI / 角色 / 分支」进面板头（标题与历史按钮之间）；项目名侧栏已有，只在有 worktree 时留 */
+.pane-head-meta{flex:0 0 auto;display:flex;align-items:center}
+.ac-ctxbar.in-head{width:auto;padding:0;margin:0;border:0;flex-wrap:nowrap;flex:0 0 auto}
+.ac-ctxbar.in-head .ac-ctxbar-cwd:not(.has-wt){display:none}
+.ac-ctxbar.in-head .ac-ctxbar-item{max-width:none;flex:none} /* 原来的 max-width:46% 在宽度由内容决定的槽里会解析成怪值，把名字挤掉几像素 */
+
+/* 对话摘要条（2026-11-04）：比吸顶路标更轻、形式也不同——路标是浮在正文上的一张卡，这条是贴在顶上的一行说明：
+   淡色小字 + 虚线底边 + 「对话摘要」标签 + 开始时间，一眼认得出是「这段对话是什么」，而不是「当前问的哪一句」。 */
+.ac-history-bar:not(.in-head){position:relative;border-bottom:1px dashed var(--border);color:var(--t-3)}
+/* 摘要条下边缘渐隐：对话正文贴着它滚动时是滚动视口的硬裁切边界，不是谁盖住了谁（.ac-messages 本来就是普通流内元素，没有不透明底）。
+   加一条贴着摘要条底边、伸进消息区顶上的渐变条，把"文字被齐刷刷切断"软化成"淡出"。
+   **不能把 mask-image 直接加在 .ac-messages 上**：那样会连带把它内部真正吸顶的 .ac-signpost（提问路标）也一起遮淡——
+   那个元素是刻意做成不透明实底的（agentChat.css 注释：「半透明+blur 挡不住从背后滚过去的正文」），不该被这条渐隐波及。
+   所以用一个挂在摘要条自己身上的渐变覆层（同 pluginExecCard.css 的 sticky 渐隐覆层手法，这里不用 sticky，摘要条本来就不滚）——
+   `position:relative` 让它连同下面这个伪元素一起进入「有定位」层，天然盖在 .ac-messages 的普通流内容之上，不用再手调 z-index。 */
+.ac-history-bar:not(.in-head)::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;background:linear-gradient(var(--pane-solid),transparent);pointer-events:none}
+.ac-hist-sum{display:flex!important;align-items:baseline;gap:var(--sp-3);min-width:0;overflow:hidden}
+.ac-hist-lab{flex:none;font-style:normal;font-weight:var(--fw-medium);color:var(--t-2);padding-right:var(--sp-3);border-right:1px solid var(--border)}
+.ac-hist-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t-3)}
+.ac-hist-when{flex:none;font-variant-numeric:tabular-nums;color:var(--t-3)}
+.ac-hist-when::before{content:"·";margin-right:var(--sp-3)}
+/* 窄窗格：先让开始时间让位，再让标签让位，标题最后才被截 */
+@container agent-chat (max-width: 560px){.ac-hist-when{display:none}}
+@container agent-chat (max-width: 380px){.ac-hist-lab{display:none}}
+/* 画布缩放补档（AgentChatView 按视觉宽度加的 class）：@container 只查布局宽、不感知 transform 缩放，
+   缩小画布时节点视觉变窄、时间戳被视口边缘切掉一半。阈值与上面 560/380 同步。 */
+.ac-history-bar.hist-narrow .ac-hist-when{display:none}
+.ac-history-bar.hist-tiny .ac-hist-lab{display:none}
+
+/* 分屏头瘦身（方案 B，2026-11-04；2026-12-14 起只剩对话标题，没有品牌图标）：标题 + 弹性空隙 + 计划槽 + 「⋯」。CLI / 角色 / 分支芯片搬到输入框下面那一行（.ac-startup-chips） */
+.ac-history-bar.in-head.ac-head-slim{gap:var(--sp-3)}
+.ac-head-gap{flex:1 1 0;min-width:0}
+.ac-startup-chips{display:inline-flex;align-items:center;flex-wrap:nowrap;flex:0 1 auto;min-width:0;gap:var(--sp-3)} /* 整组不换行（芯片不上下叠），但允许收缩：agentChat.css 把 .ac-startup-controls 强制 nowrap，不收缩会把一行撑出窗格、发送键被切（501px 宽的右屏实测溢出 30px） */
+.ac-startup-chips .ac-ctxbar-item{max-width:none;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 分屏头的分屏 / 关闭按钮原本只在鼠标移到该屏上才显示；瘦身后头里只剩几个图标，整排消失会被当成「按钮没了」，所以瘦身头常显 */
+.pane.has-slim-head .pane-header .icon-btn{visibility:visible} /* 类名由 PaneView 打（不用 :has——03b：.pane 为锚点的 :has 在流式输出时每插一个节点整个面板重算样式） */
+

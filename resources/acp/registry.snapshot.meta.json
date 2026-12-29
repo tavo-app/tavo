@@ -1,0 +1,8 @@
+{
+  "url": "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json",
+  "fetchedAt": "2026-12-01T02:06:50.994Z",
+  "sha256": "be1f226feca55be73c9a4e4437884a287e7c789dc2b64675f1482cc80842467f",
+  "agents": 46,
+  "etag": "W/\"bea85b5fe81c0657defd7adacc8c7220\"",
+  "lastModified": "Mon, 30 Nov 2026 22:41:52 GMT"
+}

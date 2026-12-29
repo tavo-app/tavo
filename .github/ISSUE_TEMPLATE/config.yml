@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security / 安全问题
+    url: https://github.com/tavo-app/tavo/security/policy
+    about: Report privately, not in an issue. / 请私下报告，不要发 issue。

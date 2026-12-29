@@ -1,0 +1,9 @@
+/* 设置 · 声音与提醒：小E 语音与逐态试听。只用令牌。
+   提示音套组是选项瓷片（ui/OptionTiles → .ui-pick，接线在 SoundSetTiles.tsx），这里没有它的样式。 */
+.snd-set { display: flex; flex-direction: column; gap: var(--sp-6); padding-top: var(--sp-4); }
+.snd-block { display: flex; flex-direction: column; gap: var(--sp-3); }
+.snd-tag { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--fg-dim); margin-left: var(--sp-3); }
+/* 语音播报方式这一行不再是 label（里面是分段，不是单个下拉），.cset-row 的手型光标要收回来：名字上点了不会有任何反应，按钮自己仍是手型 */
+.cset-row.snd-field { cursor: var(--cursor-default); }
+/* 「逐态试听」2026-11-19 起是设置页统一的展开区（SettingFold bare），不再用原生 details */
+.snd-adv-btns { flex-wrap: wrap; }

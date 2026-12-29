@@ -1,0 +1,404 @@
+/* 派真成员的界面：派活确认清单、项目协作看板、成员详情与浮窗。对话右侧「协作」页自己的样式在 agentChat/conversationShelf.css */
+
+/* ── 派活确认清单 ──
+   视觉沿用 SecretRequestModal（.sreq）那一套：同样是「AI 发起、要你点头」的东西，
+   长得一样能让人一眼认出这是哪一类请求。 */
+.tbm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-secret);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash-3);
+  backdrop-filter: blur(3px);
+}
+.tbm {
+  width: 480px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  color: var(--fg);
+}
+/* 一眼看出这不是系统在问你，是 AI 在问你（同 .sreq-flag 的用意） */
+.tbm-flag {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.tbm-flag-dot {
+  flex: none;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: 50%;
+  background: var(--sem-warn);
+  box-shadow: 0 0 0 var(--sp-1) color-mix(in srgb, var(--sem-warn) 18%, transparent);
+}
+/* 项目 Bot 派的：头像 + 名字（用哪家什么模型在悬停里），后面接那句话 */
+.tbm-bot { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; white-space: nowrap; border-radius: var(--radius-xs); }
+.tbm-bot .pbot-face { width: var(--ctl-h-sm); height: var(--ctl-h-sm); border-radius: var(--radius-sm); }
+.tbm-bot b { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+.tbm-bot ~ * { flex: none; }
+/* 目标 = 这张卡唯一的标题（AI 原话，规矩 2） */
+.tbm-goal {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--fg);
+}
+.tbm-flag > .tbm-cwd { display: flex; flex: 0 1 auto; align-items: center; gap: var(--sp-2); min-width: 0; margin-inline-start: auto; }
+.tbm-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+/* 每人一行 = 一块子卡（.ui-card--sub，材质不在这里重写）：头像 | 岗位名 + 几枚图标，下面是任务原文。
+   行不可点，所以不做悬停换底 */
+.ui-card.tbm-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-5); }
+.tbm-av {
+  display: grid;
+  place-items: center;
+  width: var(--ctl-h-md);
+  height: var(--ctl-h-md);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--t-2);
+  background: var(--card-tint);
+  box-shadow: var(--card-sheen), inset 0 0 0 1px var(--glass-border-strong);
+}
+/* 会动代码的那几位（独立分支）：头像亮一档，名单里一眼分得出 */
+.tbm-row[data-place='tree'] .tbm-av { color: var(--fg); box-shadow: var(--card-sheen), inset 0 0 0 1px var(--stroke-input); }
+.tbm-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; }
+.tbm-role { min-width: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--fg); overflow-wrap: anywhere; }
+/* 名字后面的图标：在哪干活、等谁、用哪家。都是次要信息，一个灰度 */
+.tbm-fact { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--t-3); border-radius: var(--radius-xs); }
+.tbm-fact:hover { color: var(--t-1); }
+.tbm-task {
+  min-width: 0;
+  /* 名字行、任务原文，下面可能还有「被换掉的原因」，竖着排 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  line-height: var(--lh-snug);
+}
+/* 任务原文：AI 的原话，不截断（规矩 2） */
+.tbm-text { color: var(--t-2); overflow-wrap: anywhere; }
+.tbm-est {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+.tbm-est-num {
+  color: var(--sem-warn);
+}
+.tbm-est-hint {
+  font-size: var(--fs-xs);
+  opacity: 0.7;
+}
+/* 宿主计价的预算上限（P2b）与成员来问的原因：预算是用户点头批出去的数，放在估算前面、加粗 */
+.tbm-budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--t-2); }
+.tbm-budget b { color: var(--t-1); font-weight: var(--fw-medium); }
+.tbm-ask { font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--sem-warn); }
+/* 卡上要独立分支却建不出来：要你留意的例外，写成字、用提醒色 */
+.tbm-place { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--sem-warn); border-radius: var(--radius-xs); }
+:is(.tbm-bot, .tbm-fact, .tbm-place, .tbm-est-num):focus-visible { background-image: var(--focus-fill); }
+/* 被换掉时的原因 + 去处理的按钮：例外，才占一行 */
+.tbm-why {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+}
+.tbm-why {
+  color: var(--sem-warn);
+}
+/* 名额账：只在会排队时出现，跟在 .tbm-cap 那句后面另起一行 */
+.tbm-slots {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+}
+/* 超出本机名额、成员要排队时的一行说明：同预估数字的提醒色，按钮不变 */
+.tbm-cap {
+  font-size: var(--fs-sm);
+  color: var(--sem-warn);
+  line-height: var(--lh-body);
+}
+/* 底栏：左边预算上限（你点头批出去的数），右边两个按钮；上面一条发丝线把它和名单分开 */
+.tbm-cap[data-testid='tbm-uncommitted'] { display: flex; align-items: center; gap: var(--sp-3); }
+.tbm-btns {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  justify-content: flex-end;
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--glass-border-strong);
+}
+.tbm-btns .tbm-budget { margin-right: auto; }
+
+/* ══════════ 任务树（2026-10-20 P1a T6a）══════════
+   卡片走设计系统 .ui-card（15 号图纸 ②：渐变发丝线只限对话流里的卡），状态 = 状态胶囊 + 头像外圈；
+   转圈只转 transform（check-animations），低档位 / 减弱动效时停（.tm-host[data-still]）。 */
+.tm-host {
+  --tm-run: var(--sem-run);
+  --tm-wait: var(--sem-warn);
+  --tm-done: var(--sem-ok);
+  --tm-fail: var(--sem-danger);
+  --tm-stall: var(--sem-orange);
+  --tm-queue: var(--t-3);
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  color: var(--t-1);
+  font-size: var(--fs-sm);
+}
+.tm-host [data-tone='run'] { --tm-c: var(--tm-run); }
+.tm-host [data-tone='wait'] { --tm-c: var(--tm-wait); }
+.tm-host [data-tone='done'] { --tm-c: var(--tm-done); }
+.tm-host [data-tone='fail'] { --tm-c: var(--tm-fail); }
+.tm-host [data-tone='stall'] { --tm-c: var(--tm-stall); }
+.tm-host [data-tone='queue'] { --tm-c: var(--tm-queue); }
+
+.tm-beta {
+  display: inline-flex;
+  align-items: center;
+  height: var(--icon-lg);
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  color: var(--t-1);
+  background: var(--accent-soft);
+}
+
+.tm-av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--ctl-h-sm);
+  height: var(--ctl-h-sm);
+  border-radius: 999px;
+  background: var(--lift-2);
+  /* 外圈 = 状态色 */
+  box-shadow: 0 0 0 2px var(--tm-c, var(--t-3));
+}
+.tm-member-f b { color: var(--t-1); font-weight: var(--fw-medium); }
+/* 一批人花了多少：看板每一批的抬头与对话右侧「协作」页共用（BatchTools） */
+.tm-cost { color: var(--t-1); font-size: var(--fs-xs); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; white-space: nowrap; border-radius: var(--radius-xs); }
+.tm-cost:focus-visible { background-image: var(--focus-fill); }
+
+.tm-board-scrim {
+  --tm-inset: clamp(var(--sp-3), 3vw, var(--sp-7));
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--tm-inset);
+  background: var(--dialog-scrim);
+}
+/* 列要写死 minmax(0, 1fr)：默认的 auto 列会被任务树撑宽（四位并排 + 打开一位的详情就比看板宽），「×」和详情被推到外面 */
+.tm-board {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(100%, calc(var(--sp-10) * 42));
+  height: min(100dvh - 2 * var(--tm-inset), calc(var(--sp-10) * 27));
+  overflow: hidden;
+  background: var(--s-2);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+.tm-board:focus, .tm-board [data-board-heading]:focus { outline: none; }
+.tm-board-h { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-6) var(--pop-pad); border-bottom: 1px solid var(--glass-border-strong); }
+.tm-board-t { flex: 1; min-width: 0; }
+.tm-board-t h2 { display: flex; align-items: center; gap: var(--sp-3); margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.tm-board-t small { display: block; margin-top: var(--sp-1); color: var(--t-3); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 看板的身子：专家库 | 任务树 | 成员详情 ── */
+.tm-panel { display: flex; min-height: 0; }
+.tm-main { flex: 1; min-width: 0; overflow: auto; padding: var(--sp-6) var(--sp-8) var(--sp-9); scroll-padding: var(--sp-6) var(--sp-8); }
+.tm-empty { margin: var(--sp-9) auto; max-width: 420px; color: var(--t-3); line-height: var(--lh-body); text-align: center; }
+.tm-batch + .tm-batch { margin-top: var(--sp-9); }
+.tm-batch-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-6); margin-bottom: var(--sp-7); }
+.tm-goal { min-width: 0; max-width: 480px; margin: 0; color: var(--t-1); font-size: var(--fs-md); font-weight: var(--fw-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); color: var(--t-3); font-size: var(--fs-xs); }
+.tm-stats [data-tone] { color: var(--tm-c); }
+.tm-batch-h .tm-more { margin-left: auto; }
+.tm-tree { position: relative; width: max-content; min-width: 100%; }
+.tm-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tm-wires path { fill: none; stroke: var(--glass-border-strong); stroke-width: 1.5; stroke-linejoin: round; }
+.tm-wires path[data-tone='run'], .tm-wires path[data-tone='wait'] { stroke: color-mix(in srgb, var(--tm-c) 70%, transparent); }
+.tm-wires path[data-tone='done'] { stroke: color-mix(in srgb, var(--tm-done) 45%, transparent); }
+.tm-level { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--sp-7); }
+.tm-level + .tm-level { margin-top: var(--sp-9); padding-top: var(--sp-6); }
+.ui-card.tm-root { display: inline-flex; align-items: center; gap: var(--sp-4); font: inherit; color: var(--t-1); }
+.tm-nm { font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-md { color: var(--t-3); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ui-card.tm-member { width: 228px; display: flex; flex-direction: column; gap: var(--sp-4); }
+.tm-member-h { display: flex; align-items: center; gap: var(--sp-4); }
+/* 名字 + 紧跟着的「用哪家」小图标，这一组撑满中间。**名字优先**：一行放得下两样时图标紧跟在名字后面；放不下时图标折到
+   下一行、被这一行的高度裁掉（用哪家在整张卡的悬停提示里还有），名字拿到整行再省略 ——
+   不让一个小图标把名字挤短（英文「Running」那一档量到过，名字只剩「rese…」）。所以这里是会折行的 flex + 定高，不是单行 flex */
+.tm-name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: var(--sp-2); height: calc(var(--fs-md) * var(--lh-tight)); overflow: hidden; }
+.tm-name .tm-nm { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.tm-name > :not(.tm-nm) { flex: none; }
+.tm-name > svg { color: var(--t-3); }
+.tm-who { flex: 1; min-width: 0; }
+.ui-chip.tm-st { --_bg: color-mix(in srgb, var(--tm-c) 15%, transparent); --_fg: var(--tm-c); flex: none; gap: var(--sp-2); }
+.tm-spin {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin var(--dur-spin) linear infinite;
+}
+.tm-host[data-still] .tm-spin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tm-spin { animation: none; } }
+.tm-task {
+  color: var(--t-2);
+  line-height: var(--lh-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tm-member-f { display: flex; align-items: center; gap: var(--sp-4); color: var(--t-3); font-size: var(--fs-xs); }
+.tm-open { margin-left: auto; }
+/* 成员卡的任务只露一行（L0），全文在详情；虚卡（还没开工）照旧两行 */
+.tm-member:not(.tm-ghost) .tm-task { -webkit-line-clamp: 1; }
+/* 「打开对话」小图标：悬停 / 键盘聚焦 / 选中时才显形，占位固定不让卡片跳动（L1） */
+.ui-btn.tm-open-icon { flex: none; margin: calc(var(--sp-1) * -1) calc(var(--sp-2) * -1) 0 0; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.tm-member:hover .tm-open-icon, .tm-member:focus-within .tm-open-icon, .tm-member.is-selected .tm-open-icon { opacity: 1; }
+@media (hover: none) { .ui-btn.tm-open-icon { opacity: 1; } }
+
+.tm-group { margin-top: var(--sp-9); color: var(--t-3); }
+.tm-group > summary { cursor: pointer; font-size: var(--fs-xs); padding: var(--sp-2) 0; }
+.tm-group > summary:hover { color: var(--t-1); }
+.tm-others { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
+.ui-btn.tm-other { gap: var(--sp-3); }
+.tm-other em { font-style: normal; color: var(--t-3); }
+
+/* ── 成员详情（T6b，任务树右侧）── */
+.tm-detail {
+  flex: none;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--glass-border-strong);
+  background: var(--lift-1);
+}
+.tm-detail-h { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-6) var(--sp-7); border-bottom: 1px solid var(--glass-border-strong); }
+.tm-detail-body { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-2) var(--sp-7) var(--sp-7); }
+.tm-field { margin-top: var(--sp-7); display: flex; flex-direction: column; gap: var(--sp-3); }
+.tm-field > label { color: var(--t-3); font-size: var(--fs-xs); }
+.tm-brief { padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-md); background: var(--lift-2); color: var(--t-2); font-size: var(--fs-xs); line-height: var(--lh-body); white-space: pre-wrap; }
+.tm-kv { color: var(--t-1); font-size: var(--fs-sm); }
+.tm-row { display: flex; gap: var(--sp-3); }
+.tm-row .ui-input { flex: 1; min-width: 0; }
+.tm-seg { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ui-btn.tm-seg-item, .tm-seg .ui-btn { gap: var(--sp-2); }
+.tm-hint { color: var(--t-3); font-size: var(--fs-2xs); line-height: var(--lh-snug); }
+.tm-detail-f { display: flex; gap: var(--sp-4); padding: var(--sp-6) var(--sp-7); border-top: 1px solid var(--glass-border-strong); }
+.tm-detail-f .ui-btn { flex: 1; }
+.tm-detail-f .ui-btn.tm-detail-more { flex: none; }
+/* 详情里的二级折叠（换模型 / 换 CLI）与「最近消息 · 全部」：文字按钮靠左，箭头随展开转向 */
+.ui-btn.tm-adv-toggle, .ui-btn.tm-recent-more { align-self: flex-start; gap: var(--sp-2); }
+.tm-adv-toggle svg { transition: transform var(--dur-fast) var(--ease-out); }
+.tm-adv-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+/* ── 专家库与拖拽指派（P3）：任务树左侧一列；拖到能接的卡上描一圈强调色，不能接的（第二层）描危险色 ── */
+/* 拖放目标的提示圈不是选中也不是键盘焦点，原来借用 --focus-ring，归零后改用 --attn-ring（2026-12-15） */
+[data-drop-over='ok'] { outline: var(--attn-ring); outline-offset: var(--sp-1); }
+[data-drop-over='no'] { outline: var(--attn-ring); outline-color: var(--sem-danger); outline-style: dashed; outline-offset: var(--sp-1); }
+/* 加下级 / 模板对话框：同批次确认卡的弹窗外观（15a 窄弹窗：--pop-pad、--radius-lg）。
+   **别用 .ui-card**：它是半透明卡片材质，盖在最大化的任务树上会把背后的成员卡透出来（P3 截图撞到） */
+.tm-add-mask { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--wash-3); backdrop-filter: blur(3px); }
+.tm-add { width: 420px; max-width: calc(100vw - 48px); display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--pop-pad); border-radius: var(--radius-lg); border: 1px solid var(--glass-border-strong); background: var(--glass-3); box-shadow: var(--glass-highlight), var(--shadow-xl); color: var(--fg); }
+.tm-add-h { color: var(--t-1); font-weight: var(--fw-medium); }
+.tm-add .tm-field { margin-top: 0; }
+.tm-add textarea { resize: vertical; }
+.tm-add .tm-row { justify-content: flex-end; }
+/* 从模板开始（选项瓷片第 3 期 a）：对话框放宽到预览形态的三列放得下（每列最小 --pick-preview-min 140 × 3 + 两道间距 + 左右内边距）；
+   选择器本身是 OptionTiles 预览形态 / RadioList（TemplatePicker.tsx）；「模板」那行小标题和下面「这次的目标」一样是个普通 span，不另给样式。
+   **限高、矮窗口里自己滚**：两行瓷片的对话框约 551 高，主窗口最小高度 520（main/index.ts），不限高会上下被裁、按钮够不着（评审抓到过）；
+   子项不许被压扁（flex-shrink: 0），内容放不下就让整个对话框滚 */
+.tm-add--tpl { width: 500px; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+.tm-add--tpl > * { flex-shrink: 0; }
+
+/* ── 成员对话浮窗（P3 T37）：只画外框；中间槽位透明、不接鼠标，底下浮上来的对话窗格照常能点 ── */
+.tm-float { position: fixed; z-index: var(--z-dialog); display: flex; flex-direction: column; pointer-events: none; border: 1px solid var(--glass-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+.tm-float-h { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--s-2); border-bottom: 1px solid var(--glass-border-strong); cursor: move; }
+.tm-float-title { color: var(--t-1); font-size: var(--fs-sm); font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-float-slot { flex: 1; min-height: 0; }
+/* 外壳 tabIndex=-1：打开时焦点进来（好让第一下 Esc 关得掉），它自己不画焦点环 */
+.tm-float:focus { outline: none; }
+/* 浮窗里的对话窗格不要它自己的头（hidden 只在看板模式的 CSS 里生效）：浮窗标题栏已经有名字和关闭，
+   再留一个窗格头就是两个叠着的 ×，下面那个会关掉成员的对话 */
+.pane[data-floating] .pane-header[hidden] { display: none; }
+/* 外壳弹出来时对话跟着淡入，不然是内容先到、外框后到。助理的对话也浮在自己的面板上（带 data-rp-region），它跟面板一起滑进来，不归这条 */
+.pane[data-floating]:not([data-rp-region]) { --anim-when-paused: running; animation: ui-pop-fade-in var(--dur-slow) var(--ease-out); }
+
+
+/* ── 编排日志与泳道（P3）：任务树底部的抽屉，默认收起 ── */
+.tm-tl { margin-top: var(--sp-9); border-top: 1px solid var(--glass-border-strong); padding-top: var(--sp-5); }
+.tm-tl-h { display: flex; align-items: center; gap: var(--sp-5); }
+.tm-tl-log { display: flex; flex-direction: column; gap: var(--sp-3); margin: var(--sp-5) 0 0; padding: 0; list-style: none; max-height: 280px; overflow: auto; font-size: var(--fs-xs); color: var(--t-2); }
+.tm-tl-log li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); }
+.tm-tl-log time { color: var(--t-3); font-variant-numeric: tabular-nums; }
+.tm-tl-who { color: var(--t-2); }
+.tm-tl-log b { color: var(--t-1); font-weight: var(--fw-medium); }
+.tm-tl-text { flex-basis: 100%; color: var(--t-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-tl-lanes { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-5); }
+.tm-tl-lane { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: var(--sp-4); font-size: var(--fs-xs); color: var(--t-2); }
+.tm-tl-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-tl-track { position: relative; height: 10px; border-radius: var(--radius-xs); background: var(--lift-2); }
+.tm-tl-track i { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-xs); background: var(--t-3); }
+.tm-tl-track i[data-state='running'], .tm-tl-track i[data-state='assigned'] { background: rgb(var(--sem-run-rgb)); }
+.tm-tl-track i[data-state='waiting'] { background: var(--t-3); }
+.tm-tl-track i[data-state='escalated'] { background: var(--sem-warn); }
+.tm-tl-track i[data-state='delivered'], .tm-tl-track i[data-state='accepted'] { background: var(--sem-ok); }
+.tm-tl-track i[data-state='failed'] { background: var(--sem-danger); }
+
+/* ── 项目协作预算（P3）：点芯片就地改 ── */
+.tm-budget-edit { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.tm-budget-edit .ui-input { width: 120px; }
+
+/* ── 三层（P2b）：第二层另起一排；待开工的是虚卡（虚线边、半透明、不能点）── */
+.tm-level.is-sub { margin-top: var(--sp-9); }
+.ui-card.tm-ghost { border-style: dashed; opacity: 0.72; cursor: var(--cursor-default); }
+.ui-chip.tm-ghost-st { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 上下游协议（P2）：成员卡角标、问题行、详情里的上浮 / 失败 / 交付 / 最近消息 ── */
+.tm-badges { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tm-ask-line { color: var(--sem-warn); line-height: var(--lh-snug); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-ask { display: flex; flex-direction: column; gap: var(--sp-2); cursor: var(--cursor-default); }
+.tm-esc > label, .tm-failbox > label { color: var(--t-1); font-weight: var(--fw-medium); }
+.tm-reasons { margin: 0; padding-left: var(--sp-7); color: var(--t-2); font-size: var(--fs-xs); line-height: var(--lh-body); }
+.tm-paths { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-2xs); color: var(--t-2); }
+.tm-paths code { overflow-wrap: anywhere; }
+.tm-recent { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; font-size: var(--fs-2xs); color: var(--t-2); }
+.tm-recent li { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tm-recent b { color: var(--t-1); font-weight: var(--fw-medium); }
+/* 动词沿用团队消息卡的句中写法（英文小写），单独当标签时首字母大写；中文不受影响 */
+.tm-recent b::first-letter { text-transform: uppercase; }

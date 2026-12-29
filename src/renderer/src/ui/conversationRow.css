@@ -1,0 +1,176 @@
+/* 各处共用的一行对话（ConversationRow.tsx，P2c-1 任务 5）。样子照 demo 第 1、3 屏的 `.cv`。
+   根节点归宿主（类名、padding、悬停 / 选中底色都由宿主类给，例如侧栏的 .session-item）；这里只管里面那层网格。
+   本文件不写行的 :hover 底色（check-list-slide），不用容器查询，不写字面值（check-design-tokens）。 */
+
+/* as="button" 的最小重置：字体与颜色跟宿主、没有按钮自带的底色和边框、文字靠起始边、占满一行。
+   包在 :where() 里（零优先级），宿主类照样能改。button 根别再给 trailing（按钮里不能套按钮） */
+:where(button:has(> .conv-row)) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  text-align: start;
+  width: 100%;
+}
+
+/* 网格：状态格 · 头像格 · 标题（至少 2 个字宽）· 模型（最多行宽 40%）· 时间（常驻、不收缩）。
+   · 头像格是 auto：AgentAvatar 自己定死 18 宽，普通行标题都对齐；项目 Bot 行的 lead 按它自己的宽（和今天一样）。
+   · 模型的 40% 上限写在列上（fit-content），不写在元素上：网格项的 max-width 百分比按它自己那一列算，
+     auto 列就是它自己的内容宽，「max-width: 40%」会把短模型名也截成自己的四成（Chrome 实测 Opus 5.5 只剩 20/51px）。
+   · 空间不够时：时间先拿满，标题保住 2em，剩下的给模型（到 40% 为止），再多的都归标题（用户规矩「模型名最后让」）。
+   · 状态格宽 --conv-status = Tag 小号胶囊的边长（.ui-chip 的 --_h 18 = --icon-md 14 + --sp-2 4；测试拿两边的真值比着，改了任一边会红）。 */
+.conv-row {
+  --conv-status: calc(var(--icon-md) + var(--sp-2));
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--conv-status) auto minmax(2em, 1fr) fit-content(40%) auto;
+  align-items: center;
+  column-gap: var(--sp-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
+}
+/* 抽屉窄，不画时间（只剩四列，模型贴右边） */
+.conv-row[data-density='drawer'] {
+  grid-template-columns: var(--conv-status) auto minmax(2em, 1fr) fit-content(40%);
+}
+
+/* 状态格：没状态也占这一格（宽）；图标在 SwapIcon 里换。不定高：没状态的行和改版前一样高，有状态的行由 18 的胶囊撑（改版前也是） */
+.conv-row-status {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  width: var(--conv-status);
+}
+/* 胶囊 = Tag iconOnly 的样子（档位 / 语气的规则都在 ui-controls.css 的 .ui-tag 上，这里不另写颜色）：
+   它自己不带 role（读屏名在格子上），所以 .ui-tag[role='img'] 那三行在这里补上，方形、图形居中；图形照 Tag 的 --icon-sm */
+.conv-row-status .conv-row-tag {
+  justify-content: center;
+  width: var(--_h);
+  padding: 0;
+}
+
+/* 头像格：18 的头像比一行字高一点，上下各让 2px 到宿主的内边距里，行高和改版前一样（同 .session-item .session-face） */
+.conv-row-face {
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+}
+.conv-row-face > .agent-avatar {
+  margin-block: calc(var(--sp-1) * -1);
+}
+
+/* 标题：单行截断；titleNode（改名框 / TabTitle）与 titleExtra 都排在这一格里 */
+.conv-row-title {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.conv-row-title > * {
+  min-width: 0;
+}
+.conv-row-title-text {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 标题后接了尾巴（titleExtra，例：搜索命中的项目名）时，标题元素不撑满这一格，尾巴紧跟标题。
+   宿主给标题元素的 flex: 1（侧栏 .session-item .tab-title，两个类）会把尾巴推到这一格最右；
+   这里四段选择器压过它，与样式表谁先加载无关。只有标题一个孩子时不管（撑不撑满看起来一样） */
+.conv-row > .conv-row-title > :first-child:not(:only-child) {
+  flex: 0 1 auto;
+}
+/* 历史行淡一档（只淡标题，模型 / 时间本来就是 --t-3）；悬停时跟回宿主的字色（宿主悬停提亮） */
+.conv-row[data-muted] > .conv-row-title {
+  color: var(--t-3);
+}
+:is(:hover, :focus-within) > .conv-row[data-muted] > .conv-row-title {
+  color: inherit;
+}
+
+/* 模型：等宽灰字，选中行加粗时它不跟着粗（demo 同）。省略号由 <SmoothWidth truncate> 自己出（rollText.css 的截断档）。
+   这一格本身也裁切：成了滚动容器，自动最小宽就是 0，fit-content 那一列才能收到比字还窄 */
+.conv-row-model {
+  grid-column: 4;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-regular);
+  color: var(--t-3);
+}
+
+/* 时间：常驻、不换行、不收缩（不裁切，auto 列按它的全长排）；永远在最后一列，没有模型时也贴右边。
+   至少一颗小图标按钮宽（.ui-btn--icon.ui-btn--sm 是 --ctl-h-sm 见方）：悬停出的 × 正好落在时间格里。
+   没有时间但给了 trailing 的行，组件照样渲染这一格（空的、aria-hidden），× 照样有落点，不压在模型 / 标题上 */
+.conv-row-time {
+  grid-column: 5;
+  min-width: var(--ctl-h-sm);
+  text-align: end;
+  white-space: nowrap;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-regular);
+  color: var(--t-3);
+  transition: min-width var(--dur-med) var(--ease-out);
+}
+/* 时间格常驻（2026-12-09，P2c-1 终审 A-I1：从空串开始换，不再一帧冒出来）：没有时间、也没给 trailing 的行（原来这一格根本不挂）收成 0 宽，
+   排版和原来一样；时间来了 min-width 从 0 滑到一颗小图标按钮宽，和里面 SmoothWidth 的宽度同一个时长与曲线。给了 trailing 的空格子照旧留落点 */
+.conv-row-time[data-empty] {
+  min-width: 0;
+}
+
+/* 悬停才出的动作（×）：绝对定位在右端，不占列、不推标题与模型；出现时只把时间藏起来（visibility，不改布局） */
+.conv-row-trail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+}
+:is(:hover, :focus-within) > .conv-row > .conv-row-trail {
+  visibility: visible;
+}
+:is(:hover, :focus-within) > .conv-row:has(> .conv-row-trail) > .conv-row-time {
+  visibility: hidden;
+}
+
+/* fit（项目 Bot 的三种行，长相与改版前的侧栏行相同）：按内容排的 flex，不是网格。组件只渲染给了的格子
+   （没状态没有状态格、没 lead 没有头像格、没时间不留空时间格），这里让它们像改版前一样排：
+   各格不伸不缩，标题拿剩下的（同 .session-item .tab-title { flex: 1 }）；trailing 不绝对定位、不另管显隐，
+   直接把宿主的那块（侧栏 .session-actions：平时 display: none，悬停才占地方、标题让位）排进行尾。 */
+.conv-row[data-fit] {
+  display: flex;
+}
+.conv-row[data-fit] > * {
+  flex: none;
+}
+.conv-row[data-fit] > .conv-row-title {
+  flex: 1 1 0%;
+}
+.conv-row[data-fit] > .conv-row-trail {
+  display: contents;
+}
+
+/* 侧栏（2026-12-22）：左边只留头像一列，状态挪到行尾、和时间同一格——状态在就盖住时间，悬停再让给 ×。
+   原来状态与头像各占一列，没状态的行左边空一格，缩进看着参差。读屏顺序不变（状态仍是第一个孩子）。抽屉不改。 */
+.conv-row[data-density='sidebar'] {
+  grid-template-columns: auto minmax(2em, 1fr) fit-content(40%) auto;
+}
+.conv-row[data-density='sidebar'] > * { grid-row: 1; }
+.conv-row[data-density='sidebar'] > .conv-row-face { grid-column: 1; }
+.conv-row[data-density='sidebar'] > .conv-row-title { grid-column: 2; }
+.conv-row[data-density='sidebar'] > .conv-row-model { grid-column: 3; }
+.conv-row[data-density='sidebar'] > .conv-row-time { grid-column: 4; }
+.conv-row[data-density='sidebar'] > .conv-row-status { grid-column: 4; justify-self: end; }
+.conv-row[data-density='sidebar'] > .conv-row-status[role='img'] ~ .conv-row-time,
+:is(:hover, :focus-within) > .conv-row[data-density='sidebar']:has(> .conv-row-trail) > .conv-row-status {
+  visibility: hidden;
+}
+/* fit 行是 flex：状态排到最后，× 出来时占它的位置 */
+.conv-row[data-density='sidebar'][data-fit] > .conv-row-status { order: 1; }
+:is(:hover, :focus-within) > .conv-row[data-density='sidebar'][data-fit]:has(> .conv-row-trail) > .conv-row-status { display: none; }

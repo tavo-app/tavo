@@ -1,0 +1,78 @@
+/* 画布 AI 对话节点标题上的状态与让位（P2c-1 任务 7）。2026-12-14 起标题上不再显示 agent 头像与模型（用户：模块标题默认不出 agent 图标和模型名），
+   节点头是「AI 对话 · 状态 · 对话名」、分屏头只有对话名，agent 与模型进名字的悬停提示。由 PaneView 引入。
+   不动 canvas.css / workspace.css / agentChat.css（登记文件、节数多）；这里只出现令牌、var() 与容器查询。 */
+
+/* ── 画布节点标题（.cfile-head 是 flex 行：白框 · 「AI 对话」· 状态 · 名字 · 弹性空隙 · 最大化 · 关闭）── */
+
+/* 节点宽度会被拖变（最小 120），所以窄档用容器查询，挂在对话节点自己的标题栏上。
+   标题栏里没有不经 portal 的弹出层（白框气泡、类型菜单都 portal 到 body），容器的布局隔离关不住任何东西 */
+.pane.cfile-node.is-agent > .cfile-head {
+  container: pane-head / inline-size;
+}
+
+/* 状态格，不缩。状态没有时这一格宽 0（SmoothWidth 量里面，出现 / 消失时宽度滑过去，不硬切）；
+   0 宽时它后面那道 .cfile-head 间距抵掉（canvas.css 里是字面值 6px = --sp-3，paneHeading.test.mjs 拿两边真值比着），
+   不然「AI 对话」和名字之间空两道；状态来了间距和宽度同一个时长与曲线滑出来 */
+.pane-head-who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  transition: margin-inline-end var(--dur-med) var(--ease-out);
+}
+.pane-head-who:not([data-st]) {
+  margin-inline-end: calc(var(--sp-3) * -1);
+}
+.pane-head-st {
+  display: inline-flex;
+}
+/* 状态格外面那层壳（2026-12-09，P2c-1 终审 A-M5）：状态刚出现时胶囊 --dur-fast 前 60% 就不透明了，外层 SmoothWidth 的宽度要 --dur-med 才长开，
+   不裁的话胶囊伸出还没长开的宽度、压在名字上。这一层只横向裁切：胶囊只在已长开的宽度里露出（像从左边推出来），
+   纵向不裁（胶囊的缩放入场不被削）；消失时同理，宽度收回去、胶囊被一起收掉。不改写 SmoothWidth 的内部类 */
+.pane-head-stw {
+  display: inline-flex;
+  overflow-x: clip;
+}
+/* 状态胶囊 = 对话行状态格里那颗（ConvStatusChip，同档同样子）；方形、图形居中这三行与 conversationRow.css 的 .conv-row-status .conv-row-tag 同写 */
+.pane-head-st > .conv-row-tag {
+  justify-content: center;
+  width: var(--_h);
+  padding: 0;
+}
+/* 让位与对话行（ConversationRow）同一套：名字至少留 2 个字宽。挤的时候名字先缩（flex-shrink 远大于「AI 对话」的 1），
+   「AI 对话」最后。名字的 260 上限、cursor: text、不撑满整行照旧（canvas.css） */
+.pane.cfile-node.is-agent > .cfile-head > .pane-node-name {
+  flex: 0 10000 auto;
+  min-width: 2em;
+}
+/* 再窄就一样样收起来（状态、白框、最大化、关闭始终在）。容器查询的条件里不能用 var()，阈值只能写数字（check-design-tokens 不数容器查询的条件）；
+   数字是标题栏内容宽（容器查询量内容盒 = 节点宽 − 2 边框 − 28 左右内边距），括号里是对应的节点宽：
+   · < 190（节点 < 220）：藏「AI 对话」字样——名字快跌破 2 个字宽了，「AI 对话」是固定字，类型白框还在。
+   · 名字（连同弹性空隙，右边按钮改由左侧自动外边距顶到右边）：没状态时 < 130（节点 < 160）藏；
+     有状态时 < 148（节点 < 178）就得藏——状态胶囊多占一格，2 个字宽的名字在 160–178 之间放不下（头像撤掉后余量只多不少，阈值照旧）。
+   · 节点 120 时：白框 8 + 胶囊 18 + 两颗按钮 48 + 三道间距 18 = 92，比内容宽 90 多 2，所以 < 114 且有状态时整组往白框靠 2px。 */
+@container pane-head (max-width: 189.98px) {
+  .cfile-title { display: none; }
+}
+@container pane-head (max-width: 147.98px) {
+  .pane-head-who[data-st] ~ .pane-node-name,
+  .pane-head-who[data-st] ~ .pane-spacer { display: none; }
+  .pane-head-who[data-st] ~ .pane-spacer + * { margin-inline-start: auto; }
+}
+@container pane-head (max-width: 129.98px) {
+  .pane-node-name,
+  .pane-spacer { display: none; }
+  .pane-spacer + * { margin-inline-start: auto; }
+}
+@container pane-head (max-width: 113.98px) {
+  .pane-head-who[data-st] { margin-inline-start: calc(var(--sp-1) * -1); }
+}
+
+/* ── 分屏头（AgentChatView 的 slimBar：对话标题 · 弹性空隙 · 计划槽 · ⋯）── */
+
+/* 标题至少留 2 个字宽（同对话行） */
+.ac-head-slim > .ac-head-title {
+  flex: 0 10000 auto;
+  min-width: 2em;
+  color: var(--t-1);
+  font-size: var(--ac-fs-sm);
+}

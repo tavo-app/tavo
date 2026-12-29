@@ -1,0 +1,1650 @@
+/* 工作栏住在对话的附属槽里（PaneView 与 pane 同源定位）：不改对话自己的排版、不平移 pane；位置只由槽决定，镜头靠层 transform 带走。
+   Pinned in the slot (module units, the slot scales with the chat): rail 8 right of the chat, 30 down (the bottom of the chat's title bar; 2026-12-21, was 54). No JS writes
+   position, size or visibility here (03b「工作栏附属槽」④); maximized, the slot is the maximized chat (1:1) and the
+   rail sits inside its top-right corner. --cs-w / --cs-h are the open panel's size (Task 4, 2026-11-29: 440 wide, as tall
+   as the chat minus 38 within 400–720, module units); --cs-min-scale is the smallest scale the panel is ever shown at.
+   The same numbers are SHELF_GEOM in shared/conversationShelf.ts (the reveal computes the panel box from them; the test
+   reads both). --cs-user-w / --cs-user-h (inline on .cs-window, Task 4B) are the size the user dragged this kind of panel
+   to (shelfPanelSize.ts; remembered per kind for every chat): only the normal sizing rule reads them, never a maximized
+   one (Ruling 15: the maximized size and its composer clearance can't be overridden by an inline value).
+   Surfaces (Q5, 2026-11-30; Ruling 16 by on-screen pixels): the chat on the canvas is glass over the Frame and composites
+   to about 16 (dark) / 252 (light), so the shelf has its own --cs-surface — dark --s-2 (28 on screen, 12 off the chat),
+   light --s-1 (243, 9 off). Rail, panel, the ring's inner fill and the unread dot's gap ring all use it; selects inside are
+   one level above (--s-3).
+   --cs-plan-w (Task 8, Q6 2026-11-30: the checklist page is the old floating card's compact list again) is the checklist
+   panel's width; that panel is as tall as its content up to --cs-h (SHELF_GEOM.planWidth is the same number). */
+.conversation-shelf {
+  position: absolute;
+  left: calc(100% + var(--sp-4));
+  top: 30px;
+  height: calc(100% - 38px);
+  pointer-events: none;
+  --cs-w: 440px;
+  --cs-plan-w: 360px;
+  --cs-web-w: 640px;
+  /* The bottom-right resize handle's square (.cs-window-rz); the checklist keeps its bottom row's buttons out of it */
+  --cs-rz: var(--sp-7);
+  --cs-h: clamp(400px, 100%, 720px);
+  --cs-min-scale: 0;
+  /* The scale an open panel is drawn at inside the slot: 1 while --cs-min-scale is 0 */
+  --cs-k: max(1, calc(var(--cs-min-scale) / var(--aside-s)));
+  /* The category strip under the rail (.cs-fin): the rail's 46 + the 8 gap */
+  --cs-fin-w: 54px;
+  --cs-surface: var(--s-2);
+  color: var(--t-1);
+  font-size: var(--ac-fs-sm);
+}
+/* Theme branch the base.css way: on the light canvas --s-2 is white like the chat's glass, --s-1 stands off it */
+:root[data-theme='light'] .conversation-shelf {
+  --cs-surface: var(--s-1);
+}
+/* `shown` reads the raw maximizedNode, PaneLayer the live one: when they disagree, never show a rail that can't be clicked */
+.conversation-shelf[aria-hidden='true'] {
+  visibility: hidden;
+}
+/* Maximized the slot is the chat at 1:1 (screen px): the panel is 38% of it within 320–480 wide, at most 860 tall, and
+   its bottom edge stays 8 above the chat's composer — `--aside-composer` is the composer's top → pane bottom distance
+   (agentChat/composerClearance.ts, reported on resize only; Ruling 12: an open panel must never cover send / mic).
+   The shelf already ends 8 above the slot bottom, so "100% minus the clearance" lands 8 above the composer. When the
+   room above the composer is small the panel gets short and its content scrolls; it never grows over the composer. */
+.pane-aside[data-max] > .conversation-shelf {
+  /* Inside the chat the rail stays below the title bar and the summary strip */
+  top: 54px;
+  height: calc(100% - 62px);
+  left: auto;
+  right: var(--sp-4);
+  --cs-w: clamp(320px, calc(var(--aside-w) * 0.38), 480px);
+  --cs-h: min(calc(100% - var(--aside-composer, 0px)), 860px);
+}
+/* Maximized, the rail (46 wide, --sp-4 in from the right edge) lies over the right end of the strips at the top of the
+   chat — the summary bar (its New button), the sign-in reminder and the "interrupted" note — right where their buttons are. The strips leave that much
+   room on the right, so nothing has to measure or move the rail (shelfRailLabels.browser.test.mjs). A Bot split
+   doesn't need it: its rail starts below the strip (--bot-shelf-head). */
+.pane.pane-max :is(.ac-history-bar, .ac-setup-banner, .ac-restored-bar) {
+  --cs-rail-room: calc(46px + var(--sp-4) * 2);
+}
+.pane.pane-max .ac-history-bar:not(.in-head),
+.pane.pane-max .ac-setup-banner {
+  padding-right: var(--cs-rail-room);
+}
+.pane.pane-max .ac-restored-bar {
+  margin-right: var(--cs-rail-room);
+}
+/* In a split, cqw is the current leaf, not the viewport. The stable aside clips only at its own edges. */
+.pane-aside[data-bot-split] > .conversation-shelf {
+  --cs-top: calc(var(--bot-shelf-head, 84px) + var(--sp-4));
+  top: var(--cs-top);
+  height: calc(100% - var(--cs-top) - var(--sp-4));
+  left: auto;
+  right: var(--sp-4);
+  --cs-w: min(440px, calc(100cqw - 70px));
+  --cs-h: min(calc(100% - var(--aside-composer, 0px)), 720px);
+}
+.conversation-shelf [hidden] {
+  display: none !important;
+}
+.cs-rail,
+.cs-window {
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: var(--cs-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border-strong),
+    var(--card-float-shadow);
+}
+.cs-rail {
+  width: 46px;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--sp-2);
+  border-radius: var(--radius-xl);
+}
+.cs-rail button,
+.cs-window button:not(.ui-btn, .ui-chip, .tm-ask *) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.cs-rail button {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 43px;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--sp-1);
+  color: var(--t-2);
+  background: transparent;
+  border-radius: var(--radius-lg);
+  touch-action: manipulation;
+  transition: color var(--dur-fast);
+}
+/* The buttons are a fixed 40 × 43 control (control sizes don't follow the chat size, 03b「对话字号」), so the label
+   follows the small / medium sizes and stops at medium's 11px. At large (13.2px) the English「Plugins」「Agents」were
+   wider than the 46px rail, which clips them (overflow-y: auto): residual R1, Ruling 27 — the same class as the user's
+   first complaint「清单文字不对 看起来出界了」. Measured per tier / language: --workbar-meter rail-labels. */
+.cs-rail small {
+  font-size: min(var(--ac-fs-xs), var(--fs-xs));
+  line-height: 1.08;
+  font-weight: var(--fw-medium);
+  max-width: 100%;
+}
+/* English labels are longer: at 11px「Plugins」was wider than the round plate is at the label's height, so its first and
+   last letters hung over the edge (2026-12-10). One size down, a hair tighter and 2px higher, where the circle is wide
+   enough; the plate keeps its shape. shelfRailLabels.browser.test.mjs measures every label against the plate. */
+html:lang(en) .cs-rail button {
+  gap: 0;
+  padding-bottom: var(--sp-2);
+}
+html:lang(en) .cs-rail small {
+  font-size: min(var(--ac-fs-2xs), var(--fs-2xs));
+  letter-spacing: -0.02em;
+}
+/* Container-wide `button` rules skip .ui-btn: their 0,1,1 would beat the shared button */
+.cs-heading button:not(.ui-btn, .ui-chip):hover,
+.cs-link:hover,
+.cs-round-head:hover {
+  background: var(--lift-2);
+  color: var(--t-1);
+}
+.cs-rail:not([data-touch]) button[data-hl]:not([aria-pressed='true']) {
+  color: var(--t-1);
+}
+.cs-rail[data-touch] > .slide-hl {
+  display: none;
+}
+/* 选中 = 一块会上下滑的实心底板（.cs-rail-plate；shelfRailPlate.ts 只写「第几个钮」，位置在这里用 calc 算，不量布局）。
+   钮自己不再铺底，只换字色；底板与钮同尺寸（40 × 43）同圆角，色 --hl-bg（值等于以前写的 --accent）。
+   出现 / 消失只淡入淡出（--dur-fast），两个钮之间才滑（--dur-med，data-slide）；只有用户在窄轨上换组才带 data-slide */
+.cs-rail {
+  position: relative;
+  isolation: isolate;
+}
+.cs-rail-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  width: 40px;
+  height: 43px;
+  margin-inline: auto;
+  border-radius: var(--radius-lg);
+  background: var(--hl-bg);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(var(--sp-2) + var(--cs-plate-i, 0) * 43px + var(--cs-plate-skip, 0) * 2 * var(--sp-2)));
+  transition: opacity var(--dur-fast);
+}
+.cs-rail-plate[data-on] {
+  opacity: 1;
+}
+/* 底板第一次用到才建，建出来就带 data-on：新元素没有「变化前的样式」，过渡不起作用，从这里的 0 起淡入 */
+@starting-style {
+  .cs-rail-plate[data-on] {
+    opacity: 0;
+  }
+}
+.cs-rail-plate[data-slide] {
+  transition: opacity var(--dur-fast), transform var(--dur-med) var(--ease-out);
+}
+/* 有「终端」钮的工作栏（个人对话，根上 data-term）里快捷钮是 资产 / 插件 / 终端 / 协作：协作被终端往下挤了一格。
+   shelfRailPlate.ts 给终端和协作写的都是 4（它只认 view），协作多出来的这一个钮高在这里补，照样不量 */
+.conversation-shelf[data-term][data-panel='crew'] .cs-rail-plate {
+  transform: translateY(calc(var(--sp-2) + (var(--cs-plate-i, 0) + 1) * 43px + var(--cs-plate-skip, 0) * 2 * var(--sp-2)));
+}
+/* 静默态下钮矮一截（--ctl-h-md）：开着浏览器页时底板按矮的那个高度往下数。认的是 data-plate-web（退场期间也在），淡出时不跳 */
+.conversation-shelf[data-open='0'][data-plate-web] .cs-rail-plate {
+  transform: translateY(calc(var(--sp-2) + var(--ctl-h-md)));
+}
+.cs-rail button[aria-pressed='true'] {
+  --slide-bg: transparent;
+  background: transparent;
+  color: var(--hl-fg);
+  --ink-boost: 0px;
+}
+.cs-rail button[aria-pressed='true'] .cs-plan-meter b {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  --ink-boost: 0px;
+}
+.cs-rail-glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+/* Quiet state (2026-12-10, user: 静默状态就应该是一个小型的空心进度环 + 一个更多的图标): folded, the rail is two small bare icons
+   — no labels, no number — and everything grows into the 46-wide labelled rail when「更多」opens the options. Widths and
+   heights glide (宽高不许硬切); the ring and the numbered meter cross-fade. The one place that says how small: --cs-quiet. */
+.conversation-shelf {
+  --cs-quiet: calc(var(--ctl-h-md) + var(--sp-2));
+}
+.cs-rail {
+  overflow-x: hidden;
+  transition: width var(--dur-med) var(--ease-out);
+}
+.cs-rail button {
+  transition:
+    color var(--dur-fast),
+    width var(--dur-med) var(--ease-out),
+    height var(--dur-med) var(--ease-out),
+    gap var(--dur-med) var(--ease-out);
+}
+.cs-rail small {
+  max-height: 2em;
+  transition:
+    opacity var(--dur-fast),
+    max-height var(--dur-med) var(--ease-out);
+}
+.conversation-shelf[data-open='0'] .cs-rail {
+  width: var(--cs-quiet);
+}
+.conversation-shelf[data-open='0'] .cs-rail button,
+.conversation-shelf[data-open='0'] .cs-rail-plate {
+  width: var(--ctl-h-md);
+  height: var(--ctl-h-md);
+}
+.conversation-shelf[data-open='0'] .cs-rail button {
+  gap: 0;
+  padding: 0;
+}
+.conversation-shelf[data-open='0'] .cs-rail small {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+/* The hollow ring: the stroke is cut out of a conic gradient, the middle is really empty (the rail or the plate shows).
+   The track is the button's own colour, so it also reads on the selected plate */
+.cs-quiet-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: var(--sp-7);
+  height: var(--sp-7);
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+.cs-quiet-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--cs-ring, var(--sem-run)) var(--cs-progress), color-mix(in srgb, currentColor 32%, transparent) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--sp-1) - 0.5px), #000 calc(100% - var(--sp-1)));
+}
+/* On the solid plate the run colour is too close to the plate: the progress takes the plate's text colour */
+.cs-plan-root[aria-pressed='true'] .cs-quiet-ring {
+  --cs-ring: currentColor;
+}
+.cs-quiet-ring > .cs-dot {
+  top: calc(0px - var(--sp-1));
+  right: calc(0px - var(--sp-1));
+}
+.cs-rail-glyph > :is(.cs-plan-meter, .cs-quiet-ring + svg) {
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+.conversation-shelf[data-open='0'] .cs-quiet-ring {
+  opacity: 1;
+}
+.conversation-shelf[data-open='0'] .cs-rail-glyph > :is(.cs-plan-meter, .cs-quiet-ring + svg),
+.conversation-shelf[data-open='0'] .cs-plan-root > .cs-dot {
+  opacity: 0;
+}
+.cs-rail button:active .cs-rail-glyph,
+.cs-window button:not(.ui-btn, .ui-chip, .tm-ask *):not(:disabled):active {
+  transform: scale(var(--press-sm));
+}
+.cs-rail button:focus-visible,
+.cs-window button:not(.ui-btn, .ui-chip, .tm-ask *):focus-visible {
+  background-image: var(--focus-fill);
+}
+.cs-window button:not(.ui-btn, .ui-chip, .tm-ask *):disabled {
+  cursor: var(--cursor-default);
+}
+.cs-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--semantic-icon-blue);
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  /* The gap ring is the rail's own surface */
+  box-shadow: 0 0 0 2px var(--cs-surface);
+}
+/* Someone is stopped until the user answers: the colour of every "needs you", never the blue of "something new" */
+.cs-dot[data-tone='wait'] {
+  background: var(--sem-warn);
+}
+/* Progress ring: a circle while「4/5」fits, a capsule once the text needs more room (from four characters,
+   `[data-long]` from planMeterText — the same threshold at every chat size). Content-sized and one line
+   (RollingNumber's word is nowrap), so the text can never spill over the ring; the width change is SmoothWidth's. */
+.cs-plan-meter,
+.cs-plan-meter b {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.cs-plan-meter {
+  position: relative;
+  min-width: 23px;
+  height: 23px;
+  padding: var(--sp-1);
+  background: conic-gradient(var(--sem-run) var(--cs-progress), var(--glass-border-strong) 0);
+}
+/* The unread dot rides the ring's own box, so it follows the capsule's right edge while SmoothWidth slides it.
+   Capsule: on its top-right outer edge (the pill's curve leaves that corner free; the digits sit inside the stroke).
+   Circle: nudged out to where the button-level dot sits on the other rail buttons. */
+.cs-plan-meter > .cs-dot {
+  top: 0;
+  right: 0;
+  /* Same --dur-med as SmoothWidth's width slide (ui/motion): the dot's nudge and the capsule's growth land together */
+  transition: transform var(--dur-med) var(--ease-out);
+}
+.cs-plan-meter:not([data-long='1']) > .cs-dot {
+  transform: translateX(var(--sp-2));
+}
+/* The digits follow the small / medium sizes and stop at medium (ring 11px, capsule 10px), like `.cs-rail small`:
+   the ring sits in the fixed 40px button. Uncapped, the large size's 13.2px「3/8」stretched the 23px circle to a
+   26 × 23 oval (user 2026-12-07: cap the ring's number at 11px, the text must not leave the UI). With the cap five
+   characters fit at every size, so planMeterText has one threshold. Measured per tier: --workbar-meter meter-tier. */
+.cs-plan-meter b {
+  min-width: 19px;
+  height: 19px;
+  /* Mid-transition (width still sliding from the old value, type easing from the old size) the number is clipped by
+     the ring's inside, never drawn over the stroke; settled, it always fits */
+  overflow: hidden;
+  /* The ring's inside is the rail's surface (only the stroke is the conic gradient) */
+  background: var(--cs-surface);
+  font-size: min(var(--ac-fs-xs), var(--fs-xs));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* A box of its own: ring ↔ capsule eases the type step with a scale on it (shelfRailMotion.ts useMeterTypeFlip) */
+.cs-plan-num {
+  display: inline-block;
+}
+/* Inside SmoothWidth's measured box, so switching to the capsule glides instead of jumping by the padding */
+.cs-plan-meter[data-long='1'] b {
+  font-size: min(var(--ac-fs-2xs), var(--fs-2xs));
+}
+.cs-plan-meter[data-long='1'] .cs-plan-num {
+  padding-inline: var(--sp-2);
+}
+/* 「更多」expands the asset / plugin / crew shortcuts in the rail itself (Task 5, 2026-11-30: no directory any more).
+   .cs-squares is a ui/motion MotionDisclosure: its 0fr → 1fr row glides the height both ways (--dur-med / --ease-out,
+   15a「行内展开 / 折叠」) and folded the shortcuts unmount. The separator and the spacing belong to the inner body: a 0fr
+   row can't collapse .motion-disclosure-inner's own padding / margin / shadow, they would stay as a gap when folded. */
+.cs-squares {
+  flex: none;
+}
+.cs-squares-body {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--sp-2);
+  margin-top: var(--sp-2);
+  box-shadow: inset 0 1px var(--glass-border);
+}
+.cs-window {
+  position: absolute;
+  left: 54px;
+  top: 0;
+  /* The user's remembered size for this kind (Task 4B) when there is one: then the height no longer follows the chat */
+  width: var(--cs-user-w, var(--cs-w));
+  height: var(--cs-user-h, var(--cs-h));
+  /* Minimum display scale: below --cs-min-scale canvas zoom the panel scales itself back up to it, pinned at its
+     top-left corner (the rail and the chat stay proportional); maximized, --aside-s is 1 and this is 1. On `transform`,
+     not the individual `scale` property: the popup keyframes (ui-controls.css ui-pop-appear / ui-pop-vanish) animate
+     `scale` and `translate` themselves — `ui-pop-vanish` starts from `scale: 1` — so a min scale there would snap back
+     to 1 on close; on `transform` the two multiply (`translate` and `scale` apply before `transform`) */
+  transform: scale(var(--cs-k));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Not clipped: the category strip hangs outside the box (.cs-fin). The pages clip themselves to its bottom corners */
+  border: 0;
+  border-radius: var(--radius-lg);
+  transform-origin: left top;
+  /* The checklist panel is `height: auto` (Task 8): a size glide to / from it (reset, switching kinds) and a checklist row
+     growing in from 0 (cs-plan-row-enter below) can only interpolate to `auto` with this; inherited by the rows */
+  interpolate-size: allow-keywords;
+}
+.cs-window > :is(.cs-section, .cs-plan-history-slot) {
+  overflow: hidden;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+.cs-window[data-pop='panel'] {
+  transform-origin: left top;
+}
+/* The checklist page (Task 8, Q6 2026-11-30:「点击清单展开的UI不直观，我需要以前的那个列表 紧凑一些」): 360 wide, as tall as
+   the compact list (heading + list + earlier-checklists row) up to --cs-h — past that the step list scrolls. A remembered
+   `plan` size (Q4, the resize handle) wins for both sides: then the height no longer follows the content. Maximized: never
+   the remembered size (Ruling 15), at most 360 wide, the content height under the maximized cap (the composer clearance
+   is already in --cs-h there). */
+.cs-window[data-view='plan'] {
+  width: var(--cs-user-w, var(--cs-plan-w));
+  height: var(--cs-user-h, auto);
+  max-height: var(--cs-user-h, var(--cs-h));
+}
+.pane-aside[data-bot-split] .cs-window[data-view='plan'],
+.pane-aside[data-max] .cs-window[data-view='plan'] {
+  width: min(var(--cs-plan-w), var(--cs-w));
+  height: auto;
+  max-height: var(--cs-h);
+}
+/* 浏览器页（2026-12-23）：网页要宽一些才能看（SHELF_GEOM.webWidth 同数）；最大化与 Bot 分屏照旧用它们自己的宽 */
+.pane-aside:not([data-max], [data-bot-split]) .cs-window[data-view='web'] {
+  --cs-w: var(--cs-web-w);
+}
+/* In an auto-height column a flex-basis of 0 (.cs-section's) would collapse the page to the heading: size by content and
+   shrink to the cap, the list inside taking the shrink (it scrolls) */
+.cs-window[data-view='plan'] > .cs-section {
+  flex: 0 1 auto;
+  transition: flex-grow var(--dur-med) var(--ease-out);
+}
+/* No checklist at all: the page takes the whole panel and the empty state sits in its middle, as on every other page */
+.cs-window[data-view='plan'] > .cs-section[data-plan-void] {
+  flex-grow: 1;
+}
+/* List ↔ empty state (fix round 1, I-3): two MotionDisclosures, the closing one shrinking while the other grows, so the
+   auto-height panel glides between them. Both shrink to the cap like the section around them. */
+.cs-plan-list,
+.cs-plan-empty {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.cs-plan-empty.is-alone {
+  margin-block: auto;
+}
+.cs-plan-list > .motion-disclosure-inner {
+  display: flex;
+  flex-direction: column;
+}
+.cs-plan-slot,
+.ac-plan-card.ac-plan-shelf,
+.ac-plan-shelf .ac-plan-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* The floating card's rows and state colours (agentChat.css .ac-plan-card*), on the shelf's own surface: no card frame,
+   tint or shadow here (no panel-in-a-card), the panel's horizontal padding */
+.ac-plan-card.ac-plan-shelf {
+  padding: 0 var(--sp-6) var(--sp-6);
+}
+.ac-plan-card.ac-plan-shelf .ac-plan-card-steps {
+  flex: 0 1 auto;
+  max-height: none;
+  min-height: 0;
+}
+/* A step added after the list is shown (PlanCard PlanStepRow `data-enter`) grows from 0 to its height, so the panel's
+   height follows with in-between frames; once, then the attribute goes. Content, not decoration: it must finish in an
+   unfocused window too (ui/motion/backgroundVisuals.css), or the row would sit at height 0 */
+@keyframes cs-plan-row-enter {
+  from {
+    height: 0;
+    min-height: 0;
+  }
+}
+.ac-plan-shelf .ac-plan-card-steps li[data-enter] {
+  overflow: hidden;
+  animation: cs-plan-row-enter var(--dur-med) var(--ease-out);
+  --anim-when-paused: running;
+}
+/* 凸起里选了一类：别的步骤收到 0 高，面板跟着过渡；选「历史」时整张清单收起来，不卸载（PlanCard 的槽要一直在） */
+.ac-plan-shelf .ac-plan-card-steps > li {
+  transition:
+    height var(--dur-med) var(--ease-out),
+    min-height var(--dur-med) var(--ease-out),
+    margin var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast),
+    visibility var(--dur-med);
+}
+.cs-window[data-plan-show='todo'] .ac-plan-shelf .ac-plan-card-steps > li[data-state='accepted'],
+.cs-window[data-plan-show='done'] .ac-plan-shelf .ac-plan-card-steps > li:not([data-state='accepted']) {
+  height: 0;
+  min-height: 0;
+  margin-top: calc(-1 * var(--sp-1));
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+}
+.cs-plan-list {
+  transition:
+    grid-template-rows var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    visibility var(--dur-med);
+}
+.cs-window[data-plan-show='history'] .cs-plan-list[data-open='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+.cs-plan-none {
+  margin: 0;
+  padding: 0 var(--sp-6) var(--sp-6);
+  color: var(--t-3);
+  font-size: var(--ac-fs-sm);
+}
+/* The resize handle sits in the panel's bottom-right corner (Ruling 22 ⑤): the list's button row ends left of it (the card
+   padding is --sp-6, the handle --cs-rz), so「终止 / 清除」is never under the handle */
+.ac-plan-shelf .ac-plan-card-actions {
+  padding-inline-end: calc(var(--cs-rz) - var(--sp-6));
+}
+/* The two hint lines and the notice come and go through MotionDisclosure (PlanFx.reveal, fix round 1 I-3): at the cap only
+   the step list shrinks, a line is never cut in half */
+.ac-plan-shelf .ac-plan-reveal {
+  flex: none;
+}
+/* 「未保存 / 读失败」inside the list, above the buttons (fix round 1, I-1; PlanCardContent `notice`): ui/Notice tone="error"
+   like every other hint in the shelf — neutral surface, the colour only on the icon, the .ui-btn in its action slot at the
+   end (15a「提示 Notice」; 0.7.1 review #8: it used to be a red-tinted strip of its own). Notice brings no margin; the gap
+   to the line above comes from here (the old strip's 8px) */
+.ac-plan-shelf .ac-plan-shelf-note {
+  margin-top: var(--sp-4);
+}
+/* Maximized: the rail is pinned inside the top-right corner, the panel opens leftwards (the rail never jumps).
+   Maximized size (never the user's): --cs-w / --cs-h of the maximized rule above. The height follows the composer
+   (Ruling 15): `max-height` (no transition) cuts the panel at once when the composer grows, so it never covers it even for
+   a frame; `height` glides (data-glide below) when the composer shrinks and the room above it grows back. */
+.pane-aside[data-bot-split] .cs-window,
+.pane-aside[data-max] .cs-window {
+  left: auto;
+  right: 54px;
+  transform-origin: right top;
+  width: var(--cs-w);
+  height: var(--cs-h);
+  max-height: calc(100% - var(--aside-composer, 0px));
+}
+/* Maximized, the strip is mirrored: under the rail, on the panel's right */
+.pane-aside:is([data-max], [data-bot-split]) .cs-window[data-fin] {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);
+}
+.pane-aside:is([data-max], [data-bot-split]) .cs-fin {
+  right: auto;
+  left: 100%;
+  border-right: 1px solid var(--glass-border-strong);
+  border-left: 0;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  clip-path: polygon(0 calc(0px - var(--cs-cove)), calc(100% + 48px) calc(0px - var(--cs-cove)), calc(100% + 48px) calc(100% + 48px), -48px calc(100% + 48px), -48px 100%, 0 100%);
+}
+.pane-aside:is([data-max], [data-bot-split]) .cs-cats {
+  padding-inline: var(--sp-4) 0;
+}
+.pane-aside:is([data-max], [data-bot-split]) .cs-fin::before {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+/* Next to the quiet rail (data-narrow: the rail was folded when this panel opened, kept through the exit) */
+.cs-window[data-narrow] {
+  left: calc(var(--cs-quiet) + var(--sp-4));
+}
+.pane-aside[data-bot-split] .cs-window[data-narrow],
+.pane-aside[data-max] .cs-window[data-narrow] {
+  left: auto;
+  right: calc(var(--cs-quiet) + var(--sp-4));
+}
+/* Size glides (Task 4B): a reset (double-click on the handle) and switching to a kind with another remembered size; not
+   while dragging (follows the hand), not while the chat itself is being resized (its height follows the chat), not in the
+   frame the panel appears (useShelfSizeGlide: that is the popup entrance). Reduced motion: none (bottom of the file). */
+.cs-window[data-glide] {
+  transition:
+    left var(--dur-med) var(--ease-out),
+    width var(--dur-med) var(--ease-out),
+    height var(--dur-med) var(--ease-out),
+    min-height var(--dur-med) var(--ease-out),
+    border-radius var(--dur-fast);
+}
+/* 清单开着时展开 / 收起窄轨：凸起跟着窄轨变宽、往下让 */
+.cs-window[data-glide] > .cs-fin {
+  transition:
+    top var(--dur-med) var(--ease-out),
+    width var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast),
+    display var(--dur-fast) allow-discrete;
+}
+.pane-aside[data-bot-split] .cs-window[data-glide],
+.pane-aside[data-max] .cs-window[data-glide] {
+  transition:
+    right var(--dur-med) var(--ease-out),
+    height var(--dur-med) var(--ease-out);
+}
+.conversation-shelf[data-resizing] .cs-window,
+body.canvas-resizing .cs-window {
+  transition: none;
+}
+/* Dragging over a plugin page: its iframe must not take the pointer (same reason as canvas.css body.canvas-resizing
+   iframe; the handle also holds pointer capture). The checklist page has no iframe since Task 8 */
+.conversation-shelf[data-resizing] :is(iframe, webview) {
+  pointer-events: none !important;
+}
+/* Bottom-right resize handle: the same look and feel as the chat's own .pane-rz (canvas.css) — size, cursor and the
+   ::after arc concentric with the panel's --radius-lg corner. A drag handle, not a button. */
+.cs-window-rz {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--cs-rz);
+  height: var(--cs-rz);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.cs-window-rz::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: calc(var(--radius-lg) - 4px);
+  height: calc(var(--radius-lg) - 4px);
+  border-right: 2px solid var(--fg-dim);
+  border-bottom: 2px solid var(--fg-dim);
+  border-bottom-right-radius: calc(var(--radius-lg) - 4px);
+  opacity: 0.5;
+}
+/* The popup exit rule (ui-controls.css `[data-pop][data-state='closing'] { transform-origin: center }`) has the same
+   specificity as `.cs-window[data-pop='panel']` and loads later, so while closing it would move the pivot to the centre:
+   the minimum-display-scale transform then swings the panel ~100px on the first exit frame at 0.5× (review 4A I-1).
+   Keep the anchored corner in every state — higher specificity, so neither the load order nor the maximized rule above
+   decides it: top-left normally, top-right maximized. */
+.cs-window[data-pop='panel'][data-state='closing'] {
+  transform-origin: left top;
+}
+.pane-aside[data-bot-split] .cs-window[data-pop='panel'][data-state='closing'],
+.pane-aside[data-max] .cs-window[data-pop='panel'][data-state='closing'] {
+  transform-origin: right top;
+}
+/* These are finite content entrances, not decoration. An unfocused but visible
+   second window must not freeze a requested panel on its transparent first frame. */
+.cs-window[data-pop='panel'],
+.cs-retained-page[data-pop='panel'] {
+  --anim-when-paused: running;
+}
+.cs-window[data-present='0'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.cs-heading {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+}
+.cs-heading h3,
+.cs-library h4,
+.cs-role-summary p {
+  margin: 0;
+}
+.cs-heading h3 {
+  font-size: var(--ac-fs-lg);
+  line-height: var(--lh-tight);
+  font-weight: var(--fw-semibold);
+}
+.cs-heading-copy,
+.cs-round-title,
+.cs-person-copy {
+  min-width: 0;
+  flex: 1;
+}
+.cs-heading small,
+.cs-person-copy small,
+.cs-plugin-row small {
+  display: block;
+  color: var(--t-3);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-snug);
+}
+.cs-heading-acts {
+  display: flex;
+  flex: none;
+}
+/* Nothing to do on this page: no slot, or the heading's gap would count twice */
+.cs-heading-acts:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.cs-heading small {
+  margin-top: var(--sp-1);
+}
+.cs-heading small:empty {
+  display: none;
+}
+.cs-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  background: var(--lift-1);
+  border-radius: var(--radius-md);
+  color: var(--semantic-icon-blue);
+}
+.cs-heading button:not(.ui-btn, .ui-chip),
+.cs-link {
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+}
+.cs-heading button:not(.ui-btn, .ui-chip) {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--t-2);
+  padding: 0;
+}
+.cs-person-row,
+.cs-plugin-row,
+.cs-round-head,
+.cs-code-row {
+  width: 100%;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+}
+.cs-person-row > svg {
+  flex: none;
+  color: var(--t-2);
+}
+.cs-window :is(.cs-code-row, .cs-plugin-row, .cs-person-row) {
+  --slide-bg: var(--lift-2);
+}
+.cs-window :is(.cs-code-row, .cs-plugin-row, .cs-person-row)[data-hl] {
+  color: var(--t-1);
+  background: transparent;
+}
+.cs-section,
+.cs-plugin-page,
+.cs-file-page,
+.cs-page-slot,
+.cs-retained-page {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+.cs-section,
+.cs-plugin-page,
+.cs-file-page {
+  overflow: hidden;
+}
+.cs-caption {
+  color: var(--t-3);
+  margin: var(--sp-4) var(--sp-6) var(--sp-2);
+  font-size: var(--ac-fs-xs);
+}
+.cs-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  text-align: center;
+  padding: var(--sp-7);
+  color: var(--t-3);
+}
+.cs-empty p {
+  margin: var(--sp-4) 0;
+}
+.cs-window[data-fin] {
+  left: calc(var(--cs-fin-w) * var(--cs-k));
+  border-end-start-radius: 0;
+  /* 最矮高度：窄轨高 + 缝 + 凸起。展开 486（= SHELF_SIZE_LIMITS.finMinH），静默 286（= planMinH：92 + 8 + 四颗钮 186） */
+  --cs-fin-min: 486px;
+}
+/* 静默窄轨旁边的面板（只有清单会这样开）：凸起跟着窄轨的窄宽度走，分类钮和环、「更多」同宽同轴；内凹角同心：窄宽的一半 + 间距 */
+.cs-window[data-fin][data-narrow] {
+  --cs-fin-w: calc(var(--cs-quiet) + var(--sp-4));
+  --cs-fin-min: 286px;
+}
+.cs-window[data-narrow] > .cs-fin {
+  --cs-notch: calc(var(--sp-2) * 2 + 3 * var(--ctl-h-md) + var(--sp-4));
+  --cs-cove: calc(var(--cs-quiet) / 2 + var(--sp-4));
+}
+.cs-window[data-narrow] .cs-cats button {
+  width: var(--ctl-h-md);
+}
+/* 带凸起的面板最矮 486（= SHELF_SIZE_LIMITS.finMinH：400 + 窄轨两格 43）：对话很矮时默认高度也不低于它，五个分类才放得下
+   （2026-12-21：窄轨多了终端一格，400 时第五个分类被裁）。最大化时高度由输入区上沿管，不加。 */
+.pane-aside:not([data-max], [data-bot-split]) .cs-window[data-fin] {
+  min-height: var(--cs-fin-min);
+}
+/* 最大化 / 分屏里别的面板都是定高；清单跟内容走，短清单得留出凸起的高度，但不越过输入区上沿 */
+.pane-aside:is([data-max], [data-bot-split]) .cs-window[data-view='plan'] {
+  min-height: min(var(--cs-fin-min), var(--cs-h));
+}
+.cs-fin {
+  --cs-notch: calc(var(--sp-2) * 4 + (2 + var(--cs-n, 2)) * 43px + var(--sp-4));
+  --cs-cove: calc(46px / 2 + var(--sp-4));
+  position: absolute;
+  right: 100%;
+  top: calc(var(--cs-notch) / var(--cs-k));
+  bottom: 0;
+  width: var(--cs-fin-w);
+  box-sizing: border-box;
+  border: 1px solid var(--glass-border-strong);
+  border-right: 0;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: var(--cs-surface);
+  box-shadow: var(--card-float-shadow);
+  /* No shadow on the panel it is joined to, nor up over the rail (the cove above the strip stays inside); under the joint it
+     runs on below the panel, or the two shadows would meet in a visible step */
+  clip-path: polygon(-48px calc(0px - var(--cs-cove)), 100% calc(0px - var(--cs-cove)), 100% 100%, calc(100% + 48px) 100%, calc(100% + 48px) calc(100% + 48px), -48px calc(100% + 48px));
+  container-type: size;
+}
+/* The cove: one hairline row lower than the strip's top, so it also covers that stretch of the top hairline */
+.cs-fin::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: var(--cs-cove);
+  height: calc(var(--cs-cove) + 1px);
+  background:
+    radial-gradient(circle at 0 0, transparent calc(var(--cs-cove) - 0.5px), var(--glass-border-strong) var(--cs-cove), var(--glass-border-strong) calc(var(--cs-cove) + 0.5px), transparent calc(var(--cs-cove) + 1px)),
+    radial-gradient(circle at 0 0, transparent calc(var(--cs-cove) - 0.5px), var(--cs-surface) var(--cs-cove));
+  pointer-events: none;
+}
+/* Come and go with a fade (also between the asset and the plugin categories, which overlap): `display` waits for it */
+.cs-fin,
+.cs-cats {
+  transition: opacity var(--dur-fast), display var(--dur-fast) allow-discrete;
+}
+.conversation-shelf :is(.cs-fin, .cs-cats)[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  .cs-fin,
+  .cs-cats {
+    opacity: 0;
+  }
+}
+.cs-cats {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  /* The gap's 8px stay on the panel's side, so the buttons stand on the rail's axis */
+  padding: var(--sp-5) var(--sp-4) var(--sp-5) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+/* More buttons than fit (the browser has one per favourite folder): the lower edge fades until the end is reached. Driven by the
+   scroll position, so nothing is measured; without overflow the timeline is inactive and nothing fades */
+@keyframes cs-cats-more {
+  0%,
+  98% {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sp-8)), transparent);
+  }
+  100% {
+    mask-image: none;
+  }
+}
+.cs-cats {
+  animation: cs-cats-more linear both;
+  animation-timeline: scroll(self);
+  --anim-when-paused: running;
+}
+/* 选中是弱选中（--accent-soft），和上面一层的连体页签、窄轨底板（实心）不同形不同色 */
+.cs-window .cs-cats button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  gap: var(--sp-1);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--t-2);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.cs-cats small {
+  max-width: 100%;
+  font-size: min(var(--ac-fs-xs), var(--fs-xs));
+  line-height: 1.08;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  /* A favourite folder the user named can be long: cut at the button's edge, the full name is in the tooltip */
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+.cs-cat-sticker {
+  font-size: var(--fs-lg); /* ac-fs-allow: 贴纸当图标用，和旁边固定 16px 的线条图标同大 */
+  line-height: 1;
+}
+html:lang(en) .cs-cats small {
+  font-size: min(var(--ac-fs-2xs), var(--fs-2xs));
+  letter-spacing: -0.02em;
+}
+.cs-window .cs-cats button:hover {
+  background: var(--lift-2);
+  color: var(--t-1);
+}
+.cs-window .cs-cats button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.cs-window .cs-cats button:not([aria-pressed='true']):active {
+  background: var(--lift-3);
+}
+/* A panel dragged (or a chat) too short for the labelled buttons (five; `data-few` = four at most): icons only, the names
+   stay in the tooltip */
+@container (height < 228px) {
+  .cs-cats:not([data-few]) small {
+    display: none;
+  }
+  .cs-window .cs-cats:not([data-few]) button {
+    height: var(--ctl-h-sm);
+  }
+}
+@container (height < 180px) {
+  .cs-cats[data-few='4'] small {
+    display: none;
+  }
+  .cs-window .cs-cats[data-few='4'] button {
+    height: var(--ctl-h-sm);
+  }
+}
+@container (height < 140px) {
+  .cs-cats[data-few='3'] small {
+    display: none;
+  }
+  .cs-window .cs-cats[data-few='3'] button {
+    height: var(--ctl-h-sm);
+  }
+}
+.cs-library {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-4);
+}
+.cs-library.cs-crew {
+  padding-top: 0;
+}
+/* The asset page (Task 6A): the library itself never scrolls — the list (or the code
+   log) scrolls by itself, taking all the height the panel has. The bottom padding is the resize handle's square, so no
+   row button and no status text ever sits under it */
+.cs-library.cs-asset-library {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: var(--cs-rz);
+}
+.cs-asset-library > .cs-code-log,
+.cs-asset-library > .cs-code-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cs-library h4 {
+  margin: var(--sp-4) var(--sp-2);
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.cs-library .cs-copy {
+  margin: var(--sp-2) var(--sp-2) var(--sp-7);
+  font-size: var(--ac-fs-xs);
+  color: var(--t-3);
+}
+/* 「+」开出来的新页签（ShelfNewTab）：行是插件目录的行，这里只补图标格、行尾一句和有字时第一行的底 */
+.cs-newtab {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+.cs-newtab .cs-newtab-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ctl-h-sm);
+  height: var(--ctl-h-sm);
+  color: var(--t-2);
+}
+.cs-newtab .cs-newtab-copy {
+  flex: 1;
+}
+.cs-newtab .cs-newtab-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-newtab .cs-newtab-go {
+  flex: none;
+  color: var(--t-3);
+}
+.cs-newtab .cs-newtab-note {
+  flex: none;
+  margin: var(--sp-3) var(--sp-4) 0;
+}
+.cs-newtab .cs-plugin-row[data-first] {
+  background: var(--lift-2);
+}
+/* The batch being looked at (ShelfCrewBatch): how far along it is, a thin line under its title; cost, budget and stop all are
+   in the「⋯」at the end of that title row */
+.cs-batch-bar {
+  display: block;
+  height: var(--sp-1);
+  margin: 0 var(--sp-3) var(--sp-2);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lift-2);
+}
+.cs-batch-bar:focus-visible {
+  background-image: var(--focus-fill);
+}
+.cs-batch-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sem-ok);
+  transform-origin: left;
+  transition: transform var(--dur-med) var(--ease-out);
+}
+/* The shelf's asset list carries no card of its own (6A review M2): its rows are always in receipt sections (each one a
+   .cs-row-group card), so an unsectioned list is only the loading / empty line — no full-page empty card around it */
+.cs-row-group,
+.cs-crew .cs-round {
+  background: var(--lift-1);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  border-radius: var(--radius-card-compact);
+}
+.cs-library .asset-shelf-items > p {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-2);
+  color: var(--t-3);
+  font-size: var(--ac-fs-xs);
+}
+/* Full-screen open (Task 6B). The「预览不了」notice slides in under the tabs (MotionDisclosure; the spacing is the notice's
+   own margin, inside the disclosure's clipped row, so folded it leaves no gap); its two buttons sit on their own line */
+.cs-reveal {
+  flex: none;
+}
+.cs-reveal-note {
+  margin: 0 var(--sp-4) var(--sp-3);
+}
+.cs-reveal-note .ui-note-b {
+  display: grid;
+  gap: var(--sp-2);
+}
+.cs-reveal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+/* The file tab / crew file tab: 「全屏打开」at the top, then (asset tabs only) one status line for a hand-off behind a
+   maximized chat — one row whatever it says, so the preview below never moves */
+.cs-file-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+.cs-file-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--t-3);
+  font-size: var(--ac-fs-xs);
+}
+/* The code log's detail: the path and its「全屏打开」share the title row */
+.cs-code-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.cs-code-title > h4 {
+  flex: 1;
+  min-width: 0;
+}
+.cs-code-title > .ui-btn {
+  flex: none;
+}
+.cs-plugin-row {
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+}
+.cs-plugin-row span,
+.cs-code-row span {
+  min-width: 0;
+}
+.cs-plugin-row b,
+.cs-plugin-row small,
+.cs-code-row span,
+.cs-code-detail h4 {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.cs-code-row + .cs-code-row,
+.cs-plugin-row + .cs-plugin-row,
+.cs-asset-line + .cs-asset-line {
+  box-shadow: inset 0 1px var(--glass-border);
+}
+.cs-asset-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+}
+/* 0,3,0: the row rule in assetTransfer.css names the element (0,2,1) since its container rule skips .ui-btn. Both variants
+   (the shelf and the bottom box popover) keep the row filling its line, as before */
+.asset-shelf-panel .cs-asset-line .asset-shelf-row {
+  flex: 1;
+}
+/* Preview and place-in-this-Frame at the row's end: plain .ui-btn icon buttons */
+.cs-asset-line > .ui-btn {
+  flex: none;
+}
+.cs-file-page > .ac-output-preview-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.cs-plugin-page .plugin-dock-label[data-hidden='1'] {
+  display: none;
+}
+.cs-board-sketch {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-sm);
+  width: 27px;
+  height: 17px;
+}
+/* The crew board miniature's tile is the shelf's own surface (Q5 / Ruling 16, hand-off from the 4B review) */
+.cs-sk-bg {
+  fill: var(--cs-surface);
+}
+.cs-sk-node {
+  fill: var(--lift-2);
+  stroke: var(--glass-border-strong);
+  stroke-width: 0.7;
+}
+.cs-sk-wire {
+  fill: none;
+  stroke: var(--t-3);
+  stroke-width: 0.85;
+}
+.cs-sk-dot {
+  fill: var(--semantic-icon-blue);
+}
+.cs-log-head,
+.cs-history-row,
+.cs-link,
+.cs-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.cs-log-head,
+.cs-history-row {
+  justify-content: space-between;
+}
+.cs-log-head {
+  margin: var(--sp-6) var(--sp-2) var(--sp-3);
+  font-size: var(--ac-fs-xs);
+  color: var(--t-2);
+}
+/* 「N 个等你」sits in the heading, before the icons. Always laid out, shown only while someone waits: nothing beside it moves,
+   and the chip fades both ways */
+.cs-heading-acts {
+  align-items: center;
+  gap: var(--sp-1);
+}
+.cs-heading-acts > [data-crew-asking] {
+  margin-inline-end: var(--sp-2);
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    visibility var(--dur-med),
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    transform var(--dur-fast);
+}
+.cs-heading-acts > [data-crew-asking='0'] {
+  opacity: 0;
+  visibility: hidden;
+}
+.cs-log-head small,
+.cs-role-summary small,
+.cs-code-row small,
+.cs-hint,
+.cs-history-row span {
+  color: var(--t-3);
+  font-size: var(--ac-fs-xs);
+}
+.cs-rounds,
+.cs-records,
+.cs-history-list {
+  display: grid;
+  gap: var(--sp-3);
+}
+.cs-round {
+  min-width: 0;
+}
+.cs-round-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-inline-end: var(--sp-2);
+}
+.cs-round-head {
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  min-height: 40px;
+  border-radius: var(--radius-card-compact);
+}
+.cs-round-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-semibold);
+}
+.cs-round-count {
+  font-size: var(--ac-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.cs-round-count,
+.cs-turn-chevron {
+  flex: none;
+  color: var(--t-3);
+}
+.cs-turn-chevron {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.cs-round-head[aria-expanded='true'] .cs-turn-chevron {
+  transform: rotate(90deg);
+}
+.cs-person-copy b,
+.cs-person-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-dispatch {
+  margin: 0 var(--sp-2);
+  padding-bottom: var(--sp-2);
+}
+.cs-library .cs-dispatch-title {
+  flex: 1;
+  min-width: 0;
+  margin: var(--sp-2) var(--sp-3);
+  color: var(--t-2);
+  font-size: var(--ac-fs-xs);
+  overflow-wrap: anywhere;
+}
+.cs-person {
+  position: relative;
+}
+/* Sent out by another member: one step in, its face under that member's name */
+.cs-person.is-under {
+  margin-inline-start: var(--sp-9);
+}
+.cs-person + .cs-person::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--sp-2) auto var(--sp-9);
+  height: 1px;
+  background: var(--glass-border);
+  pointer-events: none;
+}
+.cs-person-row {
+  min-height: 40px;
+  padding: var(--sp-3);
+}
+.cs-person-row[aria-expanded='true'] {
+  background: var(--lift-1);
+}
+.cs-status {
+  gap: var(--sp-1);
+  justify-content: end;
+  flex: none;
+  max-width: 45%;
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-tight);
+  color: var(--t-2);
+}
+.cs-status svg {
+  display: block;
+  flex: none;
+  color: var(--t-3);
+}
+.cs-ring {
+  display: block;
+  transform: rotate(-90deg);
+}
+.cs-ring circle {
+  stroke: var(--lift-3);
+  stroke-width: 2;
+}
+.cs-ring circle + circle {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset var(--dur-med) var(--ease-out);
+}
+.cs-status[data-tone='running'] :is(svg, .tm-spin) {
+  color: var(--sem-run);
+}
+.cs-status:is([data-tone='accepted'], [data-tone='delivered']) svg {
+  color: var(--sem-ok);
+}
+/* asking = it stopped and waits for the user; waiting (on its lead) is nothing to act on and stays neutral. Only these two
+   carry words */
+.cs-status:is([data-tone='asking'], [data-tone='failed']) svg {
+  color: var(--sem-warn);
+}
+.cs-status:is([data-tone='asking'], [data-tone='failed']) {
+  color: var(--t-1);
+  font-weight: var(--fw-medium);
+}
+/* What opens under a member (ShelfCrewMember): its conclusion, its files, one row of icons — under the name, no box */
+.cs-role-summary {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-1) var(--sp-3) var(--sp-4) calc(var(--sp-3) + 18px + var(--sp-4));
+  overflow-wrap: anywhere;
+}
+/* What the user has to act on (team/TeamTaskSection.tsx, drawn for the board's detail) comes first */
+.cs-role-summary .tm-field {
+  margin: 0;
+}
+.cs-role-summary .tm-field > label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.cs-role-summary .tm-field :is(label, .tm-hint) {
+  font-size: var(--ac-fs-sm);
+}
+.cs-role-say {
+  font-size: var(--ac-fs-sm);
+  color: var(--t-1);
+}
+.cs-role-summary p,
+.cs-hint {
+  line-height: var(--lh-body);
+}
+.cs-role-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.cs-crew-file {
+  max-width: 100%;
+}
+.cs-crew-file > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The icons line up with the text above them, not with their own hover square */
+.cs-role-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--ctl-h-sm);
+  margin-inline-start: calc(var(--sp-2) * -1);
+}
+.cs-role-strip:empty {
+  display: none;
+}
+.cs-role-strip > button {
+  position: relative;
+}
+.cs-role-strip i {
+  position: absolute;
+  inset-block-start: calc(var(--sp-1) * -1);
+  inset-inline-end: calc(var(--sp-1) * -1);
+  min-width: var(--sp-6);
+  border-radius: var(--radius-sm);
+  background: var(--s-3);
+  color: var(--t-2);
+  font-size: var(--ac-fs-2xs);
+  font-style: normal;
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+.cs-role-open {
+  margin-inline-start: auto;
+}
+.cs-role-fact {
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-md);
+  background: var(--lift-1);
+  color: var(--t-2);
+  font-size: var(--ac-fs-sm);
+  line-height: var(--lh-body);
+}
+.cs-role-fact :is(dl, dd, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-role-fact dl > div {
+  display: flex;
+  gap: var(--sp-4);
+}
+.cs-role-fact :is(dt, time) {
+  flex: none;
+  color: var(--t-3);
+}
+.cs-role-talk li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+.cs-role-talk li > span:not(.cs-talk-mark) {
+  flex: 1;
+  min-width: 0;
+}
+.cs-role-talk time {
+  font-size: var(--ac-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* What one hand-over was (CrewTalkMark): also in the collaboration graph's list and the member message card */
+.cs-talk-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  color: var(--t-3);
+}
+.cs-talk-mark[data-tone='ok'] {
+  color: var(--sem-ok);
+}
+.cs-talk-mark[data-tone='warn'] {
+  color: var(--sem-warn);
+}
+.cs-code-row,
+.cs-history-row {
+  padding: var(--sp-3) var(--sp-4);
+  overflow-wrap: anywhere;
+}
+.cs-code-row svg {
+  flex: none;
+}
+.cs-code-row > .ac-diff-stat > span {
+  display: inline;
+}
+/* The code log: +N −M ends the row; a file's page is one section of red / green blocks per turn */
+.cs-code-row > .ac-diff-stat {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+.cs-diff-round {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.cs-diff-round > .cs-log-head {
+  margin-block: var(--sp-3) 0;
+}
+.cs-history-row {
+  margin-bottom: var(--sp-1);
+  border-radius: var(--radius-md);
+  background: var(--lift-1);
+}
+.cs-code-row b,
+.cs-code-row small {
+  display: block;
+}
+.cs-log-head select {
+  width: auto;
+  max-width: 58%;
+  color: var(--t-1);
+  font: inherit;
+  /* One level above the panel's --cs-surface (15 rule ①: --s-3 is the popup tier; in light it is the same white as the
+     solid popover surface, in dark that surface is darker than the panel and would read as a level below). Ruling 16 asks
+     for an on-screen step ≥ 4: dark --s-3 33 on --s-2 28, light 255 on 243 — measured in --workbar-follow `surface`; the
+     --glass-border-strong border below stays as well */
+  background: var(--s-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2);
+}
+.cs-link {
+  padding: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.cs-origin {
+  flex: none;
+  align-self: flex-start;
+  margin: var(--sp-2) var(--sp-4);
+}
+.cs-history-row:nth-child(even) {
+  background: var(--lift-2);
+}
+.cs-more-glyph > svg {
+  grid-area: 1 / 1;
+}
+.cs-more-arrow {
+  transform: rotate(180deg);
+  opacity: 0;
+}
+.cs-handle[aria-expanded='true'] .cs-more-dots {
+  opacity: 0;
+}
+.cs-handle[aria-expanded='true'] .cs-more-arrow {
+  opacity: 1;
+}
+/* The live miniature uses the rail's ink on either polarity; never paint a dark tile on a solid selection. */
+.cs-rail .cs-sk-bg {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: .3;
+  stroke-width: 2;
+}
+.cs-rail .cs-sk-node {
+  fill: currentColor;
+  fill-opacity: .10;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.cs-rail .cs-sk-wire {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.cs-rail .cs-sk-dot {
+  fill: currentColor;
+}
+/* Earlier checklists (the strip's「历史」, ShelfPlanHistory): opens through MotionDisclosure where the list was; each layer
+   shrinks to the panel's cap and the list scrolls inside the disclosure */
+.cs-plan-history-slot {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.cs-plan-history-body {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* Scrolls only once the disclosure has finished opening (ShelfPlanHistory `is-settled`, fix round 1 M-7): while it glides
+   its own `overflow: hidden` holds, so no scrollbar flashes on platforms that always show them */
+.cs-plan-history-body.is-settled > .motion-disclosure-inner {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cs-history-list {
+  /* The bottom keeps the resize handle's corner free */
+  padding: 0 var(--sp-5) var(--cs-rz);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-rail .cs-rail-glyph,
+  .cs-rail > .slide-hl,
+  .cs-rail,
+  .cs-rail small,
+  .cs-quiet-ring,
+  .cs-rail-glyph > *,
+  .cs-rail button,
+  .cs-squares.motion-disclosure,
+  .cs-window,
+  .cs-window > .cs-fin,
+  .cs-window > .cs-section,
+  .cs-plan-list,
+  .ac-plan-shelf .ac-plan-card-steps > li,
+  .cs-turn-chevron,
+  .cs-batch-bar > i,
+  .cs-heading-acts > [data-crew-asking],
+  .cs-ring circle,
+  .cs-plan-meter > .cs-dot {
+    transition: none !important;
+  }
+  .cs-rail button:active .cs-rail-glyph,
+  .cs-window button:not(.ui-btn, .ui-chip, .tm-ask *):not(:disabled):active {
+    transform: none;
+  }
+  .ac-plan-shelf .ac-plan-card-steps li[data-enter] {
+    animation: none;
+  }
+}
+
+.cs-source-section {
+  flex: none;
+  min-width: 0;
+}
+.cs-source-section > .cs-log-head {
+  margin: var(--sp-3) var(--sp-2) var(--sp-2);
+}
+.cs-source-section + .cs-source-section {
+  margin-top: var(--sp-3);
+}
+/* 「可能相关 · N」in the code page: files only the terminal before / after diff saw, folded by default (2026-12-15) */
+.cs-code-maybe { margin-top: var(--sp-4); }
+.ui-btn.cs-code-maybe-toggle { color: var(--t-3); }
+.cs-code-maybe-toggle[aria-expanded='true'] .cs-turn-chevron { transform: rotate(90deg); }

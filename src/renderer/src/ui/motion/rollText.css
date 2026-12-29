@@ -1,0 +1,101 @@
+/* 状态过渡小件（RollingNumber / SwapText）。只动 transform 与 opacity；时长与曲线全走 base.css 的令牌。 */
+
+/* ── 数字滚动 ── */
+.ui-roll { font-variant-numeric: tabular-nums; }
+/* 数字连同贴着它的字是一个词：每位数字是行内块，前后本来都能断，「4/5」会在窄格里折成两行；纯文本不会（rollText.ts 的 rollPieces） */
+.ui-roll-w { white-space: nowrap; }
+/* 一位数字：高度钉成一行（1lh），真数字透明占位，伪元素里那排 0–9 按 --d 上移到对应的格 */
+.ui-roll-d {
+  position: relative;
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: top;
+  -webkit-text-fill-color: transparent;
+}
+.ui-roll-d::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9' / '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  white-space: pre;
+  text-align: center;
+  -webkit-text-fill-color: currentColor;
+  transform: translateY(calc(var(--d, 0) * -1lh));
+  transition: transform var(--dur-med) var(--ease-spring);
+}
+
+/* ── 文案淡化替换 ── */
+.ui-swap { position: relative; }
+.ui-swap-out {
+  /* 不写 left / top：绝对定位元素不给偏移时停在「它本来在行内的位置」，正好和新文案同一行同一基线。
+     写 top: 0 是相对行内盒的内容区算，会比文字实际位置低一两像素，旧文案起步时先往下跳一下。
+     例外：直接放在 SmoothWidth 里时改贴外层摆（下面「宽度过渡」一段的「离场的旧字贴着外层摆」） */
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: ui-swap-out var(--dur-fast) var(--ease-out) both;
+  /* 状态文案是内容：窗口没焦点时动画会被暂停（ui/motion/backgroundVisuals.css），旧文案会一直压在新文案上、新文案一直透明 */
+  --anim-when-paused: running;
+}
+/* 这一层本身 aria-hidden，读屏不念伪元素；不用 `attr() / ''` 的替代文本写法 —— 那样整条声明会被丢掉，旧文案画不出来 */
+.ui-swap-out::before { content: attr(data-t); }
+/* 新文案是行内文字（要保住外层的省略号），行内元素吃不了 transform，所以只淡入；晚一点起步，等旧的先让开 */
+.ui-swap-in { animation: ui-swap-in var(--dur-med) var(--ease-out) both; --anim-when-paused: running; }
+@keyframes ui-swap-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-40%); }
+}
+@keyframes ui-swap-in {
+  0%, 30% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ── 宽度过渡（SmoothWidth.tsx）：外层宽度由 JS 量里层后写成像素值，这里只管过渡与裁切 ── */
+/* 不裁切：变宽时新文案前 30% 是透明的、变窄时旧文案在 --dur-fast 里淡出，伸出框外的那几像素看不出来；
+   裁的话旧文案一起步就被切掉一截（连拍抓到第 1 帧就少了尾巴） */
+.ui-smooth-w {
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width var(--dur-med) var(--ease-out);
+}
+.ui-smooth-w-in { display: inline-block; }
+/* 离场的旧字贴着外层摆（2026-12-09，P2c-1 真机矩阵产品问题 1：对话行时间格从「5 分钟」变成空串，旧字第一帧整串跳到行右沿外、往下错开约 9px）。
+   SwapText 直接放在 SmoothWidth 里时，离场层以外层为定位基准（外层 position: relative、.ui-swap 退回 static）：
+   · 横向：换字那一帧外层还是旧字的宽度、旧字原来正好占满外层；过渡中贴外层不动的那一边——组件读外层继承来的 text-align 写成 data-align
+     （右对齐 end、居中 center，起点对齐不写），这里贴同一边 / 居中。原来停在新字的起点，新字比外层窄时右对齐 / 居中的宿主里旧字被推向右边。
+   · 竖向：贴外层顶边（外层的内容顶就是这一行的行顶）。原来新字是空串时里层是没有行盒的空行内块、基线落在底边，静态位置成了行的基线。
+   · 起点对齐、有字换有字：外层起点 = 里层起点、外层顶 = 行顶，和原来的静态位置同一点。只认 SmoothWidth 直接包 SwapText（:has 限定），
+     里面是 RollingNumber / SwapIcon 的不受影响。swapOutInPlace.browser.test.mjs 钉着 */
+.ui-smooth-w:has(> .ui-smooth-w-in > .ui-swap) { position: relative; }
+.ui-smooth-w-in > .ui-swap { position: static; }
+.ui-smooth-w-in > .ui-swap > .ui-swap-out { inset-block-start: 0; inset-inline-start: 0; }
+.ui-smooth-w[data-align='end'] > .ui-smooth-w-in > .ui-swap > .ui-swap-out { inset-inline-start: auto; inset-inline-end: 0; }
+/* 居中用物理的 left：逻辑的 inset-inline-start 在从右往左的语言里是 right，translate 的方向就反了 */
+.ui-smooth-w[data-align='center'] > .ui-smooth-w-in > .ui-swap > .ui-swap-out { inset-inline-start: auto; left: 50%; translate: -50% 0; }
+/* 截断档（<SmoothWidth truncate>，2026-12-08）：「不裁切」的唯一例外——放不下时出省略号（对话行的模型名）。
+   里层改回行内文字（省略号对整块行内块不起作用），测量在组件里改按行内元素量（offsetWidth + 1）。默认档（上面两条）不受影响。
+   里面的数字不滚（2026-12-09）：上面 .ui-roll-d 那排 0–9 是行内块里绝对定位的 ::before，省略号藏得掉行内块、藏不掉它，
+   截断点落在数字上时被藏的数字照样画出来、压住省略号。组件在这一档改成原样输出文字（SmoothWidth.tsx 的 PlainInlineText） */
+.ui-smooth-w[data-truncate] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-smooth-w[data-truncate] > .ui-smooth-w-in { display: inline; }
+/* 截断档外层至少一行高（2026-12-09，同上「离场的旧字贴着外层摆」）：新字是空串时这一行没有内容，行盒「当作不存在」，外层塌成 0 高，
+   它又裁切，离场的旧字整个被裁掉、一帧没了。有字时外层本来就是一行高（各字体 / 字号 / 行高实测一像素不差），这条只在空串时起作用 */
+.ui-smooth-w[data-truncate] { min-height: 1lh; }
+/* 截断档换字那段（组件量到宽度变了挂 data-swapping，到宽度过渡 / 新字入场播完摘掉，2026-12-09 P2c-1 最终修正波）：直接裁、不画省略号。
+   省略号是外层自己画的，不跟新字的淡入走——新字还透明、外层宽度又正往宽里长时「…」满不透明地冒出来。裁切本身（overflow / max-width）不动，
+   放不下的照样裁掉、不会溢出；换完放不下省略号回来。smoothWidthTruncate.browser.test.mjs 把换字定在中途量 */
+.ui-smooth-w[data-truncate][data-swapping] { text-overflow: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-smooth-w {
+    transition: none;
+  }
+  .ui-roll-d::before { transition: none; }
+  .ui-swap-out { display: none; }
+  .ui-swap-in { animation: none; }
+}

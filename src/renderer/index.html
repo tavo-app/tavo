@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: bizone-media: easfile: eas-favorite-preview:; media-src 'self' bizone-media: easfile: dict-clip:; connect-src 'self' dict-clip:; frame-src eas-plugin:"
+    />
+    <!-- 故意保留旧名：三百多个验收脚本按 CDP 页面标题 "Eas-Term" 找主窗口；用户看到的窗口标题由主进程固定成 TAVO（见 src/shared/brand.ts） -->
+    <title>Eas-Term</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

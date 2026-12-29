@@ -1,0 +1,23 @@
+/* 后台只停止绘制，不卸载任务组件、不改状态；恢复焦点继续当前动画。
+   停的是装饰（循环的呼吸、转圈、扫光）。**内容的入场动画不能停**：它一停就停在第一帧，而第一帧多半是透明的——
+   窗口看得见但没有焦点时（放在副屏上、人在别的软件里打字），新来的卡片会一直看不见，切回窗口才出现
+   （2026-11-26：审批卡、输入框）。这类规则在自己的声明处写 `--anim-when-paused: running`，后台照常播完。
+   注册成**不继承**：写在卡片上的 running 只管卡片自己，卡片里面的循环动画读到的仍是初值 paused。
+   豁免是按元素算的：一个 running 管这个元素上的**全部**动画，所以声明了它的元素身上不许再有循环动画
+   （别的规则、状态类加的也算），循环的放到它里面的子元素或伪元素上。
+   var() 里的兜底值 paused 平时用不上（注册过的属性总有初值）；它只防一件事：哪天这条 @property 没生效，
+   没有兜底的话整条声明作废、全应用的动画在后台照跑，而且不报错。它**防不住**「不继承」跟着失效——那时
+   写在卡片上的 running 会传给卡片里面的循环动画。那一条靠 @property 本身，
+   scripts/verify-unfocused-entrance.mjs 第 ③ 段往审批卡里放的探针在真机里量。
+   守卫 backgroundVisuals.test.mjs：新加（或新复用）「从透明开始、只播一次」的动画，必须先决定它是内容还是装饰。 */
+@property --anim-when-paused {
+  syntax: '*';
+  inherits: false;
+  initial-value: paused;
+}
+html[data-visual-paused] *,
+html[data-visual-paused] *::before,
+html[data-visual-paused] *::after {
+  animation-play-state: var(--anim-when-paused, paused) !important;
+  transition-duration: 0s !important;
+}

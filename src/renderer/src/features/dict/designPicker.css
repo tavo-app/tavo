@@ -1,0 +1,100 @@
+.dsp-root{min-height:0;flex:1;display:grid;grid-template-columns:minmax(220px,1fr) 250px;position:relative;overflow:auto;container-type:inline-size}.dsp-catalog{padding:12px;min-width:0;overflow:auto}.dsp-catalog h2{font-size:var(--fs-xl);letter-spacing:-.5px;margin:0 0 6px}.dsp-root p,.dsp-dialog p{color:var(--fg-dim);font-size:var(--fs-sm);line-height:var(--lh-loose)}.dsp-root small,.dsp-dialog small{color:var(--fg-dim);font-size:var(--fs-2xs)}.dsp-filters{display:flex;gap:6px;margin:16px 0}.dsp-filters button,.dsp-scope button{border:1px solid transparent;border-radius:var(--radius-sm);padding:6px 10px;color:var(--fg-dim);background:none;font:inherit;font-size:var(--fs-xs);cursor:pointer}.dsp-filters button.active,.dsp-scope button.active{background:var(--lift-2);color:var(--fg)}.dsp-filters small{margin-left:auto;align-self:center}.dsp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}.dsp-card{border:1px solid var(--glass-border);border-radius:var(--radius-md);overflow:hidden;background:var(--lift-1);color:var(--fg);padding:0;text-align:left;cursor:pointer;transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}.dsp-card:hover{box-shadow:var(--shadow-sm)}.dsp-card.active{background:var(--sel-bg)}.dsp-card:focus-visible,.dsp-root button:focus-visible{background-image:var(--focus-fill)}.dsp-card-info{padding:12px}.dsp-card-info b{font-size:var(--fs-sm);display:block}.dsp-card-info small{display:block;margin-top:4px}.dsp-sample{height:90px;padding:12px;display:flex;gap:12px;overflow:hidden}.dsp-rail{width:25px;background:#80808015;padding:6px;border-radius:var(--radius-xs)}.dsp-rail i,.dsp-mock>i{display:block;height:4px;background:currentColor;opacity:.15;border-radius:var(--radius-xs);margin:8px 0}.dsp-mock{flex:1;min-width:0}.dsp-mock small{color:inherit;font-size:8px;opacity:.5}.dsp-mock b{display:block;font-size:var(--fs-xs);margin-top:8px}.dsp-mock>i:last-of-type{width:55%}.dsp-mock span{display:block;font-size:var(--fs-2xs);opacity:.5;border:1px solid #8884;border-radius:var(--radius-sm);padding:6px;margin-top:10px}.dsp-detail{padding:12px;border-left:1px solid var(--glass-border);background:var(--lift-1);overflow:auto;min-width:0}.dsp-detail h3{font-size:var(--fs-xl);margin:6px 0}.dsp-detail>.dsp-sample{border-radius:var(--radius-md);margin:12px 0;border:1px solid var(--glass-border)}.dsp-detail summary{cursor:pointer;font-size:var(--fs-xs);margin:12px 0 8px}.dsp-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-dim)}.dsp-swatches{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dsp-swatches span{font-size:var(--fs-2xs);overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}.dsp-swatches i{display:block;flex:none;width:18px;height:18px;border-radius:var(--radius-xs);border:1px solid #8884}.dsp-use{margin-top:20px}.dsp-use>b{font-size:var(--fs-sm)}.dsp-scope{display:flex;border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:4px;margin-top:8px}.dsp-scope button{flex:1;padding:6px 2px}.dsp-primary{border:0;border-radius:var(--radius-md);padding:10px 12px;background:var(--fg);color:var(--bg);cursor:pointer;font:inherit;font-size:var(--fs-sm)}.dsp-primary:disabled{opacity:var(--op-disabled);cursor:var(--cursor-default)}.dsp-use>.dsp-primary{width:100%}.dsp-use>small{display:block;margin-top:8px;line-height:var(--lh-loose)}.dsp-footnote,.dsp-empty{padding-top:12px}.dsp-notice{position:absolute;bottom:12px;left:12px;right:12px;background:var(--fg);color:var(--bg);padding:10px;border-radius:var(--radius-md);font-size:var(--fs-sm);pointer-events:none}.dsp-dialog{width:min(560px,90vw);max-height:85vh;overflow:auto;padding:24px;color:var(--fg);background:var(--bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}.dsp-dialog::backdrop{background:#16181c66;backdrop-filter:blur(4px)}.dsp-dialog h2{font-size:var(--fs-xl);margin:0 0 10px}.dsp-target{padding:10px;border:1px solid var(--glass-border);border-radius:var(--radius-md)}.dsp-dialog textarea{width:100%;min-height:210px;resize:vertical;box-sizing:border-box;padding:12px;background:var(--lift-1);color:var(--fg);border:1px solid var(--glass-border);border-radius:var(--radius-md);font:12px/1.8 inherit}.dsp-dialog-actions{display:flex;justify-content:space-between;margin:16px 0;align-items:center}.dsp-dialog-actions>button:not(.dsp-primary){background:none;color:var(--fg);border:0;cursor:pointer}.dsp-dialog small{display:block}.dict-view:has(.dsp-root) .dict-head{flex-wrap:wrap}.dict-view:has(.dsp-root) .dict-count{display:none}@container (max-width:560px){.dsp-catalog{overflow:visible}.dsp-detail{border-left:0;border-top:1px solid var(--glass-border);overflow:visible}}@media(max-width: 580px){.dsp-root{display:flex;flex-direction:column}.dsp-catalog,.dsp-detail{overflow:visible}}
+/* 面板按容器而不是整扇窗口响应；分屏与浮动辞典共用。 */
+.dict-view:has(.dsp-root){container-type:inline-size}
+.dsp-root{container-type:normal}
+.dsp-detail pre,.dsp-dialog textarea{font-family:inherit;font-size:var(--fs-xs);line-height:var(--lh-loose)}
+@container(max-width:560px){.dsp-root{display:flex;flex-direction:column}.dsp-catalog,.dsp-detail{overflow:visible}.dsp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dsp-sample{height:90px}.dsp-rail{display:none}}
+
+/* Native dialog is in the top layer, but the global reset removes UA centering. */
+.dsp-dialog{position:fixed;inset:0;margin:auto}
+@container(max-width:560px){.dsp-root{overflow:hidden}.dsp-catalog,.dsp-detail{flex:1;min-height:0;overflow:auto}}
+
+/* Details scroll independently; the action area is never part of that scroll. */
+.dsp-detail{display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0}
+.dsp-detail-scroll{flex:1;min-height:0;overflow:auto;padding:12px}
+.dsp-detail-scroll>.dsp-sample{margin:10px 0;border-radius:var(--radius-md)}
+.dsp-use{flex:none;margin:0;padding:10px 12px;border-top:1px solid var(--glass-border);background:var(--bg)}
+.dsp-use>p,.dsp-use>small:last-child{display:none}
+.dsp-use>.dsp-primary{margin-top:8px;padding:8px}
+.dsp-use>b{display:block}
+.dsp-use>small:first-child{margin:0 0 6px}
+.dsp-dialog{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 40px);box-sizing:border-box}
+.dsp-dialog:not([open]){display:none}
+.dsp-dialog textarea{flex:1;min-height:60px;resize:none;overflow:auto}
+.dsp-dialog-actions{flex:none}
+@container(max-width:560px){.dsp-detail{overflow:hidden;flex:1.5}.dsp-detail-scroll{overflow:auto}.dsp-use{padding:8px}}
+.dsp-dialog{height:min(480px,calc(100dvh - 40px))}
+
+.dsp-cover{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:top;background:var(--lift-1)}
+.dsp-detail-scroll>.dsp-cover{border-radius:var(--radius-md);margin:10px 0}
+.dsp-cover-missing{display:flex;align-items:center;justify-content:center;color:var(--fg-dim);font-size:var(--fs-xs)}
+
+/* Independent interface taxonomy; does not increase bubble dimensions. */
+.dsp-type-label{color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsp-spec-dialog{position:fixed;inset:0;margin:auto;width:min(960px,calc(100vw - 40px));height:min(720px,calc(100dvh - 40px));padding:0;border:1px solid var(--glass-border);border-radius:var(--radius-card-compact);background:var(--bg);color:var(--fg)}
+.dsp-spec-dialog[open]{display:flex;flex-direction:column}
+.dsp-spec-dialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(4px)}
+.dsp-spec-dialog header{display:flex;justify-content:space-between;align-items:center;padding:12px;flex:none}
+.dsp-spec-dialog iframe{width:100%;flex:1;min-height:0;border:0;background:white}
+/* The documentation dialog is outside .dsp-root's normal button scope. */
+.dsp-spec-dialog header button{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;
+  flex:none;min-height:30px;padding:6px 10px;margin:0;
+  border:1px solid var(--glass-border);border-radius:var(--radius-sm);
+  background:var(--bg);color:var(--fg);font:inherit;font-size:var(--fs-sm);line-height:18px;
+  white-space:nowrap;cursor:pointer;transition:background var(--dur-fast),border-color var(--dur-fast);
+}
+.dsp-spec-dialog header button:hover{background:var(--bg-hover,rgba(128,128,128,.14))}
+.dsp-spec-dialog header button:active{background:var(--bg-active,rgba(128,128,128,.22))}
+.dsp-spec-dialog header button:focus{outline:none}
+.dsp-spec-dialog header button:focus-visible{background-image:var(--focus-fill)}
+.dsp-pv-head{display:flex;align-items:center;gap:12px;min-width:0}
+.dsp-pv-tabs{display:inline-flex;gap:4px}
+.dsp-spec-dialog header .dsp-pv-tabs button[aria-selected=true]{background:var(--sel-bg);color:var(--sel-fg)}
+
+.dsp-type-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin;margin-bottom:6px}.dsp-type-tabs button{flex:0 0 auto;white-space:nowrap;word-break:keep-all}
+
+/* Detail cover and explicit action share the same read-only specification entry. */
+.dsp-root .dsp-spec-preview{position:relative;display:block;width:100%;padding:0;border:1px solid var(--glass-border);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;background:var(--bg);text-align:left}
+.dsp-spec-preview .dsp-cover{display:block;width:100%}
+.dsp-spec-preview-caption{position:absolute;right:8px;bottom:8px;background:rgba(20,20,20,.88);--ink-boost: 0px; color: var(--on-media);padding:6px 8px;border-radius:var(--radius-sm);font-size:var(--fs-xs);pointer-events:none}
+.dsp-root .dsp-spec-preview:hover,.dsp-root .dsp-spec-preview:focus-visible{background-image:var(--focus-fill)}
+/* 悬停提示层 --z-hint：低于版本作废拦截层 --z-gate（2026-11-28 由 10000 降下来） */
+.dsp-spec-hint{position:fixed;z-index:var(--z-hint);pointer-events:none;background:var(--tooltip-bg);color:var(--tooltip-fg);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-sm);padding:8px 10px;font-size:var(--fs-sm);white-space:nowrap;box-shadow:var(--shadow-pop)}
+
+.dsp-preview-block{border:1px solid var(--glass-border);border-radius:var(--radius-md);overflow:hidden;margin-bottom:12px;background:var(--lift-1)}
+.dsp-root .dsp-preview-block .dsp-spec-preview{border:0;border-radius:0}
+.dsp-preview-actions{display:flex;flex-wrap:wrap;border-top:1px solid var(--glass-border)}
+.dsp-preview-actions button{flex:1;background:transparent;color:var(--fg);border:0;padding:8px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
+.dsp-preview-actions button+button{border-left:1px solid var(--glass-border)}
+.dsp-preview-actions button:hover{background:var(--lift-2)}
+.dsp-preview-actions button:disabled{opacity:var(--op-disabled);cursor:var(--cursor-default)}
+/* 开源套件的「组件页」独占一行，比挤在三格里更显眼；抢救库套件没有这个按钮，仍是两格 */
+.dsp-preview-actions .dsp-components-btn{flex:1 0 100%;border-left:0;border-top:1px solid var(--glass-border);font-weight:var(--fw-semibold)}
+
+.dsp-browser-popup{flex:1;min-height:0;display:flex;overflow:hidden;border-radius:0 0 var(--radius-card-compact) var(--radius-card-compact)}.dsp-browser-popup>div{flex:1;min-width:0;min-height:0}
+
+/* One sticky group, anchored in the catalog scrollport, including both filters. */
+.dsp-sticky-filters{position:sticky;top:-12px;z-index:3;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--glass-border)}
+.dsp-sticky-filters .dsp-filters{margin:6px 0}
+.dsp-use-actions{display:flex;gap:6px;align-items:stretch}
+.dsp-use-actions>button{flex:1;min-width:0;width:auto;margin:0}
+.dsp-source{border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--lift-2);color:var(--fg);padding:8px 6px;font:inherit;font-size:var(--fs-xs);cursor:pointer}
+.dsp-source:disabled{opacity:var(--op-disabled);cursor:var(--cursor-default)}
+
+/* portal 到 body、不在 #root 里：层级要低于版本作废拦截层，否则拦截层开着时它照样露在上面、照样点得到（2026-11-28 由 10000 降下来） */
+.dsp-prompt-menu{position:fixed;z-index:var(--z-hint);width:260px;padding:6px;border:1px solid var(--glass-border);border-radius:var(--radius-md);background:var(--bg);color:var(--fg);box-shadow:var(--shadow-md)}
+.dsp-prompt-menu button{display:flex;flex-direction:column;gap:6px;width:100%;padding:12px;border:0;border-radius:var(--radius-sm);background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.dsp-prompt-menu button[data-hl],.dsp-prompt-menu button:focus-visible{background-image:var(--focus-fill)}
+.dsp-prompt-menu b{font-size:var(--fs-sm)}.dsp-prompt-menu small{font-size:var(--fs-xs);color:var(--fg-dim)}
+.dsp-prompt-menu button:disabled{opacity:var(--op-disabled);cursor:var(--cursor-default)}
+.dsp-origin small{display:block;margin-top:2px}
+.dsp-origin-link{background:none;border:0;padding:0;font:inherit;color:var(--fg);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.dsp-origin-link:hover{color:var(--text-secondary)}
+
+/* Curated descriptions reuse the existing 250px scroll area; no extra panel or selection step. */
+.dsp-description{margin:8px 0}
+.dsp-description-details dl{margin:0;font-size:var(--fs-xs);line-height:var(--lh-loose)}
+.dsp-description-details dl>div{margin:10px 0}
+.dsp-description-details dt{font-weight:var(--fw-semibold);color:var(--fg)}
+.dsp-description-details dd{margin:4px 0 0;color:var(--fg-dim)}

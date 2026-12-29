@@ -1,0 +1,575 @@
+{
+  "version": 1,
+  "policy": {
+    "openingIsPublishingConsent": false,
+    "credentials": "Never include cookies, tokens or passwords in routes",
+    "pending": "Ask for exact URL; never guess"
+  },
+  "categories": [
+    {
+      "id": "motion",
+      "name": "动效",
+      "sticker": "⚡"
+    },
+    {
+      "id": "design",
+      "name": "设计",
+      "sticker": "✿"
+    },
+    {
+      "id": "office",
+      "name": "办公",
+      "sticker": "▤"
+    },
+    {
+      "id": "servers",
+      "name": "服务器网站",
+      "sticker": "☁"
+    },
+    {
+      "id": "media",
+      "name": "自媒体平台",
+      "sticker": "▶"
+    },
+    {
+      "id": "spec",
+      "name": "规范",
+      "sticker": "★"
+    },
+    {
+      "id": "dev",
+      "name": "开发",
+      "sticker": "⌘"
+    }
+  ],
+  "sites": [
+    {
+      "id": "motion-sites",
+      "category": "motion",
+      "name": "Motion Sites",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Motion Sites"
+      ],
+      "description": "AI 动效网站提示词 · 同名站点待确认"
+    },
+    {
+      "id": "react-bits",
+      "category": "motion",
+      "name": "React Bits",
+      "url": "https://reactbits.dev/",
+      "status": "ready",
+      "intents": [
+        "React Bits"
+      ],
+      "description": "React 动效组件与交互背景"
+    },
+    {
+      "id": "uiverse",
+      "category": "motion",
+      "name": "Uiverse",
+      "url": "https://uiverse.io/",
+      "status": "ready",
+      "intents": [
+        "Uiverse"
+      ],
+      "description": "社区开源 UI 元素与可复制代码"
+    },
+    {
+      "id": "animejs",
+      "category": "motion",
+      "name": "Anime.js",
+      "url": "https://animejs.com/",
+      "status": "ready",
+      "intents": [
+        "Anime.js"
+      ],
+      "description": "JavaScript 动画引擎与交互示例"
+    },
+    {
+      "id": "aceternity",
+      "category": "motion",
+      "name": "Aceternity UI",
+      "url": "https://ui.aceternity.com/",
+      "status": "ready",
+      "intents": [
+        "Aceternity UI"
+      ],
+      "description": "React 与 Tailwind 视觉组件"
+    },
+    {
+      "id": "motion-dev",
+      "category": "motion",
+      "name": "Motion",
+      "url": "https://motion.dev/",
+      "status": "ready",
+      "intents": [
+        "Motion",
+        "Framer Motion"
+      ],
+      "description": "原 Framer Motion，动效实现主力文档"
+    },
+    {
+      "id": "easings",
+      "category": "motion",
+      "name": "Easing Functions",
+      "url": "https://easings.net/",
+      "status": "ready",
+      "intents": [
+        "Easing Functions",
+        "缓动曲线"
+      ],
+      "description": "缓动曲线速查"
+    },
+    {
+      "id": "pinterest",
+      "category": "design",
+      "name": "Pinterest",
+      "url": "https://www.pinterest.com/",
+      "status": "ready",
+      "intents": [
+        "Pinterest"
+      ],
+      "description": "视觉灵感与主题画板"
+    },
+    {
+      "id": "behance",
+      "category": "design",
+      "name": "Behance",
+      "url": "https://www.behance.net/",
+      "status": "ready",
+      "intents": [
+        "Behance"
+      ],
+      "description": "创意作品与完整项目案例"
+    },
+    {
+      "id": "dribbble",
+      "category": "design",
+      "name": "Dribbble",
+      "url": "https://dribbble.com/",
+      "status": "ready",
+      "intents": [
+        "Dribbble"
+      ],
+      "description": "界面设计与视觉参考"
+    },
+    {
+      "id": "awwwards",
+      "category": "design",
+      "name": "Awwwards",
+      "url": "https://www.awwwards.com/",
+      "status": "ready",
+      "intents": [
+        "Awwwards"
+      ],
+      "description": "获奖网页年鉴，看当下的「好网页」长什么样"
+    },
+    {
+      "id": "mobbin",
+      "category": "design",
+      "name": "Mobbin",
+      "url": "https://mobbin.com/",
+      "status": "ready",
+      "intents": [
+        "Mobbin"
+      ],
+      "description": "真实 App / 网页界面截图库，按流程和组件拆开"
+    },
+    {
+      "id": "godly",
+      "category": "design",
+      "name": "Godly",
+      "url": "https://godly.website/",
+      "status": "ready",
+      "intents": [
+        "Godly"
+      ],
+      "description": "当代网页设计精选，口味偏锐"
+    },
+    {
+      "id": "land-book",
+      "category": "design",
+      "name": "Land-book",
+      "url": "https://land-book.com/",
+      "status": "ready",
+      "intents": [
+        "Land-book"
+      ],
+      "description": "落地页图库，找首屏结构的"
+    },
+    {
+      "id": "siteinspire",
+      "category": "design",
+      "name": "SiteInspire",
+      "url": "https://www.siteinspire.com/",
+      "status": "ready",
+      "intents": [
+        "SiteInspire"
+      ],
+      "description": "按行业 / 风格筛的网页精选"
+    },
+    {
+      "id": "muzli",
+      "category": "design",
+      "name": "Muzli",
+      "url": "https://muz.li/",
+      "status": "ready",
+      "intents": [
+        "Muzli"
+      ],
+      "description": "设计灵感聚合，每天一堆新的"
+    },
+    {
+      "id": "typewolf",
+      "category": "design",
+      "name": "Typewolf",
+      "url": "https://www.typewolf.com/",
+      "status": "ready",
+      "intents": [
+        "Typewolf"
+      ],
+      "description": "网页字体搭配参考，带实际站点案例"
+    },
+    {
+      "id": "fontsinuse",
+      "category": "design",
+      "name": "Fonts In Use",
+      "url": "https://fontsinuse.com/",
+      "status": "ready",
+      "intents": [
+        "Fonts In Use"
+      ],
+      "description": "字体的真实用例档案"
+    },
+    {
+      "id": "coolors",
+      "category": "design",
+      "name": "Coolors",
+      "url": "https://coolors.co/",
+      "status": "ready",
+      "intents": [
+        "Coolors"
+      ],
+      "description": "快速配色，导出色板"
+    },
+    {
+      "id": "refero",
+      "category": "design",
+      "name": "Refero",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Refero"
+      ],
+      "description": "真实产品界面按组件 / 流程归档 · 网址待确认"
+    },
+    {
+      "id": "pageflows",
+      "category": "design",
+      "name": "Page Flows",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Page Flows"
+      ],
+      "description": "用户流程录屏，看交互怎么串 · 网址待确认"
+    },
+    {
+      "id": "lapaninja",
+      "category": "design",
+      "name": "Lapa Ninja",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Lapa Ninja"
+      ],
+      "description": "落地页与设计资源合集 · 网址待确认"
+    },
+    {
+      "id": "httpster",
+      "category": "design",
+      "name": "Httpster",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Httpster"
+      ],
+      "description": "当下在用的网页设计精选 · 网址待确认"
+    },
+    {
+      "id": "notion",
+      "category": "office",
+      "name": "Notion",
+      "url": "https://www.notion.com/",
+      "status": "ready",
+      "intents": [
+        "Notion"
+      ],
+      "description": "文档、知识库与项目工作空间"
+    },
+    {
+      "id": "feishu",
+      "category": "office",
+      "name": "飞书",
+      "url": "https://www.feishu.cn/",
+      "status": "ready",
+      "intents": [
+        "飞书"
+      ],
+      "description": "团队沟通与文档协作"
+    },
+    {
+      "id": "cloudflare",
+      "category": "servers",
+      "name": "Cloudflare",
+      "url": "https://www.cloudflare.com/",
+      "status": "ready",
+      "intents": [
+        "Cloudflare"
+      ],
+      "description": "网络、安全与开发者服务"
+    },
+    {
+      "id": "vercel",
+      "category": "servers",
+      "name": "Vercel",
+      "url": "https://vercel.com/",
+      "status": "ready",
+      "intents": [
+        "Vercel"
+      ],
+      "description": "Web 应用部署与项目管理"
+    },
+    {
+      "id": "xiaohongshu",
+      "category": "media",
+      "name": "小红书创作服务",
+      "url": "https://creator.xiaohongshu.com/",
+      "status": "ready",
+      "intents": [
+        "小红书创作服务",
+        "发布小红书笔记",
+        "小红书创作",
+        "管理小红书内容"
+      ],
+      "description": "小红书笔记创作、内容发布与管理入口"
+    },
+    {
+      "id": "douyin",
+      "category": "media",
+      "name": "抖音创作者中心",
+      "url": "https://creator.douyin.com/",
+      "status": "ready",
+      "intents": [
+        "抖音创作者中心",
+        "发布抖音视频"
+      ],
+      "description": "创作者管理与内容发布入口"
+    },
+    {
+      "id": "bilibili",
+      "category": "media",
+      "name": "哔哩哔哩",
+      "url": "https://www.bilibili.com/",
+      "status": "ready",
+      "intents": [
+        "哔哩哔哩",
+        "浏览哔哩哔哩视频"
+      ],
+      "description": "视频与创作平台"
+    },
+    {
+      "id": "short-video-assistant",
+      "category": "media",
+      "name": "短视频助手",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "短视频助手"
+      ],
+      "description": "待确认具体网站地址"
+    },
+    {
+      "id": "material3",
+      "category": "spec",
+      "name": "Material Design 3",
+      "url": "https://m3.material.io/",
+      "status": "ready",
+      "intents": [
+        "Material Design 3",
+        "Material Design"
+      ],
+      "description": "Google 设计系统，组件规格最全"
+    },
+    {
+      "id": "apple-hig",
+      "category": "spec",
+      "name": "Apple HIG",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/",
+      "status": "ready",
+      "intents": [
+        "Apple HIG",
+        "人机界面指南"
+      ],
+      "description": "苹果人机界面指南，做 macOS / iOS 时对照"
+    },
+    {
+      "id": "shadcn",
+      "category": "spec",
+      "name": "shadcn/ui",
+      "url": "https://ui.shadcn.com/",
+      "status": "ready",
+      "intents": [
+        "shadcn/ui"
+      ],
+      "description": "组件写法与可复制源码"
+    },
+    {
+      "id": "radix",
+      "category": "spec",
+      "name": "Radix UI",
+      "url": "https://www.radix-ui.com/",
+      "status": "ready",
+      "intents": [
+        "Radix UI"
+      ],
+      "description": "无样式组件 + 无障碍行为的事实标准"
+    },
+    {
+      "id": "tailwind",
+      "category": "spec",
+      "name": "Tailwind CSS",
+      "url": "https://tailwindcss.com/",
+      "status": "ready",
+      "intents": [
+        "Tailwind CSS"
+      ],
+      "description": "工具类与默认尺度表"
+    },
+    {
+      "id": "dsrepo",
+      "category": "spec",
+      "name": "Design Systems Repo",
+      "url": null,
+      "status": "pending",
+      "intents": [
+        "Design Systems Repo"
+      ],
+      "description": "各家设计系统的索引 · 网址待确认"
+    },
+    {
+      "id": "github",
+      "category": "dev",
+      "name": "GitHub",
+      "url": "https://github.com/",
+      "status": "ready",
+      "intents": [
+        "GitHub"
+      ],
+      "description": "代码托管与开源项目"
+    },
+    {
+      "id": "github-trending",
+      "category": "dev",
+      "name": "GitHub Trending",
+      "url": "https://github.com/trending",
+      "status": "ready",
+      "intents": [
+        "GitHub Trending"
+      ],
+      "description": "每天在涨的仓库"
+    },
+    {
+      "id": "mdn",
+      "category": "dev",
+      "name": "MDN",
+      "url": "https://developer.mozilla.org/",
+      "status": "ready",
+      "intents": [
+        "MDN"
+      ],
+      "description": "Web API / CSS 的权威说明"
+    },
+    {
+      "id": "caniuse",
+      "category": "dev",
+      "name": "Can I use",
+      "url": "https://caniuse.com/",
+      "status": "ready",
+      "intents": [
+        "Can I use"
+      ],
+      "description": "某个特性能不能用"
+    },
+    {
+      "id": "webdev",
+      "category": "dev",
+      "name": "web.dev",
+      "url": "https://web.dev/",
+      "status": "ready",
+      "intents": [
+        "web.dev"
+      ],
+      "description": "性能与现代 Web 实践"
+    },
+    {
+      "id": "codepen",
+      "category": "dev",
+      "name": "CodePen",
+      "url": "https://codepen.io/",
+      "status": "ready",
+      "intents": [
+        "CodePen"
+      ],
+      "description": "现成的小效果，能直接改"
+    },
+    {
+      "id": "react-dev",
+      "category": "dev",
+      "name": "React 文档",
+      "url": "https://react.dev/",
+      "status": "ready",
+      "intents": [
+        "React",
+        "React 文档"
+      ],
+      "description": "这个项目的渲染层就是它"
+    },
+    {
+      "id": "electron-docs",
+      "category": "dev",
+      "name": "Electron 文档",
+      "url": "https://www.electronjs.org/docs/latest/",
+      "status": "ready",
+      "intents": [
+        "Electron",
+        "Electron 文档"
+      ],
+      "description": "这个项目的壳"
+    },
+    {
+      "id": "npm",
+      "category": "dev",
+      "name": "npm",
+      "url": "https://www.npmjs.com/",
+      "status": "ready",
+      "intents": [
+        "npm"
+      ],
+      "description": "查包与版本"
+    },
+    {
+      "id": "stackoverflow",
+      "category": "dev",
+      "name": "Stack Overflow",
+      "url": "https://stackoverflow.com/",
+      "status": "ready",
+      "intents": [
+        "Stack Overflow"
+      ],
+      "description": "查报错"
+    }
+  ]
+}

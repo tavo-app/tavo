@@ -1,0 +1,55 @@
+.ac-outputs-pop.asset-mode { overflow-y: auto; }
+.ac-outputs-head .asset-shelf-toggle { margin-inline: auto 6px; }
+.asset-shelf-panel { min-height: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--ac-fs-sm); color: var(--fg); }
+/* Container-wide `button` rules skip .ui-btn (the shelf's row buttons are .ui-btn, Task 6A): their 0,1,1 would beat it.
+   With :not() they are 0,2,1, so the row / box rules below that clear the frame name the element too (0,2,1, later) */
+.asset-shelf-panel button:not(.ui-btn), .asset-shelf-toggle, .asset-shelf-panel select { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); background: var(--glass-1); padding: 4px 8px; }
+.asset-shelf-panel select { min-width: 0; max-width: 100%; color-scheme: inherit; background: var(--popover-solid); }
+.asset-shelf-panel button:not(.ui-btn):hover:not(:disabled), .asset-shelf-toggle:hover, .asset-shelf-panel button:not(.ui-btn)[aria-pressed=true] { background: rgba(var(--accent-rgb), .09); }
+.asset-shelf-panel button:not(.ui-btn):focus-visible, .asset-shelf-toggle:focus-visible, .asset-shelf-panel select:focus-visible { background-image: var(--focus-fill); }
+.asset-shelf-panel button:not(.ui-btn):disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.asset-shelf-boxes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.asset-shelf-box { min-width: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-card-compact); padding: 4px; }
+.asset-shelf-panel button.asset-shelf-boxhead, .asset-shelf-panel button.asset-shelf-mini { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; text-align: start; background: transparent; border-color: transparent; }
+.asset-shelf-boxhead small { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.asset-shelf-hint, .asset-shelf-mini { min-height: 26px; }
+.asset-shelf-hint { display: flex; align-items: center; padding-inline: 8px; }
+.asset-shelf-panel small, .asset-shelf-hint, .asset-shelf-status { color: var(--fg-dim); font-size: var(--ac-fs-xs); }
+.asset-shelf-tools, .asset-shelf-placement { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.asset-shelf-tools label { color: var(--fg-dim); }
+.asset-shelf-items { min-height: 42px; max-height: 168px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; }
+.asset-shelf-items > p { color: var(--fg-dim); padding: 8px; }
+.asset-shelf-panel button.asset-shelf-row { min-width: 0; display: flex; align-items: center; flex: none; text-align: start; gap: 8px; background: transparent; border-color: transparent; }
+.asset-shelf-row:not(:disabled), .asset-shelf-mini { user-select: none; }
+.asset-shelf-glyph { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--glass-2); color: var(--fg-dim); overflow: hidden; touch-action: none; cursor: grab; }
+.asset-shelf-glyph img, .asset-shelf-flight-art img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.asset-shelf-mini .asset-shelf-glyph { width: 22px; height: 22px; }
+.asset-shelf-mini .asset-shelf-glyph svg { width: 14px; }
+.asset-shelf-copy { display: grid; min-width: 0; }
+.asset-shelf-copy > *, .asset-shelf-mini > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-shelf-grip { margin-inline-start: auto; color: var(--fg-dim); }
+.asset-shelf-placement { padding-top: 4px; border-top: 1px solid var(--glass-border); }
+.asset-shelf-placement > [data-asset-canvas] { flex: 1; padding: 4px; text-align: center; color: var(--fg-dim); border: 1px dashed var(--glass-border-strong); border-radius: var(--radius-sm); }
+.asset-shelf-status { min-height: 1.4em; margin: 0 4px; }
+/* The conversation shelf's asset page (variant 'shelf', Task 6A — no boxes, no source row, no placement bar): the list
+   takes the page's whole height and scrolls by itself. The status line keeps a permanent two-line height (final fix B3,
+   review M-3): the long English sentences (placedBehind / full / scope / storage, open failures) wrap to a second line at
+   the large chat size in a 1024-wide maximized panel instead of losing their end; past two lines they end in an ellipsis
+   and the title has the whole sentence. The height never changes, so placing never moves the list */
+.asset-shelf-panel[data-variant='shelf'] { flex: 1 1 auto; }
+.asset-shelf-panel[data-variant='shelf'] .asset-shelf-items { flex: 1 1 auto; max-height: none; }
+.asset-shelf-panel[data-variant='shelf'] .asset-shelf-status { flex: none; line-height: var(--lh-snug); height: 2lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.asset-shelf-targeted { background-image: var(--focus-fill); }
+.asset-shelf-lifted { opacity: .26; }
+.asset-shelf-carrying, .asset-shelf-carrying * { cursor: grabbing !important; user-select: none; }
+.asset-shelf-carrying iframe, .asset-shelf-carrying webview { pointer-events: none !important; }
+.asset-shelf-flight { position: fixed; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; z-index: var(--z-system); }
+.asset-shelf-flight-art { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; transform-origin: 0 0; color: var(--fg); background: var(--popover-solid); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--glass-border-strong), var(--card-float-shadow); }
+.asset-shelf-flight-art svg { width: 62%; height: 62%; }
+/* What the list leaves out (gone / outside this chat's scope), one quiet line after the last row */
+.asset-shelf-panel p.asset-shelf-unlisted { margin: var(--sp-3) var(--sp-2); color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+/* 「可能相关 · N」: files with no write receipt, only spotted by the folder scan. Folded under the confirmed list by default (2026-12-15) */
+.asset-shelf-maybe { margin-top: var(--sp-4); }
+.ui-btn.asset-shelf-maybe-toggle { color: var(--t-3); }
+.asset-shelf-maybe-toggle[aria-expanded='true'] .cs-turn-chevron { transform: rotate(90deg); }
+.asset-shelf-panel p.asset-shelf-maybe-hint { margin: var(--sp-2) var(--sp-2) var(--sp-3); color: var(--t-3); font-size: var(--ac-fs-xs); line-height: var(--lh-body); }

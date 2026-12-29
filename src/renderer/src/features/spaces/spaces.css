@@ -1,0 +1,296 @@
+/* src/renderer/src/features/spaces/spaces.css
+   标题栏空间按钮、空间列表、状态胶囊、提示条。只用 base.css 令牌（15 号图纸规矩 ①–③）。 */
+/* 标题栏居中，右侧 .titlebar-actions 绝对定位（right:12px）。
+   .titlebar 自带左右各 90px 内边距，所以 .sp-title 的 100% 是内容盒；居中布局两边对称，
+   每边要让出：(按钮区宽 + 右边距 12 + 间隙 12) − 90 内边距。
+   **按钮区宽由 useTitlebarReserve 实测后写回**（2026-10-22：写死的 240 在加了「更多」「助理」后过期，英文 288px 压住标题）；
+   这里的 300 只是第一帧量到之前的兜底（当时实测中文 249 / 英文 288）。 */
+.titlebar { --tb-actions-w: 300px; }
+.sp-title { display: flex; overflow: hidden; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 2 * (var(--tb-actions-w) + 24px - 90px)); -webkit-app-region: no-drag; }
+.sp-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 180px; padding: 4px 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semibold); cursor: pointer; transition: background-color var(--dur-fast), transform var(--dur-fast); }
+.sp-btn:hover, .sp-btn.on { background: var(--lift-2); }
+/* 按下（2026-11-26，P2）：照 .ui-btn 小号——缩到 --press-sm；菜单没开时底色深一档 */
+.sp-btn:active { transform: scale(var(--press-sm)); }
+.sp-btn:active:not(.on) { background: var(--lift-3); }
+@media (prefers-reduced-motion: reduce) { .sp-btn:active { transform: none; } }
+.sp-name, .sp-brand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 产品名画成字标：形状在 ui/TavoWordmark（高 11px，字高约 10px，和旁边 --fs-md 半粗体的大写字差不多高）；
+   文字收起来只给读屏和验收脚本，不占位。 */
+.sp-brand { display: inline-flex; align-items: center; }
+.sp-brand-mark { display: block; flex: none; }
+.sp-brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sp-chev { flex: none; opacity: .55; transition: opacity var(--dur-fast); }
+.sp-btn.quiet .sp-chev { opacity: 0; }
+.sp-btn.quiet:hover .sp-chev, .sp-btn.quiet.on .sp-chev { opacity: .55; }
+/* 弹出层与旁边的视图切换菜单（.mode-menu）同一材质：浮层玻璃 + 中圆角 + 同档投影 */
+.sp-pop { position: fixed; z-index: var(--z-hint); min-width: 280px; max-width: 360px; padding: 6px; border: 1px solid var(--glass-border-strong); border-radius: var(--radius-md); background: var(--glass-3); backdrop-filter: var(--blur); box-shadow: var(--shadow-md); }
+.sp-pop-h { padding: 6px 10px 4px; font-size: var(--fs-xs); letter-spacing: var(--ls-widest); color: var(--t-3); }
+.sp-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; transition: background-color var(--dur-fast); }
+/* 下拉里的行是滑动高亮（ui/slideHighlight.ts）；团队面板（.ts-pop）里的行是面板内容、不是菜单，仍逐行亮 */
+.ts-pop .sp-row:hover { background: var(--lift-2); }
+.sp-row.cur { --slide-bg: transparent; background: var(--accent-soft); }
+.sp-row-mark { width: 12px; flex: none; text-align: center; }
+.sp-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 30%; }
+.sp-row-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sp-row-name-line { display: flex; align-items: center; min-width: 0; }
+.sp-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.sp-row-sub { font-size: var(--fs-xs); color: var(--t-3); }
+.sp-row-kbd { font-size: var(--fs-xs); color: var(--t-3); font-family: var(--font-mono); }
+.sp-pop-sep { height: 1px; margin: 6px 4px; background: var(--lift-2); }
+.sp-act { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.sp-act:not(:where(.ts-menu-item)):hover { background: var(--lift-2); color: var(--t-1); }
+/* 下拉只露 --sp-rows（base.css，5）个空间，多的在 .sp-list 里滚（2026-11-23）：
+   行高固定（名字 / 一行说明都不折行），这样「5 行」才是 5 行；底下还有没露出的行时（data-more）末尾渐隐 12px（只淡掉行底部的内边距，不吃第 5 行的字），提示还能往下滚 */
+.sp-list { max-height: calc(var(--sp-row-h) * var(--sp-rows)); overflow-y: auto; overscroll-behavior: contain; }
+.sp-list[data-more] { mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent); }
+.sp-list .sp-row { height: var(--sp-row-h); box-sizing: border-box; }
+.sp-list .sp-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 新建 / 加入团队 / 管理：同一排三个图标（名字在悬停提示与读屏名里），等宽，点「新建」后命名表单在这排下面展开 */
+.sp-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.sp-act--icon { display: flex; align-items: center; justify-content: center; height: var(--ctl-h-lg); padding: 0; text-align: center; }
+.sp-act--icon[aria-expanded='true'] { background: var(--lift-2); color: var(--t-1); }
+.sp-act--icon:focus-visible { background-image: var(--focus-fill); }
+.sp-new { padding: 4px 6px; }
+.sp-new-input { width: 100%; padding: 6px 8px; border: 1px solid var(--stroke-input); border-radius: var(--radius-sm); background: var(--s-1); color: var(--t-1); font: inherit; font-size: var(--fs-md); }
+.sp-new-input:focus { outline: none; background-color: var(--input-bg-focus); }
+.sp-new-err { padding: 4px 2px 0; font-size: var(--fs-sm); color: var(--sem-danger); }
+/* 提示条是「一两行字、看完即走」：两个主题都深底浅字（规矩 ⑤，同 .gantt-toast），底与字用成对令牌 */
+.sp-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9985; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--tooltip-bg); backdrop-filter: var(--blur); box-shadow: var(--shadow-md); color: var(--tooltip-fg); font-size: var(--fs-md); }
+.sp-toast-act { border: 0; background: none; color: var(--tooltip-fg); font: inherit; text-decoration: underline; cursor: pointer; }
+
+.sp-cap { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 0; border-radius: var(--radius-sm); background: var(--lift-1); color: var(--t-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); -webkit-app-region: no-drag; }
+.sp-cap:hover, .sp-cap.on { background: var(--lift-2); color: var(--t-1); }
+.sp-cap-dango { flex: none; display: block; }
+.sp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.sp-dot.approval { background: var(--sem-orange); }
+.sp-dot.done { background: var(--sem-ok); }
+.sp-dot.running { background: var(--sem-run); }
+/* 标题栏状态胶囊的三个数字（2026-10-06）：状态色统一为 蓝 = 在跑 · 绿 = 完成 · 橙 = 待审批，和灵动岛一致 */
+.sp-cap-n { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); }
+.sp-cap-n.running { color: var(--sem-run); }
+.sp-cap-n.done { color: var(--sem-ok); }
+.sp-cap-n.approval { color: var(--sem-orange); }
+.sp-cap-n + .sp-cap-n { margin-left: 4px; }
+/* 收起的通知（notify/noticeTray.ts）：一颗铃铛，多于一条才写数。平时中性色，下好了 / 没成功才带颜色。
+   落地那一下（data-landed，trayFlight.ts 加、1.4 秒后摘）整颗胶囊亮起来再退回去，铃铛弹一下；减弱动态效果时只亮着 */
+.sp-cap-tray { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-1); color: var(--t-2); font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); transition: color var(--dur-med); }
+.sp-cap-tray[data-kind='ready'], .sp-focus-bell[data-kind='ready'] svg { color: var(--sem-ok); }
+.sp-cap-tray[data-kind='failed'], .sp-focus-bell[data-kind='failed'] svg { color: var(--sem-danger); }
+.sp-cap-tray[data-fly] { opacity: 0; }
+.sp-cap[data-landed] { transform-origin: 100% 50%; /* 右边贴着标题栏的裁切线，只往左长 */ background: var(--lift-3); color: var(--t-1); animation: sp-cap-catch calc(var(--dur-xslow) * 2.8) var(--ease-out); --anim-when-paused: running; }
+.sp-cap[data-landed] .sp-cap-tray svg { animation: sp-stack-pop var(--dur-slow) var(--ease-spring); --anim-when-paused: running; }
+@keyframes sp-cap-catch { 0% { transform: scale(1); background: var(--lift-1); } 12% { transform: scale(1.08); background: var(--lift-3); } 30% { transform: scale(1); } 60% { background: var(--lift-3); } 100% { background: var(--lift-1); } }
+/* 状态面板（2026-11-24 团子瓷片行）：每行一块瓷片（底 --lift-1、圆角 --radius-card-compact），左边一只状态团子（features/status/StatusDango），右边标题 + 一行说明；
+   最多露 --st-rows（base.css，5）行，多的在 .sp-status-list 里滚；底下还有没露出的行时（data-more）末尾渐隐 --sp-6，提示还能往下滚。
+   行高固定（标题 / 说明都不折行），「5 行」才是 5 行；宽度也固定（340px，长标题走省略号），不然开着的时候来了一条长标题面板会跟着变宽。 */
+.sp-status { display: flex; flex-direction: column; width: 340px; min-width: 0; max-height: min(480px, 70vh); padding: var(--sp-4); border-radius: var(--radius-lg); }
+.sp-status-list { min-height: 0; max-height: calc((var(--st-row-h) + var(--st-row-gap)) * var(--st-rows)); overflow-y: auto; overscroll-behavior: contain; }
+.sp-status-list[data-more] { mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sp-6)), transparent); }
+/* 一行（连同它展开的文件子栏）= 一个可折成 0 高的格子：专注模式把待处理的行收起时用（同 MotionDisclosure 的 0fr → 1fr）。
+   折起来的行 tile 立刻藏掉（飞行副本顶替它），不可点、不可聚焦（组件里加了 inert） */
+.sp-sgroup { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--dur-med) ease, opacity var(--dur-fast) ease; }
+.sp-sgroup[data-shut] { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.sp-sgroup[data-shut] .st-dg { visibility: hidden; }
+.sp-sgroup-in { min-height: 0; transition: padding-bottom var(--dur-med) ease; overflow: hidden; padding-bottom: var(--st-row-gap); }
+/* 行距也要一起收：0fr 只收内容、收不掉 padding，留着的话每收一行就剩 --st-row-gap，收得多列表顶上空出一块 */
+.sp-sgroup[data-shut] > .sp-sgroup-in { padding-bottom: 0; }
+.sp-srow-wrap { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--sp-1); box-sizing: border-box; height: var(--st-row-h); border-radius: var(--radius-card-compact); background: var(--lift-1); transition: background-color var(--dur-fast), transform var(--dur-med) var(--ease-spring); }
+.sp-srow-wrap:hover { background: var(--lift-2); }
+.sp-srow-wrap:active { transform: scale(var(--row-press-scale)); }
+/* ── 聚光网格（2026-11-25）：三层都在文字下面。底层 ::before = 极淡的中性网格；.sp-fx = 同一张网格用状态色画线、只在光斑里显出来（只点亮线，不铺底色）；
+   .sp-srow-wrap::after = 按下的那一圈亮线（行自己的，不在带遮罩的 .sp-fx 里）；.sp-fx::after = 光斑里的交点小亮点。数值全是 base.css 的 --row-* 令牌。
+   文字区的线再压弱：--row-text-mask 在团子右边到右端图标之前是 --row-text-mute 倍，两端回到 1。 */
+.sp-srow-wrap {
+  --fx-c: var(--sem-run);
+  --row-text-mask: linear-gradient(to right, #000 var(--row-text-left), rgba(0, 0, 0, var(--row-text-mute)) calc(var(--row-text-left) + 16px), rgba(0, 0, 0, var(--row-text-mute)) calc(100% - var(--row-text-right) - 16px), #000 calc(100% - var(--row-text-right)));
+  --row-grid-img: linear-gradient(to right, var(--fx-c) 1px, transparent 1px), linear-gradient(to bottom, var(--fx-c) 1px, transparent 1px);
+}
+.sp-srow-wrap[data-s='done'] { --fx-c: var(--sem-ok); }
+.sp-srow-wrap[data-s='approval'] { --fx-c: var(--sem-orange); }
+.sp-srow-wrap > :not(.sp-fx) { position: relative; z-index: 1; }
+.sp-srow-wrap::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: var(--row-grid-idle);
+  background-image: linear-gradient(to right, var(--row-grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--row-grid-line) 1px, transparent 1px);
+  background-size: var(--row-grid-size) var(--row-grid-size);
+  -webkit-mask-image: var(--row-text-mask); mask-image: var(--row-text-mask); }
+.sp-fx { position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--dur-med) var(--ease-out);
+  background-image: var(--row-grid-img); background-size: var(--row-grid-size) var(--row-grid-size);
+  -webkit-mask-image: radial-gradient(var(--row-spot-radius) circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, var(--row-spot-line)), transparent 100%), var(--row-text-mask);
+  mask-image: radial-gradient(var(--row-spot-radius) circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, var(--row-spot-line)), transparent 100%), var(--row-text-mask);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.sp-fx::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--row-spot-dots);
+  background-image: radial-gradient(circle, var(--fx-c) 1.2px, transparent 1.6px); background-size: var(--row-grid-size) var(--row-grid-size); background-position: calc(var(--row-grid-size) / -2 + 0.5px) calc(var(--row-grid-size) / -2 + 0.5px);
+  -webkit-mask-image: radial-gradient(calc(var(--row-spot-radius) * 0.8) circle at var(--mx, -999px) var(--my, -999px), #000, transparent 100%), var(--row-text-mask);
+  mask-image: radial-gradient(calc(var(--row-spot-radius) * 0.8) circle at var(--mx, -999px) var(--my, -999px), #000, transparent 100%), var(--row-text-mask);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.sp-srow-wrap::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background-image: var(--row-grid-img); background-size: var(--row-grid-size) var(--row-grid-size);
+  -webkit-mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), transparent calc(var(--fx-r) - 38px), rgba(0, 0, 0, var(--row-press-ring)) var(--fx-r), transparent calc(var(--fx-r) + 6px)), var(--row-text-mask);
+  mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), transparent calc(var(--fx-r) - 38px), rgba(0, 0, 0, var(--row-press-ring)) var(--fx-r), transparent calc(var(--fx-r) + 6px)), var(--row-text-mask);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* 按压的环是行自己的 ::after，**不能**放进 .sp-fx 里：.sp-fx 自带一张 85px 的聚光遮罩，环做它的子元素就只能在光斑那个圆里可见、传不开（2026-11-25 配验收报告图时发现） */
+.sp-srow-wrap:hover .sp-fx { opacity: 1; }
+.sp-srow-wrap[data-pulse]::after { animation: sp-fx-ring calc(var(--dur-slow) * 2) var(--ease-out) forwards; }
+@property --fx-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes sp-fx-ring { from { --fx-r: 0px; opacity: 1; } to { --fx-r: 340px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sp-srow-wrap { transition: background-color var(--dur-fast); } .sp-srow-wrap:active { transform: none; } .sp-fx { transition: none; } .sp-srow-wrap::after { display: none; } }
+.sp-srow { display: flex; align-items: center; gap: var(--sp-5); flex: 1; min-width: 0; height: 100%; padding: 0 var(--sp-4); border: 0; border-radius: var(--radius-card-compact); background: transparent; color: var(--t-1); font: inherit; text-align: left; cursor: pointer; }
+.sp-srow:focus-visible { background-image: var(--focus-fill); }
+.sp-srow-tx { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; min-width: 0; }
+.sp-srow-l1 { display: flex; align-items: center; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.sp-srow-term { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-ibs { display: inline-flex; align-items: center; gap: 2px; flex: none; padding-right: 4px; }
+/* 子项 icon：线条风格同应用图标集，未读 = 右上角绿点（同 .sp-dot.done），悬停浮一档 */
+.sp-ib { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 26px; min-width: 26px; padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-2); font: inherit; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.sp-ib:hover, .sp-ib.on { background: var(--lift-2); color: var(--t-1); }
+.sp-ib-n { font-size: var(--fs-xs); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+.sp-ib-dot { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--sem-ok); box-shadow: 0 0 0 2px var(--s-3, var(--bg)); }
+.sp-ib:has(.sp-ib-n) .sp-ib-dot { right: auto; left: 15px; }
+.sp-ssub { margin: 0 0 var(--sp-2) var(--sp-10); padding-left: var(--sp-4); border-left: 1px solid var(--line-1, var(--lift-2)); }
+.sp-ssub-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; transition: background-color var(--dur-fast); }
+.sp-ssub-row:hover { background: var(--lift-2); }
+.sp-ssub-h { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 2px; font-size: var(--fs-xs); color: var(--t-3); }
+.sp-ssub-all { border: 0; background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-xs); cursor: pointer; padding: 2px 4px; border-radius: var(--radius-sm); }
+.sp-ssub-all:hover { background: var(--lift-2); color: var(--t-1); }
+/* Bot 行下面的成员（CrewRows.tsx）：左边一条线表示归它 */
+.sp-crew { margin-left: var(--sp-10); padding-left: var(--sp-4); border-left: 1px solid var(--line-1, var(--lift-2)); }
+.sp-crew-m:first-child > .motion-disclosure-inner { padding-top: var(--sp-2); }
+.sp-crew-row { display: flex; align-items: center; gap: var(--sp-1); padding-right: var(--sp-2); border-radius: var(--radius-sm); transition: background-color var(--dur-fast); }
+.sp-crew-row:hover { background: var(--lift-2); }
+.sp-crew-row:active { background: var(--lift-3); }
+.sp-crew-go { display: flex; align-items: center; gap: var(--sp-4); flex: 1; min-width: 0; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; text-align: left; cursor: pointer; }
+.sp-crew-go:focus-visible { background-image: var(--focus-fill); }
+.sp-crew-go > svg { flex: none; }
+.sp-crew-go b { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.sp-crew-row > .ui-btn { flex: none; }
+.sp-crew-sure { padding: 0 var(--sp-2) var(--sp-3) var(--sp-4); font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--t-2); }
+.sp-crew-sure p { margin: 0 0 var(--sp-3); }
+.sp-crew-sure b { display: block; color: var(--t-1); font-weight: var(--fw-semibold); }
+.sp-crew-sure span { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.sp-srow-l2 { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--t-3); }
+
+/* 专注模式底栏：图标 + 名字 + 收起的那一摞迷你团子 + 开关。摞里每只团子叠 --sp-3，落地时弹一下（stackFlight.ts） */
+.sp-focus { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-2); padding: var(--sp-4); border-radius: var(--radius-card-compact); background: var(--lift-1); }
+/* 行内 svg 贴着文字基线，会比「专注模式」高 2px */
+.sp-focus .ui-swap-icon svg { display: block; }
+/* 状态 / 最近结束两页换着展开收起；窗口矮时让列表自己缩、自己滚 */
+.sp-view { min-height: 0; }
+.sp-view > .motion-disclosure-inner { display: flex; flex-direction: column; }
+.sp-recent-at { flex: none; font-size: var(--fs-xs); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.sp-recent-none { padding: var(--sp-6) var(--sp-5); font-size: var(--fs-sm); color: var(--t-3); text-align: center; }
+.sp-focus-lab { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); white-space: nowrap; }
+.sp-stack { display: inline-flex; align-items: center; min-width: 0; margin-left: var(--sp-2); }
+.sp-stack-mini { display: inline-flex; flex: none; filter: drop-shadow(0 0 1px var(--s-3)); }
+.sp-stack-mini + .sp-stack-mini { margin-left: calc(var(--sp-3) * -1); }
+.sp-stack-mini[data-fly] { visibility: hidden; }
+.sp-stack-mini[data-landed] { animation: sp-stack-pop var(--dur-med) var(--ease-spring); }
+.sp-stack-more { margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--t-3); font-variant-numeric: tabular-nums; }
+.sp-focus-sw { flex: none; }
+/* 收起的通知：面板右下角一颗，和左边那颗「最近结束」一头一个 */
+.sp-focus > .sp-focus-bell { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
+@keyframes sp-stack-pop { from { transform: scale(0.55); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .sp-stack-mini[data-landed], .sp-cap[data-landed], .sp-cap[data-landed] .sp-cap-tray svg { animation: none; } .sp-sgroup, .sp-sgroup-in { transition: none; } }
+
+.sp-others { padding: 8px 12px; font-size: var(--fs-xs); color: var(--t-3); }
+.cd-space-head { padding: 8px 10px 4px; font-size: var(--fs-xs); letter-spacing: var(--ls-wider); color: var(--t-3); }
+.sp-lane-cur { font-size: var(--fs-xs); color: var(--sem-ok); }
+.sp-cell { min-height: 72px; padding: 10px 10px 4px; border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--lift-1); transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+.sp-cell.over { background: rgba(var(--accent-rgb), 0.08); border-color: rgba(var(--accent-rgb), 0.45); }
+.sp-cell-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-card { margin-bottom: 6px; padding: 8px 10px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-2); box-shadow: var(--glass-highlight), var(--shadow-sm); color: var(--t-1); font-size: var(--fs-md); font-weight: var(--fw-semibold); cursor: grab; transition: border-color var(--dur-fast); }
+.sp-card:hover { border-color: rgba(var(--accent-rgb), 0.5); }
+/* 段控件与时间线已有的 .gantt-span-toggle 一个样：同一工具条上两组段控件不能长得不一样 */
+.sp-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--lift-2); }
+.sp-seg button { padding: 4px 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--fg-dim); font: inherit; font-size: var(--fs-sm); cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.sp-seg button.on { background: var(--sel-bg); color: var(--sel-fg); }
+
+
+/* 时间线：空间分组标题 */
+.gantt-space-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px 4px; font-size: var(--fs-sm); color: var(--t-2); cursor: pointer; }
+.gantt-space-row b { color: var(--t-1); }
+
+.sp-mgr .cset-sidebar { display: flex; flex-direction: column; }
+.sp-mgr-h { margin: 0 0 12px; padding: 0 8px; font-size: var(--fs-xl); font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-mgr-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.sp-mgr-item:hover { background: var(--lift-1); }
+.sp-mgr-item.on { background: var(--lift-2); color: var(--t-1); }
+.sp-mgr-item.drop { background: var(--lift-3); }
+.sp-mgr-add { color: var(--t-3); }
+.sp-mgr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-mgr-n { margin-left: auto; font-size: var(--fs-xs); color: var(--t-3); }
+.sp-mgr-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sp-mgr-head { padding: 16px 24px 12px; }
+.sp-mgr-title { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.sp-mgr-title-text { font-size: var(--fs-xl); font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-mgr-sub { font-size: var(--fs-sm); color: var(--t-3); }
+/* 视觉由共享 .ui-btn--icon --sm 提供；「✕」是文字符号，字号走局部变量（选择器带 .ui-btn.，否则输给 .ui-btn 自己的变量） */
+.ui-btn.sp-mgr-close { margin-left: auto; --_fs: var(--fs-lg); }
+.sp-mgr-name-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.sp-swatch-lg { width: 12px; height: 12px; border-radius: 30%; }
+.sp-mgr-name-input { width: 260px; padding: 2px 6px; margin-left: -6px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; font-size: var(--fs-xl); font-weight: var(--fw-semibold); }
+.sp-mgr-name-input:hover { background-color: var(--input-bg-h); }
+.sp-mgr-name-input:focus { background-color: var(--input-bg-focus); outline: none; }
+.sp-mgr-tabs { margin-top: 10px; }
+.sp-mgr-body { flex: 1; overflow: auto; padding: 4px 24px 16px; }
+.sp-mgr-foot { padding: 10px 24px; font-size: var(--fs-xs); color: var(--t-3); }
+.sp-mgr-note { margin: 0 0 10px; font-size: var(--fs-sm); color: var(--t-3); }
+.sp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.sp-stat { display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--lift-1); }
+.sp-stat b { font-size: var(--fs-xl); font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-stat b.warn { color: var(--sem-warn); }
+.sp-stat b.ok { color: var(--sem-ok); }
+.sp-stat span { font-size: var(--fs-xs); color: var(--t-3); }
+.sp-bulk { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 8px; font-size: var(--fs-sm); color: var(--t-2); }
+.sp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.sp-table th { padding: 6px 8px; text-align: left; font-weight: var(--fw-medium); font-size: var(--fs-xs); color: var(--t-3); }
+.sp-table td { padding: 8px 8px; color: var(--t-2); }
+.sp-table tbody tr { transition: background-color var(--dur-fast); }
+.sp-table tbody tr:hover { background: var(--lift-1); }
+.sp-table tr.sel td { background: var(--lift-2); }
+.sp-td-name { color: var(--t-1); }
+.sp-td-dim { color: var(--t-3); }
+.sp-td-empty { padding: 16px 8px; }
+.sp-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 12px 12px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--lift-1); color: var(--t-1); }
+.sp-field.off { opacity: .45; }
+.sp-field-d { font-size: var(--fs-xs); color: var(--t-3); }
+.sp-swatches { display: flex; gap: 6px; }
+.sp-swatch-btn { position: relative; width: 18px; height: 18px; border: 0; border-radius: 30%; cursor: pointer; }
+/* 选中 = 色块里一个白色对勾（2026-12-15 方向 D：不画环；色块自己就是颜色，换底看不出） */
+.sp-swatch-btn.on::after { content: ''; position: absolute; left: 50%; top: 45%; width: var(--sp-2); height: var(--sp-4); border: solid var(--on-media); border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px var(--ink-3)); }
+.sp-swatch-btn:focus-visible { outline: none; transform: scale(1.12); }
+.sp-danger { margin-top: 12px; padding: 12px 12px; border-radius: var(--radius-md); background: var(--sem-danger-wash); }
+.sp-danger-h { margin-bottom: 6px; font-size: var(--fs-sm); color: var(--sem-danger); }
+.sp-danger-acts { display: flex; gap: 8px; margin-bottom: 6px; }
+.sp-confirm { margin-top: 10px; padding: 12px; border-radius: var(--radius-md); background: var(--lift-2); }
+.sp-confirm-t { margin-bottom: 6px; font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-confirm-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.sp-suggest { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(var(--sem-ok-rgb), .07); font-size: var(--fs-sm); color: var(--t-2); }
+.sp-suggest button { margin-left: auto; }
+.sp-org { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.sp-org .sp-cell { min-height: 300px; }
+.sp-card-sub { margin-top: 2px; font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--t-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 管理页里的下拉与行内按钮：与设置窗口 .cset-row select 同一组令牌 */
+/* 下拉与设置窗口 .cset-row select 同一组令牌；行内按钮由共享 .ui-btn 提供 */
+.sp-mgr select { padding: 6px 10px; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); background: var(--lift-2); color: var(--fg); font-family: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.sp-mgr select:disabled, .sp-mgr button:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.sp-mgr input[type='checkbox'] { accent-color: var(--accent); cursor: pointer; }
+
+/* 待办小条（P2b）：状态面板底栏上方，用户自己挂起的对话，每个一枚迷你团子（颜色 / 角标跟对话状态走，右上角书签 = 「你挂的」）。
+   最多 6 个、多的写 +N；悬停出卡片（对话名 / 画板 / 空间 / 状态）；点 = 定位；右键 = 取消。专注模式不收它。 */
+.sp-pins { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+.sp-pin { position: relative; display: inline-flex; padding: var(--sp-1); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-card-compact); background: var(--lift-1); cursor: pointer; transition: background-color var(--dur-fast); }
+.sp-pin:hover, .sp-pin:focus-visible { background: var(--lift-2); }
+.sp-pin:focus-visible { background-image: var(--focus-fill); }
+.sp-pin-tip { position: fixed; z-index: var(--z-hint); display: flex; flex-direction: column; gap: var(--sp-1); box-sizing: border-box; width: max-content; min-width: min(180px, calc(100vw - var(--sp-7))); max-width: min(280px, calc(100vw - var(--sp-7))); overflow-wrap: anywhere; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-card-compact); background: var(--s-3); box-shadow: var(--card-float-shadow); text-align: left; font-size: var(--fs-xs); color: var(--t-2); pointer-events: none; }
+.sp-pin-tip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.sp-pin-tip i { font-style: normal; color: var(--t-3); }
+.sp-pin-st { color: var(--sem-run); }
+.sp-pin-st[data-st='done'] { color: var(--sem-ok); }
+.sp-pin-st[data-st='approval'] { color: var(--sem-orange); }
+.sp-pin-st[data-st='idle'] { color: var(--t-3); }
+/* 通知那一页行尾的 ✕（NoticeList.tsx） */
+.sp-note-x { flex: none; margin-right: var(--sp-3); }
+/* 行上右键：面板内的小菜单（不走 portal，免得点它被「点面板外面关闭」吃掉） */
+.sp-rowmenu { position: absolute; z-index: 3; padding: var(--sp-2); border: 1px solid var(--glass-border-strong); border-radius: var(--radius-md); background: var(--glass-3); backdrop-filter: var(--blur); box-shadow: var(--card-float-shadow); }
+.sp-rowmenu button { display: block; padding: var(--sp-3) var(--sp-6); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-1); font: inherit; font-size: var(--fs-md); cursor: pointer; white-space: nowrap; }
+/* 待办挂上 / 摘下的飞行：落点里的团子先藏着，副本落地后摘掉 data-fly（stackFlight.flyTileTo） */
+.sp-pin[data-fly] .st-dg, .sp-sgroup[data-fly] .st-dg { visibility: hidden; }

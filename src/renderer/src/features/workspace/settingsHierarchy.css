@@ -1,0 +1,142 @@
+/* 已确认设置视觉稿。仅限定设置外壳，不影响复用 cset-box 的更新等弹层。
+   基底沿用 workspace.css 的 glass-3 / blur / glass-border-strong。 */
+.cset-settings { width: 1060px; height: 740px; max-height: calc(100vh - 48px); padding: 0; }
+.cset-settings .cset-body { height: 100%; }
+.cset-sidebar { width: 214px; flex: none; display: flex; flex-direction: column; min-height: 0; padding: 24px 12px 12px; border-right: 1px solid var(--glass-border); background: var(--lift-1); }
+.cset-sidebar h1 { margin: 0 12px 16px; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); color: var(--fg); }
+.cset-search { width: calc(100% - 12px); margin: 0 6px 8px; padding: 10px 10px; border: 1px solid var(--glass-border); background: var(--lift-1); color: var(--fg); border-radius: var(--radius-sm); font: inherit; font-size: var(--fs-sm); }
+.cset-settings .cset-tabs { overflow-y: auto; flex: 1; width: auto; padding: 0; border: 0; display: block; }
+.cset-navgroup { margin: 16px 12px 8px; font-size: var(--fs-2xs); color: var(--fg-dim); letter-spacing: 1px; }
+.cset-settings .cset-tab { width: 100%; height: 37px; display: flex; align-items: center; gap: 12px; padding: 0 12px; margin: 2px 0; border: 1px solid transparent; font-size: var(--fs-sm); }
+.cset-settings .cset-tab svg { flex: none; }
+.cset-settings .cset-tab.on { background: var(--sel-bg); color: var(--sel-fg); }
+.cset-version { margin-top: 12px; padding: 12px 12px 0; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; font-size: var(--fs-2xs); color: var(--fg-dim); }
+.cset-main { min-width: 0; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cset-pagehead { position: relative; flex: none; padding: 24px 24px 20px; border-bottom: 1px solid var(--glass-border); }
+.cset-crumb { color: var(--fg-dim); font-size: var(--fs-2xs); letter-spacing: 1px; margin-bottom: 8px; }
+/* 页名下面原来有一句标语，2026-11-02 删掉后不再留底边距；快捷键页的说明「?」挂在页名旁 */
+.cset-pagehead h2 { display: flex; align-items: center; margin: 0 32px 0 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); color: var(--fg); }
+.cset-pagehead .cset-close { position: absolute; right: 24px; top: 22px; }
+.cset-settings .cset-pane { padding: 24px; }
+.cset-group { margin: 0 0 var(--gap-section); }
+.cset-group h3 { display: flex; align-items: center; margin: 0 0 10px; color: var(--fg); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+/* 分组标题旁的附注芯片（快捷键页的作用域「任何视图 / 仅分屏视图」，2026-11-02）：.ui-chip，只补与标题的间距 */
+.cset-group h3 .cset-scope { margin-left: var(--sp-4); font-weight: var(--fw-regular); }
+/* 卡片外观交给共享类 .ui-card（TSX 上同时带 cset-card / cset-sec 与 ui-card）；这里只留设置页自己的版式 */
+.cset-settings .cset-pane > .cset-sec { margin-bottom: var(--gap-section); }
+.cset-settings .cset-label { font-weight: var(--fw-semibold); color: var(--fg); }
+.cset-settings .cset-row { min-height: var(--ctl-h-lg); }
+.cset-settings .cset-rowname { white-space: normal; color: var(--fg); }
+/* 设置行（2026-11-19 设置页整理，契约 15d）：名字在左、控件在右。名字吃掉剩余宽度，所以按钮 / 只读状态 / 拨杆都贴右
+   （原来「检查更新」「查看文件夹」紧跟在文字后面）；带滑块的行（.cset-range）由滑块吃宽度。 */
+.cset-settings .cset-row > .cset-rowname { flex: 1 1 auto; min-width: 0; }
+.cset-settings .cset-row.cset-range > .cset-rowname { flex: none; }
+/* 拨杆的长相在 ui-controls.css 的 .ui-switch（全仓唯一一种开关）；这里只管它在行里的位置：
+   DOM 里在名字前（<label> 里输入框先于文字），视觉上贴右。原来这里用 `label.cset-row > input[type=checkbox]` 给所有勾选框画拨杆，
+   别的页签于是各写各的（原生蓝勾、白方框、小拨杆）——现在设置页的勾选框必须带 .ui-switch 或 .ui-check（check-settings-contract 拦）。 */
+.cset-settings .cset-row > .ui-switch { order: 2; margin-left: auto; }
+.cset-settings input:disabled { opacity: var(--op-disabled); cursor: not-allowed; }
+/* 行右侧的只读状态（弱字）与「前往 X ›」跳转钮（SettingLinkRow：这一项在别的页改，这里只指路 —— 指路是一行，不单开一组） */
+.cset-settings .cset-row.cset-linkrow { cursor: var(--cursor-default); gap: var(--sp-4); }
+.cset-rowstate { flex: none; max-width: 60%; font-size: var(--fs-xs); color: var(--t-3); text-align: end; }
+.cset-settings .cset-row > .ui-btn { flex: none; }
+.ui-btn.cset-go { --_fg: var(--t-2); gap: var(--sp-1); padding-right: var(--sp-3); }
+.ui-btn.cset-go > svg { color: var(--t-3); }
+/* 展开区 SettingFold：父项常驻一行，子选项默认收起（渐进披露）。开关钮 = chevron + 标签 + 收起时的当前取值摘要；
+   展开内容是一块内缩的子卡（.ui-card--sub），子行比父行小一档（--fs-sm）。父子关系 = 缩进 + 浅底 + 小一档字，三样一起。 */
+.cset-fold { display: flex; flex-direction: column; min-width: 0; }
+.cset-fold-head { display: flex; align-items: center; min-width: 0; }
+.cset-fold-tg { display: inline-flex; align-items: center; gap: var(--sp-3); min-width: 0; min-height: var(--ctl-h-md); margin-left: calc(var(--sp-3) * -1); padding: 0 var(--sp-4) 0 var(--sp-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-2); font: inherit; font-size: var(--fs-sm); text-align: start; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.cset-fold-tg:hover:not(:disabled) { background: var(--lift-2); color: var(--t-1); }
+.cset-fold-tg:active:not(:disabled) { background: var(--lift-3); }
+.cset-fold-tg:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.cset-fold-tg > svg { flex: none; color: var(--t-3); transition: transform var(--dur-fast) var(--ease-out); }
+.cset-fold-tg[aria-expanded='true'] > svg { transform: rotate(90deg); }
+.cset-fold-label { flex: none; font-weight: var(--fw-medium); white-space: nowrap; }
+.cset-fold-head > .ui-help { margin-left: 0; }
+/* 状态标记（SettingFold badge，例：权限页「自定义」）：展开收起都在，跟在标签 / 「?」后面 */
+.cset-fold-badge { display: inline-flex; flex: none; margin-left: var(--sp-3); }
+.cset-fold-sum { min-width: 0; margin-left: var(--sp-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-3); font-size: var(--fs-xs); cursor: pointer; }
+.cset-fold-tg:disabled ~ .cset-fold-sum { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ui-card.cset-fold-in { --_pad: var(--sp-4) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-3); }
+.cset-settings .cset-fold-in .cset-row { min-height: var(--ctl-h-lg); padding: var(--sp-2) 0; font-size: var(--fs-sm); }
+.cset-settings .cset-fold-in .cset-sub { line-height: var(--lh-snug); }
+/* 展开区里的拨杆跟着子行小一档（等同 .ui-switch--sm）：调用方不用每处都记得传 size="sm" */
+.cset-settings .cset-fold-in .ui-switch { --_w: var(--ctl-h-md); --_h: var(--sp-7); --_k: var(--sp-6); }
+/* 核心连接（BuiltinCapabilitiesCard）：行首身份图标块 + 名字 / 状态两行 + 行尾拨杆；行高 44，和带图标块的行一档 */
+.cset-caps { display: flex; flex-direction: column; }
+.cset-settings .cset-row.cset-caps-row { min-height: calc(var(--ctl-h-lg) + var(--sp-5)); }
+.cset-caps .ui-note.cset-caps-err { margin: var(--sp-2) 0; }
+/* AI 助手里的新 agent（AcpAssistantRows.tsx，2026-12-10）：行的版式就是内置三家那套 .ac-assistant-row，这里只补它没管的。
+   · .ac-assistant-row 给行里每个 span 都写了字号和颜色；按钮、「?」、状态里面的 span 要跟着自己的控件走（不然转圈时按钮的字藏不掉）；
+   · 名字是上游给的，多长都有可能：折行，不出省略号，也不许把按钮挤走；
+   · 整块从没有到有会展开（读齐了才画）。外层裁切要留一圈：焦点环和展开钮的悬停底都比行宽出几像素；里层靠上、不裁，是一行一行露出来。 */
+.cset-agent :is(.ui-btn, .ui-help, .cset-agent-say) span { color: inherit; font-size: inherit; }
+.cset-agent > .ui-btn, .cset-agent .ac-assistant-id > svg { flex: none; }
+.cset-agent .ac-assistant-id > svg { color: var(--t-3); }
+.cset-agent .ac-assistant-id > div { min-width: 0; overflow-wrap: anywhere; }
+/* 外面那两行紧挨着内置三家，按钮底色跟它们一档（.ac-login-retry 是 --lift-2） */
+.cset-agent > .ui-btn:not(.ui-btn--sm) { --_bg: var(--lift-2); --_bg-h: var(--lift-3); }
+/* 「?」只在检测失败时有：和状态那行字的上下沿对齐、不把行撑高，不然点「重新检测」时整行会跳一下 */
+.cset-agent .ui-help { vertical-align: text-bottom; margin-top: calc(var(--sp-1) * -1); }
+.cset-fold-in .cset-agent { padding: var(--sp-3) 0; font-size: var(--fs-sm); }
+.cset-fold-in .cset-agent .cset-agent-say { font-size: var(--fs-xs); }
+.motion-disclosure.cset-agents { grid-template-columns: minmax(0, 1fr); overflow: clip; overflow-clip-margin: var(--sp-6); }
+.motion-disclosure.cset-agents > .motion-disclosure-inner { align-self: start; overflow: visible; }
+/* 行下面那句常驻的话（状态 / 同意前必须看到的一句）后面再接别的行：留一档组内间距，别让下一行贴上来 */
+.cset-settings .cset-sub + .cset-row { margin-top: var(--sp-3); }
+/* 同一张卡里，展开钮紧跟它的父行；后面再接别的行时留一档组内间距 */
+.cset-settings .cset-row + .cset-fold { margin-top: calc(var(--sp-1) * -1); }
+.cset-settings .cset-fold + .cset-row, .cset-settings .cset-fold + .cset-fold { margin-top: var(--sp-3); }
+.cset-settings .cset-sub { padding-left: 0; color: var(--fg-dim); font-size: var(--fs-xs); line-height: var(--lh-loose); }
+.cset-settings .cset-note { color: var(--fg-dim); font-size: var(--fs-xs); line-height: var(--lh-loose); }
+/* 关于与开源致谢（AboutPanel.tsx，2026-09-29）：条目之间只用间距分开、不加分隔线（15 号图纸 ②）；授权名是退后的信息，用 --t-3 */
+.cset-settings .cset-credit { padding: 8px 0; }
+.cset-settings .cset-credit-head { display: flex; align-items: baseline; gap: 10px; }
+.cset-settings .cset-credit-license { margin-left: auto; color: var(--t-3); font-size: var(--fs-xs); white-space: nowrap; }
+.cset-settings .cset-notices { max-height: 420px; }
+/* 徽标外观交给共享类 .ui-chip；这里只留设置页的版式：和文字之间的间距 */
+.cset-badge { margin-left: 8px; }
+/* 分段选择 2026-11-19 起统一走共享的 .ui-seg（ui/Segmented.tsx），原来这里手写的 .cset-approval 已删 */
+.cset-warning { display: flex; align-items: flex-start; gap: var(--sp-3); border-left: 2px solid var(--sem-warn); padding-left: 10px; color: var(--fg-dim); font-size: var(--fs-xs); line-height: var(--lh-loose); margin: 12px 0 0; }
+.cset-warning > svg { flex: none; margin-top: var(--sp-1); color: var(--sem-warn); }
+/* 分组标题前的身份图标（SettingGroup 的 icon 参数，2026-11-02）：14px、--t-3，不抢标题 */
+.cset-group h3 .cset-gicon { display: inline-flex; margin-right: var(--sp-3); color: var(--t-3); }
+/* 外观页的四处预览单选（界面主题 / 对话字号 / 卡片大小 / 额度显示）2026-11-20 起都是选项瓷片的预览形态（ui/OptionTiles variant="preview"，契约 15e v1.3）：
+   瓷片、选中描边与对勾、窄了叠成一列都是 .ui-pick 那一套；预览槽 .ui-pick-preview 管高度 / 圆角 / 裁切，下面只写槽里的内容。
+   原来的 .cset-themes / .cset-theme / .cset-swatch / .cset-themename 手写卡片样式随之删掉。
+   色板外圈那条 1px 描边是旧 .cset-swatch 带的（暗色下靠它托出「暗色」那块的边缘），删旧类时一度丢了，评审指出后补回，改用令牌 --stroke-input（亮色下是淡黑线，「亮色」那块的边缘因此也看得清）。 */
+.cset-settings .cset-pv-theme { display: flex; width: 100%; height: 100%; box-sizing: border-box; padding: 8px; gap: 6px; box-shadow: inset 0 0 0 1px var(--stroke-input); }
+.cset-pv-theme i:first-child { width: 24%; border-radius: var(--radius-xs); background: rgba(145,145,145,.2); }
+.cset-pv-theme i:last-child { flex: 1; border-radius: var(--radius-xs); background: repeating-linear-gradient(0deg,rgba(145,145,145,.2) 0 7px,transparent 7px 14px); }
+/* 对话字号的三张预览（ChatSizePicker）：槽里画这一档的一整套字号。
+   预览字号是行内样式（15 / 12.5 / 11 × 各档倍率），不走 --ac-fs —— 三张卡要同时各显示各的，不能跟着当前档变。 */
+.cset-settings .cset-sizes { margin-bottom: 8px; }
+.cset-settings .cset-sizes-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; min-height: 28px; }
+.cset-settings .cset-size-sample { width: 100%; height: 100%; box-sizing: border-box; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; gap: 4px; background: var(--lift-2); overflow: hidden; text-align: left; }
+.cset-settings .cset-size-sample > span { display: block; max-width: 100%; line-height: var(--lh-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cset-settings .cset-size-body { color: var(--fg); }
+.cset-settings .cset-size-code { color: var(--t-2); font-family: var(--font-mono); }
+.cset-settings .cset-size-cap { color: var(--t-3); }
+/* 2026-11-19：预览收进「实时预览」展开区（SettingFold bare：内容自己就是一张卡，不再垫子卡的浅底），原来的常驻小标题删了 */
+.cset-fold-in--bare { margin-top: var(--sp-3); }
+.cset-settings .cset-card-preview { display: flex; pointer-events: none; user-select: none; }
+.cset-settings .cset-card-preview .cc2 { flex: 1 1 auto; width: 100%; max-width: 100%; }
+/* 额度显示的三张预览（QuotaModePicker）：槽里画这一形式的额度条。 */
+.cset-settings .cset-quota-sample { width: 100%; height: 100%; box-sizing: border-box; background: var(--lift-2); display: grid; place-items: center; overflow: hidden; }
+/* 设置页的键盘焦点：只换底（--focus-fill 叠一层悬停那档底，2026-12-15 方向 D）。原来是 2px 强调色焦点环；更早是 fg-dim 灰、偏移 3px 的自写环 */
+.cset-settings :is(button,input,select,summary):focus-visible { background-image: var(--focus-fill); }
+@media (max-width: 850px) {
+ .cset-sidebar { width: 180px; }
+ .cset-pagehead, .cset-settings .cset-pane { padding: 20px; }
+ .cset-settings .cset-badge { white-space: normal; height: auto; min-height: 18px; padding-block: 2px; }
+}
+@media (max-width: 580px) {
+ .cset-settings { max-width: calc(100vw - 20px); }
+ .cset-sidebar { width: 132px; padding: 16px 8px 10px; }
+ .cset-settings .cset-tab { font-size: var(--fs-xs); gap: 6px; padding: 0 6px; }
+ .cset-pagehead, .cset-settings .cset-pane { padding: 12px; }
+ .cset-pagehead h2 { font-size: var(--fs-xl); }
+ .cset-settings .cset-card { --_pad: var(--sp-6); }
+ .cset-settings .cset-row { flex-wrap: wrap; }
+}

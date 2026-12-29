@@ -1,0 +1,34 @@
+/* 分屏侧栏项目行的两个固定格子（ProjectPrefix.tsx）：行首文件夹、行尾状态。格子 = 状态胶囊的边长（图标 md + sp-2 = 18），
+   图标居中，宽度不随状态变，名字左沿不动。画布抽屉的圆点不归这里管。 */
+.project-prefix {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--icon-md) + var(--sp-2));
+  height: calc(var(--icon-md) + var(--sp-2));
+  margin-right: var(--sp-2);
+}
+.project-prefix .ui-swap-icon { width: 100%; height: 100%; }
+/* 行尾状态：叠在悬停才出的按钮位上（那块地方本来就空着），悬停 / 键盘落进来时让给按钮；状态那句话这时在行的悬停提示里 */
+.project-prefix.is-status {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--sp-4);
+  margin-block: auto;
+  margin-right: 0;
+}
+.project-group:not(.is-current) .is-status { inset-inline-end: calc(var(--sp-4) + var(--sp-2)); } /* 与当前项目那块里的状态同一条竖线 */
+.project-item:hover .is-status,
+/* 状态图标自己也能被键盘聚焦（读那句话）：那时不能把它藏了 */
+.project-item:has(:focus-visible:not(.project-status)) .is-status { visibility: hidden; }
+/* 原先 .project-status 自带右边距，现在由格子统一给 */
+.project-prefix .project-status { margin-right: 0; }
+/* SwapIcon 的层是块级、svg 默认 inline 会落在行内基线上偏上约 1px：层内 flex 居中，svg 改块级，文件夹与状态胶囊同在格子正中 */
+.project-prefix .ui-swap-icon > * { display: flex; align-items: center; justify-content: center; }
+.project-prefix-folder { display: block; flex: none; color: var(--t-3); }
+/* 上面层内 flex 那条（0,2,0）盖过了 swapIcon.css 减弱动态块里的 .ui-swap-icon-out { display: none }（0,1,0），
+   离场层会多叠一帧——这里按同优先级、写在后面补回，守住 SwapIcon「减弱动态时离场层直接不显示」的约定 */
+@media (prefers-reduced-motion: reduce) {
+  .project-prefix .ui-swap-icon-out { display: none; }
+}

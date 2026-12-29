@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3f3f3" id="tc">
+<!-- 手机上的插件面板 · 壳页（2026-11-11，P1）。设计：docs/reports/2026-11-11-plugin-panel-mobile-design.html
+     这页就是电脑上 PluginPanel.tsx 的角色：**只搬运，不判断**。面板的 postMessage 原样转成
+     POST /api {action:'panelRpc'}，电脑那边（pluginHost 的 phonePanel*）判放不放行；回包原样塞回 iframe。
+     闸门不在这里，因为手机是不可信客户端——这页上没有的东西，协议层面也必须没有。
+
+     比 index.html 多一条 frame-src 'self'：面板那份 HTML 必须由 iframe 去取 /panel/doc
+     （CSP 得走响应头下发；srcdoc / blob / data 文档会继承本页 CSP，插件的内联脚本必死 —— 电脑那边
+     2026-09-05 踩过，src/main/plugins/panelHtml.ts 开头写着）。iframe **不给 allow-same-origin**：
+     面板是不透明来源，读不到本页 localStorage 里的配对 token、碰不到本页、不能跳顶层。这是整件事的根控制，别放宽。 -->
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>TAVO</title>
+<style>
+/* 令牌照 index.html 那一份（同一套手机端视觉），只取这页用得到的几个 */
+:root{
+  --paper:#f3f3f3; --surface:#fff; --ink:#363942; --ink2:#5b6070; --ink3:#8f939c;
+  --line:rgba(0,0,0,.08); --press:rgba(0,0,0,.04); --bar:rgba(247,247,247,.86); --danger:#c2414e;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme=dark]{
+  --paper:#101010; --surface:#1b1b1b; --ink:#e8e8ea; --ink2:#a8acb5; --ink3:#7a7e87;
+  --line:rgba(255,255,255,.1); --press:rgba(255,255,255,.06); --bar:rgba(22,22,22,.86); --danger:#e2707c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;
+  display:flex;flex-direction:column}
+#hd{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;padding-top:var(--safe-t);
+  background:var(--bar);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--line);position:relative;z-index:2}
+#hd button{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 8px;border:0;border-radius:10px;
+  background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+#hd button:active{background:var(--press)}
+#ttl{flex:1;min-width:0;text-align:center}
+#ic{flex:none;width:22px;height:22px;border-radius:7px;display:none;align-items:center;justify-content:center;
+  background:var(--surface);box-shadow:inset 0 0 0 .5px var(--line);color:var(--ink2)}
+#ic.on{display:inline-flex}
+#ic img{width:16px;height:16px;object-fit:contain;display:block}
+#ic .tint{width:16px;height:16px;background:currentColor;display:block}
+#h1{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h2{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#h2:empty{display:none}
+#spacer{flex:none;width:34px}
+#stage{flex:1;min-height:0;position:relative;display:flex}
+iframe{flex:1;width:100%;height:100%;border:0;background:var(--surface);display:block}
+iframe[hidden]{display:none}
+#msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#msg.on{display:flex}
+#msg p{margin:0;color:var(--ink2);font-size:14px;max-width:30em}
+#msg button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);
+  box-shadow:inset 0 0 0 .5px var(--line);font:inherit;font-size:15px;cursor:pointer}
+#msg button:active{background:var(--press)}
+/* 「把这句交给哪条对话」弹层（P2）：面板自己发不出消息 —— 必须用户看着原文、选一条对话、点一下 */
+#sheet{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.32);z-index:3}
+#sheet.on{display:flex}
+#sheet .box{background:var(--paper);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + var(--safe-b));max-height:76%;overflow:auto}
+#sheet h3{margin:0 0 8px;font-size:15px;font-weight:650}
+#sheet .pre{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 .5px var(--line);
+  font-size:13.5px;color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}
+#sheet .pick{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:12px;margin-bottom:8px;
+  background:var(--surface);box-shadow:inset 0 0 0 .5px var(--line);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+#sheet .pick:active{background:var(--press)}
+#sheet .pick[disabled]{opacity:.45;cursor:default}
+#sheet .pick small{margin-left:auto;color:var(--ink3);font-size:12px}
+#sheet .none{margin:0 0 10px;color:var(--ink3);font-size:13px}
+#sheet .code{width:100%;min-height:48px;margin:0 0 10px;padding:10px 12px;border:0;border-radius:12px;background:var(--surface);
+  box-shadow:inset 0 0 0 .5px var(--line);color:var(--ink);font:inherit;font-size:17px;letter-spacing:2px}
+/* 连不上电脑时顶上那条（P3）：面板还摆着（它是电脑上的数据，不假装更新），只是明说「正在重连」 */
+#off{flex:none;display:none;align-items:center;justify-content:center;gap:8px;padding:7px 12px;
+  background:var(--bar);box-shadow:0 .5px 0 var(--line);font-size:12.5px;color:var(--ink2)}
+#off.on{display:flex}
+#toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--surface);color:var(--ink);
+  padding:9px 14px;border-radius:999px;box-shadow:0 6px 20px -8px rgba(0,0,0,.45),inset 0 0 0 .5px var(--line);font-size:13.5px;display:none;z-index:4}
+#toast.on{display:block}
+#dots{display:flex;gap:6px}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:b 1.1s infinite ease-in-out}
+#dots i:nth-child(2){animation-delay:.14s}#dots i:nth-child(3){animation-delay:.28s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#dots i{animation:none;opacity:.5}}
+</style>
+</head>
+<body>
+<div id="hd">
+  <button id="back" type="button"><span></span></button>
+  <div id="ttl"><div id="h1"></div><div id="h2"></div></div>
+  <span id="ic" aria-hidden="true"></span>
+  <div id="spacer"></div>
+</div>
+<!-- 连不上电脑那一条：**占一行、把面板挤下去**，不盖住面板自己的第一行 -->
+<div id="off" role="status" aria-live="polite"></div>
+<div id="stage">
+  <!-- sandbox 与电脑那边逐字相同（PluginPanel.tsx）：**只给 allow-scripts**，没有 allow-same-origin -->
+  <iframe id="view" hidden referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
+  <div id="msg" class="on" role="status" aria-live="polite"></div>
+  <div id="sheet" role="dialog" aria-modal="true"><div class="box"></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+// 同 index.html：整段包进 IIFE，不往全局撒东西（那页写着为什么）。
+;(function () {
+'use strict'
+// 文案：主进程发页面时按**电脑当前界面语言**注入（phone/server.ts 的 pageSource）。没注入时（直接开文件）退回键名
+var I18N = /*__EAS_I18N__*/null
+function tr (k, p) {
+  var s = (I18N && I18N.dict && I18N.dict[k]) || k
+  return p ? s.replace(/\{(\w+)\}/g, function (m, n) { return p[n] != null ? String(p[n]) : m }) : s
+}
+if (I18N && I18N.lang === 'en') document.documentElement.lang = 'en'
+
+var $ = function (id) { return document.getElementById(id) }
+function pref (k, d) { try { var v = localStorage.getItem('eas.phone.' + k); return v == null ? d : v } catch (e) { return d } }
+// 令牌：网页版从同源的 localStorage 取（和 index.html 同一把）；**iOS 原生壳**把它直接挂在 window 上
+// （那边整页跑在自定义 scheme 的同源里，localStorage 不一定可用 —— 见 ios 的 PluginPanelView）
+var token = null
+try { token = window.__easToken || localStorage.getItem('eas.phone.token') } catch (e) { token = window.__easToken || null }
+
+// 外观跟 index.html 同一个偏好键，进这页不变脸
+var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+function isDark () { var p = pref('theme', 'system'); return p === 'dark' || (p === 'system' && !!(darkMq && darkMq.matches)) }
+function applyTheme () {
+  document.documentElement.setAttribute('data-theme', isDark() ? 'dark' : 'light')
+  $('tc').setAttribute('content', isDark() ? '#101010' : '#f3f3f3')
+}
+applyTheme()
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme)
+
+// 开哪一块：URL 上只有插件 id / 面板 id / 项目 id（都是电脑给的 id，不是路径），**会话号不进 URL** ——
+// 这样刷新页面就是干净地重新打开一次（面板状态在插件数据目录里，丢不了）
+var q = new URLSearchParams(location.search)
+var pluginId = q.get('p') || ''
+var panelId = q.get('panel') || ''
+var projectId = q.get('project') || ''
+var shownTitle = q.get('t') || ''
+// chrome=0：外面已经有一条原生标题栏了（iOS 壳），别再叠一层自己的
+if (q.get('chrome') === '0') $('hd').style.display = 'none'
+$('h1').textContent = shownTitle || tr('phone.panel.title')
+$('back').firstChild.textContent = tr('phone.back')
+$('back').onclick = function () { leave(); location.href = '/' }
+
+// ── 状态屏 ────────────────────────────────────────────────────
+function el (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
+function say (text, action) {
+  var box = $('msg'); box.innerHTML = ''; box.className = 'on'
+  $('view').hidden = true
+  box.appendChild(el('p', null, text))
+  if (action) { var b = el('button', null, action[0]); b.type = 'button'; b.onclick = action[1]; box.appendChild(b) }
+}
+function waiting (text) {
+  var box = $('msg'); box.innerHTML = ''; box.className = 'on'
+  var d = el('div'); d.id = 'dots'; d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i'))
+  box.appendChild(d); box.appendChild(el('p', null, text))
+}
+function showView () { $('msg').className = ''; $('view').hidden = false }
+
+// ── 跟电脑说话 ────────────────────────────────────────────────
+function call (action, args) {
+  return fetch('/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ action: action, args: args || {} })
+  }).then(null, function () { throw new Error('offline') }).then(function (r) {
+    if (r.status === 401) { try { localStorage.removeItem('eas.phone.token') } catch (e) {} throw new Error('unauthorized') }
+    return r.json().then(function (j) {
+      if (!r.ok) { var e = new Error(j && j.error ? j.error : String(r.status)); e.status = r.status; throw e }
+      return j && j.data ? j.data : {}
+    })
+  })
+}
+function errText (e) {
+  var m = e && e.message
+  if (m === 'offline') return tr('phone.panel.offline')
+  if (m === 'unauthorized') return tr('phone.panel.needPair')
+  return tr('phone.panel.failed', { error: m || '?' })
+}
+
+/** 标题栏那个插件图标：单色线条图标走 CSS mask 跟文字色（直接 <img> 在暗色下看不见），彩色的原样；
+ *  **不把插件给的字符串当 HTML 解析** —— 只接 data: 图片 URL（电脑那边已校验过来源与大小） */
+function showIcon (d) {
+  var box = $('ic')
+  if (!d.icon || String(d.icon).slice(0, 11) !== 'data:image/') return
+  box.textContent = ''
+  if (d.iconMono) {
+    var t = el('span', 'tint')
+    var mask = 'url("' + String(d.icon).replace(/"/g, '%22') + '") center / contain no-repeat'
+    t.style.webkitMask = mask; t.style.mask = mask
+    box.appendChild(t)
+  } else {
+    var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = d.icon
+    box.appendChild(im)
+  }
+  box.className = 'on'
+}
+
+// ── 打开 → 载入 → 轮询 ─────────────────────────────────────────
+var session = null
+var polling = false
+var stopped = false
+
+function open () {
+  if (!token) return say(tr('phone.panel.needPair'), [tr('phone.back'), function () { location.href = '/' }])
+  if (!pluginId || !panelId) return say(tr('phone.panel.failed', { error: 'missing-target' }), null)
+  waiting(tr('phone.panel.opening'))
+  call('panelOpen', { pluginId: pluginId, panelId: panelId, projectId: projectId || undefined }).then(function (d) {
+    session = d.session
+    if (d.title) { shownTitle = d.title; $('h1').textContent = d.title }
+    // 项目名由**电脑**给（按 projectId 在 projects.json 里查的），不是 URL 里自报的 —— 你得看得出这是哪个项目的数据
+    $('h2').textContent = d.projectName || ''
+    showIcon(d)
+    waiting(tr('phone.panel.loading'))
+    // 面板文档单独一条路由 + 一次性票（iframe 的 src 带不了 Authorization 头）
+    $('view').src = '/panel/doc?s=' + encodeURIComponent(d.session) + '&t=' + encodeURIComponent(d.ticket)
+    showView()
+    poll()
+  }, function (e) {
+    say(errText(e), [tr('phone.panel.retry'), open])
+  })
+}
+
+/** 宿主→面板的通知：电脑那边攒着（别的地方调了同一个插件的工具就会有），这里取回来塞进面板。
+ *  这一拍同时是心跳：90 秒不轮询，电脑那边就把这块面板回收了（PHONE_PANEL_IDLE_MS）。 */
+var missed = 0
+function offline (on) { $('off').textContent = on ? tr('phone.panel.reconnect') : ''; $('off').className = on ? 'on' : '' }
+function poll () {
+  if (polling || stopped || !session) return
+  polling = true
+  call('panelPoll', { session: session }).then(function (d) {
+    polling = false
+    if (missed) { missed = 0; offline(false) }
+    ;(d.notices || []).forEach(function (n) { toPanel({ jsonrpc: '2.0', method: n.method, params: n.params }) })
+    if (!stopped) setTimeout(poll, 1200)
+  }, function (e) {
+    polling = false
+    if (stopped) return
+    // 面板在电脑那边没了（回收 / 插件被关）：明说，别一直转圈
+    if (e && e.status === 410) { session = null; offline(false); return say(tr('phone.panel.gone'), [tr('phone.panel.reopen'), open]) }
+    // 连不上：**面板留在屏幕上**（它显示的是电脑上的数据，不是假的），顶上挂一条「正在重连」；
+    // 连回来那一拍自己摘掉。两次以上才挂，省得一次抖动就闪一下
+    if (++missed >= 2) offline(true)
+    setTimeout(poll, missed > 6 ? 5000 : 2500)
+  })
+}
+
+function toPanel (msg) {
+  var f = $('view')
+  if (f && f.contentWindow) f.contentWindow.postMessage(msg, '*')
+}
+
+// ── 面板把一句话交给 AI 对话（P2）────────────────────────────────
+// **这一步由壳页就地接管，不转发给电脑的 panelRpc**（那边照样拒 panel/chat.send，多一道）。
+// 电脑上这个方法的闸门是「焦点在本面板 + 真实点击」，手机证明不了 —— 换成每次都让用户
+// **看着原文、从本项目的对话里选一条、点一下**。真正的发送走 panelChatSend，闸门在电脑那侧。
+// 方法名这一份要与 shared/phonePanel.ts 的 PHONE_PANEL_LOCAL 对得上（panelActions.test.ts 钉着）。
+var LOCAL_METHODS = ['panel/chat.send', 'panel/chat.open']
+var sheetBusy = false
+/** 握手回包里有没有 chatSend 能力位（电脑按清单 permissions.chatSend 给的）。
+ *  没有就当场拒，不让用户白选一条对话再被电脑拒 —— 电脑那侧照样会再判一次（真闸在那儿） */
+var canChatSend = false
+var canChatOpen = false
+/** 「要付费授权」的专用错误码（shared/phonePanel.ts 的 JSONRPC_PHONE_PAY_REQUIRED，两处要一致；panelActions.test.ts 钉着） */
+var PAY_REQUIRED = -32001
+function toast (text) {
+  var t = $('toast'); t.textContent = text; t.className = 'on'
+  setTimeout(function () { t.className = '' }, 1800)
+}
+/** 弹层：预览原文 + 列出本项目里的 AI 对话，让用户选一条。resolve(sessionId) 或 resolve(null)（取消） */
+function askChat (text) {
+  return new Promise(function (done) {
+    var sheet = $('sheet'), box = sheet.firstChild
+    var close = function (v) { sheet.className = ''; sheet.onclick = null; box.innerHTML = ''; done(v) }
+    box.innerHTML = ''
+    box.appendChild(el('h3', null, tr('phone.panel.sendTitle')))
+    box.appendChild(el('p', 'pre', text.length > 600 ? text.slice(0, 600) + '…' : text))
+    var list = el('div')
+    box.appendChild(list)
+    var cancel = el('button', 'pick', tr('phone.panel.cancel')); cancel.type = 'button'
+    cancel.onclick = function () { close(null) }
+    sheet.className = 'on'
+    sheet.onclick = function (e) { if (e.target === sheet) close(null) }
+    call('sessions', { projectId: projectId }).then(function (d) {
+      // call() 已经剥过一层 data（见上），这里拿到的就是会话数组
+      var chats = (Array.isArray(d) ? d : []).filter(function (x) { return x.kind === 'agent' })
+      if (!chats.length) list.appendChild(el('p', 'none', tr('phone.panel.sendNone')))
+      chats.forEach(function (c) {
+        var b = el('button', 'pick'); b.type = 'button'
+        b.appendChild(el('span', null, c.title))
+        if (!c.sessionId) { b.disabled = true; b.appendChild(el('small', null, tr('phone.panel.sendNotStarted'))) }
+        else b.onclick = function () { close(c.sessionId) }
+        list.appendChild(b)
+      })
+      box.appendChild(cancel)
+    }, function (e) {
+      list.appendChild(el('p', 'none', errText(e)))
+      box.appendChild(cancel)
+    })
+  })
+}
+/** 确认弹层（一句话 + 确认 / 取消）。resolve(true/false) */
+function askConfirm (title, okLabel) {
+  return new Promise(function (done) {
+    var sheet = $('sheet'), box = sheet.firstChild
+    var close = function (v) { sheet.className = ''; sheet.onclick = null; box.innerHTML = ''; done(v) }
+    box.innerHTML = ''
+    box.appendChild(el('h3', null, title))
+    var yes = el('button', 'pick', okLabel); yes.type = 'button'; yes.onclick = function () { close(true) }
+    var no = el('button', 'pick', tr('phone.panel.cancel')); no.type = 'button'; no.onclick = function () { close(false) }
+    box.appendChild(yes); box.appendChild(no)
+    sheet.className = 'on'
+    sheet.onclick = function (e) { if (e.target === sheet) close(false) }
+  })
+}
+/** 面板发来的 panel/chat.open：确认 → 在这个项目里新开一条接好本插件的对话（电脑上建节点，不自动发、不启动） */
+function handleChatOpen (m) {
+  if (!canChatOpen) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: tr('phone.panel.openNoPerm') } }); return }
+  if (sheetBusy) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: tr('phone.panel.sendBusy') } }); return }
+  sheetBusy = true
+  askConfirm(tr('phone.panel.openTitle', { p: $('h2').textContent || '' }), tr('phone.panel.openOk')).then(function (yes) {
+    if (!yes) { sheetBusy = false; toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: tr('phone.panel.sendCancelled') } }); return }
+    call('panelChatOpen', { session: session }).then(function () {
+      sheetBusy = false
+      toast(tr('phone.panel.opened'))
+      toPanel({ jsonrpc: '2.0', id: m.id, result: {} })
+    }, function (e) {
+      sheetBusy = false
+      toast(errText(e))
+      toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: errText(e) } })
+    })
+  })
+}
+
+/** 面板发来的 panel/chat.send：问用户 → 发 → 把结果按 JSON-RPC 回给面板 */
+function handleChatSend (m) {
+  var text = m.params && typeof m.params.text === 'string' ? m.params.text.trim() : ''
+  if (!text) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32602, message: tr('phone.panel.sendEmpty') } }); return }
+  if (!canChatSend) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: tr('phone.panel.sendNoPerm') } }); return }
+  if (sheetBusy) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: tr('phone.panel.sendBusy') } }); return }
+  sheetBusy = true
+  askChat(text).then(function (sid) {
+    if (!sid) { sheetBusy = false; toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: tr('phone.panel.sendCancelled') } }); return }
+    call('panelChatSend', { session: session, sessionId: sid, text: text }).then(function (d) {
+      sheetBusy = false
+      toast(d.delivery === 'queued' ? tr('phone.panel.queued') : tr('phone.panel.sent'))
+      toPanel({ jsonrpc: '2.0', id: m.id, result: { delivery: d.delivery, position: d.position } })
+    }, function (e) {
+      sheetBusy = false
+      toast(errText(e))
+      toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: errText(e) } })
+    })
+  })
+}
+
+/** 要付费授权时的口令弹层（P4）：说清楚这是在给「这块面板」开一小段授权，输对了自动重放刚才那次调用。
+ *  口令只发往电脑（同一条已鉴权的 TLS），不存在本机、不回给面板。 */
+function askPasscode () {
+  return new Promise(function (done) {
+    var sheet = $('sheet'), box = sheet.firstChild
+    var close = function (v) { sheet.className = ''; sheet.onclick = null; box.innerHTML = ''; done(v) }
+    box.innerHTML = ''
+    box.appendChild(el('h3', null, tr('phone.panel.payTitle')))
+    box.appendChild(el('p', 'pre', tr('phone.panel.payBody', { n: 5 })))
+    var input = document.createElement('input')
+    input.type = 'password'; input.inputMode = 'numeric'; input.autocomplete = 'one-time-code'
+    input.className = 'code'; input.setAttribute('aria-label', tr('phone.panel.payTitle'))
+    box.appendChild(input)
+    var tip = el('p', 'none', '')
+    box.appendChild(tip)
+    var go = el('button', 'pick', tr('phone.panel.payOk')); go.type = 'button'
+    go.onclick = function () {
+      var code = input.value
+      if (!code) { tip.textContent = tr('phone.panel.payEmpty'); return }
+      go.disabled = true
+      call('panelPayAuth', { session: session, passcode: code, minutes: 5 }).then(function () { close(true) }, function (e) {
+        go.disabled = false
+        input.value = ''
+        tip.textContent = e && e.message === 'bad' ? tr('phone.panel.payBad') : e && e.message === 'locked' ? tr('phone.panel.payLocked') : e && e.message === 'unset' ? tr('phone.panel.payUnset') : errText(e)
+      })
+    }
+    var no = el('button', 'pick', tr('phone.panel.cancel')); no.type = 'button'; no.onclick = function () { close(false) }
+    box.appendChild(go); box.appendChild(no)
+    sheet.className = 'on'
+    sheet.onclick = function (e) { if (e.target === sheet) close(false) }
+    setTimeout(function () { try { input.focus() } catch (e) {} }, 60)
+  })
+}
+
+// ── 桥：面板 ↔ 电脑 ───────────────────────────────────────────
+// 只认 iframe 自己发来的消息（event.source 比对，同电脑那边的规矩）。
+// **带 id 的（请求）才转给电脑**；通知一律就地丢掉 —— 手机上没有画布 / 没有尺寸协商，
+// 注入桥发的那几条 canvas-* 在这页没有意义（方法名的权威在 src/shared/pluginProtocol.ts）。
+window.addEventListener('message', function (ev) {
+  var f = $('view')
+  if (!f || ev.source !== f.contentWindow) return
+  var m = ev.data
+  if (!m || typeof m !== 'object' || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return
+  var hasId = typeof m.id === 'number' || typeof m.id === 'string'
+  if (!hasId || !session) return
+  // 壳页就地接管的两个（见上）：都要用户在手机上点一下
+  if (m.method === 'panel/chat.send') { handleChatSend(m); return }
+  if (m.method === 'panel/chat.open') { handleChatOpen(m); return }
+  // 握手时顺手把这块屏幕的尺寸与主题交上去（电脑那边会夹一遍再给插件：shared/phonePanel.phonePanelViewOf）
+  var view = m.method === 'ui/initialize' ? {
+    theme: isDark() ? 'dark' : 'light',
+    w: Math.round(f.clientWidth || window.innerWidth),
+    h: Math.round(f.clientHeight || window.innerHeight),
+    insetTop: inset('top'), insetBottom: inset('bottom')
+  } : undefined
+  call('panelRpc', { session: session, method: m.method, params: m.params, view: view }).then(function (d) {
+    // 「这一步会花钱、还没授权」：弹口令，输对了把刚才那次调用原样重放一次（面板不用自己处理授权）
+    if (d.error && d.error.code === PAY_REQUIRED) {
+      if (sheetBusy) { toPanel({ jsonrpc: '2.0', id: m.id, error: d.error }); return }
+      sheetBusy = true
+      askPasscode().then(function (okd) {
+        sheetBusy = false
+        if (!okd) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: d.error.code, message: tr('phone.panel.payCancelled') } }); return }
+        call('panelRpc', { session: session, method: m.method, params: m.params }).then(function (d2) {
+          if (d2.error) toPanel({ jsonrpc: '2.0', id: m.id, error: d2.error })
+          else { toast(tr('phone.panel.payOkToast')); toPanel({ jsonrpc: '2.0', id: m.id, result: d2.result }) }
+        }, function (e) { toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: errText(e) } }) })
+      })
+      return
+    }
+    if (d.error) toPanel({ jsonrpc: '2.0', id: m.id, error: d.error })
+    else {
+      toPanel({ jsonrpc: '2.0', id: m.id, result: d.result })
+      // 握手一成，就告诉注入桥「这块面板是选中的」：它据此**不再拦滚轮**（电脑上未选中时要把滚轮让给画布，
+      // 手机上没有画布，拦了面板就滚不动了）。这条是宿主→面板的既有通知，不是新协议
+      if (m.method === 'ui/initialize') {
+        var caps = (d.result && d.result.hostCapabilities && d.result.hostCapabilities.experimental && d.result.hostCapabilities.experimental.eas) || {}
+        canChatSend = !!caps.chatSend
+        canChatOpen = !!caps.chatOpen
+        toPanel({ jsonrpc: '2.0', method: 'ui/notifications/canvas-selected', params: { selected: true } })
+      }
+    }
+  }, function (e) {
+    toPanel({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: errText(e) } })
+  })
+}, false)
+
+/** 安全区内边距（刘海 / 下巴）：面板自己做响应式时要知道 */
+function inset (side) {
+  var probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-' + side + ':env(safe-area-inset-' + side + ',0px)'
+  document.body.appendChild(probe)
+  var v = parseInt(getComputedStyle(probe)['padding' + (side === 'top' ? 'Top' : 'Bottom')], 10) || 0
+  document.body.removeChild(probe)
+  return v
+}
+
+/** 走的时候把面板关掉（电脑那边释放插件引用）。关不掉也没关系：90 秒没轮询会被回收 */
+function leave () {
+  stopped = true
+  if (!session || !token) return
+  var body = JSON.stringify({ action: 'panelClose', args: { session: session } })
+  // 页面正在卸载：fetch 可能来不及发出，优先用 sendBeacon 之外的办法 —— 它带不了 Authorization 头，所以用 keepalive 的 fetch
+  try {
+    fetch('/api', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body })
+  } catch (e) { /* 走都走了 */ }
+  session = null
+}
+window.addEventListener('pagehide', leave, false)
+
+open()
+})()
+</script>
+</body></html>

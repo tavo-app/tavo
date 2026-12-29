@@ -1,0 +1,42 @@
+/* 会话模式的时间线：左边一列对话，右边每段一条凹轨、做过的是浮起的滑块、打算做的是斜纹。
+   几何只改「名字列多宽」和行高，时间轴的换算（left / width 全是百分比）不受影响。名字列的宽度必须和 .gantt-axis 的左偏移一致。 */
+.gantt { --gantt-name: 198px; --gantt-off: calc(var(--gantt-name) + var(--sp-6)); }
+/* 和看板同一套外框：左边让出文件信息抽屉的把手，右边的对话窗另起一块 */
+.gantt { padding: var(--sp-3) var(--sp-7) var(--sp-7) 48px; background: none; }
+.gantt > .board-main { gap: 0; box-sizing: border-box; padding: var(--sp-6) var(--sp-7) var(--sp-3); border-radius: var(--radius-lg); background: var(--pane-solid); }
+/* 对话窗不抢层级：真窗格在后面的 .pane-layer 里，悬停卡（.gantt-pop）又挂在这张图自己身上，所以不能用 isolation */
+.gantt > .board-drawer { z-index: auto; }
+.gantt .board-dock { margin-top: var(--sp-3); }
+.gantt-quiet { margin-top: var(--sp-3); }
+
+.gantt[data-view='session'] .gantt-row { min-height: 38px; padding: 0; border-top: 0; border-radius: var(--radius-md); }
+.gantt[data-view='session'] .gantt-row[data-hot] { background: var(--sel-bg); }
+.gantt[data-view='session'] .gantt-lanes { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: var(--sp-3) 0; }
+.gantt[data-view='session'] :is(.gantt-vline, .gantt-future, .gantt-now, .gantt-proj) { top: 0; bottom: 0; }
+
+.gantt-rowname.gantt-group-toggle { height: var(--ctl-h-lg); gap: var(--sp-4); padding: 0 var(--sp-4); box-sizing: border-box; border-radius: var(--radius-md); font-weight: var(--fw-semibold); }
+.gantt-rowname.gantt-group-toggle[data-hot] { background: var(--sel-bg); }
+.gantt-rowname.sub { display: flex; align-items: center; box-sizing: border-box; height: var(--ctl-h-lg); padding: 0 var(--sp-3) 0 var(--sp-8); border-radius: var(--radius-md); color: var(--t-1); font-size: var(--fs-md); touch-action: none; cursor: pointer; transition: background-color var(--dur-fast), opacity var(--dur-fast); }
+.gantt-rowname.sub[data-depth] { padding-left: var(--sp-10); color: var(--t-2); }
+.gantt-rowname.sub[data-closed] { color: var(--t-3); }
+.gantt-rowname.sub:hover { background: var(--lift-1); }
+.gantt-rowname.sub:active { background: var(--lift-2); }
+.gantt-rowname.sub:focus-visible { background: var(--focus-fill); }
+.gantt-rowname.sub[aria-pressed='true'],
+.gantt-rowname.sub[data-hot] { background: var(--sel-bg); }
+.gantt-rowname.sub[data-lift] { opacity: 0.4; }
+.gantt-rowname.sub .conv-row-title { flex: 1; }
+.gantt-rowname.sub .conv-row-status { order: 1; }
+.gantt-rowname.sub .conv-row-trail { visibility: visible; }
+
+/* 凹轨与滑块 */
+.gantt-subrow .gantt-lane, .gantt-group-hd .gantt-lane:not(.gantt-plan-lane) { flex: none; height: 18px; margin-bottom: var(--sp-1); }
+.gantt-groove { position: absolute; top: 0; box-sizing: content-box; height: 18px; margin-left: calc(var(--sp-1) * -1); padding-right: var(--sp-2); border-radius: 999px; background: linear-gradient(var(--ink-3), var(--ink-3)) var(--ink-3); }
+.gantt[data-view='session'] .gantt-bar { top: var(--sp-1); height: 14px; padding: 0; border-radius: 999px; box-shadow: var(--glass-highlight); transition: transform var(--dur-fast) var(--ease-out); }
+.gantt[data-view='session'] .gantt-bar:hover { transform: scaleY(1.2); }
+.gantt[data-view='session'] .gantt-bar.done:not(.phase) { background: color-mix(in srgb, var(--fg) 32%, var(--pane-solid)); }
+.gantt[data-view='session'] .gantt-bar.running { background: var(--sem-run); }
+/* 条只管「多久」，写了什么悬停看 */
+.gantt[data-view='session'] .gantt-bar :is(.gantt-bar-label, .gantt-abort-ico) { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .gantt[data-view='session'] .gantt-bar { transition: none; } }

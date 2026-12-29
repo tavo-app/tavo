@@ -1,0 +1,111 @@
+// 帮用户把 Claude Code / Codex 装上 —— 但**不替他执行**。
+//
+// 我们只做一件事：根据这台机器上有什么（node / brew / winget、什么系统），
+// 挑出最合适的那条安装命令交给渲染层，由它预填进一个终端里，用户自己按回车。
+//
+// 为什么不代跑：
+//   · 静默在别人电脑上装全局 CLI + 改 PATH 是恶意软件的行为特征，会被 Gatekeeper /
+//     Defender 盯上——我们刚做完签名公证，不值得。
+//   · 装完还要用用户自己的账号登录，这一步永远绕不过去，藏后台没有意义。
+//   · 公司网络 / 代理 / 权限导致失败时，报错摆在终端里用户能自己查，
+//     比一句「安装失败」有用得多。
+//
+// 命令来源（2026-07 核对过官方文档，不是凭记忆写的）：
+//   Claude Code  https://code.claude.com/docs/en/setup
+//   Codex        https://github.com/openai/codex  README
+import { guardedHandle } from '../ipcGuard'
+import { app } from 'electron'
+import fs from 'fs'
+import path from 'path'
+
+import { userBinDirs } from '../probeEnv'
+import { tm } from '../../shared/i18n/current.ts'
+import type { InstallPlan, InstallOption, AgentKind } from '../../shared/types'
+
+/** 某个可执行文件在不在。和 agentSkill 里的 hasCli 同源：GUI 启动时 PATH 很贫瘠，探常见位置 + PATH。
+ *
+ *  **候选目录来自 probeEnv.userBinDirs()，这里不再自己列** —— 曾经三处各列一份
+ *  （这里、agentSkill.hasCli、probeEnv 的 PATH），结果 probeEnv 那份漏了
+ *  `~/.local/bin`，于是「安装引导说已装、探测说没装」自相矛盾。见 probeEnv.ts 文件头。 */
+function hasBin(bin: string): boolean {
+  const home = app.getPath('home')
+  const win = process.platform === 'win32'
+  const exts = win ? ['.cmd', '.exe', '.bat', ''] : ['']
+  const dirs = [...userBinDirs(home, process.platform, process.env)]
+  for (const d of (process.env.PATH ?? '').split(path.delimiter)) if (d) dirs.push(d)
+  return dirs.some((d) => exts.some((e) => {
+    try {
+      return fs.existsSync(path.join(d, bin + e))
+    } catch {
+      return false
+    }
+  }))
+}
+
+/**
+ * 给一个 CLI 排出候选安装方式，最合适的排第一。
+ *
+ * 排序理由：
+ *   · 原生安装脚本排第一 —— 不依赖 Node，装完自己后台更新，对「什么都没有」的用户最省事
+ *   · 有 brew / winget 的话给出来作为备选，用户后续升级更顺手
+ *   · npm 放最后，且只在真有 node 时才给（没 node 却让人跑 npm 是最糟的体验）
+ */
+function optionsFor(kind: AgentKind): InstallOption[] {
+  const win = process.platform === 'win32'
+  const mac = process.platform === 'darwin'
+  const out: InstallOption[] = []
+  // 安装方式的名字会摆到界面上（设置页「换一种装法」下拉、首启「用 {via} 再试」）：走词典，英文界面下不能有中文（首启 C 期任务 5 修订 1）。
+  // Homebrew / WinGet / npm 是产品名，各语言一样
+  const official = tm('errCore.install.viaOfficial')
+
+  if (kind === 'claude') {
+    if (win) {
+      out.push({ via: official, cmd: 'irm https://claude.ai/install.ps1 | iex', shell: 'powershell' })
+      if (hasBin('winget')) out.push({ via: 'WinGet', cmd: 'winget install Anthropic.ClaudeCode' })
+    } else {
+      out.push({ via: official, cmd: 'curl -fsSL https://claude.ai/install.sh | bash' })
+      if (mac && hasBin('brew')) out.push({ via: 'Homebrew', cmd: 'brew install --cask claude-code' })
+    }
+    if (hasBin('npm')) out.push({ via: 'npm', cmd: 'npm install -g @anthropic-ai/claude-code' })
+  } else {
+    if (win) {
+      out.push({
+        via: official,
+        cmd: 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"'
+      })
+    } else {
+      out.push({ via: official, cmd: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh' })
+      if (mac && hasBin('brew')) out.push({ via: 'Homebrew', cmd: 'brew install --cask codex' })
+    }
+    // 注意包名必须带 @openai/ —— 裸 `codex` 是 2012 年的无关包，装错是最常见的翻车点
+    if (hasBin('npm')) out.push({ via: 'npm', cmd: 'npm install -g @openai/codex' })
+  }
+
+  return out
+}
+
+export function installPlan(): InstallPlan {
+  return {
+    platform: process.platform,
+    hasNode: hasBin('node'),
+    hasBrew: hasBin('brew'),
+    claude: {
+      name: 'Claude Code',
+      vendor: 'Anthropic',
+      options: optionsFor('claude'),
+      loginHint: 'claude',
+      scope: { chat: true, terminal: true }
+    },
+    codex: {
+      name: 'Codex',
+      vendor: 'OpenAI',
+      options: optionsFor('codex'),
+      loginHint: 'codex login',
+      scope: { chat: true, terminal: true }
+    }
+  }
+}
+
+export function registerAgentInstallHandlers(): void {
+  guardedHandle('agent:installPlan', () => installPlan())
+}

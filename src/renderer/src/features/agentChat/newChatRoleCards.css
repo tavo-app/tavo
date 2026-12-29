@@ -1,0 +1,150 @@
+/* One wrapping unit in the context row. Use text ellipsis, not a tooltip over the cards. */
+.ac-ctxbar-cli-role {display:inline-flex;align-items:center;gap:var(--sp-2);min-width:0;max-width:100%}
+.ac-ctxbar-cli-role > .ac-ctxbar-item {max-width:none;min-width:0}
+.ac-ctxbar-cli-role > .nrc-trigger {max-width:21ch}
+.ac-ctxbar-cli-role > .nrc-trigger[data-default] {flex-shrink:0;max-width:none}
+.nrc-trigger {display:inline-flex;align-items:center;gap:var(--sp-2);height:var(--ctl-h-sm);padding-inline:var(--sp-3);white-space:nowrap}
+/* Short split leaves also need the context row in the first fold. Let the greeting
+   yield space, not the composer, its controls, or the role label. */
+@container agent-chat (max-height:420px) {
+ .ac-empty[data-personal-entry] {gap:var(--sp-4);padding-block:var(--sp-6)}
+ .ac-empty[data-personal-entry] > .ac-slogan-mascot {margin-bottom:0}
+ .ac-empty[data-personal-entry] > .ac-slogan {font-size:var(--ac-fs-xl);line-height:var(--lh-snug)}
+}
+.nrc-trigger[aria-expanded="true"] {background:var(--s-3);color:var(--t-1)}
+/* 弹层最宽 600：五列瓷片。输入框窄时弹层跟着窄，瓷片按放得下的列数排（NewChatRoleCards 量宽度，规则在 newChatRoleCardsModel.ts） */
+.ac-composer-popover:has(.nrc) {max-width:min(600px,calc(100vw - 16px));padding:var(--sp-6);border-radius:var(--radius-card)}
+.ac-composer-popover:has(.nrc) > .ac-send-preview-head {padding-inline:var(--sp-1);color:var(--t-1);font-size:var(--ac-fs-lg)}
+/* 标题行右边那一句「当前：X」（用户选的候选稿 A1）：ComposerPopover 把它画在标题后面、关闭键前面；名字太长就省略 */
+.nrc-current {max-width:30ch;margin-right:var(--sp-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ac-fs-xs);font-weight:var(--fw-regular);color:var(--t-2)}
+/* ComposerPopover 打开时把焦点放到面板本身；所有弹层都给聚焦的面板画一圈焦点环（agentChat.css，云执行向导的验收钉着它）。
+   选角色弹层用鼠标点开时不画这一圈 —— 用户选的候选稿里没有，整块弹层外面一圈白环很显眼；用键盘打开时照样有 */
+.ac-composer-popover.is-role-window:focus:not(:focus-visible) {outline:none}
+.nrc {width:100%;box-sizing:border-box;min-width:0;text-align:left;color:var(--t-1)}
+.nrc-details dt,.nrc-details dd,.nrc-details summary {font-size:var(--ac-fs-xs);line-height:var(--lh-snug);color:var(--t-2)}
+
+.nrc-window {
+ --pick-fig:var(--pick-fig-sm);--pick-fig-rise:var(--pick-fig-rise-sm);--pick-h:var(--pick-h-sm);
+ --pick-min:var(--pick-min-sm);--pick-gap:var(--sp-4);--pick-fig-shadow:var(--pick-fig-shadow-sm);
+ margin-top:var(--sp-4)
+}
+.nrc-window.ui-pick-group[data-layout='grid'] {gap:calc(var(--pick-fig-rise) + var(--sp-4)) var(--pick-gap);padding-top:calc(var(--pick-fig-rise) + var(--sp-1))}
+.nrc-window .ui-pick-main {padding:calc(var(--pick-fig) - var(--pick-fig-rise) + var(--sp-2)) var(--sp-5) var(--sp-4);border-radius:var(--radius-card-compact);transition:border-color var(--dur-fast),box-shadow var(--dur-fast),background-color var(--dur-fast),color var(--dur-fast)}
+/* 指到（鼠标悬停 / 键盘焦点挪到）只提亮底色：它不是选中。上浮 2px 仍然只跟着鼠标（选项瓷片自己的规则） */
+.nrc-window .ui-pick-main:hover,.nrc-window .ui-pick-main[data-pointed] {background:var(--lift-2)}
+.nrc-window .ui-pick-name,.nrc-window .ui-pick-tag {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+.nrc-window .ui-pick-name {font-size:var(--ac-fs-md);line-height:var(--lh-tight)}
+.nrc-window .ui-pick-tag {font-size:var(--ac-fs-xs);color:var(--t-2)}
+.nrc-window .ui-pick-ck {right:var(--sp-4);top:var(--sp-4)}
+.nrc-window .ui-pick-main:focus-visible {background-image:var(--focus-fill)}
+/* 「新建角色」：同一张瓷片的虚线版，加号坐在头像的位置上（圆底和弹层同色，盖住它压着的那段虚线） */
+.nrc-add .ui-pick-main {border-style:dashed;border-color:var(--stroke-input);background:transparent;color:var(--t-2)}
+.nrc-add .ui-pick-main:hover,.nrc-add .ui-pick-main[data-pointed] {background:var(--lift-1);color:var(--t-1)}
+.nrc-plus {display:grid;place-items:center;box-sizing:border-box;border:1px dashed var(--stroke-input);border-radius:50%;background:var(--s-3);color:var(--t-2);filter:none}
+.nrc-plus--sm {width:var(--ctl-h-md);height:var(--ctl-h-md);background:transparent}
+
+/* 底部动作区（15a「带操作的卡片」）：上沿一根发丝线、底色沉一档；左边是指到的那个角色，右边一个次按钮。
+   瓷片比弹层高时它吸在弹层底边（弹层自己滚），所以要有不透明的底，沉一档的色叠在弹层底色上 */
+.nrc-foot {
+ position:sticky;bottom:calc(var(--sp-6) * -1);z-index:1;display:flex;align-items:center;gap:var(--sp-5);
+ min-height:calc(var(--ctl-h-lg) + var(--sp-6));margin:var(--sp-6) calc(var(--sp-6) * -1) calc(var(--sp-6) * -1);padding:var(--sp-4) var(--sp-6);
+ border-top:1px solid var(--glass-border-strong);background:linear-gradient(var(--card-sunk),var(--card-sunk)),var(--s-3)
+}
+/* 键盘把焦点挪到看不见的那一行时弹层会滚：给底部那条让出位置，瓷片上方再让出头像探出来的那一截 */
+.ac-composer-popover:has(.nrc-foot) {scroll-padding-bottom:calc(var(--ctl-h-lg) + var(--sp-9))}
+.nrc-cell {scroll-margin-top:calc(var(--pick-fig-rise-sm) + var(--sp-2))}
+.nrc-foot-face {flex:none;display:grid;place-items:center}
+.nrc-foot-tx {flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.nrc-foot-name {font-size:var(--ac-fs-sm);font-weight:var(--fw-semibold);line-height:var(--lh-tight);color:var(--t-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrc-foot-desc {font-size:var(--ac-fs-xs);line-height:var(--lh-snug);color:var(--t-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrc-foot .ui-btn.nrc-more {flex:none}
+/* 选角失败：写在一直看得见的动作区里（网格页替掉那一句说明，详情页跟在按钮后面） */
+.nrc-fail {color:var(--sem-danger)}
+
+.nrc-details {display:grid;align-content:start;justify-items:start;gap:var(--sp-4);padding-top:var(--sp-4);max-height: min(35vh,260px);overflow-y:auto}
+.nrc-details strong{font-size:var(--ac-fs-lg)}.nrc-details p,.nrc-details dd,.nrc-details dl {margin:0}
+.nrc-details p {font-size:var(--ac-fs-sm);color:var(--t-2);line-height:var(--lh-body)}
+.nrc-details dl {display:grid;grid-template-columns:max-content 1fr;gap:var(--sp-2) var(--sp-5)}
+.nrc-details dt {color:var(--t-3)}.nrc-details summary {cursor:pointer}
+.nrc-details pre {margin:var(--sp-2) 0;overflow-wrap:anywhere}
+/* 只留一层滚动：详情原来自己限高再滚（53vh / 440），外面的弹层也限高再滚，内容一长就是两条滚动条、
+   底部「选择此角色」被外层裁掉半截。在角色弹层里让详情不再自己滚，由弹层那一层滚；页脚吸在弹层底边（抵掉弹层的内边距） */
+.is-role-window .nrc-details {max-height:none;overflow:visible}
+.is-role-window .nrc-footer {bottom:calc(var(--sp-7) * -1);padding-bottom:var(--sp-7);margin-bottom:calc(var(--sp-7) * -1)}
+.nrc-details .nrc-lede {margin-top:calc(var(--sp-3) * -1);font-size:var(--ac-fs-xs);color:var(--t-3);line-height:var(--lh-body)}
+/* 返回：一行淡字加左尖角，贴左，不再是一整条灰底横栏（它不是这一页的主角，还白占一行高度） */
+.nrc-details > .ui-btn.nrc-back {justify-self:start;display:inline-flex;align-items:center;gap:var(--sp-2);padding:0;background:transparent;color:var(--t-3);font-size:var(--ac-fs-xs)}
+.nrc-details > .ui-btn.nrc-back:hover {color:var(--t-1)}
+.nrc-details dl.nrc-spec {gap:0;grid-template-columns:minmax(72px,max-content) 1fr;width:100%}
+.nrc-details dl.nrc-spec > * {padding:var(--sp-3) 0;border-top:1px solid var(--glass-border-strong)}
+.nrc-details dl.nrc-spec > dt {padding-right:var(--sp-7)}
+.nrc-details dl.nrc-spec > dd {color:var(--t-1)}
+.nrc-details dl.nrc-spec > dd[tabindex]:focus-visible {background-image:var(--focus-fill)}
+.nrc-details details {border-top:1px solid var(--glass-border-strong);margin-top:calc(var(--sp-4) * -1)}
+.nrc-details details:first-of-type {margin-top:0}
+.nrc-details summary {display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);padding:var(--sp-3) 0;list-style:none;color:var(--t-2);border-radius:var(--radius-xs)}
+.nrc-details summary::-webkit-details-marker {display:none}
+.nrc-details summary::after {content:'';flex:none;width:var(--sp-3);height:var(--sp-3);margin-right:var(--sp-1);border-right:1.5px solid var(--t-3);border-top:1.5px solid var(--t-3);transform:rotate(45deg);transition:transform var(--dur-fast) var(--ease-out)}
+.nrc-details details[open] > summary::after {transform:rotate(135deg)}
+.nrc-details summary:hover {color:var(--t-1)}
+.nrc-details details > dl,.nrc-details details > p,.nrc-details details > pre {margin:0 0 var(--sp-4)}
+.nrc-details details > p {font-size:var(--ac-fs-xs);color:var(--t-3)}
+.ui-btn.nrc-back {border:0;color:var(--t-2);background:var(--s-2);border-radius:var(--radius-sm);padding:var(--sp-2) var(--sp-3);cursor:pointer}
+.nrc :focus-visible,.nrc-trigger:focus-visible {background-image:var(--focus-fill)}
+
+/* Composer panel grows the details instead of hiding its primary action behind the keyboard. */
+.nrc-details{justify-items:stretch;max-height:min(53vh,440px)}
+.nrc-details dd{min-width:0;overflow-wrap:anywhere}
+.nrc-details pre{white-space:pre-wrap;max-height:12em;overflow:auto}
+.nrc-footer,.prs-dialog footer,.prs-tools{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-3);flex-wrap:wrap}
+.nrc-footer{position:sticky;bottom:0;background:var(--s-2);padding-block:var(--sp-3)}
+.nrc-footer .ui-btn,.prs-dialog .ui-btn{padding:var(--sp-2) var(--sp-4);border-radius:var(--radius-sm)}
+.prs-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(530px,calc(100vw - 24px));max-height:min(87dvh,760px);padding:0;border:1px solid var(--stroke-input);border-radius:var(--radius-card);background:var(--s-1);color:var(--t-1);overflow:hidden;font:inherit}
+.prs-dialog[open]{display:flex;flex-direction:column}
+.prs-dialog::backdrop{background:rgba(0,0,0,.62)}
+.prs-dialog header,.prs-dialog footer{display:flex;align-items:center;flex:none;gap:var(--sp-3);border-bottom:1px solid var(--stroke-input);padding:var(--sp-5) var(--sp-6)}
+.prs-dialog header{justify-content:space-between}
+.prs-dialog footer{border-top:1px solid var(--stroke-input);border-bottom:0}
+.prs-dialog header h3{margin:0;font-size:var(--ac-fs-lg)}
+.prs-body{min-height:0;overflow:auto;padding:var(--sp-4) var(--sp-6)}
+.prs-body p,.prs-dialog small,.prs-body label{font-size:var(--ac-fs-sm);color:var(--t-2);line-height:var(--lh-body)}
+.prs-body fieldset{border:0;border-top:1px solid var(--stroke-input);margin:var(--sp-5) 0 0;padding:var(--sp-4) 0}
+.prs-body legend{font-size:var(--ac-fs-sm);color:var(--t-1);padding:0 var(--sp-2) 0 0}
+.prs-body textarea,.prs-body select{display:block;width:100%;min-width:0;box-sizing:border-box;background:var(--s-2);color:var(--t-1);border:1px solid var(--stroke-input);border-radius:var(--radius-sm);padding:var(--sp-3);font:inherit}
+.prs-body textarea{resize:vertical;line-height:var(--lh-body);min-height:5em;max-height:30vh}
+.prs-dialog .prs-tools{justify-content:flex-start;margin-block:var(--sp-2)}
+.prs-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.prs-dialog :focus-visible{background-image:var(--focus-fill)}
+@media(max-width:580px){.prs-dialog header,.prs-dialog footer,.prs-body{padding-inline:var(--sp-4)}.prs-fields{grid-template-columns:minmax(0,1fr)}}
+
+.nrc-editor-group>summary{cursor:pointer;padding:8px 0;font-weight:var(--fw-semibold)}
+.nrc-editor-group[open]>.re-field{margin-block:12px}
+
+.prs-body .prs-scopes{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);align-items:center}
+.prs-scopes label{display:inline-flex;align-items:center;gap:var(--sp-2);cursor:pointer}
+.prs-scopes label:has(:checked){color:var(--t-1)}
+.prs-scopes input{margin:0;accent-color:var(--t-1)}
+.prs-scopes p{flex-basis:100%;margin:var(--sp-1) 0 0;color:var(--t-2)}
+.nrc-footer small{color:var(--t-2)}
+
+/* Role chooser only: the viewport button is the pivot, not the centre of the composer.
+   A single reversible transition keeps the tiles, frame and text on the same surface. */
+.ac-composer-popover.is-role-window[data-open] {
+  opacity:0; transform:scale(.84); pointer-events:none;
+  transition:transform var(--dur-med) var(--ease-out),opacity var(--dur-med) ease;
+}
+.ac-composer-popover.is-role-window[data-open="true"] {
+  opacity:1; transform:scale(1); pointer-events:auto;
+  transition-duration:var(--dur-slow),var(--dur-med);
+}
+@starting-style {
+  .ac-composer-popover.is-role-window[data-open="true"] { opacity:0; transform:scale(.84); }
+}
+/* 只转展开箭头：芯片最前面的角色头像（ui/mascot/RoleFace）也是 svg，不能跟着倒过来 */
+.nrc-trigger > .nrc-chevron { transition:transform var(--dur-med) var(--ease-out); }
+.nrc-trigger[aria-expanded="true"] > .nrc-chevron { transform:rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ac-composer-popover.is-role-window[data-open],.nrc-trigger > .nrc-chevron { transition:none; }
+  .ac-composer-popover.is-role-window[data-open] { transform:none; }
+  .nrc-window .ui-pick-main { transition:none; }
+}

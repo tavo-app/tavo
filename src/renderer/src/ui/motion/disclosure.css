@@ -1,0 +1,13 @@
+.motion-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  /* 曲线用 --ease-out（15a 动效表「行内展开 / 折叠」）：起步快、尾段长，读作「内容被带出来」。时长别动——
+     MotionDisclosure 收起后按 DUR_MED_MS（= --dur-med）卸载内容，过渡比它长就会被截断 */
+  transition: grid-template-rows var(--dur-med) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.motion-disclosure[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.motion-disclosure-inner { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-disclosure { transition: none; }
+}

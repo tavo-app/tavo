@@ -1,0 +1,11 @@
+/* 启动开场（独立进程的一层，盖在主窗口上）。颜色写死：这是品牌动画，不跟主题；底色与 main/startupIntro/startupIntro.ts 的 GROUND 一致。 */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; cursor: none; user-select: none; }
+#back { position: fixed; inset: 0; background: #0e0e10; }
+#stage { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: min(100vw, 177.778vh); aspect-ratio: 16 / 9; overflow: visible; }
+#fly { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* 盖在波纹上的那层，和底同色 */
+.dark { fill: #0e0e10; stroke: #0e0e10; }
+.light { fill: #f5f3ee; stroke: #f5f3ee; }
+.edge { fill: none; stroke: #151827; stroke-width: 7.8; }
+.ice { fill: #f7f9ff; stroke: #f7f9ff; stroke-width: 1.9; }
+.blue { fill: #9bb5ff; stroke: #9bb5ff; stroke-width: 1.9; }

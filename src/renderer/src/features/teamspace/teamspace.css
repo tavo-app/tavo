@@ -1,0 +1,357 @@
+/* 团队空间（人类协作）：标题栏头像叠、团队面板（.sp-pop 同材质，宽 344）、批准 / 加入 / 确认弹窗。
+   视觉依据：docs/reports/2026-11-01-team-space-demo.html（.avt .stack .hero .mem .role-btn .slots .reqcard .linkrow .sas-tile）。
+   规矩：只引用 base.css 令牌与 ui-controls.css 共享类，零字面值（字号 / 圆角 / 间距 / 时长 / 层级 / 阴影）；
+   不引入新颜色 —— 成员色只用 --semantic-icon-*，头像字 --on-accent，待批 = --sem-orange，在线 = --sem-ok；
+   覆盖共享控件一律写成 .ui-btn.xxx / .ui-input.xxx（ui-controls.css 加载更晚，单类选择器会输）；
+   无限循环（在线呼吸点 2.4s、待批脉冲环 ≈1.8s）只动 transform / opacity，减弱动效时关掉。 */
+
+/* ── 成员颜色 ── */
+.ts-c-amber { --ts-mc: var(--semantic-icon-amber); }
+.ts-c-blue { --ts-mc: var(--semantic-icon-blue); }
+.ts-c-teal { --ts-mc: var(--semantic-icon-teal); }
+.ts-c-purple { --ts-mc: var(--semantic-icon-purple); }
+
+/* ── 头像：sm 20 · md 28 · lg 40；外圈 2px 描边色跟所在底色（--ts-ring） ── */
+.ts-avt {
+  --ts-sz: var(--ctl-h-md);
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--ts-sz);
+  height: var(--ts-sz);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ts-mc, var(--lift-2));
+  --ink-boost: 0px; /* 反色面（浅色主题里成员色实底 + 白字首字母）：不做字重补偿（15a「字重补偿」） */
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  box-shadow: 0 0 0 var(--sp-1) var(--ts-ring, var(--bg-1));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ts-avt--sm { --ts-sz: var(--icon-xl); font-size: var(--fs-2xs); }
+.ts-avt--lg { --ts-sz: calc(var(--sp-8) * 2); font-size: var(--fs-lg); }
+.ts-avt.is-off { filter: saturate(0.2); opacity: 0.7; }
+.ts-avt.is-fresh { animation: ts-avt-pop var(--dur-med) var(--ease-spring) both; }
+
+/* 在线点 + 呼吸 */
+.ts-pres {
+  position: absolute;
+  right: calc(var(--sp-1) / -2);
+  bottom: calc(var(--sp-1) / -2);
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border-radius: 50%;
+  background: var(--sem-ok);
+  box-shadow: 0 0 0 var(--sp-1) var(--ts-ring, var(--bg-1));
+}
+.ts-pres::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--sem-ok);
+  /* 2.4s = --dur-med × 10 */
+  animation: ts-pres-pulse calc(var(--dur-med) * 10) var(--ease-out) infinite;
+}
+
+/* 虚线头像：剩余名额（ghost）与待批申请（ask，带橙色脉冲环） */
+.ts-avt--ghost {
+  background: transparent;
+  color: var(--t-3);
+  box-shadow: none;
+  border: 1px dashed var(--stroke-input);
+}
+.ts-avt--ask {
+  background: transparent;
+  color: var(--sem-orange);
+  box-shadow: none;
+  border: 1px dashed var(--sem-orange);
+}
+.ts-avt--ask::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-2) * -1);
+  border-radius: 50%;
+  border: 1px solid var(--sem-orange);
+  /* ≈1.8s = --dur-slow × 5 */
+  animation: ts-ask-ring calc(var(--dur-slow) * 5) var(--ease-out) infinite;
+}
+
+@keyframes ts-avt-pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ts-pres-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes ts-ask-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes ts-row-in { 0% { transform: translateY(var(--sp-4)); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes ts-tile-in { 0% { transform: translateY(var(--sp-3)) scale(0.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes ts-check-pop { 0% { transform: scale(0.4); } 100% { transform: scale(1); } }
+
+/* ── 头像叠 ── */
+.ts-stack { display: inline-flex; align-items: center; }
+.ts-stack .ts-avt + .ts-avt,
+.ts-stack .ts-avt + .ts-more { margin-left: calc(var(--sp-3) * -1); }
+.ts-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--icon-xl);
+  min-width: var(--icon-xl);
+  padding: 0 var(--sp-2);
+  border-radius: 999px;
+  background: var(--lift-2);
+  color: var(--t-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  box-shadow: 0 0 0 var(--sp-1) var(--ts-ring, var(--bg-1));
+}
+
+/* 标题栏触发按钮：共享 ghost 按钮，只改内边距；外圈描边跟标题栏底色 */
+.ui-btn.ts-stack-trigger { --_px: var(--sp-3); --ts-ring: var(--bg-1); padding-left: var(--sp-4); }
+.ui-btn.ts-stack-trigger.is-selected { --_bg: var(--lift-2); --_fg: var(--t-1); }
+.ui-btn.ts-stack-trigger:hover .ts-avt { transform: translateY(calc(var(--sp-1) / -2)); }
+
+/* ── 面板 ── */
+.sp-pop.ts-pop {
+  /* 宽度有意写字面值：base.css 没有浮层宽度令牌，344 是 spec 二.3 定的面板宽（下拉的 168 / 240 同理） */
+  width: 344px;
+  min-width: 0;
+  max-width: 344px;
+  --ts-ring: var(--glass-3);
+}
+.ts-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-5) var(--sp-3) var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
+}
+.ts-hero .ts-stack { margin-right: var(--sp-2); }
+.ts-hero .ts-pres { display: none; }
+.ts-hero-meta { flex: 1; min-width: 0; }
+.ts-hero-t {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--t-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-hero-s {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--t-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 提示行 / 错误行：一律 ui/Notice（2026-11-04 卡片审计 批 1，底与边中性、色只给 icon）；面板里的留 --sp-2 外边距，与 .ts-req 对齐。弹窗里的不加类，靠弹窗 gap */
+.ui-note.ts-pop-note { margin: var(--sp-2); }
+
+/* 待批申请卡：精简档 .ui-card--sub（卡片审计批 3，D3：原来的橙色整块染色改中性底）；「有人在等」由橙色虚线头像 + 呼吸圈（.ts-avt--ask）、
+   「想加入」文案与「查看」主按钮表达。横排（头像 · 文字 · 按钮）保留自己的 gap --sp-5，不用变体的竖排 gap */
+.ui-card.ts-req {
+  --ts-ring: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin: var(--sp-2);
+  animation: ts-row-in var(--dur-med) var(--ease-out) both;
+}
+.ts-req-who { flex: 1; min-width: 0; font-size: var(--fs-md); color: var(--t-1); }
+.ts-req-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-req-name { font-weight: var(--fw-semibold); }
+.ts-req-hint { display: block; font-size: var(--fs-xs); color: var(--t-3); }
+
+/* 名单 */
+.ts-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5) var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  color: var(--t-3);
+}
+.ts-mem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: calc(var(--ctl-h-lg) + var(--sp-5));
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-5);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.ts-mem:hover { background: var(--lift-2); --ts-ring: var(--lift-2); }
+.ts-mem.is-fresh { animation: ts-row-in var(--dur-med) var(--ease-out) both; }
+.ts-mem-who { flex: 1; min-width: 0; }
+.ts-mem-nm {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--t-1);
+}
+.ts-mem-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-mem-nm .ui-chip { flex: none; }
+.ts-mem-st { font-size: var(--fs-xs); color: var(--t-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-mem-st.is-live { color: var(--sem-ok); }
+
+/* 权限下拉触发：共享 ghost 小按钮，字色退一档，留出箭头的间距 */
+.ui-btn.ts-role-trigger { --_fg: var(--t-2); --_px: var(--sp-3); gap: var(--sp-2); flex: none; padding-left: var(--sp-4); }
+.ui-btn.ts-role-trigger[aria-expanded="true"] { --_bg: var(--lift-2); --_fg: var(--t-1); }
+/* 改不了的身份：中性 .ui-chip（RoleChip），与右侧下拉按钮的文字右端大致对齐 */
+.ui-chip.ts-role-static { flex: none; margin-right: var(--sp-4); white-space: nowrap; }
+
+/* 剩余名额 */
+.ts-slots {
+  --ts-ring: var(--glass-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-3) var(--sp-5);
+  font-size: var(--fs-xs);
+  color: var(--t-3);
+}
+.ts-slot {
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+}
+.ts-slot:hover { border-color: var(--accent); color: var(--t-1); transform: scale(1.08); }
+.ts-slot:focus-visible { background-image: var(--focus-fill); }
+
+/* 邀请链接行 */
+.ts-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-top: var(--sp-2);
+  padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--lift-2);
+}
+.ts-link-ic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-h-md);
+  height: var(--ctl-h-md);
+  border-radius: 50%;
+  background: var(--lift-2);
+  color: var(--t-2);
+}
+.ts-link-who { flex: 1; min-width: 0; font-size: var(--fs-md); color: var(--t-1); }
+.ts-link-hint { display: block; font-size: var(--fs-xs); color: var(--t-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-btn.ts-copy { flex: none; }
+.ts-ok-ic { display: inline-flex; animation: ts-check-pop var(--dur-med) var(--ease-spring) both; }
+.ts-clipfail { display: flex; flex-direction: column; gap: var(--sp-2); padding: 0 var(--sp-3) var(--sp-3) var(--sp-5); }
+.ts-clipfail .ts-link-hint { white-space: normal; }
+.ui-input.ts-link-url { width: 100%; font-family: var(--font-mono); }
+
+/* 面板里的小下拉（.sp-pop 同材质，盖掉它 280 的最小宽） */
+.sp-pop.ts-menu { min-width: 168px; max-width: 240px; width: auto; }
+.ts-menu .ts-menu-item { display: flex; align-items: center; gap: var(--sp-4); white-space: nowrap; }
+.ts-menu .ts-menu-item[data-hl] { color: var(--t-1); }
+/* 键盘 roving 时看得见当前项：滑动高亮 + 标准焦点环 */
+.ts-menu .ts-menu-item:focus-visible { color: var(--t-1); background-image: var(--focus-fill); }
+.ts-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ts-check { flex: none; display: inline-flex; color: var(--t-1); }
+
+/* ── 弹窗（.confirm-overlay / .confirm-dialog 外观照旧，这里只补标题、头部、安全码、分段） ── */
+.ts-dlg-title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--t-1); overflow-wrap: anywhere; }
+.confirm-message.ts-dlg-msg { font-size: var(--fs-md); line-height: var(--lh-body); }
+/* 打开时程序聚焦的钮：鼠标点开时不匹配 :focus-visible，用 data-focus-auto 补上同一套键盘焦点样子（第一次鼠标按下后 TeamConfirm 摘掉它）。
+   2026-12-15 方向 D 起不画环：这颗是实心主钮，和 .ui-btn--primary:focus-visible 一样提亮 */
+.ts-dlg .ui-btn[data-focus-auto]:focus { filter: brightness(1.08); }
+.ts-sub { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--t-3); }
+.ts-sub--label { margin: 0 0 var(--sp-2); }
+.ts-dhead { --ts-ring: transparent; display: flex; align-items: center; gap: var(--sp-6); }
+.ts-dhead-meta { flex: 1; min-width: 0; }
+.ui-input.ts-join-input { width: 100%; }
+
+.ts-sas { display: flex; justify-content: center; gap: var(--sp-7); }
+.ts-sas-grp { display: inline-flex; gap: var(--sp-3); }
+.ts-sas-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ctl-h-lg) + var(--sp-1));
+  height: calc(var(--ctl-h-lg) + var(--sp-5));
+  border-radius: var(--radius-md);
+  background: var(--lift-2);
+  color: var(--t-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  animation: ts-tile-in var(--dur-med) var(--ease-out) both;
+  /* 逐个错开 ≈40ms（--dur-fast / 4） */
+  animation-delay: calc(var(--i, 0) * var(--dur-fast) / 4);
+}
+
+.ts-seg { display: flex; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--radius-sm); background: var(--lift-1); }
+/* 有意的形态例外：分段单选（仅查看 / 可编辑）不用 .ui-btn —— 共享库没有「分段」变体，
+   照 demo 的 .seg 与 spaces.css 的 .sp-seg 同一形态单写；登记进 15c 在 Task 10 一并做 */
+.ts-seg-opt {
+  flex: 1;
+  height: var(--ctl-h-md);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--t-2);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.ts-seg-opt:hover:not(.is-selected) { background: var(--lift-2); }
+.ts-seg-opt.is-selected { background: var(--sel-bg); color: var(--sel-fg); } /* 选中底配 --sel-fg：浅色主题 --sel-bg 是浅灰、--hl-fg 是白，配错会白字压浅底（整合分支 2026-11-04 改） */
+.ts-seg-opt:focus-visible { background-image: var(--focus-fill); }
+
+.ts-wait { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); margin: 0; }
+.ts-wait-dot { width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--sem-orange); }
+
+/* ── 空间下拉（Task 8）：团队空间行的小头像叠、新建时的「普通 / 团队」二选一 ── */
+.sp-row .ts-stack { flex: none; --ts-ring: var(--glass-3); }
+.sp-row[data-hl] .ts-stack, .ts-pop .sp-row:hover .ts-stack { --ts-ring: var(--lift-2); }
+.ts-seg.ts-new-seg { margin-top: var(--sp-3); }
+.ts-new-hint { padding: var(--sp-2) var(--sp-1) 0; }
+/* 团队空间内测标记：新建单选项文字旁、空间列表行名字旁都用它，自带左边距不依赖父级 gap */
+.sp-beta { margin-left: var(--sp-2); flex: none; }
+.ts-new-acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: var(--sp-4); }
+
+/* ── 空间管理 › 设置：团队摘要卡 ── */
+.ts-sum { --ts-ring: var(--glass-2); display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-4) 0; }
+.ts-sum-meta { flex: 1; min-width: 0; }
+.ts-sum-t { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--t-1); }
+.ts-sum-d { font-size: var(--fs-xs); color: var(--t-3); }
+.ts-sum .ui-btn { flex: none; }
+
+/* 减弱动效：关掉循环与入场 */
+@media (prefers-reduced-motion: reduce) {
+  .ts-pres::after,
+  .ts-avt--ask::after { animation: none; }
+  .sp-pop.ts-pop,
+  .ui-card.ts-req,
+  .ts-mem.is-fresh,
+  .ts-avt.is-fresh,
+  .ts-sas-tile,
+  .ts-ok-ic { animation: none; }
+}
+
+/* 房主本机称呼：沿用面板间距、共享输入框与 Notice，不染新的状态底色。 */
+.ts-host-nick { display: grid; gap: var(--sp-2); margin: var(--sp-3) var(--sp-2); }
+.ts-host-nick-label { display: grid; gap: var(--sp-2); }
+.ts-host-nick .ui-input { width: 100%; }

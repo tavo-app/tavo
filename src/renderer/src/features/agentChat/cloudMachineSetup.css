@@ -1,0 +1,72 @@
+/* 添加机器：填 IP 就能用（CloudMachineSetup.tsx，2026-12-21）。弹层与设置页共用；只引用令牌。 */
+.cm-setup { min-width: 0; color: var(--t-1); font-size: var(--ac-fs-md); }
+.cm-setup-step { display: grid; gap: var(--gap-group); padding-top: var(--sp-6); --anim-when-paused: running; animation: cm-setup-in var(--dur-med) ease both; }
+.cm-setup-step > * { min-width: 0; }
+@keyframes cm-setup-in { from { opacity: 0; } }
+.cm-setup-head { display: grid; gap: var(--gap-tight); }
+.cm-setup-lede { margin: 0; font-size: var(--ac-fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.cm-setup-sub, .cm-setup-hint { margin: 0; font-size: var(--ac-fs-sm); line-height: var(--lh-body); color: var(--t-2); }
+.cm-setup-hint { font-size: var(--ac-fs-xs); color: var(--t-3); }
+.cm-setup code { font-family: var(--font-mono); color: var(--t-1); overflow-wrap: anywhere; user-select: text; }
+.ui-input.cm-setup-ip { width: 100%; font-size: var(--ac-fs-lg); }
+.cm-setup-field { display: grid; gap: var(--gap-tight); min-width: 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+.cm-setup-field .ui-input { width: 100%; }
+/* 字段名一行：名字 + 「?」，次要入口靠右；高度固定，有没有「?」都对得齐 */
+.cm-setup-label { display: flex; align-items: center; min-height: var(--sp-8); }
+.cm-setup-label .cm-setup-link { margin-left: auto; }
+.cm-setup-login { display: grid; gap: var(--gap-item); }
+.cm-setup-login .ui-input-msg { margin: 0; }
+.cm-setup-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--sp-5); }
+.cm-setup-addr { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); flex-wrap: wrap; }
+.cm-setup-actions { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+/* 弹层放不下时（小窗口）按钮行钉在下沿，主按钮不用滚就点得到；bottom 抵掉弹层自己的 16px 内边距 */
+.ac-composer-popover .cm-setup-actions:last-child { position: sticky; bottom: calc(-1 * var(--sp-7)); margin: calc(-1 * var(--sp-5)) 0 calc(-1 * var(--sp-7)); padding: var(--sp-5) 0 var(--sp-7); background: var(--s-3); }
+/* 亮色弹层的底是一段竖向渐变：这里取同一段渐变的下沿，不然会露出一块更白的 */
+:root[data-theme='light'] .ac-composer-popover .cm-setup-actions:last-child { background: var(--card-tint) 0 100% / 100% 800%, var(--card-float-base); }
+.cm-setup-actions > span { display: flex; gap: var(--sp-4); margin-left: auto; flex-wrap: wrap; }
+/* 文字链样子的次要入口：左边和正文对齐 */
+.ui-btn.cm-setup-link { --_fg: var(--t-2); --_px: var(--sp-0); text-decoration: underline; text-decoration-color: var(--stroke-input); text-underline-offset: var(--sp-2); height: auto; white-space: normal; text-align: left; }
+.cm-setup-steps { margin: 0; padding: 0; list-style: none; counter-reset: cm; display: grid; gap: var(--gap-item); }
+.cm-setup-steps li { counter-increment: cm; display: grid; grid-template-columns: var(--sp-8) minmax(0, 1fr); gap: var(--sp-4); line-height: calc(20px * var(--ac-fs)); }
+.cm-setup-steps li::before { content: counter(cm); width: var(--sp-8); height: var(--sp-8); border-radius: 50%; background: var(--lift-2); color: var(--t-2); font-size: var(--ac-fs-xs); text-align: center; }
+.cm-setup .ui-seg { justify-self: start; max-width: 100%; }
+/* 控制台列表的示意：公网那一个亮着，内网那一个暗着 */
+.cm-setup-mock { display: grid; gap: var(--sp-1); border-radius: var(--radius-md); background: var(--lift-1); padding: var(--sp-3); font-size: var(--ac-fs-sm); }
+.cm-setup-mock > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-4); padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-sm); color: var(--t-3); }
+.cm-setup-mock > .is-hit { background: var(--lift-3); color: var(--t-1); }
+.cm-setup-mock b { font-family: var(--font-mono); font-weight: var(--fw-medium); }
+.cm-setup-mock em { font-style: normal; font-size: var(--ac-fs-xs); }
+.cm-setup-busy { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-7) 0; }
+.cm-setup-busy.is-sm { padding: 0; font-size: var(--ac-fs-sm); color: var(--t-2); }
+.cm-setup-busy i, .cm-setup-now i { box-sizing: border-box; flex: none; width: var(--icon-md); height: var(--icon-md); border: var(--sp-1) solid var(--lift-3); border-radius: 50%; }
+.cm-setup-busy i, .cm-setup-now i { border-top-color: var(--t-1); animation: cm-setup-spin var(--dur-spin) linear infinite; }
+@keyframes cm-setup-spin { to { transform: rotate(1turn); } }
+/* 正在装：只说现在这一步，走到哪由五段条表示 */
+.cm-setup-prog { display: grid; gap: var(--sp-6); padding: var(--sp-5) 0; }
+.cm-setup-now { display: flex; align-items: center; gap: var(--sp-5); }
+.cm-setup-now > span { --anim-when-paused: running; animation: cm-setup-in var(--dur-med) ease both; }
+.cm-setup-bar { display: flex; gap: var(--sp-2); }
+.cm-setup-bar > span { flex: 1; height: var(--sp-2); border-radius: var(--radius-xs); background: var(--lift-3); transition: background-color var(--dur-med) ease; }
+.cm-setup-bar > .is-done { background: var(--sem-ok); }
+.cm-setup-bar > .is-cur { background: var(--t-2); }
+/* 完成：实心对勾，自己弹一下 */
+.cm-setup-ok > i { position: relative; border-radius: 50%; background: var(--sem-ok); animation: cm-setup-pop var(--dur-med) var(--ease-spring); }
+.cm-setup-ok > i::after { content: ''; position: absolute; left: 37%; top: 20%; width: 20%; height: 42%; border: solid var(--s-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+@keyframes cm-setup-pop { from { transform: scale(0.4); } }
+.cm-setup-ok { display: grid; grid-template-columns: var(--sp-9) minmax(0, 1fr); align-items: center; gap: var(--sp-6); }
+.cm-setup-ok > i { width: var(--sp-9); height: var(--sp-9); }
+.cm-setup-box { display: grid; gap: var(--sp-3); border-radius: var(--radius-md); background: var(--lift-1); padding: var(--sp-6); font-size: var(--ac-fs-sm); line-height: var(--lh-body); color: var(--t-2); }
+.cm-setup-box > * { min-width: 0; margin: 0; }
+.cm-setup-box b { color: var(--t-1); font-weight: var(--fw-medium); }
+.cm-setup-fold { font-size: var(--ac-fs-sm); color: var(--t-2); }
+.cm-setup-fold summary { cursor: pointer; width: max-content; max-width: 100%; border-radius: var(--radius-xs); }
+.cm-setup-fold summary:focus-visible { outline: none; background-image: var(--focus-fill); }
+.cm-setup-fold ul { padding-left: var(--sp-7); display: grid; gap: var(--sp-1); }
+.cm-setup-fold > :not(summary) { margin: var(--sp-4) 0 0; line-height: var(--lh-body); }
+.cm-setup-code { display: flex; align-items: flex-start; gap: var(--sp-5); border-radius: var(--radius-md); background: var(--lift-2); padding: var(--sp-5) var(--sp-6); }
+.cm-setup-code code { flex: 1; min-width: 0; max-height: calc(var(--sp-10) * 4); overflow: auto; white-space: pre-wrap; font-size: var(--ac-fs-xs); line-height: var(--lh-body); }
+.cm-setup-code .ui-btn { flex: none; }
+/* 要复制的那一行就是一行：看个开头，按钮负责复制 */
+.cm-setup-code.is-line { align-items: center; }
+.cm-setup-code.is-line code { white-space: pre; overflow-wrap: normal; }
+@media (prefers-reduced-motion: reduce) { .cm-setup-step, .cm-setup-now > span, .cm-setup-ok > i { animation: none; } }

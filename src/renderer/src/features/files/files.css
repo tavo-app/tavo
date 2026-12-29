@@ -1,0 +1,127 @@
+/* ========== 文件树 ========== */
+/* ---------- 文件树 ---------- */
+.filetree {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.filetree-body {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 6px 6px 10px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 3.5px;
+  padding-bottom: 3.5px;
+  padding-right: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast);
+}
+
+.tree-item:hover {
+  background: var(--lift-2);
+}
+
+.tree-item.hidden-file {
+  opacity: 0.45;
+}
+
+/* 当前选中项：键盘导航、新建、删除都以它为基准，必须一眼看得出是哪一行 */
+.tree-item.selected {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.tree-item.selected:hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+/* 已剪切、等着粘贴的项：调淡表示「它即将从这儿离开」（对齐访达/资源管理器） */
+.tree-item.cut {
+  opacity: 0.42;
+}
+
+/* 拖拽移动时，鼠标底下那个能接收的目录 */
+.tree-item.drop-into {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -1px;
+}
+
+/* 新建时的占位行（磁盘上还没有这个东西，只有一个输入框） */
+.tree-item.creating {
+  cursor: var(--cursor-default);
+}
+
+/* 操作失败的提示。浮在文件树底部——原来 rename 失败是完全静默的，
+   用户改了个重名只会看到名字弹回去，没有任何解释 */
+.tree-toast {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  /* 危险色在这个项目里是硬编码的 rgba(247,118,142,…)（文件删除警示色），
+     没有全局 --danger 变量，这里跟着用同一组值 */
+  background: var(--sem-danger-soft);
+  border: 1px solid rgba(var(--sem-danger-rgb), 0.5);
+  color: #ffb3c0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  white-space: normal;
+  box-shadow: var(--shadow-md);
+}
+
+.tree-arrow {
+  flex: none;
+  width: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-dim);
+  transition: transform var(--dur-fast);
+}
+
+.tree-arrow.open {
+  transform: rotate(90deg);
+}
+
+.tree-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-dim);
+}
+
+.tree-icon.folder {
+  color: var(--folder-icon);
+}
+
+.tree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-msg {
+  padding: 6px 12px;
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+}
+
+/* 项目文件夹不存在：文案下面一颗「重新定位…」按钮（FileTree 的 DirChildren 根层） */
+.tree-msg--missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}

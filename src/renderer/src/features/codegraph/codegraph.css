@@ -1,0 +1,769 @@
+/* 代码可视化模块。视觉走项目的统一令牌（见图纸 15），不自造颜色 ——
+   唯一的例外是风险等级那四色，它们直接对着图纸 10 的 🟢🟡🔴⛔，
+   在 CodeGraphView.tsx 里以常量给出。 */
+
+.cg-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--t-1);
+  font-size: var(--fs-md);
+}
+
+.cg-msg {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--t-3);
+}
+
+.cg-err {
+  max-width: 420px;
+  text-align: center;
+  color: var(--t-2);
+  line-height: var(--lh-loose);
+}
+
+/* 顶部计数条 */
+.cg-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--stroke-input);
+  flex-wrap: wrap;
+}
+
+.cg-stat {
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+.cg-stat b {
+  color: var(--t-1);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+}
+/* 运行时环有就标红、没有就标绿 —— 它是这个面板唯一需要「一眼看结论」的数字 */
+.cg-stat.bad b { color: var(--sem-danger); }
+.cg-stat.ok b { color: var(--sem-ok); }
+.cg-stat.dim { color: var(--t-3); opacity: 0.7; }
+.cg-stat.warn { color: var(--sem-warn); }
+
+.cg-sep { width: 1px; height: 14px; background: var(--stroke-input); }
+.cg-spacer { flex: 1; }
+.cg-ms { color: var(--t-3); font-size: var(--fs-xs); }
+
+/* 按钮视觉（底 / 描边 / 悬停 / 禁用）由共享 .ui-btn 提供，旧类名只作钩子 */
+
+/* **必须是 flex 列**：图那块要吃掉剩余高度（见 `.cg-canvas-box`）。
+   改回 block 的话图会退回固定高度，最大化后下半屏全空。 */
+.cg-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 运行时循环依赖 —— 放最前面，它是要修的 */
+.cg-cycles {
+  /* 图纸 15 规矩 ②：**描边不用来表达分类**。这里原来是 2px 的粉色左边，
+     改成一道从左往右淡出的渐变 —— 同样点出「这是要修的」，
+     但没有一条硬边把它从版面里切出来。 */
+  /* **渐变要短。** 横跨整屏的话，那点淡色乘以整行宽度仍然是一大块彩色面积；
+     收到左边 1/4 之内，既点得出「这里要注意」，又不占版面。 */
+  background: linear-gradient(
+    to right,
+    rgba(var(--sem-danger-rgb), 0.10),
+    transparent 22%
+  );
+  border-radius: 0 var(--radius-card-compact) var(--radius-card-compact) 0;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+.cg-cycles-hd { color: var(--sem-danger); font-size: var(--fs-sm); margin-bottom: 8px; }
+.cg-cycle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--t-2);
+  line-height: var(--lh-loose);
+  word-break: break-all;
+}
+
+/* 领地卡片 */
+.cg-terr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.cg-tcard {
+  position: relative;
+  text-align: left;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 12px;
+  cursor: pointer;
+  overflow: hidden;
+  color: inherit;
+  /* 两层叠：底是中性的「浮一档」，上面盖一层几乎看不见的分类色渐变 */
+  background:
+    linear-gradient(
+      135deg,
+      rgba(var(--tint, 255, 255, 255), 0.055),
+      transparent 46%
+    ),
+    var(--lift-1);
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+.cg-tcard:hover {
+  transform: translateY(-1px);
+  background:
+    linear-gradient(135deg, rgba(var(--tint, 255, 255, 255), 0.085), transparent 46%),
+    var(--lift-2);
+}
+.cg-tname {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--t-1);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  margin-bottom: 6px;
+}
+.cg-trisk { font-size: var(--fs-xs); font-weight: var(--fw-regular); }
+.cg-tnum { color: var(--t-2); font-size: var(--fs-sm); }
+.cg-tcross { color: var(--t-3); font-size: var(--fs-xs); margin-top: 4px; }
+.cg-tcross b { color: var(--t-2); font-weight: var(--fw-semibold); }
+
+/* 跨领地依赖表 */
+.cg-links-hd { color: var(--t-3); font-size: var(--fs-sm); margin-bottom: 8px; }
+.cg-links { display: flex; flex-direction: column; gap: 4px; }
+.cg-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  font-size: var(--fs-sm);
+}
+.cg-lf, .cg-lt { color: var(--t-2); }
+.cg-la { color: var(--t-3); }
+.cg-lc { margin-left: auto; color: var(--t-1); font-weight: var(--fw-semibold); }
+
+.cg-unres { margin-top: 12px; color: var(--t-3); font-size: var(--fs-sm); }
+
+/* 下钻：某块地里的文件 */
+.cg-back {
+  border: none;
+  background: transparent;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  padding: 0 0 8px;
+}
+.cg-back:hover { color: var(--t-1); }
+.cg-drill-hd { color: var(--t-1); font-weight: var(--fw-semibold); margin-bottom: 10px; }
+.cg-files { display: flex; flex-direction: column; gap: 4px; }
+.cg-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  font-size: var(--fs-sm);
+}
+.cg-file-n {
+  font-family: var(--font-mono);
+  color: var(--t-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cg-deg { margin-left: auto; color: var(--t-3); font-size: var(--fs-xs); white-space: nowrap; }
+
+/* ── 节点连线图 ────────────────────────────────────────────────────────────
+   布局在 radial.ts（纯函数、有测试）。这里只管画得清楚。 */
+
+/* 图是**唯一的视觉重心**，所以它拿一块明确的、足够大的地。
+   高度写死而不是 auto：auto 在 flex 里会被压扁（实测被压成 182px，
+   图缩在中间只占一小块）。 */
+.cg-canvas-box {
+  /* **吃掉 `.cg-body` 的剩余高度**，基准写 0 不写 auto ——
+     写 auto 会拿「内容高度」当基准，而这个盒子的内容是个 100% 的 svg，循环。
+     `min-height` 保证内容溢出、没有剩余空间可分时它仍然可用。 */
+  flex: 1 1 0;
+  min-height: 300px;
+  /* **千万别用 vh。** 这个模块会被最大化进画布节点，而画布整层挂着
+     `transform: scale()` —— `vh` 相对的是**真实视口**，不是这个被放大的盒子。
+     实测：视口 673px 高，而 `.cg-body` 实际有 1362px，
+     `min(56vh,520px)` 只给出 377px，于是下半屏 712px 全是空的。
+     同一类错误上一轮刚在 `GraphCanvas` 的 `getBoundingClientRect` 上踩过：
+     **凡是「相对视口」的量法，在这个模块里都是错的。** */
+  /* **给一个合理的宽高比并居中。** 模块最大化后容器能有 2600px 宽，
+     而环形图按 `min(w,h)` 定半径 —— 6.7:1 的窄条里会缩成中间一个小圈，
+     两边全是空。1.9:1 是「够宽能摊开、又不至于把图挤扁」的比例。 */
+  aspect-ratio: 1.9 / 1;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.cg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cg-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+
+/* 连线。**默认很淡** —— 一屏几十条线，都画实了就是一张网，什么都看不出。
+   悬停某个节点时它相关的那些才亮起来。 */
+.cg-edge {
+  stroke: var(--t-3);
+  /* 密集图上几百条线会叠出一片灰雾 —— 单条压到几乎看不见，
+     叠加之后的密度才是想要的那种「有结构感但不吵」 */
+  opacity: 0.16;
+  transition: opacity var(--dur-fast) ease, stroke var(--dur-fast) ease;
+}
+
+/* 参与运行时循环的边单独标红 —— 它是这张图上唯一「要修」的东西 */
+.cg-edge.cyc {
+  stroke: var(--sem-danger);
+  opacity: 0.55;
+}
+
+/* 悬停时不相关的线压得更暗，而不是隐藏：
+   隐藏会让图的密度突变，看着像换了张图 */
+.cg-edge.dim {
+  opacity: 0.05;
+}
+
+.cg-node {
+  cursor: pointer;
+  transition: opacity var(--dur-fast) ease;
+}
+
+/* 节点读起来要像**染了色的玻璃**，不是涂满的颜料 ——
+   26 个实心圆的总面积不小，哪怕单个已经压过混色，
+   叠加起来仍然是一大块彩色。降一点不透明度，让底透上来。
+   悬停时恢复实心 —— 那时候只有一个节点被强调，色是「有用」的。 */
+.cg-dot {
+  fill-opacity: 0.78;
+  transition: fill-opacity var(--dur-fast) ease;
+}
+.cg-node:hover .cg-dot,
+.cg-node.hot .cg-dot {
+  fill-opacity: 1;
+}
+
+.cg-node.dim {
+  opacity: 0.25;
+}
+
+/* 命中区：透明但接事件。小节点只有 5px 半径，照着圆点点很难点中 */
+.cg-hit {
+  fill: transparent;
+}
+
+.cg-dot {
+  transition: r var(--dur-fast) ease;
+}
+
+.cg-node.hot .cg-dot,
+.cg-node:focus-visible .cg-dot {
+  stroke: var(--t-1);
+  stroke-width: 1.5;
+}
+
+.cg-node:focus-visible {
+  outline: none;
+}
+
+.cg-label {
+  fill: var(--t-2);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+  transition: fill var(--dur-fast) ease;
+}
+
+.cg-node.hot .cg-label {
+  fill: var(--t-1);
+  font-weight: var(--fw-semibold);
+}
+
+.cg-note {
+  margin-left: 8px;
+  color: var(--t-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+}
+
+/* 循环依赖那块的折叠头。**默认收起** —— 别人的项目里一个环几十条边，
+   摊开会把主视图那张图挤出屏幕（taptv 实测 35 条）。 */
+.cg-cycles-hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sem-danger);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  cursor: pointer;
+}
+.cg-caret {
+  display: inline-block;
+  transition: transform var(--dur-fast);
+}
+.cg-caret.open {
+  transform: rotate(90deg);
+}
+/* 条数**留在折叠头上** —— 收起细节可以，藏起「有多少」不行 */
+.cg-cycles-n {
+  margin-left: auto;
+  color: var(--t-3);
+  font-weight: var(--fw-regular);
+}
+
+/* 「模块级」那个标记。**要显眼一点** —— 它说的是「这张图和别的图不是同一种东西」，
+   被忽略的后果是把 Swift 项目的稀疏图读成「耦合很低」。 */
+.cg-warn-dot {
+  color: var(--sem-warn);
+  font-weight: var(--fw-medium);
+}
+
+/* 模块 / 符号两个视图的切换。**做成分段按钮而不是下拉** ——
+   只有两个选项，下拉多一次点击且藏住了另一个选项的存在。 */
+.cg-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.cg-modes {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding: 8px 12px 0;
+}
+.cg-mode {
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast),
+    background-color var(--dur-fast);
+}
+.cg-mode:hover {
+  color: var(--t-1);
+  background: var(--lift-1);
+}
+.cg-mode.on {
+  background: var(--lift-2);
+  color: var(--t-1);
+}
+/* 清单里的每一行也能点（点开那个文件的结构图） */
+.cg-link.as-btn {
+  width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.cg-link.as-btn:hover {
+  background: var(--lift-1);
+}
+
+/* 邻域面板：谁调用了这个 / 这个调用了谁。 */
+.cg-nb {
+  margin: 12px 0;
+  /* 图纸 15 规矩 ①：**层级靠 surface 的明度，不靠描边**。
+     这里原来是一圈 1px 边框 —— 面板浮起来靠的是它比底亮一档，不是那条线。 */
+  border-radius: var(--radius-md);
+  background: var(--s-2);
+  overflow: hidden;
+}
+.cg-nb-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--lift-1);
+  font-size: var(--fs-md);
+}
+.cg-nb-hd b {
+  color: var(--t-1);
+}
+.cg-nb-hd .cg-btn {
+  margin-left: auto;
+}
+/* **两栏并排**：调用方和被调方是一组对照，上下排的话要来回滚才能比 */
+.cg-nb-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.cg-nb-cols > div {
+  padding: 10px 12px;
+  min-width: 0;
+}
+.cg-nb-cols > div:first-child {
+  border-right: 1px solid var(--glass-border);
+}
+.cg-nb-col-hd {
+  font-size: var(--fs-sm);
+  color: var(--t-3);
+  margin-bottom: 8px;
+}
+.cg-nb-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--fs-md);
+  min-width: 0;
+}
+.cg-nb-name {
+  color: var(--t-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cg-nb-item .cg-note {
+  margin-left: auto;
+  flex: none;
+}
+.cg-nb-msg {
+  padding: 12px;
+  color: var(--t-3);
+  font-size: var(--fs-md);
+}
+/* 符号列表的每一行也能点 */
+.cg-file.as-btn {
+  width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.cg-file.as-btn:hover {
+  background: var(--lift-1);
+}
+@media (max-width: 580px) {
+  .cg-nb-cols {
+    grid-template-columns: 1fr;
+  }
+  .cg-nb-cols > div:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--glass-border);
+  }
+}
+
+/* 语言服务器清单。**装没装要一眼看见** —— 「查不了」和「查出来是空的」
+   在界面上长得一样，而它们的下一步完全不同。 */
+.cg-provs {
+  margin: 8px 0 16px;
+}
+.cg-prov {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  /* 同上：不用描边表达状态，用一道极淡的渐变 */
+  background: linear-gradient(to right, var(--lift-2), transparent 60%);
+  background: var(--lift-1);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 4px;
+  font-size: var(--fs-md);
+}
+.cg-prov.ok {
+  border-left-color: var(--sem-ok);
+}
+.cg-prov-n {
+  color: var(--t-1);
+}
+.cg-prov-e {
+  color: var(--t-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.cg-prov-s {
+  margin-left: auto;
+  color: var(--sem-ok);
+}
+.cg-prov-s.miss {
+  color: var(--t-3);
+}
+/* 「缺什么配置」占整行 —— 它比状态本身重要：服务器装了但答不出东西，
+   十有八九是这一条没满足 */
+.cg-prov-d {
+  flex-basis: 100%;
+  color: var(--sem-warn);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+
+.cg-dim { color: var(--t-3); }
+
+/* 磁吸：**只给回弹加过渡，跟手的那一程不加** ——
+   跟手时加 transition 等于每帧都在追一个旧目标，手感是「粘滞」而不是「吸住」。
+   所以过渡只在没有 .hot 时生效（也就是松开之后回位那一下）。 */
+.cg-node {
+  transition: transform var(--dur-slow) cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.cg-node.hot {
+  transition: none;
+}
+/* 被吸住的那个稍微亮一点 —— 磁吸是「这个能点」的暗示，
+   配一点明度变化才读得出是同一件事 */
+.cg-node.hot .cg-dot {
+  fill-opacity: 1;
+}
+
+/* 排布切换。两个小字，和状态栏其余部分同一档存在感 —— 它是个偏好，不是操作。 */
+.cg-layouts {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.cg-layout {
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast),
+    background-color var(--dur-fast);
+}
+.cg-layout:hover {
+  color: var(--t-1);
+  background: var(--lift-1);
+}
+.cg-layout.on {
+  color: var(--t-1);
+  background: var(--lift-2);
+}
+
+/* 渐变球的两层叠色。**不接鼠标** —— 它们盖在圆上面，接了会把 hover 抢走。 */
+.cg-shade {
+  pointer-events: none;
+}
+
+/* 出入弧：**发丝级**，而且比节点本身更淡 —— 它是补充信息，不该抢过节点本身。
+   1.25px 是在「看得见」和「不成为一条粗 stroke」之间量出来的。 */
+.cg-arc {
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.32;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) ease;
+}
+.cg-node:hover .cg-arc,
+.cg-node.hot .cg-arc {
+  opacity: 0.95;
+}
+.cg-node.dim .cg-arc {
+  opacity: 0.08;
+}
+
+/* 扁平同心：内环发丝级、核心不接鼠标。
+   **hover 时加的是明度不是缩放** —— 缩放会让节点位置读起来在动，
+   而磁吸已经在动了，两个动作叠一起就乱。 */
+.cg-mid {
+  pointer-events: none;
+  transition: opacity var(--dur-fast) ease;
+}
+.cg-core {
+  pointer-events: none;
+  transition: r var(--dur-fast) ease;
+}
+.cg-node:hover .cg-core,
+.cg-node.hot .cg-core {
+  r: 3;
+}
+/* 弧也压一档 —— 它是补充信息，一屏 26 道弧同时亮着就成了噪声 */
+
+
+.cg-dash {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (max-width: 720px) {
+  .cg-dash {
+    grid-template-columns: 1fr;
+  }
+}
+.cg-panel {
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--lift-1);
+  overflow: hidden;
+}
+.cg-panel-hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: none;
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.cg-panel-hd:hover {
+  color: var(--t-1);
+}
+/* 数量**放在标题右边而不是标题里** —— 「领地 26」读起来像个名字，
+   「领地  ⟨26⟩」才读得出是「一共 26 个」 */
+.cg-panel-n {
+  margin-left: auto;
+  color: var(--t-3);
+  font-variant-numeric: tabular-nums;
+}
+.cg-rows {
+  display: flex;
+  flex-direction: column;
+}
+.cg-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  color: var(--t-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  /* 分类色只留一道极短的渐变在最左 —— 比整行染色克制得多 */
+  background: linear-gradient(to right, rgba(var(--tint, 255, 255, 255), 0.06), transparent 14%);
+  transition: background-color var(--dur-fast);
+}
+.cg-row:hover {
+  background-color: var(--lift-2);
+}
+.cg-row.static {
+  cursor: var(--cursor-default);
+  background: none;
+}
+.cg-row-n {
+  color: var(--t-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+.cg-row-tag {
+  font-size: var(--fs-xs);
+  flex: none;
+}
+.cg-row-arrow {
+  color: var(--t-3);
+  flex: none;
+}
+/* 数字右对齐 ＋ 等宽数字：一列数字对不齐时，扫一眼比大小就变成逐个读 */
+.cg-row-v {
+  margin-left: auto;
+  color: var(--t-3);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  font-size: var(--fs-sm);
+}
+.cg-row-v + .cg-row-v {
+  margin-left: 10px;
+}
+.cg-row-v.dim {
+  opacity: 0.7;
+}
+.cg-more {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.cg-more:hover {
+  color: var(--t-1);
+}
+/* 图那块给足呼吸 —— 它是唯一的视觉重心，上下留白比两个面板大一档 */
+.cg-body > .cg-svg {
+  margin: 6px 0 4px;
+}
+
+/* 环境光。**铺满盒子、压在图底下、不接鼠标。**
+   规格里那句「刻意很安静」是对的 —— 它的作用是让纯黑底不那么死，
+   不是要抢眼；所以点很小、很淡，靠数量而不是靠亮度。 */
+.cg-canvas-box {
+  position: relative;
+}
+.cg-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* 中心稍亮、边缘淡出 —— 给「略微有些光感」那句一个中心，
+     否则均匀铺满的点只是噪点纹理 */
+  mask-image: radial-gradient(ellipse 72% 78% at 50% 48%, #000 42%, transparent 100%);
+}
+.cg-svg {
+  position: relative;
+}
+
+/* 文件列表行可点击打开（2026-09-14）：外观沿用 .cg-file-n，只去掉原生按钮底与边 */
+.cg-file-open{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.cg-file-open:hover{text-decoration:underline}
+
+/* ── 平移 / 缩放（2026-11-25）──────────────────────────────────────────
+   拖动平移用手形光标；touch-action:none 让触屏 / 触控板的指针拖动不被当成页面滚动。
+   缩放条贴在图的**右上角**（不是右下角）：节点稍高就会超出窗口，右下角既可能看不见，也会和画板自己右下角的缩放工具条叠在一起
+   （2026-11-25 真机验收时点 ＋ 点到了画板的工具条）。用共享的 .ui-btn（不另立按钮基础类）。 */
+.cg-canvas-box { position: relative; }
+.cg-svg { cursor: grab; touch-action: none; }
+.cg-svg.panning { cursor: grabbing; }
+.cg-svg.panning .cg-node { pointer-events: none; }
+.cg-zoombar {
+  position: absolute;
+  right: var(--sp-2);
+  top: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.cg-zoompct { min-width: 44px; font-variant-numeric: tabular-nums; }

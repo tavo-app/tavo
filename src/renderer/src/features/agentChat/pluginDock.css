@@ -1,0 +1,139 @@
+/* Project workbar or single-page tabs. Keep hidden plugin documents connected. */
+.plugin-dock { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.plugin-dock [data-hidden='1'] { display: none; }
+
+/* ── 无外部工作栏时，任何宽度均为单页：顶部分段「聊天 | 插件 A | 插件 B」，15a「分段」：12 · 整条高 32（按钮 28 + 上下 2）·
+   选中态用共享的 .is-selected（强选中 --sel-bg + --sel-fg、不加粗，15a 组件状态矩阵「分段 / 导航 / 菜单项」），这里不自写底色 ── */
+.plugin-dock-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--sp-1);
+  min-width: 0;
+  margin: var(--sp-3) var(--sp-5) 0;
+  padding: var(--sp-1);
+  border-radius: var(--radius-md);
+  background: var(--s-2);
+}
+.ui-btn.plugin-dock-seg {
+  --_fs: var(--ac-fs-sm);
+  --_px: var(--sp-3);
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* 英文长名截断，悬停看全名（按钮 title） */
+.plugin-dock-seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 选中的插件分段 + 它右边的 ⋯ 的包壳（2026-11-19）：只为在 ARIA 树里把 ⋯ 从 tablist 的 tab 里排除出去，
+   **display: contents 不能改**——改成 flex / block 会让分段与 ⋯ 一起挤进一个 flex 项，分段的 flex:1 1 0 均分就失效 */
+.plugin-dock-seg-wrap { display: contents; }
+
+/* A positioned full-width chat bounds its absolutely positioned child. */
+.plugin-dock-body { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.plugin-dock-chat { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
+
+.plugin-dock-side {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--s-2);
+  border-radius: var(--radius-card-compact);
+  overflow: hidden;
+}
+.ui-btn.plugin-dock-more { flex: none; }
+
+/* 活动小圆点：插件正被调用（AgentChatView 经 DockActivityContext 报上来）；颜色同徽标条 tone=run */
+.plugin-dock-tab-dot {
+  flex: none;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+/* ── 一个页签的页：标注条 + 面板 ── */
+.plugin-dock-page { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+/* 宿主自己的标注条：面板能画出和宿主一样的审批卡，这条把「这是插件内容」说清楚（每个页签都有，03b） */
+.plugin-dock-label { flex: 0 0 auto; padding: var(--sp-2) var(--sp-6); font-size: var(--ac-fs-xs); color: var(--t-3); }
+/* 「这个对话的 AI 用不了它」：自己占一行，不和上面那句抢宽度——接在后面，窄的时候先被截掉的就是它 */
+.plugin-dock-unsupported { display: block; margin-top: var(--sp-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-2); }
+.plugin-dock-panel-body { position: relative; flex: 1 1 auto; min-height: 0; }
+/* 停用 / 面板没打开：盖在面板区上的一句人话 + 一个按钮（embedded 形态出错时 PluginPanel 自己什么都不画） */
+.plugin-dock-broken {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7);
+  text-align: center;
+  font-size: var(--ac-fs-sm);
+  color: var(--t-2);
+}
+/* 「从对话移除」失败的那一行（PluginNoteLine，失败类不自动收、带 ×） */
+.plugin-dock-note { flex: 0 0 auto; padding: var(--sp-3) var(--sp-6); }
+
+/* ── 执行清单页签（P2 Task 14）：页签名后面的转圈 · 页签头（PlanCard 的 PlanSideHeader portal 进 .plugin-dock-plan-head）· 窄轨进度环 ── */
+.plugin-dock-plan-spin {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: plugin-dock-spin var(--dur-spin) linear infinite;
+}
+@keyframes plugin-dock-spin { to { transform: rotate(360deg); } }
+/* 页签头是宿主自己的控件（终止 / 未保存 / 错误条），排在面板标注条上方——别让它顶着「插件提供的内容」那行字 */
+.plugin-dock-plan-head { flex: 0 0 auto; }
+.plugin-dock-plan-side { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) var(--sp-6) 0; }
+.plugin-dock-plan-row { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
+.plugin-dock-plan-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--t-1);
+}
+.plugin-dock-plan-row .ui-btn,
+.plugin-dock-plan-alert .ui-btn { flex: none; }
+/* 未保存 / 读失败：错误态按 15a 组件状态矩阵（边 --sem-danger-edge + 底 --sem-danger-wash + 一句人话 + 一个按钮） */
+.plugin-dock-plan-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  border: 1px solid var(--sem-danger-edge);
+  border-radius: var(--radius-md);
+  background-color: var(--sem-danger-wash);
+  color: var(--sem-danger);
+  font-size: var(--ac-fs-xs);
+  line-height: var(--lh-snug);
+}
+.plugin-dock-plan-alert-text { flex: 1 1 auto; min-width: 0; }
+/* ── 「闪一下」（P2 Task 13）：开面板请求落到已有页签 / 重开 / 收回时，那个页签（窄形态是分段）亮一圈品牌色环再淡掉（交互稿 13.3）。
+   环画在里面（inset）：页签栏贴着侧面板顶边，侧面板 overflow:hidden，往外画会被裁掉一截。
+   时长 calc(var(--dur-xslow) * 1.8) = 0.9s，与 PluginDockHost 的 DOCK_FLASH_MS 同值（它到点摘掉 data-flash）；有限次、只动 box-shadow。 ── */
+.ui-btn.plugin-dock-seg[data-flash='1'] {
+  border-radius: var(--radius-sm);
+  animation: plugin-dock-flash calc(var(--dur-xslow) * 1.8) var(--ease-out) 1;
+}
+@keyframes plugin-dock-flash {
+  from { box-shadow: inset 0 0 0 2px rgb(var(--b-rgb, var(--accent-rgb))); }
+  to { box-shadow: inset 0 0 0 2px rgba(var(--b-rgb, var(--accent-rgb)), 0); }
+}
+/* 减弱动效：不播淡出，data-flash 在的那 0.9 秒里给一圈静态品牌色描边（「是哪个」照样指得出来） */
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn.plugin-dock-seg[data-flash='1'] {
+    animation: none;
+    box-shadow: inset 0 0 0 2px rgb(var(--b-rgb, var(--accent-rgb)));
+  }
+  /* 清单转圈传达「正在进行」：不关，放慢到 3 倍 */
+  .plugin-dock-plan-spin { animation-duration: calc(var(--dur-spin) * 3); }
+}

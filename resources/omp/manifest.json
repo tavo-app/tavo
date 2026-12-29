@@ -1,0 +1,30 @@
+{
+  "_": "omp（Oh My Pi）随包分发的独立二进制。版本钉死在这里，升级是一次显式改这份文件 + 跑回归集的动作，不是打包时顺手拿最新。二进制本身不入库（每个 ~130MB），由 scripts/fetch-omp.mjs 按这份清单下载并校 SHA256。",
+  "version": "19.7.1",
+  "repo": "can1357/oh-my-pi",
+  "assets": {
+    "mac-arm64": {
+      "file": "omp",
+      "asset": "omp-darwin-arm64",
+      "sha256": "76f34ddc48efe4e11a209a64fab5ee81e74e7307fe3391da0694637fa9d7d507",
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-darwin-arm64"
+    },
+    "mac-x64": {
+      "file": "omp",
+      "asset": "omp-darwin-x64",
+      "sha256": "4c4dc1eeacd2513633b47d16b3e56f35b03f645bfc3f0f20cbaf40d1c8015714",
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-darwin-x64"
+    },
+    "win-x64": {
+      "file": "omp.exe",
+      "asset": "omp-windows-x64.exe",
+      "sha256": "d5fa0192af0e870dd7b215c5615d02d6826c86224b2325c18f8e9b3dfd8e99f1",
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-windows-x64.exe"
+    }
+  },
+  "notices": {
+    "file": "THIRD-PARTY-NOTICES.txt",
+    "sha256": "104142244b8781b7828e64aa79a61b03fdf16e8a3464278647c3d84ad22cbce0",
+    "url": "https://github.com/can1357/oh-my-pi/releases/download/v18.1.2/THIRD-PARTY-NOTICES.txt"
+  }
+}

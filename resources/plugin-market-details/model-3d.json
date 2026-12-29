@@ -1,0 +1,103 @@
+{
+  "name": "model-3d",
+  "version": "0.2.0",
+  "sha256": "86853ead878edf6bd5cd0073689215c456bf81bdfaa5a1277177b01f532b7e9f",
+  "detail": {
+    "summary": "在对话里说清楚想要什么，AI 就做出一个带真实尺寸的 3D 模型，并放到画布上给你看。台灯、收纳盒、支架、家具、可以打印的小零件都可以。关键尺寸会变成面板里的滑杆，拖一下模型跟着变，不用再跟 AI 来回描述；其他地方想改，接着说就行。做好的模型能导出去打印，或放进别的软件里继续用。全部在你的电脑上计算，不花钱。",
+    "scenarios": [
+      "想打印一个尺寸刚好的收纳盒、挂钩或支架",
+      "装修或做产品时，想先看看一件家具、一个外壳大概长什么样",
+      "模型大体对了，只想把高度调高一点、把罩子改大一点",
+      "需要把模型交给打印软件或其他建模软件继续处理"
+    ],
+    "steps": [
+      "把「3D 建模」接到对话里，说出想做的东西，知道尺寸就一起说",
+      "AI 做好后把模型放上画布，可以转着看",
+      "点对话右边的工作栏 →「插件」→「3D 建模」，拖滑杆改关键尺寸，松手就保存；可以单项还原，也可以全部还原",
+      "想导出时直接说，比如「导出来打印」"
+    ],
+    "capabilities": [
+      {
+        "title": "做模型、改模型",
+        "description": "按你说的做出模型，存进项目的 3d 文件夹。改之前会先核对版本，你在面板里拖过的尺寸不会被 AI 悄悄改回去；同名的模型也不会被直接覆盖。",
+        "kind": "tool",
+        "tool": "m3d_build"
+      },
+      {
+        "title": "查看模型",
+        "description": "AI 读取模型的尺寸和做法，检查它是不是封闭的（封闭才能打印），也能从不同角度看一眼。",
+        "kind": "tool",
+        "tool": "m3d_inspect"
+      },
+      {
+        "title": "导出",
+        "description": "导出 STL、3MF、OBJ、STEP，以及 SVG 轮廓和 PNG 图片。",
+        "kind": "tool",
+        "tool": "m3d_export"
+      },
+      {
+        "title": "查建模写法",
+        "description": "AI 遇到复杂形状时查写法说明用，不碰你的文件。",
+        "kind": "tool",
+        "tool": "m3d_syntax"
+      },
+      {
+        "title": "滑杆面板",
+        "description": "把关键尺寸列成滑杆，边拖边看模型变化，也可以直接输入数字。做不出来的尺寸会说明原因，并退回上一个能用的值。一个项目里有多个模型时可以来回切换。",
+        "kind": "panel"
+      }
+    ],
+    "dataUse": "插件不联网，也不花钱，模型在你的电脑上计算。只读写当前项目里的 3d 文件夹，每个模型存两个文件：模型本身和做出它的脚本。第一次在画布上看 3D 文件时，TAVO 会另外下载一次查看器（约 1 MB）。",
+    "limitations": "需要 TAVO 0.7.2 或更高版本。适合有明确尺寸和形状的东西，不适合雕刻角色、人脸这类自由造型，也不能用照片生成模型。不能读取你已有的模型文件。STEP 里的曲面是用小平面拼出来的近似。单次计算超过 30 秒或占用内存过多会被停掉。在 TAVO 0.7.2 上，拖完滑杆后画布里的模型不会自动更新，点一下面板里的「放到画布」就好。目前在 Claude 和 TAVO 自带的 AI 里完整试过，Codex 里还没有完整试过。",
+    "changelog": "0.2.0：首次上架。对话里生成和修改模型，滑杆调整关键尺寸，导出 STL、3MF、OBJ、STEP。插件以 GPL-3.0 开源，建模引擎是 Forma 0.4.6，源码随插件一起提供。"
+  },
+  "detailEn": {
+    "summary": "Say what you want in chat and the AI builds a 3D model with real dimensions and puts it on your canvas: lamps, storage boxes, brackets, furniture, small printable parts. Key sizes become sliders in the panel, so you can drag and watch the model change instead of describing it again; for anything else, just keep talking. Export the result for printing or for other software. Everything is computed on your own computer, at no cost.",
+    "scenarios": [
+      "You want to print a storage box, hook or bracket that fits exactly",
+      "You want a rough look at a piece of furniture or an enclosure before making it",
+      "The model is nearly right and you only want it a bit taller or the shade a bit wider",
+      "You need to hand the model over to a slicer or another modeling tool"
+    ],
+    "steps": [
+      "Attach 3D Modeling to a conversation and say what to make, with sizes if you know them",
+      "The AI puts the finished model on the canvas, where you can rotate it",
+      "Open the shelf next to the chat → Plugins → 3D Modeling and drag the sliders; the model is saved when you let go, and you can reset one size or all of them",
+      "To export, just ask, for example \"export it for printing\""
+    ],
+    "capabilities": [
+      {
+        "title": "Create and change models",
+        "description": "Builds the model you describe and saves it to the project's 3d folder. The version is checked before every change, so sizes you dragged in the panel are never quietly undone by the AI, and a model with the same name is never simply overwritten.",
+        "kind": "tool",
+        "tool": "m3d_build"
+      },
+      {
+        "title": "Inspect a model",
+        "description": "Lets the AI read a model's sizes and how it was made, check that it is closed (needed for printing), and look at it from different sides.",
+        "kind": "tool",
+        "tool": "m3d_inspect"
+      },
+      {
+        "title": "Export",
+        "description": "Exports STL, 3MF, OBJ and STEP, plus SVG outlines and PNG pictures.",
+        "kind": "tool",
+        "tool": "m3d_export"
+      },
+      {
+        "title": "Look up modeling syntax",
+        "description": "Reference the AI reads for complex shapes. It does not touch your files.",
+        "kind": "tool",
+        "tool": "m3d_syntax"
+      },
+      {
+        "title": "Slider panel",
+        "description": "Lists key sizes as sliders with a live view of the model; you can also type a number. If a size cannot be built, the panel says why and goes back to the last one that worked. Switch between models when a project has several.",
+        "kind": "panel"
+      }
+    ],
+    "dataUse": "The plugin makes no network requests and costs nothing; models are computed on your computer. It only reads and writes the 3d folder of the current project, with two files per model: the model itself and the script that made it. The first time you view a 3D file on the canvas, TAVO itself downloads a viewer (about 1 MB).",
+    "limitations": "Requires TAVO 0.7.2 or later. Made for things with clear shapes and sizes, not for sculpting characters or faces, and it cannot turn photos into models. It does not read your existing model files. Curved surfaces in STEP files are approximated with small flat faces. A single computation is stopped after 30 seconds or if it uses too much memory. On TAVO 0.7.2 the model on the canvas does not update by itself after you drag a slider; click \"Put on canvas\" in the panel. Fully tried with Claude and TAVO's built-in AI so far; not yet with Codex.",
+    "changelog": "0.2.0: First release. Create and change models in chat, adjust key sizes with sliders, export STL, 3MF, OBJ and STEP. The plugin is open source under GPL-3.0; the modeling engine is Forma 0.4.6 and its source ships with the plugin."
+  }
+}

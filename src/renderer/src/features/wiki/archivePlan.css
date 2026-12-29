@@ -1,0 +1,144 @@
+/* 归档计划审批面板（ArchivePlanPanel，App 级常驻、portal 到 body）。
+   单独成文件、由面板自己 import：以前写在 wiki.css 里，而 wiki.css 只跟着懒加载的 WikiView 进包，
+   画布上没开过知识库视图时面板没有样式（不是 fixed、没有遮罩，落在 body 末尾看不见），agent 一直等审批（2026-10-14 真机验收发现）。 */
+.ap-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash-3);
+  backdrop-filter: blur(4px);
+}
+.ap-panel {
+  width: 560px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-3);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-highlight), var(--shadow-xl);
+  color: var(--fg);
+}
+.ap-head {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ap-head b {
+  font-size: var(--fs-lg);
+}
+.ap-head span {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+.ap-snap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 20px 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.ap-snap.ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--sem-ok);
+}
+.ap-snap.warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--sem-warn);
+}
+.ap-snap em {
+  font-style: normal;
+  opacity: 0.85;
+}
+.ap-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ap-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+}
+.ap-row.off {
+  opacity: 0.42;
+}
+.ap-row.off .ap-name {
+  text-decoration: line-through;
+}
+/* 视觉由共享 .ui-btn--icon --sm 提供（24×24）；这里只留不让它在行里被压扁 */
+.ap-x {
+  flex: none;
+}
+.ap-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ap-name {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-name em {
+  font-style: normal;
+  font-weight: var(--fw-regular);
+  color: var(--accent);
+  margin-left: 6px;
+  font-size: var(--fs-sm);
+}
+.ap-note {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  opacity: 0.85;
+}
+.ap-reason {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+.ap-tip {
+  padding: 8px 20px 0;
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  line-height: var(--lh-body);
+}
+.ap-tip code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+.ap-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px 16px;
+}
+.ap-spacer {
+  flex: 1;
+}
+.ap-count {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+/* .ap-ghost / .ap-primary 的视觉由共享 .ui-btn / .ui-btn--primary 提供 */

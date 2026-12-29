@@ -1,0 +1,55 @@
+/* 规范文件同级互通的提示（RulesSyncNotes.tsx）：做完的一行弱化小字，要人决定的才是卡片。只引用令牌（15a）。 */
+.rules-notes { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* 答完从卡片收成一行：底、宽度、内边距一起过渡，不硬切（内边距写在里层，外壳不留） */
+.rules-notes > .rules-note {
+  min-width: 0; max-width: 100%; padding: 0; border-radius: var(--radius-md);
+  font-size: var(--ac-fs-sm); line-height: var(--lh-body); color: var(--t-3);
+  transition: background-color var(--dur-med) var(--ease-out), max-width var(--dur-med) var(--ease-out);
+}
+.rules-notes > .rules-note[data-look='card'] { max-width: 460px; overflow: hidden; }
+.rules-note:focus-visible { outline: none; background-image: var(--focus-fill); }
+.rules-note-in { min-width: 0; transition: padding var(--dur-med) var(--ease-out); }
+[data-look='card'] > .rules-note-in { padding: var(--sp-6) var(--sp-7) var(--sp-7); }
+.rules-note-row { display: flex; align-items: flex-start; gap: var(--sp-3); min-width: 0; }
+/* 图标占一整行高、居中：字号放大时跟着第一行走 */
+.rules-note-ic { flex: none; display: inline-flex; align-items: center; width: var(--icon-md); height: 1lh; }
+.rules-note-ic svg { display: block; }
+.rules-note-text { min-width: 0; overflow-wrap: anywhere; }
+[data-look='card'] .rules-note-text { font-size: var(--ac-fs-md); font-weight: var(--fw-medium); color: var(--t-1); }
+/* 「N 条规范」：内容里能点的写成链接样子（15a），点开下面的清单 */
+.rules-note-link {
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--t-2); font: inherit;
+  text-decoration: underline; text-decoration-color: var(--t-3); text-underline-offset: var(--sp-1); transition: color var(--dur-fast) var(--ease-out);
+}
+.rules-note-link:hover, .rules-note-link[aria-expanded='true'] { color: var(--t-1); text-decoration-color: currentColor; }
+/* 「撤销」和句子同字号同字重、同一条基线，不是贴上去的小按钮 */
+.ui-btn.rules-note-undo {
+  --_fg: var(--t-3); --_bg-h: transparent; --_bd: transparent; --_bd-h: transparent; --_px: var(--sp-3); --_fs: inherit; --_h: auto;
+  margin-left: var(--sp-3); font-weight: inherit; line-height: inherit;
+}
+.rules-note-file { font-size: var(--ac-fs-xs); color: var(--t-3); }
+.rules-note-why { padding-top: var(--sp-1); }
+/* 上边距写在清单里面：跟着展开的高度一起出来，不会先跳一格 */
+.rules-note-list { display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0; max-width: 72ch; padding-top: var(--sp-5); }
+/* 一行时用一根细线从图标底下串下来，条目和句子左对齐 */
+[data-look='line'] .rules-note-list { position: relative; margin: var(--sp-3) 0 var(--sp-1); padding: var(--sp-1) 0 var(--sp-1) calc(var(--icon-md) + var(--sp-3)); }
+[data-look='line'] .rules-note-list::before { content: ''; position: absolute; inset: 0 auto 0 calc(var(--icon-md) / 2); width: 1px; background: var(--stroke-input); }
+.rules-note-group { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; overflow-wrap: anywhere; }
+.rules-note-item { display: grid; grid-template-columns: var(--icon-md) minmax(0, 1fr); gap: var(--sp-2); }
+.rules-note-item::before { content: '+' / ''; font-family: var(--font-mono); color: var(--sem-ok); }
+[data-rules-type='modify'] > .rules-note-item::before { content: '~' / ''; color: var(--t-3); }
+[data-rules-type='delete'] > .rules-note-item::before { content: '−' / ''; color: var(--sem-danger); }
+.ac-md.md-view.rules-note-md { min-width: 0; padding: 0; font-size: inherit; line-height: inherit; color: var(--t-2); }
+.ac-md.md-view.rules-note-md > :last-child { margin-bottom: 0; }
+.ac-md.md-view.rules-note-md strong { color: var(--t-1); }
+.ac-md.md-view.rules-note-md :not(pre) > code { font-size: inherit; color: inherit; }
+[data-rules-type='delete'] .ac-md.md-view.rules-note-md { color: var(--t-3); }
+/* 两边改了同一条：两份并排，窄了叠起来；整块能点 */
+.rules-note-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--sp-4); padding-top: var(--sp-5); }
+.ui-card.rules-note-side { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; font: inherit; color: var(--t-2); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-card.rules-note-side.ui-card--interactive:hover { color: var(--t-1); }
+.rules-note-side mark { background: none; color: var(--t-1); font-weight: var(--fw-semibold); text-decoration: underline 2px var(--sem-warn); text-underline-offset: var(--sp-1); }
+/* 动作区单独一条：幽灵按钮在左，主按钮在右 */
+.rules-note-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--card-rim-b); background: var(--lift-1); }
+.rules-note-fail { padding-top: var(--sp-2); color: var(--t-1); }
+@media (prefers-reduced-motion: reduce) { .rules-notes > .rules-note, .rules-note-in { transition: none; } }

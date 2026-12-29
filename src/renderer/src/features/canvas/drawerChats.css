@@ -1,0 +1,90 @@
+/* 画布左侧抽屉项目下面那一层对话（DrawerChats.tsx，ACP 通用化 P2c-1 任务 11；样子照 demo 第 3 屏的 .cdr-tw / .cdr-cv / .cdr-more）。
+   同级的项目行 .cd-proj、分区头的箭头 .cd-chev（转动动效、减弱动效规则）都在 canvas.css，那份不动；这里只写新加的五样：
+   抽屉里的展开收起（DrawerReveal）、项目行最前的展开箭头、对话行、Bot 对话的空头像位、「展开显示」。
+   零字面值（check-design-tokens）。对话行照同级 .cd-proj 的口径叫 .cd-chat：页面级长列表，不用滑动高亮（15a），
+   悬停底色由这个宿主类给（ConversationRow 自己不写）；check-list-slide 不认这个名字，基线不增。 */
+
+/* 抽屉里的展开收起：DrawerReveal = MotionDisclosure + .cd-reveal（对话层、历史块、「展开显示」）。修正第 2 轮查实的根因：
+   0fr → 1fr 过渡到进度 p 时，Chromium 先按内容高算出外盒自己的 auto 高（p × 内容），再拿这个已定的高去分那一行（p × 外盒）；
+   共享件的里层撑满这一行、自己裁切，于是里层 = 外盒² / 内容，比外盒矮——下面的行跟着外盒先让开、内容后露，中间空一条带
+   （真机收起最宽约 74px、展开约 66px；光秃秃一个 MotionDisclosure 放在普通块里也一样，不是嵌套造成的）。
+   这里让外盒自己裁切、里层按内容高（贴顶、不裁），露出来的正好是外盒那么高；高度过渡仍只有外盒的 grid-template-rows 一层，
+   时长 / 曲线 / 减弱动效 / 收起后卸载都照共享件。只作用在带 .cd-reveal 的，别处的 MotionDisclosure 不受影响。
+   drawerReveal.browser.test.mjs 在无头 Chrome 里把过渡定在中途量这两层（修前空带 58px 红）；真机判据 verify-drawer-chats 的 bands */
+.motion-disclosure.cd-reveal {
+  overflow: clip;
+}
+.motion-disclosure.cd-reveal > .motion-disclosure-inner {
+  align-self: start;
+  overflow: visible;
+}
+
+/* 展开箭头：.ui-btn 图标钮（焦点环、悬停、按下照它），比行字略高、宽只有一个图标，往左借进项目行的内边距（同 demo 的 -4px），
+   圆点与名字整体右移一格。转的是里面那层 .cd-chev（与分区头同一条规则）。
+   没有 Frame 的项目在同一个位置放 .cd-tw-slot（空格子，主控 2026-12-09 裁定）：两样的盒子只由这一条规则给，所有项目行的圆点在一条竖线上；
+   箭头自己那条只改按钮的局部变量，别往那条里加尺寸 / 外边距（DrawerChats.test.mjs 钉着） */
+.ui-btn.cd-tw,
+.cd-tw-slot {
+  flex: none;
+  width: var(--icon-md);
+  height: calc(var(--icon-md) + var(--sp-2));
+  margin-inline-start: calc(var(--sp-2) * -1);
+}
+.ui-btn.cd-tw {
+  --_h: calc(var(--icon-md) + var(--sp-2));
+  --_fg: var(--t-3);
+}
+
+/* 一个项目的对话：行与行之间一条缝。--cd-chat-indent 是对话行的左缩进（状态格对着项目圆点），「展开显示」按它对齐到头像那一列 */
+.cd-chats {
+  --cd-chat-indent: var(--sp-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-block: var(--sp-1);
+}
+.cd-chats-hist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* 对话行：ConversationRow as="button" density="drawer" 的根（网格在它里面那层 .conv-row）。行高同控件中档，圆角同项目行 */
+.cd-chat {
+  display: flex;
+  align-items: center;
+  min-height: var(--ctl-h-md);
+  padding-block: 0;
+  padding-inline: var(--cd-chat-indent) var(--sp-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.cd-chat:hover {
+  background: var(--lift-1);
+  color: var(--fg);
+}
+/* 画布上选中了它的节点（同 demo 的 .sel）：底色深一档 */
+.cd-chat.on {
+  background: var(--lift-2);
+  color: var(--t-1);
+}
+.cd-chat:focus-visible {
+  background-image: var(--focus-fill);
+}
+
+/* 项目 Bot 的对话：头像位留空（不画 agent 图标、不带模型），宽高同 AgentAvatar 的 18 档，标题和普通行对齐 */
+.cd-chat-blank {
+  display: block;
+  width: calc(var(--icon-md) + var(--sp-2));
+  height: calc(var(--icon-md) + var(--sp-2));
+}
+
+/* 「展开显示」：小号幽灵钮，字落在头像那一列（缩进 + 状态格 18 + 列距 6，减去按钮自己的左内边距 8 = 缩进 + 16）。
+   它包在 MotionDisclosure 里（点了它收起、其余几行同时展开），那层裁切；键盘焦点只换底（--focus-fill），不会被裁 */
+.ui-btn.cd-chat-more {
+  --_fg: var(--t-3);
+  margin-inline-start: calc(var(--cd-chat-indent) + var(--sp-7));
+}

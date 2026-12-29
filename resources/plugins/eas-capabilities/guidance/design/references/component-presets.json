@@ -1,0 +1,3666 @@
+{
+ "schema": 1,
+ "source": {
+  "file": "docs/prototypes/component-style-picker/data/preset-parts.json",
+  "sha256": "6f1f6a2af988109f58cbe43ff12876b9f77813bb4af9715735f5a8618afe6425"
+ },
+ "libs": {
+  "antd": {
+   "name": "Ant Design",
+   "version": "6.6.7",
+   "platform": "web",
+   "license": "MIT",
+   "family": "ali",
+   "pkg": "antd"
+  },
+  "fusion": {
+   "name": "Fusion Design",
+   "version": "1.27.34",
+   "platform": "web",
+   "license": "MIT",
+   "family": "ali",
+   "pkg": "@alifd/next"
+  },
+  "arco": {
+   "name": "Arco Design（Web）",
+   "version": "2.66.18",
+   "platform": "web",
+   "license": "MIT",
+   "family": "byte",
+   "pkg": "@arco-design/web-react"
+  },
+  "semi": {
+   "name": "Semi Design",
+   "version": "2.104.0",
+   "platform": "web",
+   "license": "MIT",
+   "family": "byte",
+   "pkg": "@douyinfe/semi-ui"
+  },
+  "antd-mobile": {
+   "name": "Ant Design Mobile",
+   "version": "5.43.0",
+   "platform": "mobile",
+   "license": "MIT",
+   "family": "ali",
+   "pkg": "antd-mobile"
+  },
+  "arco-mobile": {
+   "name": "Arco Design Mobile",
+   "version": "2.39.1",
+   "platform": "mobile",
+   "license": "仓库 MIT · 发布包声明 ISC",
+   "family": "byte",
+   "pkg": "@arco-design/mobile-react"
+  }
+ },
+ "presets": {
+  "antd": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 7,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 15,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 15,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 6,
+     "weight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     },
+     "default": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border-strong",
+      "shadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "text": "role:accent-text",
+         "border": "role:accent"
+        },
+        "dark": {
+         "text": "role:accent-text",
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "text": "role:accent-text",
+         "border": "role:accent"
+        },
+        "dark": {
+         "text": "role:accent-text",
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "outline": {
+      "fill": "surface-1",
+      "text": "accent-text",
+      "border": "accent",
+      "shadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "text": "up",
+         "border": "up"
+        },
+        "dark": {
+         "text": "up",
+         "border": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "text": "down",
+         "border": "down"
+        },
+        "dark": {
+         "text": "down",
+         "border": "down"
+        }
+       }
+      }
+     },
+     "text": {
+      "fill": "transparent",
+      "text": "text-1",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:border-strong"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "danger": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 3,
+     "offset": 1,
+     "alpha": 0.45
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "input": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 7,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 11,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 11,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 6,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border-strong",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "error": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "danger",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "up"
+        },
+        "dark": {
+         "border": "down"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "border-strong",
+      "placeholder": "text-3",
+      "shadow": "none"
+     }
+    },
+    "textarea": {
+     "padY": 4
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.1
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "checkbox": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": 4,
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "up",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       }
+      }
+     },
+     "indeterminate": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "mark": "accent-text",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 3,
+     "offset": 1,
+     "alpha": 0.45
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "radio": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "up",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 3,
+     "offset": 1,
+     "alpha": 0.45
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "switch": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "trackW": 28,
+      "trackH": 16,
+      "knob": 12
+     },
+     "md": {
+      "trackW": 44,
+      "trackH": 22,
+      "knob": 18
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "border-strong",
+      "knob": "surface-1",
+      "knobShadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "role:text-3"
+        }
+       }
+      }
+     },
+     "on": {
+      "fill": "accent",
+      "knob": "surface-1",
+      "knobShadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 3,
+     "offset": 1,
+     "alpha": 0.45
+    },
+    "disabled": {
+     "kind": "opacity"
+    },
+    "gaps": []
+   },
+   "select": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 7,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 11,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 11,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 6,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border-strong",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "border-strong",
+      "shadow": "none"
+     },
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "md"
+     },
+     "option": {
+      "fill": "transparent",
+      "text": "text-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       }
+      }
+     },
+     "optionSelected": {
+      "fill": "accent-soft",
+      "text": "text-1"
+     }
+    },
+    "arrow": {
+     "size": 12
+    },
+    "panel": {
+     "radius": 8,
+     "padY": 4
+    },
+    "option": {
+     "height": 32,
+     "padX": 12,
+     "fontSize": 14
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.1
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "tag": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "height": 22,
+      "padX": 7,
+      "fontSize": 12
+     }
+    },
+    "shape": {
+     "radius": 4,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "none"
+     },
+     "success": {
+      "fill": "success-soft",
+      "text": "success",
+      "border": "none"
+     },
+     "warning": {
+      "fill": "warning-soft",
+      "text": "warning",
+      "border": "none"
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "danger",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 10
+    },
+    "gaps": []
+   },
+   "card": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "padX": 12,
+      "headHeight": 38,
+      "headPad": 12,
+      "titleFontSize": 14
+     },
+     "md": {
+      "padX": 24,
+      "headHeight": 56,
+      "headPad": 24,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "titleWeight": 600,
+     "borderWidth": 1
+    },
+    "variants": {
+     "self": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "none"
+     },
+     "head": {
+      "fill": "transparent",
+      "border": "border"
+     }
+    },
+    "gaps": []
+   },
+   "table": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "rowHeight": 39,
+      "headHeight": 39,
+      "padX": 8,
+      "fontSize": 14
+     },
+     "md": {
+      "rowHeight": 55,
+      "headHeight": 55,
+      "padX": 16,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "borderWidth": 1,
+     "headWeight": 600,
+     "columnBorder": 0
+    },
+    "variants": {
+     "head": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "border"
+     },
+     "cell": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border"
+     },
+     "row": {
+      "fill": "surface-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "empty": {
+     "padY": 16
+    },
+    "gaps": [
+     {
+      "path": "variants.row.selected",
+      "reason": "选中行 / 斑马纹 / 展开行原型没有演示，未量取"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 24,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "titleWeight": 600,
+     "borderWidth": 0
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "md"
+     },
+     "head": {
+      "text": "text-1",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 32
+    },
+    "footer": {
+     "gap": 8
+    },
+    "mask": {
+     "opacity": 0.45
+    },
+    "gaps": []
+   }
+  },
+  "fusion": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 20,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 28,
+      "padX": 12,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 40,
+      "padX": 16,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "weight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     },
+     "default": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "border-strong",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "role:surface-2",
+         "border": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "role:surface-2",
+         "border": "up"
+        }
+       }
+      }
+     },
+     "outline": {
+      "fill": "surface-1",
+      "text": "accent-text",
+      "border": "accent",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:accent",
+         "text": "role:on-accent",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "role:accent",
+         "text": "role:on-accent",
+         "border": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:accent",
+         "text": "role:on-accent",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "role:accent",
+         "text": "role:on-accent",
+         "border": "down"
+        }
+       }
+      }
+     },
+     "text": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "text": "down"
+        },
+        "dark": {
+         "text": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "text": "down"
+        },
+        "dark": {
+         "text": "down"
+        }
+       }
+      }
+     },
+     "danger": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "danger",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "down"
+        }
+       }
+      }
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "input": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 20,
+      "padX": 4,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 28,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 40,
+      "padX": 12,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "border-strong",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "down"
+        },
+        "dark": {
+         "border": "up"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "error": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "danger",
+      "placeholder": "text-3",
+      "shadow": "none"
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "border",
+      "placeholder": "text-3",
+      "shadow": "none"
+     }
+    },
+    "textarea": {
+     "padY": 4
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.21
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "checkbox": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        }
+       }
+      },
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "none",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     },
+     "indeterminate": {
+      "fill": "accent",
+      "border": "none",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "radio": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:accent-soft",
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "role:none"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "role:none"
+        }
+       }
+      }
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "switch": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "trackW": 44,
+      "trackH": 24,
+      "knob": 20
+     },
+     "md": {
+      "trackW": 56,
+      "trackH": 28,
+      "knob": 24
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "surface-3",
+      "knob": "surface-1",
+      "knobShadow": "sm"
+     },
+     "on": {
+      "fill": "accent",
+      "knob": "surface-1",
+      "knobShadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       }
+      }
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "select": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 20,
+      "padX": 4,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 28,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 40,
+      "padX": 12,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "border-strong",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "down"
+        },
+        "dark": {
+         "border": "up"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-2",
+      "border": "border",
+      "shadow": "none"
+     },
+     "panel": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "none"
+     },
+     "option": {
+      "fill": "transparent",
+      "text": "text-2",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       }
+      }
+     },
+     "optionSelected": {
+      "fill": "surface-2",
+      "text": "text-2"
+     }
+    },
+    "arrow": {
+     "size": 12
+    },
+    "panel": {
+     "radius": 3,
+     "padY": 8
+    },
+    "option": {
+     "height": 32,
+     "padX": 20,
+     "fontSize": 12
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.21
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": [
+     {
+      "path": "variants.option.states.hover.fill",
+      "reason": "暗色下状态变化后的颜色 #f2f3f7 归不了类"
+     }
+    ]
+   },
+   "tag": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 20,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 28,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 16,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "transparent",
+      "text": "text-3",
+      "border": "border-strong"
+     },
+     "success": {
+      "fill": "success-soft",
+      "text": "success",
+      "border": "success"
+     },
+     "warning": {
+      "fill": "warning-soft",
+      "text": "warning",
+      "border": "warning"
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "danger",
+      "border": "danger"
+     }
+    },
+    "close": {
+     "size": 8
+    },
+    "gaps": []
+   },
+   "card": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "padX": 16,
+      "headHeight": 40,
+      "headPad": 16,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "titleWeight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "self": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "none"
+     },
+     "head": {
+      "fill": "surface-1",
+      "border": "none"
+     }
+    },
+    "gaps": []
+   },
+   "table": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "rowHeight": 32,
+      "headHeight": 32,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "md": {
+      "rowHeight": 40,
+      "headHeight": 40,
+      "padX": 16,
+      "fontSize": 12
+     }
+    },
+    "shape": {
+     "radius": 0,
+     "borderWidth": 1,
+     "headWeight": 400,
+     "columnBorder": 1
+    },
+    "variants": {
+     "head": {
+      "fill": "surface-3",
+      "text": "text-2",
+      "border": "border"
+     },
+     "cell": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "border"
+     },
+     "row": {
+      "fill": "surface-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       }
+      }
+     }
+    },
+    "empty": {
+     "padY": 32
+    },
+    "gaps": [
+     {
+      "path": "variants.row.states.hover.dark",
+      "reason": "暗色下悬停底色叠出来比默认底色还暗，角色链从 surface-1 往回走不了，没有记这个状态"
+     },
+     {
+      "path": "variants.row.selected",
+      "reason": "选中行 / 斑马纹 / 展开行原型没有演示，未量取"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 20,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "titleWeight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "sm"
+     },
+     "head": {
+      "text": "text-2",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 16
+    },
+    "footer": {
+     "gap": 4
+    },
+    "mask": {
+     "opacity": 0.2
+    },
+    "gaps": []
+   }
+  },
+  "arco": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "height": 28,
+      "padX": 15,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 15,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 36,
+      "padX": 19,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "weight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "default": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-3"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:border-strong"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "outline": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "accent",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "text": "up",
+         "border": "up"
+        },
+        "dark": {
+         "text": "down",
+         "border": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "text": "down",
+         "border": "down"
+        },
+        "dark": {
+         "text": "up",
+         "border": "up"
+        }
+       }
+      }
+     },
+     "text": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-3"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "danger": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "up"
+        },
+        "dark": {
+         "fill": "down"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.45
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "input": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "height": 28,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 36,
+      "padX": 16,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-3"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "focus": {
+        "light": {
+         "fill": "role:surface-1",
+         "border": "role:accent",
+         "shadow": "shadow:sm"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "role:accent",
+         "shadow": "shadow:sm"
+        }
+       }
+      }
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "text-1",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "focus": {
+        "light": {
+         "fill": "role:surface-1",
+         "border": "role:danger",
+         "shadow": "shadow:sm"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "role:danger",
+         "shadow": "shadow:sm"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none"
+     }
+    },
+    "textarea": {
+     "padY": 4
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "checkbox": {
+    "sizes": {
+     "md": {
+      "box": 14
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 2
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "surface-1",
+      "border": "border",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "border": "role:border-strong"
+        },
+        "dark": {
+         "border": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "border": "role:border-strong"
+        },
+        "dark": {
+         "border": "up"
+        }
+       }
+      }
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "none",
+      "mark": "on-accent"
+     },
+     "indeterminate": {
+      "fill": "accent",
+      "border": "none",
+      "mark": "on-accent"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "radio": {
+    "sizes": {
+     "md": {
+      "box": 14
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 2
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "transparent",
+      "border": "border",
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "switch": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "trackW": 28,
+      "trackH": 16,
+      "knob": 12
+     },
+     "md": {
+      "trackW": 40,
+      "trackH": 24,
+      "knob": 16
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "border-strong",
+      "knob": "surface-1",
+      "knobShadow": "none"
+     },
+     "on": {
+      "fill": "accent",
+      "knob": "surface-1",
+      "knobShadow": "none"
+     }
+    },
+    "focus": {
+     "kind": "shadow",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.78
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "select": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "height": 28,
+      "padX": 11,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 11,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 36,
+      "padX": 15,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-3"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "focus": {
+        "light": {
+         "fill": "role:surface-1",
+         "border": "role:accent",
+         "shadow": "shadow:sm"
+        },
+        "dark": {
+         "fill": "down",
+         "border": "role:accent",
+         "shadow": "shadow:sm"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "shadow": "none"
+     },
+     "panel": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "md"
+     },
+     "option": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-2"
+        }
+       }
+      }
+     },
+     "optionSelected": {
+      "fill": "surface-1",
+      "text": "text-1"
+     }
+    },
+    "arrow": {
+     "size": 12
+    },
+    "panel": {
+     "radius": 4,
+     "padY": 4
+    },
+    "option": {
+     "height": 36,
+     "padX": 12,
+     "fontSize": 14
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "tag": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 20,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 24,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 32,
+      "padX": 8,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "none"
+     },
+     "success": {
+      "fill": "success-soft",
+      "text": "success",
+      "border": "none"
+     },
+     "warning": {
+      "fill": "warning-soft",
+      "text": "warning",
+      "border": "none"
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "danger",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 12
+    },
+    "gaps": []
+   },
+   "card": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "padX": 16,
+      "headHeight": 40,
+      "headPad": 16,
+      "titleFontSize": 16
+     },
+     "md": {
+      "padX": 16,
+      "headHeight": 46,
+      "headPad": 16,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "titleWeight": 500,
+     "borderWidth": 1
+    },
+    "variants": {
+     "self": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "none"
+     },
+     "head": {
+      "fill": "transparent",
+      "border": "border"
+     }
+    },
+    "gaps": []
+   },
+   "table": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "rowHeight": 33,
+      "headHeight": 33,
+      "padX": 16,
+      "fontSize": 14
+     },
+     "md": {
+      "rowHeight": 41,
+      "headHeight": 41,
+      "padX": 16,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 0,
+     "borderWidth": 1,
+     "headWeight": 500,
+     "columnBorder": 1
+    },
+    "variants": {
+     "head": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "border"
+     },
+     "cell": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border"
+     },
+     "row": {
+      "fill": "surface-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {}
+       }
+      }
+     }
+    },
+    "empty": {
+     "padY": 9
+    },
+    "gaps": [
+     {
+      "path": "variants.row.states.hover.dark",
+      "reason": "暗色下悬停底色叠出来比默认底色还暗，角色链从 surface-1 往回走不了，没有记这个状态"
+     },
+     {
+      "path": "variants.row.selected",
+      "reason": "选中行 / 斑马纹 / 展开行原型没有演示，未量取"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 20,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 4,
+     "titleWeight": 500,
+     "borderWidth": 1
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "none"
+     },
+     "head": {
+      "text": "text-1",
+      "border": "border"
+     }
+    },
+    "close": {
+     "size": 12
+    },
+    "footer": {
+     "gap": 12
+    },
+    "mask": {
+     "opacity": 0.6
+    },
+    "gaps": []
+   }
+  },
+  "semi": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 16,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "weight": 600,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "default": {
+      "fill": "surface-2",
+      "text": "accent-text",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-3"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "outline": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "border",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "text": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "danger": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.39
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "input": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 12,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-1",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "text-1",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "role:surface-3",
+         "border": "role:danger"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:danger"
+        },
+        "dark": {
+         "border": "role:danger"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "placeholder": "text-3",
+      "shadow": "none"
+     }
+    },
+    "textarea": {
+     "padY": 5
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "checkbox": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "transparent",
+      "border": "border-strong",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:surface-3",
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:surface-3",
+         "border": "role:accent"
+        }
+       }
+      },
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       }
+      }
+     },
+     "indeterminate": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down",
+         "border": "role:none"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "role:none"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.39
+    },
+    "disabled": {
+     "kind": "opacity"
+    },
+    "gaps": []
+   },
+   "radio": {
+    "sizes": {
+     "md": {
+      "box": 16
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "transparent",
+      "border": "border-strong",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:surface-3",
+         "border": "role:accent"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "role:surface-2",
+         "border": "role:accent"
+        },
+        "dark": {
+         "fill": "role:surface-3",
+         "border": "role:accent"
+        }
+       }
+      },
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "up"
+        }
+       },
+       "active": {
+        "light": {
+         "fill": "down",
+         "border": "down"
+        },
+        "dark": {
+         "fill": "up",
+         "border": "up"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.39
+    },
+    "disabled": {
+     "kind": "opacity"
+    },
+    "gaps": []
+   },
+   "switch": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "trackW": 26,
+      "trackH": 16,
+      "knob": 12
+     },
+     "md": {
+      "trackW": 40,
+      "trackH": 24,
+      "knob": 18
+     },
+     "lg": {
+      "trackW": 54,
+      "trackH": 32,
+      "knob": 24
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "surface-2",
+      "knob": "surface-1",
+      "knobShadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "on": {
+      "fill": "success",
+      "knob": "surface-1",
+      "knobShadow": "sm",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "focus": {
+     "kind": "outline",
+     "width": 2,
+     "offset": 0,
+     "alpha": 0.39
+    },
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "select": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 24,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 32,
+      "padX": 12,
+      "fontSize": 14
+     },
+     "lg": {
+      "height": 40,
+      "padX": 12,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       },
+       "focus": {
+        "light": {
+         "border": "role:accent"
+        },
+        "dark": {
+         "border": "role:accent"
+        }
+       }
+      }
+     },
+     "disabled": {
+      "fill": "surface-2",
+      "text": "text-3",
+      "border": "none",
+      "shadow": "none"
+     },
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "md"
+     },
+     "option": {
+      "fill": "transparent",
+      "text": "text-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "role:surface-3"
+        }
+       }
+      }
+     },
+     "optionSelected": {
+      "fill": "transparent",
+      "text": "text-1"
+     }
+    },
+    "arrow": {
+     "size": 16
+    },
+    "panel": {
+     "radius": 6,
+     "padY": 4
+    },
+    "option": {
+     "height": 36,
+     "padX": 12,
+     "fontSize": 14
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "tag": {
+    "tiers": {
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "height": 20,
+      "padX": 8,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 24,
+      "padX": 8,
+      "fontSize": 12
+     }
+    },
+    "shape": {
+     "radius": 3,
+     "borderWidth": 0
+    },
+    "variants": {
+     "default": {
+      "fill": "surface-3",
+      "text": "text-2",
+      "border": "none"
+     },
+     "success": {
+      "fill": "success-soft",
+      "text": "success",
+      "border": "none"
+     },
+     "warning": {
+      "fill": "warning-soft",
+      "text": "warning",
+      "border": "none"
+     },
+     "error": {
+      "fill": "danger-soft",
+      "text": "danger",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 12
+    },
+    "gaps": []
+   },
+   "card": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "padX": 20,
+      "headHeight": 63,
+      "headPad": 20,
+      "titleFontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 6,
+     "titleWeight": 600,
+     "borderWidth": 1
+    },
+    "variants": {
+     "self": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "none"
+     },
+     "head": {
+      "fill": "transparent",
+      "border": "border"
+     }
+    },
+    "gaps": []
+   },
+   "table": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "rowHeight": 37,
+      "headHeight": 38,
+      "padX": 16,
+      "fontSize": 14
+     },
+     "md": {
+      "rowHeight": 53,
+      "headHeight": 38,
+      "padX": 16,
+      "fontSize": 14
+     }
+    },
+    "shape": {
+     "radius": 0,
+     "borderWidth": 2,
+     "headWeight": 600,
+     "columnBorder": 0
+    },
+    "variants": {
+     "head": {
+      "fill": "surface-1",
+      "text": "text-3",
+      "border": "border"
+     },
+     "cell": {
+      "fill": "surface-1",
+      "text": "text-1",
+      "border": "border"
+     },
+     "row": {
+      "fill": "surface-1",
+      "states": {
+       "hover": {
+        "light": {
+         "fill": "role:surface-2"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     }
+    },
+    "empty": {
+     "padY": 16
+    },
+    "gaps": [
+     {
+      "path": "variants.row.selected",
+      "reason": "选中行 / 斑马纹 / 展开行原型没有演示，未量取"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 24,
+      "titleFontSize": 18
+     }
+    },
+    "shape": {
+     "radius": 12,
+     "titleWeight": 600,
+     "borderWidth": 1
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "border",
+      "shadow": "md"
+     },
+     "head": {
+      "text": "text-1",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 24
+    },
+    "footer": {
+     "gap": 12
+    },
+    "mask": {
+     "opacity": 0.6
+    },
+    "gaps": []
+   }
+  },
+  "antd-mobile": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "height": 29,
+      "padX": 12,
+      "fontSize": 15
+     },
+     "md": {
+      "height": 40,
+      "padX": 12,
+      "fontSize": 17
+     },
+     "lg": {
+      "height": 49,
+      "padX": 12,
+      "fontSize": 18
+     }
+    },
+    "shape": {
+     "radius": 4,
+     "weight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "accent",
+      "shadow": "none"
+     },
+     "default": {
+      "fill": "surface-1",
+      "text": "text-2",
+      "border": "border",
+      "shadow": "none"
+     },
+     "outline": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "accent",
+      "shadow": "none"
+     },
+     "text": {
+      "fill": "transparent",
+      "text": "text-2",
+      "border": "none",
+      "shadow": "none"
+     },
+     "danger": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "danger",
+      "shadow": "none"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "opacity"
+    },
+    "gaps": []
+   },
+   "input": {
+    "gaps": [
+     {
+      "path": "input",
+      "reason": "输入框是没有外框、没有底色的裸输入（框线与底色由外层的列表项 / 表单项提供），单独套用会得到一个看不见边界的输入框；不拿它当预设"
+     }
+    ]
+   },
+   "checkbox": {
+    "sizes": {
+     "md": {
+      "box": 22
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "transparent",
+      "border": "border-strong",
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent"
+     },
+     "indeterminate": {
+      "fill": "surface-1",
+      "border": "border-strong",
+      "mark": "accent-text"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "radio": {
+    "sizes": {
+     "md": {
+      "box": 22
+     }
+    },
+    "shape": {
+     "radius": "pill",
+     "borderWidth": 1
+    },
+    "variants": {
+     "unchecked": {
+      "fill": "transparent",
+      "border": "border-strong",
+      "mark": "on-accent"
+     },
+     "checked": {
+      "fill": "accent",
+      "border": "accent",
+      "mark": "on-accent"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "switch": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "trackW": 51,
+      "trackH": 31,
+      "knob": 27
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "surface-2",
+      "knob": "surface-1",
+      "knobShadow": "md"
+     },
+     "on": {
+      "fill": "accent",
+      "knob": "surface-1",
+      "knobShadow": "md"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": []
+   },
+   "select": {
+    "gaps": [
+     {
+      "path": "select",
+      "reason": "没有与桌面下拉框同类的组件（有 Picker 滚轮选择、Selector 选项卡片，交互形态不同，不拿来顶替）"
+     }
+    ]
+   },
+   "tag": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "height": 17,
+      "padX": 4,
+      "fontSize": 11
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 1
+    },
+    "variants": {
+     "default": {
+      "fill": "text-3",
+      "text": "on-accent",
+      "border": "border-strong"
+     },
+     "success": {
+      "fill": "success",
+      "text": "on-accent",
+      "border": "success"
+     },
+     "warning": {
+      "fill": "warning",
+      "text": "on-accent",
+      "border": "warning"
+     },
+     "error": {
+      "fill": "danger",
+      "text": "on-accent",
+      "border": "danger"
+     }
+    },
+    "gaps": []
+   },
+   "card": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "padX": 12,
+      "headHeight": 46,
+      "headPad": 12,
+      "titleFontSize": 15
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "titleWeight": 700,
+     "borderWidth": 0.5
+    },
+    "variants": {
+     "self": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "none"
+     },
+     "head": {
+      "fill": "transparent",
+      "border": "border"
+     }
+    },
+    "gaps": []
+   },
+   "table": {
+    "gaps": [
+     {
+      "path": "table",
+      "reason": "没有表格组件（只有 List 列表）"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 12,
+      "titleFontSize": 18
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "titleWeight": 700,
+     "borderWidth": 0
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "none"
+     },
+     "head": {
+      "text": "text-2",
+      "border": "none"
+     }
+    },
+    "mask": {
+     "opacity": 0.55
+    },
+    "gaps": []
+   }
+  },
+  "arco-mobile": {
+   "button": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "xl"
+    },
+    "merged": [
+     "xs"
+    ],
+    "sizes": {
+     "sm": {
+      "height": 28,
+      "padX": 8,
+      "fontSize": 14
+     },
+     "md": {
+      "height": 36,
+      "padX": 16,
+      "fontSize": 15
+     },
+     "lg": {
+      "height": 44,
+      "padX": 16,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "weight": 400,
+     "borderWidth": 1
+    },
+    "variants": {
+     "primary": {
+      "fill": "accent",
+      "text": "on-accent",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "default": {
+      "fill": "accent-soft",
+      "text": "accent-text",
+      "border": "none",
+      "shadow": "none",
+      "states": {
+       "active": {
+        "light": {
+         "fill": "down"
+        },
+        "dark": {
+         "fill": "up"
+        }
+       }
+      }
+     },
+     "outline": {
+      "fill": "transparent",
+      "text": "accent-text",
+      "border": "accent",
+      "shadow": "none",
+      "states": {
+       "active": {
+        "light": {
+         "fill": "role:accent-soft"
+        },
+        "dark": {
+         "fill": "role:accent-soft"
+        }
+       }
+      }
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": [
+     {
+      "path": "variants.text",
+      "reason": "按钮只有 primary / default / ghost 三种，没有文字按钮"
+     },
+     {
+      "path": "variants.danger",
+      "reason": "Button 的 type 只有 primary / default / ghost 三种，没有危险（danger）类型；库里有 danger-color 令牌但按钮不引用它，要红色按钮只能调用方自己用 color / bgColor / borderColor 传颜色值，那是自定义配色，不是库自带的变体"
+     }
+    ]
+   },
+   "input": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "height": 54,
+      "padX": 16,
+      "fontSize": 16
+     }
+    },
+    "shape": {
+     "radius": 0,
+     "borderWidth": 0.5
+    },
+    "variants": {
+     "default": {
+      "fill": "transparent",
+      "text": "text-1",
+      "border": "border",
+      "placeholder": "text-3",
+      "shadow": "none"
+     },
+     "disabled": {
+      "fill": "transparent",
+      "text": "text-3",
+      "border": "border",
+      "placeholder": "text-3",
+      "shadow": "none"
+     }
+    },
+    "textarea": {
+     "padY": 2
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "recolor"
+    },
+    "gaps": [
+     {
+      "path": "variants.error",
+      "reason": "Input / Textarea 没有错误态：没有 status / error 之类的属性，边框和文字不会变红；校验失败只会在 Form.Item 下方多一行红字提示（form-item-error-message），Textarea 字数超限也只把右下角的计数变红（statistic-text.exceed），输入框本身不变"
+     }
+    ]
+   },
+   "checkbox": {
+    "gaps": [
+     {
+      "path": "checkbox",
+      "reason": "勾选图标是 SVG 图标（空心圆 / 实心圆带对勾，随 checked 整个换图标），没有边框、填充这类可以量取的盒子样式；不拿图标颜色去猜边框宽度"
+     }
+    ]
+   },
+   "radio": {
+    "gaps": [
+     {
+      "path": "radio",
+      "reason": "单选图标是 SVG 图标（空心圆 / 实心圆，随 checked 整个换图标），没有边框、填充这类可以量取的盒子样式；不拿图标颜色去猜边框宽度"
+     }
+    ]
+   },
+   "switch": {
+    "tiers": {
+     "md": "md"
+    },
+    "merged": [],
+    "sizes": {
+     "md": {
+      "trackW": 51,
+      "trackH": 31,
+      "knob": 27
+     }
+    },
+    "shape": {},
+    "variants": {
+     "off": {
+      "fill": "border-strong",
+      "knob": "surface-1",
+      "knobShadow": "none"
+     },
+     "on": {
+      "fill": "success",
+      "knob": "surface-1",
+      "knobShadow": "sm"
+     }
+    },
+    "focus": null,
+    "disabled": {
+     "kind": "opacity"
+    },
+    "gaps": []
+   },
+   "select": {
+    "gaps": [
+     {
+      "path": "select",
+      "reason": "没有与桌面下拉框同类的组件（有 Picker 滚轮选择、DropdownMenu，交互形态不同，不拿来顶替）"
+     }
+    ]
+   },
+   "tag": {
+    "tiers": {
+     "sm": "sm",
+     "md": "md",
+     "lg": "lg"
+    },
+    "merged": [],
+    "sizes": {
+     "sm": {
+      "height": 18,
+      "padX": 4,
+      "fontSize": 12
+     },
+     "md": {
+      "height": 20,
+      "padX": 4,
+      "fontSize": 12
+     },
+     "lg": {
+      "height": 24,
+      "padX": 6,
+      "fontSize": 12
+     }
+    },
+    "shape": {
+     "radius": 2,
+     "borderWidth": 0
+    },
+    "variants": {
+     "default": {
+      "fill": "accent-soft",
+      "text": "accent-text",
+      "border": "none"
+     }
+    },
+    "close": {
+     "size": 12
+    },
+    "gaps": [
+     {
+      "path": "variants.success",
+      "reason": "标签没有语义色，只有 primary / hollow / solid 三种形态，颜色要自己传"
+     },
+     {
+      "path": "variants.warning",
+      "reason": "标签没有语义色：type 只有 primary / hollow / solid（都取主色），color / bgColor / borderColor 要调用方自己传颜色值，库里没有预设的警告色标签"
+     },
+     {
+      "path": "variants.error",
+      "reason": "标签没有语义色：type 只有 primary / hollow / solid（都取主色），color / bgColor / borderColor 要调用方自己传颜色值，库里没有预设的错误色标签"
+     }
+    ]
+   },
+   "card": {
+    "gaps": [
+     {
+      "path": "card",
+      "reason": "没有卡片组件（只有 Cell 单元格）"
+     }
+    ]
+   },
+   "table": {
+    "gaps": [
+     {
+      "path": "table",
+      "reason": "没有表格组件"
+     }
+    ]
+   },
+   "modal": {
+    "sizes": {
+     "md": {
+      "padX": 16,
+      "titleFontSize": 17
+     }
+    },
+    "shape": {
+     "radius": 8,
+     "titleWeight": 700,
+     "borderWidth": 0
+    },
+    "variants": {
+     "panel": {
+      "fill": "surface-1",
+      "border": "none",
+      "shadow": "none"
+     },
+     "head": {
+      "text": "text-1",
+      "border": "none"
+     }
+    },
+    "mask": {
+     "opacity": 0.6
+    },
+    "gaps": []
+   }
+  }
+ }
+}

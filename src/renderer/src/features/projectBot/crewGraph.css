@@ -1,0 +1,143 @@
+/* 协作关系图 · 真成员（CrewGraphDialog.tsx）。骨架是 botWorkflow.css 的 .wf-*，这里只补它没有的：
+   三行的节点、线上的字、来往清单。两栏同高、各自滚，换到成员详情时弹窗不跳高。 */
+.wf-live {
+  --wf-live-h: calc(var(--sp-10) * 16);
+}
+.wf-live .wf-viewport,
+.wf-live .wf-detail {
+  height: min(var(--wf-live-h), 60dvh);
+  box-sizing: border-box;
+}
+.wf-live .wf-viewport {
+  display: grid;
+  padding: var(--sp-5);
+}
+.wf-live .wf-detail {
+  overflow: auto;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+.wf-live :is(.wf-root, .wf-node) {
+  transform: none;
+}
+.wf-live .wf-root {
+  left: 0;
+  top: 10px;
+}
+.wf-live .wf-node {
+  height: 78px;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  align-items: center;
+}
+.wf-live .wf-node > span {
+  flex: 1;
+  gap: var(--sp-1);
+}
+.wf-live .cs-status {
+  max-width: none;
+  justify-content: start;
+}
+.wf-live :is(.wf-owner-edge, .wf-dep) {
+  transition:
+    stroke var(--dur-med) var(--ease-out),
+    opacity var(--dur-med) var(--ease-out);
+}
+.wf-live .wf-dep:not([data-dep='started']) {
+  opacity: 0.45;
+}
+.wf-owner-edge[data-hot] {
+  stroke: var(--t-1);
+}
+/* 刚发生的那一次：虚线顺着交接的方向走三下就停 */
+.wf-owner-edge[data-flow] {
+  animation: wf-flow var(--dur-xslow) linear 3;
+}
+.wf-owner-edge[data-flow='up'] {
+  animation-direction: reverse;
+}
+@keyframes wf-flow {
+  from {
+    stroke-dashoffset: 14;
+  }
+}
+.wf-say {
+  position: absolute;
+  max-width: 116px;
+  padding: 0 var(--sp-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--t-2);
+  background: var(--s-1);
+  border-radius: var(--radius-sm);
+}
+.wf-crew-member {
+  display: grid;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-6);
+}
+.wf-live .wf-crew-member .cs-role-summary {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wf-talk {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-talk button {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  font: inherit;
+  color: var(--t-1);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.wf-talk button:hover {
+  background: var(--lift-1);
+}
+.wf-talk .pbot-face {
+  width: 18px;
+  height: 18px;
+}
+.wf-talk b {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.wf-talk time {
+  font-size: var(--fs-xs);
+  color: var(--t-3);
+  font-variant-numeric: tabular-nums;
+}
+.wf-talk p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--t-2);
+}
+/* 上下排时整页一起滚，不再各滚各的 */
+@container (max-width: 850px) {
+  .wf-live :is(.wf-viewport, .wf-detail) {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-owner-edge[data-flow] {
+    animation: none;
+  }
+}

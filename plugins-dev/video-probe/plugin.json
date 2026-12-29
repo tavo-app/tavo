@@ -1,0 +1,24 @@
+{
+  "name": "video-probe",
+  "displayName": "视频探针（P0）",
+  "description": "视频插件 P0 实测：面板内 Canvas2D + WebCodecs 渲染导出、分块落盘、解码、加载。仅开发实例使用，不上架。",
+  "category": "Productivity",
+  "brandColor": "#A2B9E0",
+  "version": "0.0.1", "spends": false,
+  "mcp": {
+    "command": "node",
+    "args": ["./server.mjs"]
+  },
+  "panels": [
+    {
+      "id": "main",
+      "title": "视频探针",
+      "tool": "video_probe_show",
+      "entry": "ui://video-probe/panel",
+      "defaultSize": { "w": 900, "h": 760 }
+    }
+  ],
+  "permissions": {
+    "canvas": ["canvas_open_file"]
+  }
+}

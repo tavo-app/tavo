@@ -1,0 +1,50 @@
+/* Inline content in the existing project-Bot sheet, not another modal or detached renderer. */
+.pbot-memory, .pbot-memory-group, .pbot-memory-group ul, .pbot-memory-entry, .pbot-memory-edit,
+.pbot-memory-empty, .pbot-memory-decision {
+  display: grid; min-width: 0; gap: var(--sp-3);
+}
+.pbot-memory { color: var(--t-1); font-size: var(--fs-sm); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.pbot-memory :is(h4, p, dl, dd, ul) { margin: 0; }
+.pbot-memory h4 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.pbot-memory .pbot-field { min-width: 0; }
+.pbot-memory-group ul { list-style: none; padding: 0; }
+.pbot-memory-group { margin-block-start: var(--sp-2); }
+.pbot-memory-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+.pbot-memory-entry, .pbot-memory-empty, .pbot-memory-note, .pbot-memory-decision {
+  padding: var(--sp-3); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+}
+.pbot-memory-empty, .pbot-memory-note, .pbot-memory-decision { background: var(--s-1); }
+.pbot-memory-fact { font-weight: var(--fw-semibold); }
+.pbot-memory-muted, .pbot-memory-scope span, .pbot-memory-empty p, .pbot-memory-source, .pbot-memory-intro {
+  color: var(--t-2);
+}
+.pbot-memory-muted, .pbot-memory-source, .pbot-memory-scope { font-size: var(--fs-xs); }
+.pbot-memory-source summary { cursor: pointer; }
+.pbot-memory-source dl {
+  display: grid; gap: var(--sp-1); margin-block-start: var(--sp-2); padding-inline-start: var(--sp-2);
+  border-inline-start: 1px solid var(--glass-border);
+}
+.pbot-memory-source dd { color: var(--t-1); user-select: text; }
+.pbot-memory-source dd + dt { margin-block-start: var(--sp-1); }
+.pbot-memory-source code { font: inherit; font-family: var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
+.pbot-memory :is(button, input, textarea, summary):focus-visible { background-image: var(--focus-fill); }
+
+.pbot-draft-memory {
+  min-width: 0; gap: var(--sp-1); display: grid; color: var(--t-1);
+  font-size: var(--fs-sm); line-height: var(--lh-body);
+}
+.pbot-draft-memory ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-1); }
+.pbot-draft-memory li {
+  display: flex; min-width: 0; align-items: flex-start; gap: var(--sp-2);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-sm); background: var(--s-1);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);
+}
+.pbot-draft-disclosure { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pbot-draft-disclosure > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: var(--sp-1); }
+.pbot-draft-disclosure[open] > summary { color: var(--t-2); }
+.pbot-draft-disclosure:not([open]) .pbot-draft-summary-title, .pbot-draft-disclosure[open] .pbot-draft-summary-fact { display: none; }
+.pbot-draft-detail { display: grid; gap: var(--sp-2); padding: var(--sp-2) 0 var(--sp-3); }
+.pbot-draft-detail :is(p,dl,dd) { margin: 0; }
+.pbot-draft-fact { font-weight: var(--fw-semibold); user-select: text; }
+.pbot-draft-origin span { color: var(--t-2); }
+.pbot-draft-memory :is(button,summary):focus-visible { background-image: var(--focus-fill); }

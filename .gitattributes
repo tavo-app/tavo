@@ -1,0 +1,6 @@
+resources/plugins/eas-capabilities/guidance/design/run.cmd text eol=crlf
+# src/main 顶层文件分组表是一张清单：两条分支各自往里加行时，合并直接保留两边的行，不报冲突。
+# 合出来的重复行 / 失效行由 build-arch-index.mjs --check 拦（scripts/lib/mainDomains.mjs）。
+docs/architecture/10e-*.md merge=union
+# shell 脚本一律 LF：Windows 上检出（CI 默认 core.autocrlf=true）会变 CRLF，打进 Windows 包后 Git Bash 里 `sh run.sh` 直接语法报错
+*.sh text eol=lf

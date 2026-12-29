@@ -1,0 +1,24 @@
+[Unit]
+Description=TAVO bounded manual test %i
+[Service]
+Type=exec
+User=easrunner
+Group=easrunner
+UMask=0077
+RuntimeDirectory=tavo-cloud-test-%i
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=no
+CPUQuota=100%
+MemoryMax=512M
+MemorySwapMax=0
+TasksMax=64
+RuntimeMaxSec=600
+TimeoutStopSec=3
+KillMode=control-group
+Restart=no
+StandardInput=null
+StandardOutput=null
+StandardError=null
+# Operator substitutes an existing private runner path; never user/project input.
+ExecStart=/usr/bin/python3 -I /opt/tavo-private-runner/runner.py test-worker %i
+ExecStopPost=/usr/bin/python3 -I /opt/tavo-private-runner/runner.py test-settle %i

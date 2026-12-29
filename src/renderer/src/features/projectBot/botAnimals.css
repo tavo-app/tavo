@@ -1,0 +1,278 @@
+.bot-animal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --ba-plate: var(--ba-plate-d);
+  --ba-coat: var(--ba-coat-d);
+  --ba-mark: var(--ba-mark-d);
+  --ba-eye: var(--ba-eye-d);
+  --ba-cream: var(--ba-cream-d);
+  --ba-pink: var(--ba-pink-d);
+  --ba-bill: var(--ba-bill-d);
+  --ba-belly: var(--ba-belly-d);
+}
+:root[data-theme='light'] .bot-animal {
+  --ba-plate: var(--ba-plate-l);
+  --ba-coat: var(--ba-coat-l);
+  --ba-mark: var(--ba-mark-l);
+  --ba-eye: var(--ba-eye-l);
+  --ba-cream: var(--ba-cream-l);
+  --ba-pink: var(--ba-pink-l);
+  --ba-bill: var(--ba-bill-l);
+  --ba-belly: var(--ba-belly-l);
+}
+.bot-kind-mark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--t-1);
+  background: var(--lift-2);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-2);
+  font: var(--fw-semibold) var(--fs-xs)/1.3 var(--font-mono, monospace);
+  letter-spacing: var(--ls-wide);
+}
+.bot-identity-mark,
+.ba-identity,
+.ba-line,
+.ba-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.bot-identity-mark {
+  flex: none;
+  gap: var(--sp-1);
+}
+.bot-identity-mark[data-named] {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  gap: var(--sp-2);
+}
+.bot-identity-mark .pbot-title-name {
+  min-width: 0;
+  max-width: 20ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--t-1);
+}
+.bot-identity-mark .pbot-face,
+.ba-size .bot-animal {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.ba-identity {
+  gap: var(--sp-5);
+}
+.ba-identity > .pbot-field {
+  flex: 1;
+  min-width: 0;
+}
+.ba-identity input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ba-picker {
+  flex: none;
+}
+.ba-trigger {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--t-1);
+  cursor: pointer;
+}
+.ba-trigger .pbot-face {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.ba-pencil {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  background: var(--popover-solid);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 50%;
+  box-shadow: var(--shadow-pop);
+}
+.ba-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(302px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-5);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--popover-solid);
+  color: var(--t-1);
+  box-shadow: var(--shadow-pop);
+  /* 打开走弹层动效契约（data-pop，从点的地方长出来）；这几行只管关掉时的放大渐隐 */
+  opacity: 0;
+  transform: scale(var(--pop-out-scale));
+  transform-origin: center;
+  transition:
+    opacity var(--dur-fast) var(--ease-in),
+    transform var(--dur-fast) var(--ease-in),
+    overlay var(--dur-fast) allow-discrete,
+    display var(--dur-fast) allow-discrete;
+}
+.ba-pop:popover-open {
+  opacity: 1;
+  transform: none;
+}
+.ba-line {
+  justify-content: space-between;
+}
+.ba-carousel {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: center;
+  line-height: 1;
+}
+.ba-track {
+  position: relative;
+  height: 106px;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.ba-tile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  transform: translate(-50%, -50%) translateX(var(--shift, 0px)) scale(var(--scale, 1));
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+}
+.ba-tile .pbot-face {
+  width: 100%;
+  height: 100%;
+}
+.ba-tile[data-offset='1'],
+.ba-tile[data-offset='-1'] {
+  --scale: 0.56;
+  opacity: 0.72;
+}
+.ba-tile[data-offset='1'] {
+  --shift: 61px;
+}
+.ba-tile[data-offset='-1'] {
+  --shift: -61px;
+}
+.ba-tile[data-offset='away'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ba-dots,
+.ba-swatches,
+.ba-size {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.ba-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--t-3);
+  opacity: 0.5;
+}
+.ba-dots i[data-on='true'] {
+  width: 11px;
+  background: var(--t-1);
+  opacity: 1;
+}
+.ba-swatches {
+  padding: var(--sp-4) 0;
+}
+.ba-swatches button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: #252b2a;
+  border: 2px solid var(--popover-solid);
+  border-radius: 50%;
+  background: var(--ba-swatch);
+  cursor: pointer;
+}
+/* 选中 = 格子里的对勾图标（BotPicturePicker 渲染 CheckIcon）；2026-12-15 方向 D 去掉了外面那圈环 */
+.ba-swatches [data-tint='teal'] {
+  --ba-swatch: #a7d6ca;
+}
+.ba-swatches [data-tint='warm'] {
+  --ba-swatch: #e6ac99;
+}
+.ba-swatches [data-tint='violet'] {
+  --ba-swatch: #c1bbe5;
+}
+.ba-swatches [data-tint='gold'] {
+  --ba-swatch: #daca94;
+}
+.ba-foot {
+  border-top: 1px solid var(--glass-border);
+  padding-top: var(--sp-2);
+  flex-wrap: wrap;
+}
+.ba-size {
+  padding: var(--sp-3) 0;
+}
+.ba-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ba-trigger:focus-visible,
+.ba-pop :focus-visible {
+  background-image: var(--focus-fill);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ba-pop,
+  .ba-tile {
+    transition: none;
+    animation: none;
+  }
+  .ba-pop:popover-open {
+    transform: none;
+  }
+}
+.sp-cap .bot-identity-mark .pbot-face{width:19px;height:19px}
+.sp-srow .sp-status-bot{width:auto;max-width:48%;height:auto;flex-shrink:0}
+.sp-srow .sp-status-bot .bot-identity-mark[data-named]{max-width:100%}
+.sp-srow .sp-status-bot .pbot-title-name{max-width:7em}

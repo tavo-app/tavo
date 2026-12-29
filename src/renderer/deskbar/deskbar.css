@@ -1,0 +1,19 @@
+/* 操作电脑的小条：外壳、气泡、胶囊的样子都在 island.css / drop.css / voice.css（main.tsx 引进来），这里只有它自己多出来的几样。 */
+.dkb { --on-accent: #111; --dkb-hot: #fff; --dkb-fs: 13.5px; --dkb-dot: 2px; }
+.dkb .isd-bub { flex-wrap: wrap; }
+.dkb-talk { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.dkb-talk:hover .isd-to { color: var(--dkb-hot); }
+/* 排版同 drop.css 的 .isd-paint */
+.dkb-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--dkb-fs); line-height: 21px; white-space: pre-line; overflow-wrap: anywhere; }
+.dkb-hint { color: rgba(255, 255, 255, 0.55); }
+.dkb-reply[data-open='true'] { -webkit-line-clamp: 6; }
+.dkb-reply[data-open='false'] { -webkit-line-clamp: 1; }
+/* 没在录：同一格里麦克风淡出、停止方块淡入 */
+.dkb-stop .voice-mic > * { transition: opacity var(--dur-med) var(--ease-out), scale var(--dur-med) var(--ease-out); }
+.dkb-square { position: absolute; width: 10px; height: 10px; border-radius: var(--dkb-dot); background: currentColor; }
+.dkb-stop.rec .dkb-square,
+.dkb-stop:not(.rec) .voice-mic > svg { opacity: 0; scale: 0.6; }
+/* 要点头的那句必须看得全 */
+.dkb-ask b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; font-size: var(--dkb-fs); }
+.dkb-acts { display: flex; flex: 0 0 100%; justify-content: flex-end; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .dkb-stop .voice-mic > * { transition: none; } }

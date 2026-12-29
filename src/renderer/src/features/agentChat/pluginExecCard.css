@@ -1,0 +1,79 @@
+/* 正文里的插件芯片样式。原来和「插件执行卡片」放在同一个文件里；执行卡片 2026-11-20 取消（用户定），
+   卡片那部分样式已删，这里只留芯片（文件名没改：它在设计令牌守卫的基线里，改名会被当成新文件）。
+   由 MessageList.tsx import。护栏见 03b「插件执行卡片与正文插件芯片」第 4 条：芯片里只能有插件名这一个文字节点。 */
+
+.ac-pchip {
+  --b-rgb: var(--accent-rgb);
+  --b-hi: var(--accent);
+  --b-ink: var(--on-accent);
+  --ac-pchip-rim-top: rgba(255, 255, 255, 0.38);
+  --ac-pchip-rim-mid: rgba(255, 255, 255, 0.12);
+  --ac-pchip-sheen: rgba(255, 255, 255, 0.12);
+  --ac-pchip-drop: rgba(0, 0, 0, 0.25);
+  position: relative;
+  box-sizing: border-box;
+  /* 行内块不是 inline-flex：flex 子项在复制 / innerText 里会被拆成单独的行，整段复制时插件名前后多出换行（2026-10-20 真机验收抓到） */
+  display: inline-block;
+  height: 24px;
+  margin: 0 4px;
+  padding: 0 10px 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(var(--b-rgb), 0.14), rgba(var(--b-rgb), 0.06)) padding-box,
+    linear-gradient(var(--card-base), var(--card-base)) padding-box,
+    linear-gradient(180deg, var(--ac-pchip-rim-top), var(--ac-pchip-rim-mid) 50%, rgba(var(--b-rgb), 0.32)) border-box;
+  box-shadow: inset 0 1px 0 var(--ac-pchip-sheen), 0 1px 2px var(--ac-pchip-drop);
+  font-size: var(--ac-fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 22px; /* ac-fs-allow: 芯片高度固定在控件档 24（减去上下 1px 描边），行高跟着高度走、字号才跟对话字号档位 */
+  color: var(--t-1);
+  white-space: nowrap;
+  vertical-align: baseline;
+  user-select: text;
+  transition: box-shadow var(--dur-fast) ease;
+}
+:root[data-theme='light'] .ac-pchip {
+  --ac-pchip-rim-top: rgba(0, 0, 0, 0.16);
+  --ac-pchip-rim-mid: rgba(0, 0, 0, 0.08);
+  --ac-pchip-sheen: rgba(255, 255, 255, 0.9);
+  --ac-pchip-drop: rgba(0, 0, 0, 0.08);
+}
+.ac-pchip[data-panel] { cursor: pointer; }
+.ac-pchip[data-panel]:hover { box-shadow: inset 0 1px 0 var(--ac-pchip-sheen), 0 1px 2px var(--ac-pchip-drop), 0 0 0 3px rgba(var(--b-rgb), 0.14); }
+.ac-pchip:focus-visible { background-image: var(--focus-fill); }
+/* logo 方块画在芯片自己的 ::before（底色 / 整张图标）与 ::after（单色图标或首字）上：伪元素不进复制内容、也不在 innerText 里拆行，
+   芯片里只剩插件名这一段文字（PluginTile.applyChipTile 写数据属性与 --ac-pchip-img / --ac-pchip-mask） */
+.ac-pchip { text-indent: 4px; }
+.ac-pchip::before,
+.ac-pchip::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -3px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+.ac-pchip::before {
+  background: linear-gradient(150deg, var(--b-hi), rgb(var(--b-rgb)) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 6px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(var(--b-rgb), 0.45), 0 3px 8px -2px rgba(0, 0, 0, 0.25);
+}
+:root[data-theme='light'] .ac-pchip::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(var(--b-rgb), 0.45), 0 2px 6px -2px rgba(0, 0, 0, 0.18); }
+.ac-pchip[data-tile='full']::before { background: var(--ac-pchip-img) center / contain no-repeat, var(--card-base); }
+.ac-pchip[data-glyph='mask']::after {
+  background: var(--b-ink);
+  -webkit-mask: var(--ac-pchip-mask) center / 12px 12px no-repeat;
+  mask: var(--ac-pchip-mask) center / 12px 12px no-repeat;
+}
+.ac-pchip[data-glyph='letter']::after {
+  content: attr(data-letter);
+  text-indent: 0;
+  text-align: center;
+  font-size: var(--ac-fs-2xs);
+  font-weight: var(--fw-semibold);
+  line-height: 24px; /* ac-fs-allow: 首字在固定 24 的方块里居中，行高跟方块走 */
+  --ink-boost: 0px; /* 反色面：不做字重补偿 */
+  color: var(--b-ink);
+}

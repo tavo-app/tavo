@@ -1,0 +1,432 @@
+.qb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  /* 底色要能压住画布点阵，但不能像个按钮 */
+  background: color-mix(in srgb, var(--s-2) 88%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--fg-dim);
+  /* 条本身不接受点击 —— 让画布的拖拽/框选从它身上穿过去；图标单独恢复命中 */
+  pointer-events: none;
+  user-select: none;
+}
+/* 图标环 + 百分比：每颗是上下两层（环、数字），顶对齐，圆角随高度放大 */
+.qb-m-ringNum {
+  align-items: flex-start;
+  padding: 6px 6px 4px;
+  border-radius: var(--radius-lg);
+}
+/* 文字：没有图标，一圈细一点的药丸 */
+.qb-m-text {
+  gap: 0;
+  padding: 4px 4px;
+}
+
+/* 画布模式：右上角悬浮 */
+/* 外层：切换图标 + 额度胶囊并排（图标在左，胶囊贴右边不动）。位置由外层管，胶囊自己不再定位 */
+.qb-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  pointer-events: none;
+}
+.qb-wrap-float {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 20;
+}
+.qb-wrap-inline {
+  flex: none;
+  margin-left: auto;
+  margin-right: 10px;
+}
+
+/* 分屏模式：嵌在标签栏右端。**不要背景块** ——
+   标签栏本来就有自己的底色，再叠一层 pill 会显得像个按钮。
+   图标环外径 24（JS 里的 RING_PX.inline）；带百分比时数字挪到右边（标签栏的高度放不下上下两层）。 */
+.qb-inline {
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+.qb-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  /* 只有图标环时每颗就是一个圆，悬停的底色也是圆的 */
+  border-radius: 50%;
+  cursor: var(--cursor-default);
+  pointer-events: auto;
+}
+.qb-m-ringNum .qb-chip {
+  width: 36px;
+  padding: 2px 0 2px;
+  border-radius: var(--radius-card-compact);
+}
+.qb-inline.qb-m-ringNum .qb-chip {
+  width: auto;
+  flex-direction: row;
+  gap: 6px;
+  padding: 2px 8px 2px 2px;
+  border-radius: 999px;
+}
+.qb-chip:hover,
+.qb-chip[aria-expanded='true'] {
+  background: var(--lift-2);
+}
+.qb-chip:focus-visible {
+  background-image: var(--focus-fill);
+}
+.qb-account-switch {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  /* 次要入口：比额度环小很多、颜色退到第三级文字色、平时半透明，悬停才亮起 */
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--t-3);
+  opacity: 0.55;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity var(--dur-fast), color var(--dur-fast);
+}
+.qb-account-switch:hover { opacity: 1; color: var(--t-2); }
+.qb-account-switch:focus-visible { opacity: 1; background-image: var(--focus-fill); }
+.qb-wrap-inline .qb-account-switch { width: 14px; height: 14px; }
+
+/* 实际外径由 JS 给（QuotaRing.tsx 的 RING_PX），这里的 28 只是兜底 */
+.qb-ring-wrap {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.qb-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qb-ring-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.qb-track {
+  fill: none;
+  stroke: var(--lift-3);
+}
+/* 暂不可用：虚线环 —— 查询失败不是零额度，所以不画进度 */
+.qb-track.dashed {
+  stroke-dasharray: 2 3;
+}
+.qb-arc {
+  fill: none;
+  stroke-linecap: round;
+  /* 从 12 点钟方向顺时针填 */
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset var(--dur-xslow) ease;
+}
+.qb-arc.ok {
+  stroke: var(--sem-ok);
+}
+.qb-arc.hot {
+  stroke: var(--sem-orange);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qb-arc { transition: none; }
+}
+
+/* 圆盘里的品牌图标。盘底是「身份」不是「强调」，所以 Claude 的橙不参与主题（15 号图纸 ⑤）；
+   Codex 的花结是黑的，盘底跟文字色走，两个主题下都看得清。 */
+.qb-disc {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+}
+.qb-disc.claude {
+  background: #d97757;
+  color: #1c1c1c;
+}
+.qb-disc.codex {
+  background: var(--t-1);
+  color: var(--bg);
+}
+/* omp 没有自己的商标，用 app 图标（2026-12-01 起是「等距轮廓」：深色圆角方块里 T_ 外面一圈 / 两圈白线，四周约 10% 透明边）。
+   盘底用图标自带的底色 #0e0e10 —— 图标缩小以后，方块外、圆盘内的空处由盘底补上，看不出接缝。
+   盘只有十几像素，图标走 32 / 64px 专版（QuotaRing 里 appIconSrc 按盘的尺寸挑）。 */
+.qb-disc.omp {
+  background: #0e0e10;
+}
+.qb-disc.omp img {
+  width: 92%;
+  height: 92%;
+  max-width: none;
+  display: block;
+}
+
+.qb-num {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  opacity: 0.9;
+}
+.qb-inline .qb-num {
+  font-size: var(--fs-xs);
+}
+/* 用得多了才变色。**只有一档** —— 边缘视野里的颜色变化是打扰，只在真该注意时才用 */
+.qb-num.hot {
+  color: var(--sem-orange);
+  opacity: 1;
+}
+.qb-chip.dim .qb-num {
+  color: var(--t-3);
+}
+
+/* 「文字」形式：名字 + 每个窗口一个百分比（`Codex 27% 18%`），没有图标。
+   沿用 10-08 之前文字条的写法；悬停 / 点击的披露与图标环一致。 */
+.qb-chip.qb-tx {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.qb-tx-name {
+  color: var(--fg-dim);
+}
+.qb-tx-pct {
+  color: var(--fg);
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+/* 超线只有一档，同图标环 */
+.qb-tx-pct.hot {
+  color: var(--sem-orange);
+  opacity: 1;
+}
+.qb-chip.dim .qb-tx-pct {
+  color: var(--t-3);
+}
+/* 两家之间一根细竖线（用背景色画，不加描边） */
+.qb-m-text .qb-chip + .qb-chip {
+  position: relative;
+}
+.qb-m-text .qb-chip + .qb-chip::before {
+  content: '';
+  position: absolute;
+  left: -0.5px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: var(--lift-3);
+}
+
+/* 设置页的预览（QuotaPreview）：不浮、不接事件；图标环横排，文字竖排两行 */
+.qb.qb-prev {
+  position: static;
+  gap: 10px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.qb-prev .qb-chip {
+  pointer-events: none;
+}
+.qb-prev.qb-m-ringNum {
+  align-items: flex-start;
+}
+.qb-prev.qb-m-text {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.qb-prev.qb-m-text .qb-chip.qb-tx {
+  padding: 0;
+}
+.qb-prev.qb-m-text .qb-chip + .qb-chip::before {
+  display: none;
+}
+
+/* ── 披露面板（L1 悬停 / L2 固定）──────────────────────────────────────
+   带内容的卡片，**跟主题走**（15 号图纸 ⑤：提示 vs 面板 —— 提示反相，面板跟着亮暗），
+   所以用 --s-3 与 --shadow-pop，不用 tooltip 那套。portal 到 body，不被玻璃面板裁切。 */
+.qb-pop {
+  position: fixed;
+  z-index: calc(var(--z-tooltip) - 1); /* 比全局 tooltip（--z-tooltip）低一层，tooltip 永远能盖住它；整体低于作废拦截层（2026-11-28 由 9998 降下来） */
+  box-sizing: border-box;
+  padding: 12px 12px 12px;
+  border-radius: var(--radius-card);
+  background: var(--s-3);
+  color: var(--t-1);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+}
+/* 指向图标的小尖角 */
+.qb-pop::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: var(--arrow, 40px);
+  width: 10px;
+  height: 10px;
+  background: var(--s-3);
+  transform: rotate(45deg);
+  border-radius: var(--radius-xs);
+}
+/* 入场 / 退场走弹层动效契约（ui/PopExit 补 data-pop），这里不再写私有入场（P4，2026-11-24） */
+.qb-pop header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.qb-pop header b {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.qb-pop header i {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+  /* Codex 的计划类型是原样小写（plus / pro / team） */
+  text-transform: capitalize;
+}
+.qb-pop-note {
+  margin: 6px 0 0;
+  color: var(--t-3);
+}
+/* 额度直连未启用（2026-10-11）：说明 + 开启按钮。按钮是小块实心元素 → --hl-*（15 号图纸 ③） */
+.qb-consent .qb-pop-note {
+  color: var(--t-2);
+  line-height: var(--lh-body);
+}
+.qb-consent .qb-pop-note b {
+  display: block;
+  color: var(--t-1);
+  margin-bottom: 2px;
+}
+.qb-consent-btn {
+  margin-top: 8px;
+}
+
+.qb-win {
+  margin-top: 10px;
+}
+.qb-win-l {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* 英文窗口名（weekly）首字母大写；模型 id 保持原样（raw）。inline-block 才能让 ::first-letter 生效 */
+.qb-win-name {
+  display: inline-block;
+}
+.qb-win-name:not(.raw)::first-letter {
+  text-transform: uppercase;
+}
+.qb-win-l span:last-child {
+  color: var(--t-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.qb-win-l span.hot {
+  color: var(--sem-orange);
+}
+.qb-bar {
+  height: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  margin: 6px 0 4px;
+  overflow: hidden;
+}
+.qb-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--sem-ok);
+}
+.qb-bar i.hot {
+  background: var(--sem-orange);
+}
+.qb-win-s {
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+
+/* L2：固定后多出的详情 */
+.qb-more {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lift-2);
+}
+.qb-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+.qb-kv.head {
+  margin: 0 0 2px;
+}
+.qb-kv span:last-child {
+  color: var(--t-2);
+  font-variant-numeric: tabular-nums;
+}
+.qb-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--t-3);
+  font-size: var(--fs-sm);
+}
+
+
+/* 多厂商额度：与现有详情键值行一致，固定只改显示，不做成第二个模型选择器。 */
+.qb-omp-list { display: grid; gap: 4px; margin-top: 12px; padding-top: 10px; background: var(--wash-1); border-radius: var(--radius-sm); padding: 8px; }
+.qb-omp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--t-2); padding: 6px; text-align: left; cursor: pointer; }
+.qb-omp-row { transition: color var(--dur-fast); }
+.qb-omp-row[data-hl] { color: var(--t-1); }
+.qb-omp-row.on { --slide-bg: transparent; background: var(--lift-2); color: var(--t-1); }
+.qb-omp-row:focus-visible { background-image: var(--focus-fill); }
+.qb-omp-row span:last-child { color: var(--t-3); font-variant-numeric: tabular-nums; }
+.qb-omp-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.qb-omp-actions small { flex: 1; color: var(--t-3); font-size: var(--fs-xs); }
+.qb-omp-actions button { flex: none; border: 0; border-radius: var(--radius-sm); background: var(--lift-2); color: var(--t-1); padding: 6px 8px; cursor: pointer; }
+.qb-omp-actions button:hover { background: var(--lift-3); }
+/* 开关按下去的样子 —— 借用 dictback-btn 的底子，只加一个「亮着」的状态 */
+.dictback-btn.on {
+  color: var(--accent);
+}

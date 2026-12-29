@@ -1,0 +1,248 @@
+/* 只读文件预览（features/preview/FilePreview.tsx · PreviewUnavailable.tsx · HeavyViewer.tsx · ViewerGate.tsx · ViewerTools.tsx）。
+   新文件：只引用 base.css 令牌，零字面值（check-design-tokens 对新文件要求为零）。按钮用 ui-controls.css 的 .ui-btn，这里不另写按钮样式。
+   .fp-root 铺满宿主（画板节点的 .cfile-body、灯箱的 .flb-body、预览框的 .ac-output-preview-body），里面的查看器各自 100% 撑满。
+   **外壳本身不铺底**：图片 / 视频 / 音频照旧透出宿主原来的底（画板节点的玻璃、灯箱的 #0b0b0b 深底、预览框的 --bg），
+   套上外壳前后一像素不变（任务 1 评审裁定）。只有新块才用 --fp-stage 作底：「预览不了」块，以及重查看器的各个状态（.fp-heavy）。
+   层级：.fp-heavy 是 isolation: isolate 的容器，里面只用 < 20 的局部小数字——webview 宿主 0、进行中块 3、
+   回收后的封面 4、没选中时的遮罩 5（Task 8，同网页节点 .web-sleep-cover 4 / .web-shield 5）、工具条与缺图提示 6。 */
+.fp-root {
+  --fp-stage: var(--bg);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.fp-root[data-state='unavailable'] {
+  background: var(--fp-stage);
+}
+
+/* 「预览不了」块：纵向居中，名字一行截断，说明可以折行，按钮一行放不下就换行 */
+.fp-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7);
+  text-align: center;
+  color: var(--t-3);
+}
+.fp-fallback-name {
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  color: var(--t-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-fallback-msg {
+  max-width: 100%;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--t-3);
+}
+.fp-fallback-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+/* ── 重查看器（HeavyViewer，Task 7）────────────────────────────────────
+   容器查询 fp：节点小（新放的 PDF 默认 260×200）时收掉图标、收紧间距，按钮不折行、不被裁掉（Task 1 交接的验收项）。 */
+.fp-heavy {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fp-stage);
+  container: fp / size;
+}
+.fp-host {
+  position: absolute;
+  inset: 0;
+}
+.fp-frame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* 进行中块（检查 / 下载闸 / 正在打开）：盖在 webview 上，就绪后淡出、不再接指针 */
+.fp-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7);
+  text-align: center;
+  color: var(--t-3);
+  background: var(--fp-stage);
+  transition: opacity var(--dur-med) var(--ease-out), visibility var(--dur-med);
+}
+.fp-root[data-state='ready'] .fp-gate {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.fp-gate-icon {
+  display: flex;
+}
+.fp-gate-name {
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  color: var(--t-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-gate-text {
+  max-width: 100%;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--t-3);
+}
+.fp-gate-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+.fp-gate-acts:empty {
+  display: none;
+}
+/* 下载进度：宽度走 transform（scaleX(--p)）过渡，不动布局 */
+.fp-bar {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--sp-10) * 5);
+  height: var(--sp-1);
+  border-radius: var(--radius-xs);
+  background: var(--lift-2);
+  overflow: hidden;
+}
+.fp-bar-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  background: var(--accent);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* 回收后的封面（Task 8）：离屏够久被预算拆掉 webview 后盖着离开视口时截的图（没有就是文件名 + 图标，同进行中块的样子），
+   重建后查看器重新就绪才淡出；不收指针（点它就是点节点 → 选中即重建）。**webview 本身不藏**：藏了就不出帧，永远等不到就绪 */
+.fp-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7);
+  overflow: hidden;
+  color: var(--t-3);
+  background: var(--fp-stage);
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-out), visibility var(--dur-med);
+}
+.fp-cover[data-shown='false'] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* 封面盖着时底下的进行中块不画：封面不透明，块在下面白画；而且就绪那一下两层一起淡出，「正在打开…」会透出来叠在截图上（真机截图看到过） */
+.fp-heavy:has(> .fp-cover[data-shown='true']) > .fp-gate {
+  visibility: hidden;
+}
+.fp-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 没选中时的透明遮罩（Task 8，同网页节点 .web-shield）：盖住 webview，滚轮冒泡给画布平移、点击经节点选中；
+   只在底下真有 webview 时挂（问闸 / 下载闸 / 出错块里的按钮要一下就点得到） */
+.fp-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: transparent;
+}
+
+/* 外层工具条：右下角浮层，活跃 + 就绪时淡入；看不见时 visibility 收掉（不占焦点顺序、不挡指针） */
+.fp-tools {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--s-2);
+  box-shadow: var(--shadow-sm);
+  transition: opacity var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
+}
+.fp-tools[data-shown='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.fp-page {
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--t-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 缺图提示：左上角一行中性提示（MotionDisclosure 管出现 / 消失的过渡） */
+.fp-note {
+  position: absolute;
+  top: var(--sp-4);
+  left: var(--sp-4);
+  right: var(--sp-4);
+  z-index: 6;
+  pointer-events: none;
+}
+/* 盖在模型上：.ui-note 默认的半透明底会让模型透过来、字看不清，这里换成不透明的面板底 */
+.fp-note .ui-note {
+  background: var(--s-2);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 节点小：收掉图标、收紧间距（新放的 PDF 默认 260×200，扣掉标题栏后正文不到 180 高） */
+@container fp (max-height: 239.98px) {
+  .fp-gate-icon,
+  .fp-fallback > svg {
+    display: none;
+  }
+  .fp-gate,
+  .fp-cover,
+  .fp-fallback {
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+  /* 缺图提示收成一行（Task 7 评审 Minor 3：默认尺寸的节点里它折成三四行、盖住将近一半画面，又关不掉）；整句在读屏与放大 / 最大化后照样有 */
+  .fp-note .ui-note-b {
+    overflow: hidden;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

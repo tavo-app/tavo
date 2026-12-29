@@ -1,0 +1,992 @@
+/* 共享控件类（设计系统 v1.6，2026-10-15，规范见 docs/architecture/15a-设计系统规范.md「组件状态矩阵」与「代码级组件库评估」）
+   .ui-btn  按钮：变体 --primary / --secondary（默认）/ --ghost / --icon / --danger（软红）/ --danger-solid（实心红，破坏性确认钮），尺寸 --sm / --md（默认）/ --lg（高 24 / 28 / 34）
+   .ui-chip 芯片：小标签（10 · 高 18 · 圆角 4）与状态胶囊 --status（11 · 高 22 · 圆角 999），色相 --accent / --ok / --warn / --danger
+   .ui-card 卡片：默认（内边距 16 · 圆角 16）与 --compact（10×12 · 圆角 12），--interactive 可点，--raised 浮层档（叠在 --compact 上：画布卡的发丝线 + 浮层投影），--sub 精简档（卡内子块：--card-sub 底、无边无影、8×10 · 圆角 10）与 --sub.--xs（6×10 · 圆角 7）
+   .ui-input 输入框：高 28 / --lg 34，细边只用 --stroke-input 且不随状态变；聚焦 / 出错只换底（--input-bg*），出错另配下方一行 .ui-input-msg--error
+   .ui-note 提示（2026-11-03）：行内 icon + 文字，底与边一律中性，语气 --error / --warn / --info / --muted 只换 icon 色（--_ic）与形状；纯 icon 形态 .ui-btn.ui-note-ic
+   .ui-tag  标签（2026-11-03）：叠在 .ui-chip 上的中性胶囊，层级 data-tier / 语气 data-tone，色只给左侧 glyph；规范见 15a「标签 Tag」
+   .ui-pop  锚定弹层：portal 到 body，四向定位与分层 Esc
+   .ui-dot  圆点（2026-11-03）：未读 / 有新信息的实心小圆，带 role="img" + aria-label
+   .ui-help 说明「?」（2026-11-02）：标题旁淡色小圈，说明走 Tooltip；.ui-tile 行首 30px 身份图标块（2026-11-02）
+   .ui-switch 拨杆（2026-11-19）：全仓「开 / 关」唯一长相，<input type="checkbox" role="switch">；--sm 给密集列表
+   .ui-check 勾选框（2026-11-19）：「我已知晓 / 同意」这类确认勾，不是开关
+   .ui-seg  紧凑分段（2026-11-19）：2–4 个互斥取值，内容宽、不撑满；选中 --sel-bg 底 + --sel-fg 字（2026-12-15 方向 D，原 --hl-bg 实心 + 600）
+   .ui-pick 选项瓷片（2026-11-19）：带形象的单选卡片组，组件 ui/OptionTiles；网格 / 成行自适应，底色 --neutral / --tinted，右下角可带一个附属动作；规范见 15e
+   .ui-swatch 色板格（2026-11-27）：一组小色块 / 小头像里选一个（数量多、格子本身就是全部信息），组件 ui/SwatchGrid；格子 md 28 / lg 34，选中 = 右下角一个对勾小圆标（不画环）；选型见 15e 第一节
+   规矩：**新代码只能用这些类**（守卫 `bespokeControl` 拦新增的 *-btn / *-card 基础类）；旧代码「碰到谁迁谁」，每个模块一次前后对照。
+   只引用令牌，不写字面值——check-design-tokens 对新文件要求为零。状态（hover / active / focus / disabled / loading / selected / error）按 15a 矩阵写。
+   状态用 :hover / :active / :focus-visible、:disabled 或 aria-disabled、.is-loading 或 aria-busy、.is-selected 或 aria-pressed、.is-error 或 aria-invalid。
+   **选中与聚焦只靠底色**（2026-12-15 方向 D，15a「选中与聚焦：只靠底色」）：选中 --sel-bg / 又悬停 --sel-bg-h / 又键盘焦点 --sel-bg-focus，字 --sel-fg；
+   不描边、不加粗、不加晕；键盘焦点叠 --focus-fill（没选中的）。守卫 scripts/check-selection-bg.mjs。
+   **在功能 CSS 里要微调某个按钮（强调色悬停、符号字号、选中底色）：改它的局部变量（--_bg / --_fg / --_bg-h / --_fg-h / --_bd / --_fs…），
+   选择器至少写成 `.ui-btn.xxx`。** 本文件加载在功能 CSS 之后，单类 `.xxx { --_bg-h: … }` 与 `.ui-btn` 同优先级，会被盖掉（2026-10-15 踩过）。 */
+
+/* Selection boundary: controls opt out even inside selectable prose. Keep the
+   selector low-specificity and never blanket-reset descendants: readonly data,
+   input fields and explicitly readable subcontent in mixed cards must still copy. */
+:where(button, select, option, summary, label,
+  input[type='button'], input[type='submit'], input[type='reset'], input[type='image'],
+  [role='button'], [role='tab'], [role='menuitem'], [role='menuitemcheckbox'],
+  [role='menuitemradio'], [role='option'], [role='switch'], [role='checkbox'],
+  [role='radio'], [role='treeitem'], .ui-btn, .ui-chip, .ui-tag, .ui-card--interactive) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ─────────────── 按钮 ─────────────── */
+.ui-btn {
+  /* 变体通过这几个局部变量换色，状态规则只读它们 */
+  --_bg: var(--lift-1);
+  --_fg: var(--t-1);
+  --_fg-h: var(--t-1);
+  --_bd: var(--glass-border);
+  --_bg-h: var(--lift-2);
+  --_bd-h: var(--glass-border-strong);
+  --_bg-a: var(--lift-3);
+  --_h: var(--ctl-h-md);
+  --_px: var(--sp-6);
+  --_fs: var(--fs-sm);
+  --_press: var(--press-lg);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  box-sizing: border-box;
+  height: var(--_h);
+  padding: 0 var(--_px);
+  font-family: inherit;
+  font-size: var(--_fs);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  color: var(--_fg);
+  background-color: var(--_bg);
+  border: 1px solid var(--_bd);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), filter var(--dur-fast), transform var(--dur-fast);
+}
+.ui-btn svg { flex: none; }
+
+/* 变体 */
+.ui-btn--primary {
+  --ink-boost: 0px; /* 浅色主题里是深底白字（反色面），不做字重补偿 */
+  --_bg: var(--hl-bg);
+  --_fg: var(--hl-fg);
+  --_fg-h: var(--hl-fg);
+  --_bd: transparent;
+  --_bg-h: var(--hl-bg);
+  --_bd-h: transparent;
+  --_bg-a: var(--hl-bg);
+  font-weight: var(--fw-semibold);
+}
+.ui-btn--ghost {
+  --_bg: transparent;
+  --_fg: var(--t-2);
+  --_bd: transparent;
+  --_bd-h: transparent;
+}
+.ui-btn--icon {
+  --_bg: transparent;
+  --_fg: var(--t-2);
+  --_bd: transparent;
+  --_bd-h: transparent;
+  --_px: 0;
+  width: var(--_h);
+}
+.ui-btn--danger {
+  --_bg: var(--sem-danger-wash);
+  --_fg: var(--sem-danger);
+  --_fg-h: var(--sem-danger);
+  --_bd: var(--sem-danger-edge);
+  --_bg-h: var(--sem-danger-soft);
+  --_bd-h: var(--sem-danger-edge);
+  --_bg-a: var(--sem-danger-soft);
+}
+
+/* 实心危险：破坏性操作的确认钮（卸载 / 删除确认）——有意比 --danger 的「软红」更重。字色用 --on-accent（实心强调 / 危险底上的前景） */
+.ui-btn--danger-solid {
+  --ink-boost: 0px; /* 反色面，同 --primary */
+  --_bg: var(--sem-danger);
+  --_fg: var(--on-accent);
+  --_fg-h: var(--on-accent);
+  --_bd: transparent;
+  --_bg-h: var(--sem-danger);
+  --_bd-h: transparent;
+  --_bg-a: var(--sem-danger);
+  font-weight: var(--fw-semibold);
+}
+
+/* 尺寸：高度只用三档控件高 */
+.ui-btn--sm { --_h: var(--ctl-h-sm); --_px: var(--sp-4); --_fs: var(--fs-xs); --_press: var(--press-sm); }
+.ui-btn--lg { --_h: var(--ctl-h-lg); --_px: var(--sp-7); --_fs: var(--fs-md); }
+.ui-btn--icon { --_press: var(--press-sm); }
+/* 图标按钮是方块：任何尺寸都不留横向内边距（--sm 在源码里排在 --icon 之后，不加这条会被它的 --_px 盖回去） */
+.ui-btn--icon.ui-btn--sm,
+.ui-btn--icon.ui-btn--lg { --_px: 0; }
+.ui-btn--block { display: flex; width: 100%; }
+
+/* 状态 */
+.ui-btn:hover:not(:disabled):not([aria-disabled='true']) {
+  color: var(--_fg-h);
+  background-color: var(--_bg-h);
+  border-color: var(--_bd-h);
+}
+.ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']),
+.ui-btn--danger-solid:hover:not(:disabled):not([aria-disabled='true']) { filter: brightness(1.08); }
+.ui-btn:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--_bg-a);
+  transform: scale(var(--_press));
+}
+.ui-btn--primary:active:not(:disabled):not([aria-disabled='true']),
+.ui-btn--danger-solid:active:not(:disabled):not([aria-disabled='true']) { filter: brightness(0.96); }
+.ui-btn:focus-visible { background-image: var(--focus-fill); }
+/* 实心钮叠一层淡底几乎看不出：键盘焦点和悬停同一个样子（提亮） */
+.ui-btn--primary:focus-visible,
+.ui-btn--danger-solid:focus-visible { background-image: none; filter: brightness(1.08); }
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+/* 选中：强（--sel-bg，当前视图 / 当前页签）；弱（--accent-soft，当前项）。只改底色与字色，不改尺寸、不加粗（加粗会让宽度跳一下）。
+   走局部变量，悬停那条（0,4,0）读的也是它们：选中又悬停 = --sel-bg-h，不会退回 --lift-2 */
+.ui-btn.is-selected,
+.ui-btn[aria-pressed='true'] { --_bg: var(--sel-bg); --_bg-h: var(--sel-bg-h); --_bg-a: var(--sel-bg-h); --_fg: var(--sel-fg); --_fg-h: var(--sel-fg); --_bd: transparent; --_bd-h: transparent; color: var(--sel-fg); background-color: var(--sel-bg); border-color: transparent; }
+.ui-btn:is(.is-selected, [aria-pressed='true']):focus-visible { background-image: none; background-color: var(--sel-bg-focus); }
+.ui-btn.is-selected-soft { background-color: var(--accent-soft); border-color: transparent; }
+/* 加载：文字隐去、尺寸不变，中间转圈；等待用 progress（忙时禁用、界面其余部分仍可用） */
+.ui-btn.is-loading,
+.ui-btn[aria-busy='true'] { color: transparent; cursor: progress; }
+.ui-btn.is-loading::after,
+.ui-btn[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  box-sizing: border-box;
+  border: 2px solid var(--_fg);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin var(--dur-spin) linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* ─────────────── 芯片 ─────────────── */
+.ui-chip {
+  --_h: 18px;
+  --_px: var(--sp-3);
+  --_fs: var(--fs-2xs);
+  --_r: var(--radius-xs);
+  --_bg: var(--lift-2);
+  --_fg: var(--t-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  height: var(--_h);
+  padding: 0 var(--_px);
+  font-family: inherit;
+  font-size: var(--_fs);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--_fg);
+  background-color: var(--_bg);
+  border: 0;
+  border-radius: var(--_r);
+  white-space: nowrap;
+  transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.ui-chip--status { --_h: 22px; --_px: var(--sp-4); --_fs: var(--fs-xs); --_r: 999px; }
+.ui-chip--accent { --_bg: var(--accent-soft); --_fg: var(--t-1); }
+/* ok / warn 的字色向正文色混 28%：亮色主题下裸的 --sem-ok / --sem-warn 压在自己的 14% 淡底上只有 4.24 / 4.39:1（AA 要 4.5），混深一点后过线；暗色下混亮一点，对比度更高 */
+.ui-chip--ok { --_bg: color-mix(in srgb, var(--sem-ok) 14%, transparent); --_fg: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.ui-chip--warn { --_bg: color-mix(in srgb, var(--sem-warn) 14%, transparent); --_fg: color-mix(in srgb, var(--sem-warn) 72%, var(--t-1)); }
+.ui-chip--danger { --_bg: var(--sem-danger-soft); --_fg: var(--sem-danger); }
+/* 状态点：颜色跟字色 */
+.ui-chip--dot::before { content: ''; width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background-color: currentColor; flex: none; }
+/* 可点的芯片 */
+button.ui-chip,
+a.ui-chip,
+.ui-chip[role='button'] { cursor: pointer; }
+button.ui-chip:hover:not(:disabled),
+a.ui-chip:hover,
+.ui-chip[role='button']:hover:not([aria-disabled='true']) { background-color: var(--lift-3); }
+/* 按下（2026-11-26，P2）：芯片是「小控件」，照 15a 状态矩阵缩到 --press-sm；底色已是悬停的 --lift-3，不再加深。减弱动效下不缩（见文件末） */
+button.ui-chip:active:not(:disabled),
+a.ui-chip:active,
+.ui-chip[role='button']:active:not([aria-disabled='true']) { transform: scale(var(--press-sm)); }
+.ui-chip:focus-visible { background-image: var(--focus-fill); }
+.ui-chip:disabled,
+.ui-chip[aria-disabled='true'] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ui-chip.is-selected { background-color: var(--accent-soft); color: var(--t-1); }
+
+/* ─────────────── 卡片 ─────────────── */
+.ui-card {
+  --_pad: var(--sp-7);
+  --_r: var(--radius-card);
+  box-sizing: border-box;
+  padding: var(--_pad);
+  color: var(--t-1);
+  background-color: var(--lift-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--_r);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.ui-card--compact { --_pad: var(--sp-5) var(--sp-6); --_r: var(--radius-card-compact); }
+/* 浮层档 --raised（2026-11-04 团队卡片审计批 2）：浮在画布上、随画布缩放的卡，与对话执行清单停靠卡（agentChat.css 的 .ac-plan-dock）同一材质。
+   叠在 --compact 上用。底 = --card-tint 叠 --card-float-base 实底；1px 透明边透出 --card-rim-a/b/c 渐变发丝线（15 号图纸规矩② 登记例外）；
+   --card-sheen 内高光 + --card-float-shadow 浮层投影；悬停在底上再叠一层 --lift-1（渐变层不做过渡）。
+   局部变量：--_band 让使用处在投影最上层叠一条 inset 色带（团队卡的成员色）；--_lift 是悬停叠层。
+   字号不跟对话字号（不用 --ac-fs）：标题 --fs-md/600、说明 --fs-xs、最弱 --fs-2xs，由使用处的子元素给。
+   **不挂 .chat-card**：它的字号走 --ac-fs、container-type 会把卡里 fixed 的弹出层关在卡里、只对登记清单里的卡开放。使用名单见 15a「卡片」。 */
+.ui-card--raised {
+  --_band: 0 0 0 0 transparent;
+  --_lift: linear-gradient(transparent, transparent);
+  gap: var(--sp-3);
+  border-color: transparent;
+  background:
+    var(--_lift) padding-box,
+    var(--card-tint) padding-box,
+    linear-gradient(var(--card-float-base), var(--card-float-base)) padding-box,
+    linear-gradient(145deg, var(--card-rim-a), var(--card-rim-b) 48%, var(--card-rim-c)) border-box;
+  box-shadow: var(--_band), var(--card-sheen), var(--card-float-shadow);
+}
+.ui-card--raised:hover { --_lift: linear-gradient(var(--lift-1), var(--lift-1)); }
+/* 精简档 --sub（2026-11-04 团队卡片审计批 3）：卡里 / 面板里的子块（评论卡、表单、占位块、键值格、待批申请）。
+   底 --card-sub（暗白 3.5% / 亮黑 3%，两主题都无色相）、无边无影、圆角 --radius-md、内边距 8×10、gap --sp-3、字 --fs-sm（说明由子元素给 --fs-xs）。
+   --xs 叠在 --sub 上：更小的条目行 / 卡内一小格，圆角 --radius-sm、6×10、gap --sp-2。
+   分工：--raised 是「浮在画布上的一件事」，--sub 是「卡里的一块」，两者不叠用；状态强调（如「轮到你」）由使用处覆盖底与 inset 竖条，选择器写 .ui-card.xxx 或更具体。使用名单见 15a「卡片」。 */
+.ui-card--sub {
+  --_pad: var(--sp-4) var(--sp-5);
+  --_r: var(--radius-md);
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  background-color: var(--card-sub);
+  border-width: 0;
+  box-shadow: none;
+}
+.ui-card--sub.ui-card--xs { --_pad: var(--sp-3) var(--sp-5); --_r: var(--radius-sm); gap: var(--sp-2); }
+.ui-card--interactive { cursor: pointer; }
+.ui-card--interactive:hover:not(:disabled):not([aria-disabled='true']) { background-color: var(--lift-2); border-color: var(--glass-border-strong); }
+/* 有强调意图（插件卡、可展开项）：悬停边框用强调色 0.5 */
+.ui-card--accent:hover:not(:disabled):not([aria-disabled='true']) { border-color: rgba(var(--accent-rgb), 0.5); }
+.ui-card--interactive:focus-visible { background-image: var(--focus-fill); }
+.ui-card:disabled,
+.ui-card[aria-disabled='true'] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ui-card.is-selected { background-color: var(--sel-bg); }
+/* 浮层档的底是几层渐变，background-color 透不出来：选中走它的叠层变量 */
+.ui-card--raised.is-selected { --_lift: linear-gradient(var(--sel-bg), var(--sel-bg)); }
+.ui-card.is-error { background-color: var(--sem-danger-wash); border-color: var(--sem-danger-edge); }
+
+/* ─────────────── 输入框 ─────────────── */
+.ui-input {
+  --_h: var(--ctl-h-md);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--_h);
+  padding: 0 var(--sp-5);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--t-1);
+  background-color: var(--input-bg);
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: background-color var(--dur-fast);
+}
+.ui-input--lg { --_h: var(--ctl-h-lg); padding: 0 var(--sp-6); }
+textarea.ui-input { height: auto; min-height: calc(var(--_h) * 2); padding: var(--sp-4) var(--sp-5); line-height: var(--lh-body); resize: vertical; }
+.ui-input::placeholder { color: var(--t-3); }
+/* 细边一直是 --stroke-input、不随状态变；悬停 / 聚焦只换底一档（2026-12-15 方向 D：聚焦不换边色、不加晕、不画焦点环） */
+.ui-input:hover:not(:disabled):not(:focus) { background-color: var(--input-bg-h); }
+.ui-input:focus { background-color: var(--input-bg-focus); }
+.ui-input:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+/* 出错 = 浅红底 + 下方一行红字（.ui-input-msg--error），边不变红 */
+.ui-input.is-error,
+.ui-input[aria-invalid='true'] { background-color: var(--input-bg-err); }
+.ui-input.is-error:focus,
+.ui-input[aria-invalid='true']:focus { background-color: var(--input-bg-err-focus); }
+.ui-input-msg { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--t-3); }
+.ui-input-msg--error { color: var(--sem-danger); }
+
+/* 减弱动效：转圈传达「正在进行」不关，放慢到 3 倍；过渡由 base.css 的 --dur-* 在 reduce 下压平 */
+@media (prefers-reduced-motion: reduce) {
+  /* 按下缩放是位移类反馈，减弱动效下关掉（颜色变化保留） */
+  .ui-btn:active:not(:disabled):not([aria-disabled='true']),
+  button.ui-chip:active:not(:disabled),
+  a.ui-chip:active,
+  .ui-chip[role='button']:active:not([aria-disabled='true']) { transform: none; }
+  .ui-btn.is-loading::after,
+  .ui-btn[aria-busy='true']::after { animation-duration: calc(var(--dur-spin) * 3); }
+}
+
+/* ─────────────── 拨杆 Switch（2026-11-19 设置页整理，组件 ui/Switch.tsx）───────────────
+   「开 / 关」只有这一种长相：<input type="checkbox" role="switch" class="ui-switch">（此前设置页里并存五种：
+   设置行拨杆、原生蓝勾 +「已开启」、原生白方框、CLI 更新的小拨杆、核心连接的拨杆 +「启用」字 +「已启用」芯片）。
+   轨道 34×20（宽 = --ctl-h-lg，高 = --sp-8）、滑块 14；开 = --hl-bg 实心 + --hl-fg 滑块（与主按钮同一高亮令牌，亮色下是石板灰不是纯黑）。
+   过渡只动 transform / 颜色（15a「开关 / 勾选」：--dur-fast + --ease-spring）；减弱动效由 base.css 把 --dur-* 压平。
+   --sm（28×16、滑块 12）给密集列表。状态文字不跟在拨杆旁重复写「已开启 / 启用」——拨杆本身就是状态。 */
+.ui-switch {
+  --_w: var(--ctl-h-lg);
+  --_h: var(--sp-8);
+  --_k: calc(var(--sp-6) + var(--sp-1));
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_w);
+  height: var(--_h);
+  margin: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background-color: var(--lift-3);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.ui-switch::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--sp-1);
+  width: var(--_k);
+  height: var(--_k);
+  margin-top: calc(var(--_k) / -2);
+  border-radius: 50%;
+  background-color: var(--t-3);
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast);
+}
+.ui-switch--sm { --_w: var(--ctl-h-md); --_h: var(--sp-7); --_k: var(--sp-6); }
+.ui-switch:hover:not(:disabled) { border-color: var(--glass-border-strong); }
+.ui-switch:checked { background-color: var(--hl-bg); border-color: transparent; }
+/* 行程 = 轨道内宽（减两条 1px 边）− 滑块 − 左右各 --sp-1 */
+.ui-switch:checked::before { background-color: var(--hl-fg); transform: translateX(calc(var(--_w) - var(--_k) - var(--sp-1) * 2 - 2px)); }
+.ui-switch:focus-visible { background-image: var(--focus-fill); }
+.ui-switch:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+
+/* ─────────────── 勾选框 Check（2026-11-19）───────────────
+   只给「我已知晓 / 我同意」这类**确认勾**（勾了才能继续），不是开关——开关一律 .ui-switch。
+   16 方框（--icon-lg）、圆角 --radius-xs、描边 --stroke-input；勾上 = --hl-bg 实心 + --hl-fg 对勾（两条边旋转 45° 画出来，不引图标）。 */
+.ui-check {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin: 0;
+  border: 1px solid var(--stroke-input);
+  border-radius: var(--radius-xs);
+  background-color: var(--lift-1);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.ui-check:hover:not(:disabled) { border-color: var(--stroke-input-focus); }
+.ui-check:checked { background-color: var(--hl-bg); border-color: transparent; }
+.ui-check:checked::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: var(--sp-2);
+  height: var(--sp-4);
+  border: solid var(--hl-fg);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.ui-check:focus-visible { background-image: var(--focus-fill); }
+.ui-check:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+
+/* ─────────────── 紧凑分段 Segmented（2026-11-19，组件 ui/Segmented.tsx）───────────────
+   2–4 个互斥取值。**内容宽、不撑满整行**（原来权限页「关 / 开」两个字占满 1500px）；整体高 28（= --ctl-h-md：钮 24 + 上下 --sp-1），
+   和同一行里的按钮、下拉对齐。外框 --radius-sm、内钮 --radius-xs（圆角嵌套）；选中 = --sel-bg / --sel-fg，只改底色与字色、不改尺寸与字重
+   （15a 状态矩阵「分段」一行；与团队界面 .ts-seg / .tk-seg 同一规格，那两处是登记例外，新代码用这个）。
+   **选中走 --sel-bg（2026-12-15 方向 D）**：原来用 --hl-bg 实心反相（理由是亮色 --sel-bg #e2e5e9 压在浅灰槽上看不出）；
+   现在 --sel-bg 是黑 9% / 白 12% 的叠色，槽是 --lift-1，选中块比槽深 / 亮一档、字从 t-2 提到 t-1，不加粗。
+   每个钮是 <button aria-pressed>；危险取值在钮里放 12px 警示图标（色只给 icon）。窄处允许折行（flex-wrap），不横向溢出。 */
+.ui-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--sp-1);
+  border-radius: var(--radius-sm);
+  background-color: var(--lift-1);
+}
+.ui-seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  height: var(--ctl-h-sm);
+  padding: 0 var(--sp-5);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  color: var(--t-2);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-seg > button svg { flex: none; }
+.ui-seg > button:hover:not(:disabled):not([aria-pressed='true']) { background-color: var(--lift-2); color: var(--t-1); }
+/* 按下：分段只换深一档底色、不缩放（15a 状态矩阵「分段 / 导航 / 菜单项」） */
+.ui-seg > button:active:not(:disabled):not([aria-pressed='true']) { background-color: var(--lift-3); }
+.ui-seg > button[aria-pressed='true'] { background-color: var(--sel-bg); color: var(--sel-fg); }
+.ui-seg > button[aria-pressed='true']:hover:not(:disabled) { background-color: var(--sel-bg-h); }
+/* 选中块里的图标跟字色走（原来压在实心反相块上警示色看不清；现在底是叠色，仍跟字色走，「危险」由紧跟在行下面的风险行来说） */
+.ui-seg > button[aria-pressed='true'] svg { color: currentColor; }
+.ui-seg > button:focus-visible:not([aria-pressed='true']) { background-image: var(--focus-fill); color: var(--t-1); }
+.ui-seg > button[aria-pressed='true']:focus-visible { background-color: var(--sel-bg-focus); }
+.ui-seg > button:disabled { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+
+/* ─────────────── 说明「?」 ───────────────
+   2026-11-02（设置页说明收进「?」，15a 信息分层 L1/L2）：标题旁一个常驻的淡色小圈，说明只在悬停 / 键盘聚焦 / 点住时出现。
+   组件 ui/HelpTip.tsx；浮层沿用全局 Tooltip（data-tip + data-tip-pin + data-tip-prose）。直径 14 = --sp-6 + --sp-1。 */
+.ui-help {
+  --_d: calc(var(--sp-6) + var(--sp-1));
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  margin: 0 0 0 var(--sp-2);
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: var(--t-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  cursor: help;
+  opacity: 0.7;
+  transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.ui-help:hover,
+.ui-help:focus-visible { color: var(--t-2); opacity: 1; }
+.ui-help:focus-visible { background-image: var(--focus-fill); }
+
+/* ─────────────── 身份图标块 / 芯片里的图标 ───────────────
+   2026-11-02（设置页图标与文案第一批，方案 docs/reports/2026-11-02-settings-icons-proposal.html）：
+   图标只给「谁」和「怎么样」——行首一块 30px 图标块认人（颜色用 --t-3，不抢强调色），状态用芯片里的 11px 小图标；解释仍在「?」里。
+   图标一律来自 ui/Icons 与 ui/CliBrandIcon，装饰图标 aria-hidden。 */
+.ui-tile {
+  --_d: calc(var(--ctl-h-md) + var(--sp-1));
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: var(--radius-sm);
+  background-color: var(--lift-2);
+  color: var(--t-3);
+}
+.ui-chip > svg { flex: none; }
+
+.ui-note {
+  --_ic: var(--t-3);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-5);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--lift-1);
+  color: var(--t-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.ui-note--error, .ui-note-ic--error { --_ic: var(--sem-danger); }
+.ui-note--warn, .ui-note-ic--warn { --_ic: color-mix(in srgb, var(--sem-warn) 72%, var(--t-1)); }
+.ui-note--info, .ui-note-ic--info { --_ic: var(--semantic-icon-blue); }
+.ui-note--muted, .ui-note-ic--muted { --_ic: var(--t-3); }
+.ui-note--muted { color: var(--t-2); }
+.ui-note-i { flex: none; margin-top: var(--sp-1); color: var(--_ic); }
+.ui-note-b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ui-note-a { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-block: calc(var(--sp-1) * -1); }
+.ui-btn.ui-note-ic { --_fg: var(--_ic); --_fg-h: var(--_ic); flex: none; }
+.ui-btn.ui-note-ic .ui-note-i { margin-top: 0; }
+/* 局部错误边界的兜底（ui/SectionBoundary.tsx、首启的 FirstRunFallback，2026-11-28）：一行 Notice，出现时只淡入（复用遮罩那条
+   ui-pop-fade-in），是内容入场：后台照常播完，不停在透明帧（03b「内容的入场动画别被后台暂停」）。
+   --row：坐在工作栏 / 抽屉弹性列里的那种，外边距自带；首启的放在 .fr-main 里，用骨架自己的内边距 */
+.ui-note.ui-section-fail {
+  flex: none;
+  animation: ui-pop-fade-in var(--dur-med) var(--ease-out) both;
+  --anim-when-paused: running;
+}
+.ui-note.ui-section-fail--row { margin: var(--sp-4) var(--sp-6); }
+@media (prefers-reduced-motion: reduce) { .ui-note.ui-section-fail { animation: none; } }
+
+/* ─────────────── 标签 Tag（2026-11-03 团队任务 UI b1，组件 ui/Tag.tsx，候选 A「状态点 + 文字」）───────────────
+   叠在 .ui-chip 上（高度 / 字号沿用 sm 18、--status 22）。统一中性胶囊，颜色只在左侧 glyph（--_c）；
+   层级：decision（轮到你，全场唯一实心）> attention（--t-1 + 600）> progress（--t-2 + 500）> terminal（去底去边、--t-3）；identity 透明底 + 虚线边。
+   tagStyle.test.ts 钉着：语气规则只许设 --_c；实心与虚线各只有一处。 */
+.ui-chip.ui-tag {
+  --_r: 999px;
+  --_bg: var(--lift-1);
+  --_fg: var(--t-2);
+  --_c: var(--t-2);
+  border: 1px solid var(--glass-border-strong);
+  font-weight: var(--fw-medium);
+}
+.ui-tag-g { flex: none; width: var(--icon-sm); height: var(--icon-sm); color: var(--_c); }
+.ui-chip--status.ui-tag .ui-tag-g { width: var(--icon-md); height: var(--icon-md); }
+.ui-tag-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-tag-solo { --_c: var(--t-2); display: inline-flex; flex: none; vertical-align: middle; }
+.ui-tag[data-tone='run'], .ui-tag-solo[data-tone='run'] { --_c: color-mix(in srgb, var(--sem-run) 72%, var(--t-1)); }
+.ui-tag[data-tone='orange'], .ui-tag-solo[data-tone='orange'] { --_c: var(--sem-orange); }
+.ui-tag[data-tone='ok'], .ui-tag-solo[data-tone='ok'] { --_c: color-mix(in srgb, var(--sem-ok) 72%, var(--t-1)); }
+.ui-tag[data-tone='warn'], .ui-tag-solo[data-tone='warn'] { --_c: color-mix(in srgb, var(--sem-warn) 72%, var(--t-1)); }
+.ui-tag[data-tone='danger'], .ui-tag-solo[data-tone='danger'] { --_c: var(--sem-danger); }
+.ui-tag[data-tone='muted'], .ui-tag-solo[data-tone='muted'] { --_c: var(--t-3); }
+.ui-tag[data-tier='attention'] { --_fg: var(--t-1); font-weight: var(--fw-semibold); }
+.ui-tag[data-tier='terminal'] { --_bg: transparent; --_fg: var(--t-3); border-color: transparent; }
+.ui-tag[data-tier='identity'] { --_bg: transparent; border-style: dashed; }
+/* 实心面（反色，浅色主题深底白字）：字重补偿 --ink-boost 归零（15a「字重补偿」） */
+.ui-tag[data-tier='decision'] { --ink-boost: 0px; --_bg: var(--hl-bg); --_fg: var(--hl-fg); --_c: var(--hl-fg); border-color: transparent; font-weight: var(--fw-semibold); }
+.ui-tag[role='img'] { justify-content: center; width: var(--_h); padding: 0; }
+/* 可点击的 Tag（<button>，例：窗口卡「待验收 n」）：通用 button.ui-chip:hover 会把底换成 --lift-3，实心 decision 的 --hl-fg 字压上去就看不清；
+   这里在本层级的底上向本层级的字色混 8%，各层级 hover 都保留自己的底 / 字对比（多一个 .ui-tag 类压过通用 hover 的特异性） */
+button.ui-chip.ui-tag:hover:not(:disabled) { background-color: color-mix(in srgb, var(--_bg) 92%, var(--_fg)); }
+
+/* ─────────────── 圆点 Dot（2026-11-03 团队任务 b1u，未读 / 有新信息）───────────────
+   实心圆（--sp-4 = 8px）用 --accent：暗色近白、亮色中灰石板，两套都是全场对比最强的那一档；外圈一道 --accent-soft 的环把它从行底 / 悬停底上托出来。
+   它本身是形状，不靠颜色区分；必须带 role="img" + aria-label（读屏念出含义）。出场一次（淡入 + 从右轻移，小控件用 --ease-spring），减弱动效下不播。 */
+.ui-dot {
+  display: inline-block;
+  flex: none;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 var(--sp-1) var(--accent-soft);
+  animation: ui-dot-in var(--dur-med) var(--ease-spring) both;
+}
+@keyframes ui-dot-in { from { opacity: 0; transform: translateX(var(--sp-2)) scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-dot { animation: none; } }
+
+/* Popover：portal 到 body，层级必须在 --z-dialog 之下，并低于 --z-secret 密钥闸。 */
+.ui-pop { position:fixed; z-index:var(--z-popover); width:max-content; max-width:min(calc(var(--sp-10) * 9), calc(100vw - var(--sp-8))); max-height:calc(100vh - var(--sp-8)); overflow-y:auto; display:flex; flex-direction:column; gap:var(--sp-4); padding:var(--sp-5); background:var(--glass-3); backdrop-filter:var(--blur); border:1px solid var(--glass-border-strong); border-radius:var(--radius-lg); box-shadow:var(--glass-highlight),var(--shadow-lg); color:var(--t-1); font-size:var(--fs-sm); }
+:root[data-theme='light'] .ui-pop { background:var(--popover-solid); }
+/* 入场 / 退场走下面的「弹层动效契约」（data-pop）；从触发点展开：下方的弹层从触发点（上方）长出来，上方的（data-side='top'）从下方长出来 */
+[data-pop][data-side='top'] { --pop-dy:var(--pop-rise); }
+
+/* ═ 弹层动效契约（2026-11-24，P0；规格见 15a「弹层动效契约」）═════════════════════════
+   弹层根节点写 data-pop（小浮层 / 菜单用默认档；面板、对话框写 data-pop="panel"），子项写 data-pop-item 并带 style={{ '--i': n }}。
+   退场由 ui/usePresence 把根节点的 data-state 置为 "closing"，动画结束（animationend）才卸载。
+   入场＝逐条浮现；退场＝放大渐隐。规矩：只动 transform + opacity；退场起点关 backdrop-filter（只重绘一次，之后逐帧走合成器）；
+   退场不动子项；不写 will-change（动画本身播放期间会提升图层）；时长只用 --dur-*（减弱动效下被压平）。 */
+/* 用独立的 translate / scale 属性、不写 to 帧、入场填充 backwards：结束后回到元素自己的样式，不会把根节点自己的 transform（画布缩放、translateY(-50%) 定位）永久盖成 none（2026-11-24 评审） */
+/* 入场「从触发点展开」（2026-11-25）：缩放 + 位移用整段时长走 --ease-pop（尾段过冲），透明度在 45% 就到位，所以放大过程中不是半透明的 */
+@keyframes ui-pop-appear { 0% { opacity:0; translate:0 var(--pop-dy); scale:var(--pop-in-scale); } 45% { opacity:1; } }
+@keyframes ui-pop-item-in { from { opacity:0; translate:var(--pop-item-dx) 0; } }
+@keyframes ui-pop-vanish { from { opacity:1; scale:1; } to { opacity:0; scale:var(--pop-out-scale); } }
+@keyframes ui-pop-fade-out { from { opacity:1; } to { opacity:0; } }   /* 遮罩类整层只淡出（见 ui/exitGhost 的 scrim 模式） */
+@keyframes ui-pop-fade-in { from { opacity:0; } to { opacity:1; } }     /* 遮罩入场：只淡入，卡片自己走 data-pop */
+[data-pop-scrim] { animation:ui-pop-fade-in var(--dur-fast) var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { [data-pop-scrim] { animation:none; } }
+[data-pop] { transform-origin:50% calc(var(--pop-origin-gap) * -1); animation:ui-pop-appear var(--dur-slow) var(--ease-pop) backwards; }
+[data-pop][data-side='top'] { transform-origin:50% calc(100% + var(--pop-origin-gap)); }
+/* 面板 / 对话框说不清从哪一点长出来时（程序自己弹的）：从中心缩 10%、上浮 10px，同一套时长与过冲 */
+[data-pop='panel'] { --pop-dy:var(--pop-panel-dy); --pop-in-scale:var(--pop-panel-scale); transform-origin:50% 50%; }
+/* 说得清的 —— 鼠标点的地方、右键的地方（2026-12-21，ui/popOrigin.ts 在弹层挂出来那一刻写上 data-pop-at 和行内 transform-origin）：
+   上面两套写死的原点都让位，两档都从那一点放大。不再另加位移，加了就偏离那一点；大面积不过冲（15 号图纸），面板换 --ease-out */
+[data-pop][data-pop-at] { --pop-dy:0px; --pop-in-scale:var(--pop-at-scale); }
+[data-pop='panel'][data-pop-at] { animation-timing-function:var(--ease-out); }
+[data-pop] [data-pop-item] { animation:ui-pop-item-in var(--dur-med) var(--ease-out) backwards; animation-delay:calc(var(--pop-item-delay) + min(var(--i, 0), 7) * var(--pop-stagger)); }
+[data-pop][data-state='closing'] { animation:ui-pop-vanish var(--dur-fast) var(--ease-in) both; backdrop-filter:none !important; pointer-events:none; transform-origin:center; }
+[data-pop][data-state='closing'] [data-pop-item] { animation:none; }
+@media (prefers-reduced-motion: reduce) { [data-pop], [data-pop] [data-pop-item], [data-pop][data-state='closing'] { animation:none; } }
+
+/* 行式单选 RadioList：唯一的 Tab 停靠点，选中底保持淡色，字仍是正文色。 */
+.ui-rl { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ui-rl-list { display: flex; flex-direction: column; gap: var(--sp-1); max-height: calc(var(--ctl-h-lg) * 6); overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-1); }
+.ui-rl-g { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ui-rl-gh { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); color: var(--t-3); padding: var(--sp-3) var(--sp-4) var(--sp-1); }
+.ui-option-row { display: flex; align-items: center; gap: var(--sp-4); min-height: var(--ctl-h-lg); padding: var(--sp-2) var(--sp-4); border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--t-1); cursor: pointer; min-width: 0; transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+.ui-option-row:hover { background: var(--lift-2); }
+.ui-option-row:active:not([aria-disabled='true']):not([aria-checked='true']) { background: var(--lift-3); } /* 按下：行只换深一档底色、不缩放（P2） */
+.ui-option-row[aria-checked='true'] { background: var(--sel-bg); }
+.ui-option-row[aria-disabled='true'] { opacity: var(--op-disabled); cursor: var(--cursor-default); }
+.ui-option-row:focus-visible:not([aria-checked='true']) { background-image: var(--focus-fill); }
+.ui-option-row[aria-checked='true']:focus-visible { background: var(--sel-bg-focus); }
+.ui-rl-dot { display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); border-radius: var(--radius-lg); border: 1px solid var(--stroke-input); flex: none; }
+.ui-option-row[aria-checked='true'] .ui-rl-dot { border-color: var(--accent); }
+.ui-option-row[aria-checked='true'] .ui-rl-dot::after { content: ''; width: var(--sp-3); height: var(--sp-3); border-radius: var(--radius-lg); background: var(--accent); }
+.ui-rl-tx { display: flex; flex-direction: column; min-width: 0; }
+.ui-rl-l { font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-rl-s { font-size: var(--fs-2xs); color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-rl-empty, .ui-rl-status { margin: 0; font-size: var(--fs-xs); color: var(--t-3); }
+.ui-rl-empty[hidden], .ui-rl-status:empty { display: none; }
+
+/* ─────────────── 选项瓷片 OptionTiles（2026-11-19，契约 15e）───────────────
+   从几样东西里选一样、每样有个形象。结构：.ui-pick-group（单选组）> .ui-pick（一张）>
+   本体按钮 .ui-pick-main + 形象 .ui-pick-fig + 对勾 .ui-pick-ck + 右下角附属动作 .ui-pick-act（和本体并排，不嵌套）。
+   两种排法由组件量容器宽后写在 data-layout 上：grid（列数在 --_cols）/ rows（放不下、选项多于 6 个或缺图）。
+   两档底色：--neutral（对话里）/ --tinted（设置页，每张卡给 --_hue；配方在 base.css 的 --pick-tint-*，是分类色）。
+   尺寸、圆角、间距、时长只引用令牌；一直在动的动画只动 transform。 */
+.ui-pick-group {
+  /* 这一组的局部变量：这里是 neutral 的取值，tinted 在下面按色相覆盖 */
+  --_hue: 220;
+  /* 写成渐变不写纯色：选中 / 焦点要把它当 background-image 的一层（叠在 --sel-bg 下面），纯色放进 image 列表整条声明会失效、选中底不出（2026-12-15 真机抓到） */
+  --_bg: linear-gradient(var(--lift-1), var(--lift-1));
+  --_bd: var(--glass-border-strong);
+  --_bd-on: var(--accent);
+  --_tag: var(--t-3);
+  --_act-bg: var(--lift-2);
+  --_act-bg-h: var(--lift-3);
+  --_act-fg: var(--t-2);
+  --_act-on: var(--hl-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.ui-pick-group--tinted .ui-pick {
+  --_bg: linear-gradient(165deg, hsl(var(--_hue) var(--pick-tint-bg-1)), hsl(var(--_hue) var(--pick-tint-bg-2)));
+  --_bd: hsl(var(--_hue) var(--pick-tint-bd));
+  --_bd-on: hsl(var(--_hue) var(--pick-tint-bd-on));
+  --_tag: var(--t-2);
+  --_act-bg: hsl(var(--_hue) var(--pick-tint-act));
+  --_act-bg-h: hsl(var(--_hue) var(--pick-tint-act-h));
+  --_act-fg: hsl(var(--_hue) var(--pick-tint-act-fg));
+  --_act-on: hsl(var(--_hue) var(--pick-tint-act-on));
+}
+.ui-pick-group[data-layout='grid'] {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+  /* 行距要让出下一行形象探出来的那一截 */
+  gap: calc(var(--pick-fig-rise) + var(--sp-7)) var(--pick-gap);
+  padding-top: calc(var(--pick-fig-rise) + var(--sp-6));
+}
+/* 一张瓷片是竖向 flex：本体（.ui-pick-main）用 flex 撑满整张，形象 / 对勾 / 附属键是绝对定位、不占位。
+   网格里瓷片只有「最小高度」没有定高：带说明行时同一行里会比 --pick-h 高，网格自己把同一行拉成等高（不靠 height: 100%） */
+.ui-pick { position: relative; display: flex; flex-direction: column; min-width: 0; transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast); }
+.ui-pick-group[data-layout='grid'] .ui-pick { min-height: var(--pick-h); }
+.ui-pick-group[data-layout='grid']:not([aria-disabled='true']) .ui-pick:hover { transform: translateY(calc(var(--sp-1) * -1)); }
+.ui-pick-group[aria-disabled='true'] .ui-pick { opacity: var(--op-disabled); }
+
+.ui-pick-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+  /* 名字从形象下沿往下一点开始 */
+  padding: calc(var(--pick-fig) - var(--pick-fig-rise) + var(--sp-1)) var(--sp-6) var(--sp-6);
+  border: 1px solid var(--_bd);
+  border-radius: var(--radius-card);
+  background: var(--_bg);
+  color: var(--t-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+/* 选中 = 整张换底 + 右上角对勾（2026-12-15 方向 D：不再描边加粗；对勾是图标，15e「不靠颜色单独表达」靠它）。
+   --tinted 的底是渐变，换底用 background-image 叠一层 --sel-bg，色相留着 */
+.ui-pick-main[aria-checked='true'] { box-shadow: none; background-image: linear-gradient(var(--sel-bg), var(--sel-bg)), var(--_bg); }
+.ui-pick-main:focus-visible:not([aria-checked='true']) { background-image: var(--focus-fill), var(--_bg); }
+.ui-pick-main[aria-checked='true']:focus-visible { background-image: linear-gradient(var(--sel-bg-focus), var(--sel-bg-focus)), var(--_bg); }
+.ui-pick-main:disabled { cursor: var(--cursor-default); }
+.ui-pick-name { display: block; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-pick-tag { display: block; margin-top: var(--sp-1); font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--_tag); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 说明行：网格里至多两行，多的夹断（全文在本体的 title 里）；成行时见下面「成行」一段，整段显示 */
+.ui-pick-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: var(--sp-1); overflow: hidden; overflow-wrap: anywhere; font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--t-2); }
+/* 名字前的警示图标：跟在文字前面，颜色由图标自己的语义色类给，名字不染色 */
+.ui-pick-mark { margin-right: var(--sp-2); vertical-align: text-bottom; }
+/* 有附属动作键时，标记与说明只占左边三分之二（右下角是键）；没有键（权限档）就用满宽 */
+.ui-pick-group[data-has-act] .ui-pick-tag,
+.ui-pick-group[data-has-act] .ui-pick-desc { max-width: calc(200% / 3 - var(--sp-3)); }
+
+.ui-pick-fig {
+  position: absolute;
+  left: var(--sp-4);
+  top: calc(var(--pick-fig-rise) * -1);
+  width: var(--pick-fig);
+  height: var(--pick-fig);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(var(--pick-fig-shadow));
+  transform-origin: 50% 90%;
+}
+/* 开了 figureGlow 的组（团子，哑光黑身体）：形象外面多一圈跟这张瓷片同色相的背光，投影照旧。
+   暗色的瓷片底也很暗，黑身体对它只有约 1.1:1、轮廓糊成一团，靠这圈光托出来；亮色下 --pick-fig-glow 的透明度是 0，等于没有。
+   色相在 .ui-pick 上（--_hue，OptionTiles 写的），所以令牌里只放「饱和度 明度 / 透明度」；没给色相时退回一个中性的蓝（不退的话整条 filter 失效，连投影都没了） */
+.ui-pick-group[data-fig-glow] .ui-pick-fig { filter: drop-shadow(0 0 var(--pick-fig-glow-r) hsl(var(--_hue, 220) var(--pick-fig-glow))) drop-shadow(var(--pick-fig-shadow)); }
+/* External SVG images inherit their embedding element's color scheme, not just the OS.
+   Only the existing mascot figure slot opts in. No theme-dependent image URL or remount. */
+.ui-pick-group[data-fig-glow] .ui-pick-fig { color-scheme: dark; }
+:root[data-theme='light'] .ui-pick-group[data-fig-glow] .ui-pick-fig { color-scheme: light; }
+.ui-pick-fig.is-pop { animation: ui-pick-pop var(--dur-slow) var(--ease-spring); }
+@keyframes ui-pick-pop { 40% { transform: translateY(calc(var(--sp-3) * -1)) scale(1.08); } }
+/* 同一个动作的第二个名字：弹到一半又点了同一张时，组件在 is-pop / is-pop-b 之间换类名，动画名变了才会从头再来 */
+.ui-pick-fig.is-pop-b { animation: ui-pick-pop-b var(--dur-slow) var(--ease-spring); }
+@keyframes ui-pick-pop-b { 40% { transform: translateY(calc(var(--sp-3) * -1)) scale(1.08); } }
+.ui-pick-ck { position: absolute; right: var(--sp-5); top: var(--sp-4); color: var(--t-1); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast); }
+.ui-pick-main[aria-checked='true'] ~ .ui-pick-ck { opacity: 1; }
+
+/* 预览形态（v1.3，variant="preview"）：外观页的主题 / 对话字号 / 卡片大小 / 额度显示。
+   每张瓷片上半部是这一项自己的样子（.ui-pick-preview，内容由调用方画），下面一行名字；没有探出的形象、没有背光、没有悬停上浮。
+   永远是网格：--pick-preview-min 放不下两列（或会剩下孤零零一张）时叠成一列。对勾挪到名字那一行的右端，不压在预览上。 */
+.ui-pick-group--preview { --pick-min: var(--pick-preview-min); }
+.ui-pick-group--preview[data-layout='grid'] { gap: var(--pick-gap); padding-top: 0; }
+.ui-pick-group--preview[data-layout='grid'] .ui-pick { min-height: 0; }
+.ui-pick-group--preview[data-layout='grid']:not([aria-disabled='true']) .ui-pick:hover { transform: none; }
+.ui-pick-group--preview .ui-pick-main { gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--radius-md); }
+.ui-pick-group--preview .ui-pick-main:hover:not(:disabled):not([aria-checked='true']) { background: var(--lift-2); }
+.ui-pick-preview { display: block; flex: none; width: 100%; height: var(--pick-preview-h); box-sizing: border-box; border-radius: var(--radius-xs); overflow: hidden; }
+.ui-pick-group--preview .ui-pick-name { padding: 0 var(--sp-8) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.ui-pick-group--preview .ui-pick-ck { top: auto; right: var(--sp-5); bottom: var(--sp-5); }
+
+/* 舞台形态（v1.12，variant="stage"，权限档）：参考 macOS 系统设置·外观那种「上半张是一块小舞台」。
+   形象不探出上沿，站在一块下沉的舞台里，脚下一团影子；底部聚光取这张的色相（--_hue），选中时亮一档；舞台背景是调用方给的氛围（.ui-pick-scene）。
+   瓷片中性底、不染色、不背光；选中仍是叠 --sel-bg + 对勾（对勾放进一个实心小圆，同色板格），不描边。
+   下面是名字 + 标记一行、说明一两行。只在网格里出现（组件只在网格里挂 --stage 类）。 */
+.ui-pick-group--stage[data-layout='grid'] { gap: var(--pick-gap); padding-top: 0; }
+.ui-pick-group--stage[data-layout='grid'] .ui-pick { min-height: 0; }
+.ui-pick-group--stage .ui-pick-main {
+  display: grid;
+  /* 名字 | 标记 | 给对勾留的一格（舞台和说明跨满三格） */
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) calc(var(--icon-md) + var(--sp-2) + var(--sp-3));
+  grid-auto-rows: min-content;
+  align-items: center;
+  column-gap: var(--sp-3);
+  padding: var(--pick-stage-pad) var(--pick-stage-pad) var(--sp-6);
+}
+/* 悬停不上浮（舞台里站着形象，整张浮动会让它和氛围一起抖），只把底提一档 */
+.ui-pick-group--stage[data-layout='grid']:not([aria-disabled='true']) .ui-pick:hover { transform: none; }
+.ui-pick-group--stage .ui-pick-main:hover:not(:disabled):not([aria-checked='true']) { background-image: linear-gradient(var(--lift-1), var(--lift-1)), var(--_bg); }
+.ui-pick-stage {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  height: var(--pick-stage-h);
+  margin-bottom: var(--sp-5);
+  border-radius: calc(var(--radius-card) - var(--pick-stage-pad));
+  overflow: hidden;
+  background: radial-gradient(90% 85% at 50% 108%, hsl(var(--_hue, 220) var(--pick-stage-spot)), transparent 70%), var(--pick-stage-bg);
+  box-shadow: inset 0 1px 0 var(--pick-stage-hi), inset 0 0 0 1px var(--pick-stage-edge);
+}
+.ui-pick-main[aria-checked='true'] .ui-pick-stage { background: radial-gradient(90% 85% at 50% 108%, hsl(var(--_hue, 220) var(--pick-stage-spot-on)), transparent 72%), var(--pick-stage-bg); }
+/* 形象脚下的影子：一团压扁的模糊椭圆 */
+.ui-pick-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-6);
+  width: calc(var(--pick-stage-fig) * 0.8);
+  height: var(--sp-5);
+  border-radius: 50%;
+  background: var(--pick-stage-floor);
+  filter: blur(var(--sp-3));
+  transform: translateX(-50%);
+}
+.ui-pick-scene { position: absolute; inset: 0; display: block; }
+.ui-pick-scene > svg { display: block; width: 100%; height: 100%; }
+.ui-pick-group--stage .ui-pick-fig {
+  left: 50%;
+  top: auto;
+  bottom: var(--sp-2);
+  z-index: 1;
+  width: var(--pick-stage-fig);
+  height: var(--pick-stage-fig);
+  margin-left: calc(var(--pick-stage-fig) / -2);
+  filter: none;
+}
+/* 团子矢量自带暗 / 亮两套（prefers-color-scheme），跟着应用的明暗走，不跟系统（同 data-fig-glow 那一条） */
+.ui-pick-group--stage .ui-pick-fig { color-scheme: dark; }
+:root[data-theme='light'] .ui-pick-group--stage .ui-pick-fig { color-scheme: light; }
+.ui-pick-group--stage .ui-pick-name { padding-left: var(--sp-3); }
+.ui-pick-group--stage .ui-pick-tag {
+  justify-self: start;
+  margin-top: 0;
+  padding: 0 var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--lift-2);
+  color: var(--t-2);
+}
+.ui-pick-group--stage .ui-pick-name { grid-column: 1; }
+.ui-pick-group--stage .ui-pick-tag { grid-column: 2; }
+.ui-pick-group--stage .ui-pick-desc { grid-column: 1 / -1; margin-top: var(--sp-2); padding: 0 var(--sp-3); font-size: var(--fs-sm); color: var(--t-3); }
+/* 对勾：名字那一行的右端，一个实心小圆里（同色板格的对勾小圆标），不压在舞台上 */
+.ui-pick-group--stage .ui-pick-ck {
+  top: calc(var(--pick-stage-pad) + var(--pick-stage-h) + var(--sp-5));
+  right: var(--sp-6);
+  box-sizing: border-box;
+  width: calc(var(--icon-md) + var(--sp-2));
+  height: calc(var(--icon-md) + var(--sp-2));
+  padding: var(--sp-1);
+  border-radius: 50%;
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-pick-stage * { animation: none !important; }
+}
+
+/* 右下角的附属动作（试听 / 预览）：和瓷片共用右下圆角，自己的左上角是同样的圆角，像从卡片里挖出来的一块 */
+.ui-pick-act {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--_act-bg);
+  color: var(--_act-fg);
+  cursor: pointer;
+  appearance: none;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-pick-group[data-layout='grid'] .ui-pick-act {
+  right: 1px;
+  bottom: 1px;
+  width: calc(100% / 3);
+  max-width: var(--pick-act-max);
+  aspect-ratio: 1;
+  border-top-left-radius: var(--radius-card);
+  border-bottom-right-radius: calc(var(--radius-card) - 1px);
+  transform-origin: 100% 100%;
+}
+.ui-pick-act:hover:not(:disabled) { background: var(--_act-bg-h); }
+.ui-pick-act:active:not(:disabled) { transform: scale(var(--press-sm)); }
+.ui-pick-act:focus-visible { background-image: var(--focus-fill); }
+.ui-pick-act:disabled { cursor: var(--cursor-default); }
+.ui-pick-group[aria-disabled='true'] .ui-pick-act { background: var(--lift-2); color: var(--t-3); }
+/* 进行中：主色实底 + 三根音柱 + 底边一条走完即停的进度线 */
+/* 第二个选择器不是多余的：刚点完时鼠标还停在键上，悬停那条（.ui-pick-act:hover:not(:disabled)，0,3,0）比单写 [aria-pressed]（0,2,0）
+   优先级高，会把实底盖回悬停的浅底，白色音柱压在浅底上就看不清了（2026-11-19 真机量到）。 */
+.ui-pick-act[aria-pressed='true'],
+.ui-pick-act[aria-pressed='true']:hover:not(:disabled) { --ink-boost: 0px; background: var(--_act-on); color: var(--hl-fg); }
+.ui-pick-group--tinted .ui-pick-act[aria-pressed='true'],
+.ui-pick-group--tinted .ui-pick-act[aria-pressed='true']:hover:not(:disabled) { --ink-boost: 0px; color: var(--on-media); }
+.ui-pick-act-ic { display: grid; place-items: center; }
+.ui-pick-act[aria-pressed='true'] .ui-pick-act-ic { display: none; }
+.ui-pick-bars { display: none; align-items: flex-end; justify-content: center; gap: var(--sp-1); height: var(--sp-8); }
+.ui-pick-act[aria-pressed='true'] .ui-pick-bars { display: flex; }
+.ui-pick-bars i { display: block; width: var(--sp-2); height: 100%; border-radius: var(--sp-1); background: currentColor; transform: scaleY(0.45); transform-origin: 50% 100%; animation: ui-pick-bar calc(var(--dur-med) * 2) ease-in-out infinite alternate; }
+.ui-pick-bars i:nth-child(2) { transform: scaleY(0.95); animation-delay: calc(var(--dur-fast) * -1.2); }
+.ui-pick-bars i:nth-child(3) { transform: scaleY(0.65); animation-delay: calc(var(--dur-fast) * -2.2); }
+@keyframes ui-pick-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+.ui-pick-prog { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sp-1); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; animation: ui-pick-prog var(--_dur, var(--dur-xslow)) linear forwards; }
+@keyframes ui-pick-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 成行：放不下两列、选项多于 6 个或缺图时退回一行一个。不画形象，附属动作缩成行尾的小方键 */
+.ui-pick-group[data-layout='rows'] .ui-pick-main { flex-direction: row; align-items: center; gap: var(--sp-4); min-height: var(--ctl-h-lg); padding: var(--sp-2) calc(var(--ctl-h-sm) * 2 + var(--sp-6)) var(--sp-2) var(--sp-6); border-radius: var(--radius-md); }
+.ui-pick-group[data-layout='rows'] .ui-pick-name { font-size: var(--fs-sm); }
+.ui-pick-group[data-layout='rows'] .ui-pick-tag { flex: none; max-width: none; margin-top: 0; }
+/* 成行带说明：本体允许换行 —— 名字与标记在第一行，说明独占第二行、整段显示不夹断 */
+.ui-pick-group[data-layout='rows'] .ui-pick-desc { display: block; flex: 1 0 100%; max-width: none; margin-top: 0; overflow: visible; }
+.ui-pick-group[data-layout='rows'][data-has-desc] .ui-pick-main { flex-wrap: wrap; align-content: center; row-gap: var(--sp-1); padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.ui-pick-group[data-layout='rows'] .ui-pick-ck { top: 50%; right: calc(var(--ctl-h-sm) + var(--sp-5)); transform: translateY(-50%); }
+/* 没有附属键（权限档）：右边不用给键留位置，只留对勾的 */
+.ui-pick-group[data-layout='rows']:not([data-has-act]) .ui-pick-main { padding-right: calc(var(--ctl-h-sm) + var(--sp-6)); }
+.ui-pick-group[data-layout='rows']:not([data-has-act]) .ui-pick-ck { right: var(--sp-5); }
+.ui-pick-group[data-layout='rows'] .ui-pick-act { top: 50%; right: var(--sp-2); width: var(--ctl-h-sm); height: var(--ctl-h-sm); border-radius: var(--radius-sm); transform: translateY(-50%); }
+.ui-pick-group[data-layout='rows'] .ui-pick-act:active:not(:disabled) { transform: translateY(-50%) scale(var(--press-sm)); }
+.ui-pick-group[data-layout='rows'] .ui-pick-act-ic > svg { width: var(--sp-6); height: var(--sp-6); }
+.ui-pick-group[data-layout='rows'] .ui-pick-bars { height: var(--sp-6); }
+
+/* 选项瓷片：减弱动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .ui-pick, .ui-pick-main, .ui-pick-act, .ui-pick-ck { transition: none; }
+  .ui-pick-group[data-layout='grid']:not([aria-disabled='true']) .ui-pick:hover { transform: none; }
+  .ui-pick-fig.is-pop, .ui-pick-fig.is-pop-b { animation: none; }
+  .ui-pick-bars i { animation: none; }
+}
+
+/* ─────────────── 色板格 SwatchGrid（2026-11-27，选型见 15e 第一节）───────────────
+   一组「一眼认得的小样子」（色块、头像）里选一个：.ui-swatch-group（单选组）> .ui-swatch（一格；名字不印在格子上，在悬停提示和读屏里）。
+   两档格子：md 28（放色块）/ lg 34（放头像）。组上有 data-cols 就排成定列的网格（方向键上下找正上 / 正下那一格），没有就一行排开、放不下折行。 */
+.ui-swatch-group {
+  --_cell: var(--ctl-h-md);
+  --_r: var(--radius-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.ui-swatch-group[data-size='lg'] { --_cell: var(--ctl-h-lg); --_r: var(--radius-md); }
+.ui-swatch-group[data-cols] { display: grid; grid-template-columns: repeat(var(--_cols), var(--_cell)); }
+.ui-swatch {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--_cell);
+  height: var(--_cell);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--_r);
+  background-color: var(--lift-1);
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.ui-swatch { position: relative; }
+.ui-swatch:hover { background-color: var(--lift-2); }
+.ui-swatch:active { background-color: var(--lift-3); transform: scale(var(--press-sm)); }
+/* 选中 = 右下角一个对勾小圆标（2026-12-15 方向 D：不画环）。格子里本来就是各种颜色 / 头像，换底看不出，只能靠图标；
+   圆标是 --hl-bg 实心 + --hl-fg 对勾（::before 圆、::after 两条边旋转 45°，同 .ui-check），压在任何色块、头像上都看得清 */
+.ui-swatch[aria-checked='true'] { background-color: var(--sel-bg); }
+.ui-swatch[aria-checked='true']::before { content: ''; position: absolute; pointer-events: none; right: calc(var(--sp-1) * -1); bottom: calc(var(--sp-1) * -1); width: var(--icon-md); height: var(--icon-md); border-radius: 50%; background: var(--hl-bg); }
+.ui-swatch[aria-checked='true']::after { content: ''; position: absolute; pointer-events: none; right: calc(var(--sp-1) + 1px); bottom: var(--sp-1); width: var(--sp-1); height: var(--sp-3); border: solid var(--hl-fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ui-swatch:focus-visible:not([aria-checked='true']) { background-image: var(--focus-fill); }
+.ui-swatch[aria-checked='true']:focus-visible { background-color: var(--sel-bg-focus); }
+.ui-swatch-in { display: grid; place-items: center; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-swatch { transition: none; }
+  .ui-swatch:active { transform: none; }
+}
+
+/* ── 列表滑动高亮（15a「列表滑动高亮」）────────────────────────────────────────
+   一个列表一块高亮，由 ui/slideHighlight.ts 插进列表容器末尾、垫在所有行下面；行之间移动的是它。
+   颜色由行的 --slide-bg 决定。只动 transform / opacity（底色渐变只在危险项 ↔ 普通项之间发生，面积一行）。
+   亮起是立刻的（指到哪行马上有反馈），收起才淡出。 */
+.slide-hl { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; background: var(--slide-bg, var(--lift-2)); opacity: 0; transition: opacity var(--dur-fast), transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast); }
+/* 鼠标带着焦点走的行不叠焦点底（高亮块就是指示）；键盘选中的照叠。多写几遍属性只为压过各菜单自己的 :focus-visible */
+[data-hl='pointer'][data-hl][data-hl]:focus-visible { outline: none; background-image: none; }
+.slide-hl[data-on] { opacity: 1; transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast); }
+
+/* 显式接入的设置分段：原按钮/语义保留，只移动这一块不可交互底板。 */
+.ui-seg[data-seg-motion] { position: relative; isolation: isolate; }
+.ui-seg[data-seg-motion] > button { position: relative; }
+.ui-seg-plate {
+  position: absolute; left: 0; top: 0;
+  border-radius: var(--radius-xs); background: var(--sel-bg);
+  transform-origin: 0 0; pointer-events: none; visibility: hidden;
+}
+.ui-seg[data-seg-ready] > .ui-seg-plate { visibility: visible; }
+.ui-seg[data-seg-ready] > button[aria-pressed='true'] { background-color: transparent; }
+.ui-seg[data-seg-moving] > button { background-color: transparent; transition: none; --ink-boost: 0px; }
+.ui-seg[data-seg-moving] > button:hover:not(:disabled) { background-color: transparent; }
+.ui-seg[data-seg-moving] > .ui-seg-plate { will-change: transform; }
+/* reduce由局部控制器移除几何、仅150ms opacity；不改全局令牌。 */
+@media (prefers-reduced-motion: reduce) {
+  .ui-seg[data-seg-motion] > .ui-seg-plate { will-change: auto; }
+}

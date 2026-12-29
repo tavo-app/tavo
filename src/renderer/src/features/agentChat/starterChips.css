@@ -1,0 +1,6 @@
+/* 起手句（StarterChips.tsx，首启 C 期任务 11）：助理空白时的起手气泡与起步项目空对话共用这一份。
+   原来是 assistant.css 里的 .asst-starters / .ui-btn.asst-starter，原样挪过来改名，助理那边长相不变。
+   胶囊形是 15c 登记过的形态例外（仍是共享 .ui-btn，只把圆角改成胶囊、高 34） */
+.starter-chips { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
+.ui-btn.starter-chip { --_h: var(--ctl-h-lg); --_px: var(--sp-7); gap: var(--sp-4); border-radius: 999px; font-weight: var(--fw-regular); }
+.ui-btn.starter-chip svg { color: var(--t-3); }
